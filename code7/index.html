@@ -151,6 +151,29 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
   .scene-fig{border-radius:16px;overflow:hidden;margin:6px 0 10px;border:1.5px solid #2a2a33;line-height:0}
   .scene-fig img{width:100%;display:block;animation:kbMove 16s ease-in-out infinite alternate}
   @keyframes kbMove{from{transform:scale(1)}to{transform:scale(1.09) translateY(-5px)}}
+
+/* ---------- quick situations (sim mode) ---------- */
+.sim-nodes{display:flex; gap:6px; margin:12px 0 2px}
+.sim-nodes i{flex:1; height:28px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:13px; font-weight:700; background:var(--card); border:1px solid var(--line); color:var(--muted)}
+.sim-nodes i.y{background:rgba(47,191,113,.16); border-color:var(--ok); color:var(--ok)}
+.sim-nodes i.n{background:rgba(255,80,64,.12); border-color:var(--bad); color:var(--bad)}
+.sim-nodes i.now{border-color:var(--red); color:var(--ink); box-shadow:0 0 0 3px rgba(232,17,45,.25)}
+.sim-fig{aspect-ratio:16/9; background:radial-gradient(120% 120% at 50% 0%, #3a0a14 0%, #141416 62%)}
+.sim-fig img{height:100%; object-fit:cover}
+.sim-ph{height:100%; display:flex; align-items:center; justify-content:center; line-height:1}
+.sim-ph img{width:88px; height:88px; object-fit:contain; opacity:.38; animation:none}
+.review-card h3{font-size:19px}
+.review-card .rv{padding:10px 0; border-top:1px solid var(--line)}
+.review-card .rv span{display:block; color:var(--muted); font-size:12.5px; font-weight:700; margin-bottom:2px}
+.review-card .rv p{margin:0; line-height:1.9; font-size:15.5px}
+.review-card .gold-line{color:var(--gold); font-weight:800; font-size:17px}
+.sim-slots{min-height:58px; display:flex; flex-wrap:wrap; gap:6px; padding:10px; border:1.5px dashed var(--line); border-radius:14px; margin-top:4px}
+.sim-slots:empty::before{content:"دوس على الخطوات بالترتيب الصح"; color:var(--muted); font-size:13.5px}
+.sim-pool{margin-top:10px}
+.chip-num{display:inline-flex; width:22px; height:22px; border-radius:50%; background:var(--red); color:#fff; align-items:center; justify-content:center; font-size:12px; font-weight:800; margin-left:6px}
+.discuss-card{background:linear-gradient(160deg,#2b2110,#211a0c); border:1px solid #5c4a1e; border-radius:14px; padding:15px 16px; margin-top:14px}
+.discuss-card h4{margin:0 0 8px; color:#e8c877; font-size:16px}
+.discuss-card p{margin:4px 0; line-height:2; font-size:15px}
 </style>
 </head>
 <body>
@@ -260,6 +283,7 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
     </div>
     <div id="journey"></div>
     <div class="menu-grid">
+      <button id="btnSim" style="grid-column:1/-1">مواقف سريعة<small>محاكاة المتطوع — ١٤ موقف ببطاقة مراجعة وسطر ذهبي</small></button>
       <button id="btnFree" disabled>التدريب الحر<small id="freeNote">بيتفتح بعد الموسم الأول</small></button>
       <button id="btnBoard">لوحة الأوائل<small>أعلى ١٠ لاعبين</small></button>
       <button id="btnCard">كارت النتيجة<small>صورة باسمك ورتبتك</small></button>
@@ -291,6 +315,15 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
       <button class="icon-btn" data-home>✕</button>
     </div>
     <div id="freeBody"></div>
+  </section>
+
+  <!-- ======= QUICK SITUATIONS (SIM) ======= -->
+  <section id="scr-sim" class="screen hidden">
+    <div class="topbar">
+      <div class="brand"><img src="assets/logo.png" alt=""> مواقف سريعة</div>
+      <button class="icon-btn" id="btnQuitSim">✕</button>
+    </div>
+    <div id="simBody"></div>
   </section>
 
   <!-- ======= LEADERBOARD ======= -->
@@ -330,6 +363,6 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
   </section>
 
 </div>
-<script src="app.js?v=20261122i"></script>
+<script src="app.js?v=20261128a"></script>
 </body>
 </html>

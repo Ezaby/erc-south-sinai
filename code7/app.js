@@ -18,7 +18,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
-let DATA = {seasons: [], lines: {}, bank: null};
+let DATA = {seasons: [], lines: {}, bank: null, sim: null};
 let ME = null;            // {userId, type, name, phone}
 let P = null;             // progress object (see defaultProgress)
 let SETTINGS = JSON.parse(localStorage.getItem('code7-settings') || '{}');
@@ -144,10 +144,10 @@ function setBubble(container, line, img) {
 function lineById(id) { return DATA.lines[id] || {id, text: ''}; }
 
 /* =============== screens =============== */
-const SCREENS = ['scr-auth', 'scr-home', 'scr-play', 'scr-free', 'scr-board', 'scr-card', 'scr-library'];
+const SCREENS = ['scr-auth', 'scr-home', 'scr-play', 'scr-free', 'scr-sim', 'scr-board', 'scr-card', 'scr-library'];
 function show(id) {
   SCREENS.forEach(s => el(s).classList.toggle('hidden', s !== id));
-  stopHeartbeat(); ambStop(); alarm(false);
+  stopHeartbeat(); ambStop(); alarm(false); stopSimTimer();
   window.scrollTo(0, 0);
 }
 
@@ -370,6 +370,8 @@ function wireHome() {
     const wrap = el('homeBubble'); wrap.innerHTML = ''; setBubble(wrap, lineById(id), 'haneen-focus.webp');
   });
   el('btnFree').onclick = () => { snd('click'); openFree(); };
+  el('btnSim').onclick = () => { snd('click'); openSim(); };
+  el('btnQuitSim').onclick = () => { stopSimTimer(); renderHome(); show('scr-home'); };
   el('btnBoard').onclick = () => { snd('click'); show('scr-board'); loadBoard('all'); };
   el('btnCard').onclick = () => { snd('click'); show('scr-card'); drawCard(); };
   el('btnLibrary').onclick = () => { snd('click'); renderLibrary(); show('scr-library'); };
@@ -826,6 +828,223 @@ function freeFeedback(s, ok, fb, errors) {
   fb.appendChild(next);
 }
 
+/* =============== quick situations — محاكاة المتطوع (sim mode) ===============
+   The 14 situations from the trainer guide (data/sim.json), added as a new mode.
+   Score is session-local by design (plus a per-device best in localStorage):
+   it is NOT written into the Supabase progress row, so existing points,
+   episodes and leaderboards are untouched. */
+let SIM = null, SIM_TIMER = null;
+const SIM_LEVEL = xp => xp >= 900 ? 'قائد ميدان' : xp >= 550 ? 'مسعف' : xp >= 250 ? 'متطوع' : 'مبتدئ';
+function stopSimTimer() { if (SIM_TIMER) { clearInterval(SIM_TIMER); SIM_TIMER = null; } }
+function simBest() { try { return JSON.parse(localStorage.getItem('code7-sim-best') || '{}'); } catch (e) { return {}; } }
+function simImgSlot(parent, s) {
+  const fig = document.createElement('div'); fig.className = 'scene-fig sim-fig';
+  const ph = document.createElement('div'); ph.className = 'sim-ph';
+  ph.innerHTML = '<img src="assets/logo.png" alt="">';
+  fig.appendChild(ph); parent.appendChild(fig);
+  if (s.img) {
+    const im = new Image(); im.alt = '';
+    im.onload = () => { fig.innerHTML = ''; fig.appendChild(im); };
+    im.src = s.img; // assets/sim/sim-NN.webp — drops in later; placeholder holds the layout until then
+  }
+  return fig;
+}
+function openSim() {
+  stopSimTimer();
+  show('scr-sim');
+  const body = el('simBody'); body.innerHTML = '';
+  const intro = document.createElement('div'); body.appendChild(intro);
+  setBubble(intro, {id: null, text: 'مواقف سريعة: خد القرار الصح قبل ما الوقت يخلص. بعد كل موقف هتلاقي بطاقة مراجعة فيها النتيجة والبروتوكول الصح والسطر الذهبي.'}, 'haneen-focus.webp');
+  if (!DATA.sim) {
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = '<p style="line-height:1.9">المواقف لسه بتتحمّل — تأكد من الاتصال وارجع تاني.</p>';
+    body.appendChild(c); return;
+  }
+  const cats = DATA.sim.meta.categories;
+  const best = simBest();
+  const grid = document.createElement('div'); grid.className = 'menu-grid';
+  Object.keys(cats).filter(k => k !== 'all').forEach(k => {
+    const n = DATA.sim.scenarios.filter(s => s.cat === k).length;
+    const b = document.createElement('button');
+    b.innerHTML = `${cats[k]}<small>${AR(n)} مواقف${best[k] ? ' · أحسن نتيجة: ' + AR(best[k]) + ' نقطة' : ''}</small>`;
+    b.onclick = () => { snd('click'); startSimRun(k); };
+    grid.appendChild(b);
+  });
+  body.appendChild(grid);
+  const mix = document.createElement('button'); mix.className = 'btn btn-red';
+  mix.textContent = '⭐ ' + cats.all + ' — ٦ مواقف من كل الأقسام' + (best.all ? ' (أحسن نتيجة: ' + AR(best.all) + ' نقطة)' : '');
+  mix.onclick = () => { snd('click'); startSimRun('all'); };
+  body.appendChild(mix);
+  const note = document.createElement('p'); note.className = 'footer-note';
+  note.textContent = 'نقاط الوضع ده بتتحسب جوّه الجولة وبتتسجل أحسن نتيجة على جهازك.';
+  body.appendChild(note);
+}
+function startSimRun(key) {
+  const cats = DATA.sim.meta.categories;
+  const pool = key === 'all' ? shuffle(DATA.sim.scenarios).slice(0, 6)
+                             : shuffle(DATA.sim.scenarios.filter(s => s.cat === key));
+  SIM = {key, title: cats[key], pool, i: 0, xp: 0, stars: 0, streak: 0, best: 0, res: [], done: false, timer: null};
+  renderSimQ();
+}
+function simHUD() {
+  return `<div class="card" style="margin-top:0"><div class="stat-row" style="margin-top:0">
+    <div class="stat"><b id="simXp">${AR(SIM.xp)}</b><span>النقاط</span></div>
+    <div class="stat"><b id="simLv">${SIM_LEVEL(SIM.xp)}</b><span>المستوى</span></div>
+    <div class="stat"><b id="simSt">${AR(SIM.streak)}</b><span>السلسلة 🔥</span></div>
+    <div class="stat"><b id="simSr">${AR(SIM.stars)}</b><span>النجوم ⭐</span></div>
+  </div></div>`;
+}
+function renderSimQ() {
+  stopSimTimer();
+  const body = el('simBody'); body.innerHTML = '';
+  const s = SIM.pool[SIM.i];
+  SIM.cur = s; SIM.done = false;
+  SIM.tot = s.type === 'o' ? 35 : 20; SIM.left = SIM.tot;
+  const hud = document.createElement('div'); hud.innerHTML = simHUD(); body.appendChild(hud.firstChild);
+  const nodes = document.createElement('div'); nodes.className = 'sim-nodes';
+  nodes.innerHTML = SIM.pool.map((_, j) => `<i class="${j < SIM.i ? (SIM.res[j] ? 'y' : 'n') : j === SIM.i ? 'now' : ''}">${AR(j + 1)}</i>`).join('');
+  body.appendChild(nodes);
+  simImgSlot(body, s);
+  const sc = document.createElement('div'); sc.className = 'scene-txt';
+  sc.innerHTML = `<small style="color:var(--red-hi); font-weight:800">${DATA.sim.meta.categories[s.cat]}</small><br>${s.s}`;
+  body.appendChild(sc);
+  const q = document.createElement('div'); q.className = 'dec-prompt';
+  q.textContent = s.q || 'أنهي مبدأ ده؟';
+  body.appendChild(q);
+  const tw = document.createElement('div'); tw.className = 'timer-wrap';
+  const tf = document.createElement('div'); tf.className = 'timer-fill'; tf.id = 'simTimerFill';
+  tw.appendChild(tf); body.appendChild(tw);
+  const tn = document.createElement('div'); tn.className = 'timer-num'; tn.id = 'simTimerNum';
+  tn.textContent = AR(SIM.tot); body.appendChild(tn);
+  const wrap = document.createElement('div'); body.appendChild(wrap);
+  const fb = document.createElement('div'); fb.className = 'feedback'; fb.id = 'simFb'; body.appendChild(fb);
+  if (s.type === 'o') renderSimOrdering(s, wrap, fb); else renderSimChoices(s, wrap, fb);
+  SIM_TIMER = setInterval(() => {
+    if (el('scr-sim').classList.contains('hidden')) { stopSimTimer(); return; }
+    SIM.left = Math.max(0, SIM.left - 0.1);
+    const frac = SIM.left / SIM.tot;
+    const f = el('simTimerFill'), n = el('simTimerNum');
+    if (f) { f.style.width = (frac * 100) + '%'; f.style.background = frac <= 0.25 ? 'var(--bad)' : 'var(--red)'; }
+    if (n) n.textContent = AR(Math.ceil(SIM.left));
+    if (SIM.left <= 0) simJudge(null, fb);
+  }, 100);
+}
+function renderSimChoices(s, wrap, fb) {
+  const raw = s.type === 'p' ? [s.k, ...shuffle(DATA.sim.principles.filter(x => x !== s.k)).slice(0, 3)] : s.options;
+  const opts = shuffle(raw.map((t, i) => ({t, ok: s.type === 'p' ? t === s.k : i === 0})));
+  SIM.opts = opts;
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o.t;
+    b.onclick = () => simJudge(o.ok, fb, b);
+    wrap.appendChild(b);
+  });
+  SIM.optsWrap = wrap;
+}
+function renderSimOrdering(s, wrap, fb) {
+  SIM.placed = [];
+  const slots = document.createElement('div'); slots.className = 'sim-slots'; slots.id = 'simSlots';
+  wrap.appendChild(slots);
+  const pool = document.createElement('div'); pool.className = 'sim-pool'; wrap.appendChild(pool);
+  const items = shuffle(s.options.map((t, i) => ({t, i})));
+  const draw = () => {
+    slots.innerHTML = '';
+    SIM.placed.forEach((x, n) => {
+      const c = document.createElement('button'); c.className = 'order-chip'; c.style.cursor = 'pointer';
+      c.innerHTML = `<span class="chip-num">${AR(n + 1)}</span>${x.t}`;
+      c.onclick = () => { if (SIM.done) return; SIM.placed.splice(n, 1); draw(); };
+      slots.appendChild(c);
+    });
+    pool.innerHTML = '';
+    items.filter(x => !SIM.placed.includes(x)).forEach(x => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = x.t;
+      b.onclick = () => { if (SIM.done) return; SIM.placed.push(x); snd('click'); draw(); };
+      pool.appendChild(b);
+    });
+    cf.disabled = SIM.placed.length !== s.options.length;
+  };
+  const cf = document.createElement('button');
+  cf.className = 'btn btn-red'; cf.textContent = 'تأكيد الترتيب'; cf.disabled = true;
+  cf.onclick = () => simJudge(SIM.placed.every((x, n) => x.i === n), fb, cf);
+  wrap.appendChild(cf);
+  SIM.confirmBtn = cf;
+  draw();
+}
+function simJudge(ok, fb, elBtn) {
+  if (!SIM || SIM.done) return;
+  SIM.done = true; stopSimTimer();
+  const s = SIM.cur, late = ok === null;
+  const isOk = ok === true;
+  const frac = Math.max(0, SIM.left) / SIM.tot;
+  let pts = 0, stars = 0;
+  if (isOk) {
+    SIM.streak++; SIM.best = Math.max(SIM.best, SIM.streak);
+    pts = 100 + Math.round(frac * 50) + Math.min(SIM.streak - 1, 3) * 10;
+    stars = frac > 0.5 ? 3 : frac > 0.2 ? 2 : 1;
+    snd('correct');
+  } else { SIM.streak = 0; snd(late ? 'flatline' : 'wrong'); }
+  SIM.xp += pts; SIM.stars += stars; SIM.res.push(isOk);
+  // lock the answer area and mark the correct answer
+  if (s.type === 'o') {
+    if (SIM.confirmBtn) SIM.confirmBtn.style.display = 'none';
+    const slots = el('simSlots');
+    if (slots) [...slots.children].forEach((c, n) => { c.style.background = SIM.placed[n] && SIM.placed[n].i === n ? 'var(--ok)' : 'var(--bad)'; c.style.color = '#fff'; });
+  } else if (SIM.optsWrap) {
+    [...SIM.optsWrap.children].forEach((b, i) => {
+      b.disabled = true;
+      if (SIM.opts[i].ok) b.classList.add('picked-ok');
+      else if (b === elBtn) b.classList.add('picked-bad');
+      else b.classList.add('dim');
+    });
+  }
+  const xpN = el('simXp'), lvN = el('simLv'), stN = el('simSt'), srN = el('simSr');
+  if (xpN) xpN.textContent = AR(SIM.xp); if (lvN) lvN.textContent = SIM_LEVEL(SIM.xp);
+  if (stN) stN.textContent = AR(SIM.streak); if (srN) srN.textContent = AR(SIM.stars);
+  const last = SIM.i >= SIM.pool.length - 1;
+  const card = document.createElement('div');
+  card.className = 'card review-card';
+  card.innerHTML = `<h3>${late ? '⏱ الوقت خلص' : isOk ? '✅ قرار صح' : '✗ قرار محتاج مراجعة'}</h3>
+    <div class="rv"><span>النتيجة</span><p>${isOk ? '+' + AR(pts) + ' نقطة، و' + AR(stars) + ' نجوم' : 'من غير نقاط في الموقف ده'}</p></div>
+    <div class="rv"><span>البروتوكول الصح</span><p>${s.w}${s.type === 'o' && !isOk ? '<br>الترتيب الصح: ' + s.options.join(' ← ') : ''}</p></div>
+    <div class="rv"><span>السطر الذهبي</span><p class="gold-line">${s.g}</p></div>`;
+  const next = document.createElement('button');
+  next.className = 'btn btn-red'; next.textContent = last ? 'شوف النتيجة' : 'الموقف التالي';
+  next.onclick = () => { snd('click'); SIM.i++; last ? simEnd() : renderSimQ(); };
+  card.appendChild(next);
+  fb.appendChild(card);
+  card.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+function simEnd() {
+  stopSimTimer();
+  const body = el('simBody'); body.innerHTML = '';
+  const n = SIM.pool.length, acc = SIM.res.filter(Boolean).length;
+  const rt = SIM.stars / (3 * n), rating = rt >= 0.75 ? 3 : rt >= 0.45 ? 2 : 1;
+  const best = simBest();
+  if (!best[SIM.key] || SIM.xp > best[SIM.key]) { best[SIM.key] = SIM.xp; try { localStorage.setItem('code7-sim-best', JSON.stringify(best)); } catch (e) {} }
+  const sum = document.createElement('div'); sum.className = 'card'; sum.style.marginTop = '0';
+  sum.innerHTML = `<p class="q-count" style="margin-top:0">نتيجة ${SIM.title}</p>
+    <div style="font-size:56px; font-weight:800; color:var(--gold); line-height:1.2">${AR(SIM.xp)}</div>
+    <p style="color:var(--muted); margin:4px 0 0">نقطة · المستوى: <b style="color:var(--ink)">${SIM_LEVEL(SIM.xp)}</b></p>
+    <div class="stars-big">${'★'.repeat(rating)}${'☆'.repeat(3 - rating)}</div>
+    <p style="line-height:1.9; margin:6px 0 0">${AR(acc)} من ${AR(n)} صح، وأفضل سلسلة ${AR(SIM.best)}.</p>
+    <ul style="list-style:none; padding:0; margin:14px 0 0; display:grid; gap:7px">${SIM.pool.map((z, j) => `<li style="display:flex; justify-content:space-between; gap:10px; background:#121215; border:1px solid var(--line); border-radius:11px; padding:9px 12px; font-size:14.5px"><span>${DATA.sim.meta.categories[z.cat]}</span><b style="color:${SIM.res[j] ? 'var(--ok)' : 'var(--bad)'}">${SIM.res[j] ? 'صح' : 'غلط'}</b></li>`).join('')}</ul>`;
+  body.appendChild(sum);
+  // open discussion question — the guide ends every category run with one
+  const dq = DATA.sim.meta.discuss || {};
+  const qs = SIM.key === 'all' ? Object.keys(dq).map(k => dq[k]) : (dq[SIM.key] ? [dq[SIM.key]] : []);
+  if (qs.length) {
+    const dc = document.createElement('div'); dc.className = 'discuss-card';
+    dc.innerHTML = `<h4>🗣 سؤال للنقاش</h4>${qs.map(t => `<p>${t}</p>`).join('')}<p style="font-size:12.5px; color:#c9a44e">التعلم الحقيقي بيحصل في النقاش بعد اللعب — خد السؤال ده مع فريقك أو مدربك.</p>`;
+    body.appendChild(dc);
+  }
+  const re = document.createElement('button'); re.className = 'btn btn-red'; re.textContent = 'العب تاني';
+  re.onclick = () => { snd('click'); startSimRun(SIM.key); };
+  const menu = document.createElement('button'); menu.className = 'btn btn-ghost'; menu.textContent = 'كل المهام';
+  menu.onclick = () => { snd('click'); openSim(); };
+  body.appendChild(re); body.appendChild(menu);
+  snd('success');
+}
+
 /* =============== leaderboard =============== */
 async function loadBoard(tab) {
   const body = el('boardBody');
@@ -963,6 +1182,8 @@ async function boot() {
       fetch('data/bank.json', { cache: 'no-store' }).then(r => r.json())
     ]);
     DATA.seasons = s.seasons; DATA.lines = l; DATA.bank = b;
+    // quick-situations data is an add-on: if it fails to load, the rest of the game must still work
+    try { DATA.sim = await fetch('data/sim.json', { cache: 'no-store' }).then(r => r.json()); } catch (e) { DATA.sim = null; }
   } catch (e) {
     el('introTxt').textContent = 'محتاج اتصال بالإنترنت أول مرة عشان أحمل اللعبة.';
     return;
