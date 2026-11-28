@@ -376,12 +376,18 @@ function renderHome() {
   setBubble(wrap, line, 'haneen-welcome.webp');
   // journey
   const j = el('journey'); j.innerHTML = '';
+  // Display rule (Mohamed, 2026-11-28): episode lists appear only for seasons up to
+  // and including the one the player is currently in (first not-fully-completed
+  // season). Later seasons render as name only — no episode rows at all.
+  let curSi = DATA.seasons.findIndex((s, i) => !seasonDone(i + 1));
+  if (curSi < 0) curSi = DATA.seasons.length - 1;
   DATA.seasons.forEach((s, si) => {
     const locked = si > 0 && !seasonDone(si);
     const h = document.createElement('div');
     h.className = 'season-title';
     h.innerHTML = `الموسم ${AR(s.num)}: «${s.title}» ${locked ? '<span class="lock-note">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}`;
     j.appendChild(h);
+    if (si > curSi) return; // name-only season: header above, no episode rows
     s.episodes.forEach(ep => {
       const b = document.createElement('button');
       const un = epUnlocked(ep) && !locked;
