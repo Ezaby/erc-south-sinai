@@ -7,7 +7,9 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 /* lines that will have recorded voice files (audio/H-xxx.mp3) — all other lines are text-only */
-const RECORDED = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007','H-010','H-011','H-012','H-013','H-014','H-015','H-020','H-021','H-022','H-023','H-024','H-030','H-031','H-032','H-033','H-034','H-040','H-041','H-045','H-046','H-047','H-050','H-051','H-055','H-056','H-057','H-058','H-059','H-060','H-061','H-062','H-063','H-064','H-070','H-071','H-072','H-075','H-080','H-090','H-100','H-101','H-102','H-110','H-111','H-112','H-113','H-114','H-115','H-116','H-120','H-121','H-122','H-123','H-124','H-125','H-130','H-131','H-132','H-133','H-134','H-135','H-140','H-141','H-142','H-143','H-144','H-145','H-150','H-151','H-152','H-153','H-154','H-155','H-160','H-161','H-162','H-163','H-164','H-165','H-170','H-171','H-172','H-173','H-174','H-180','H-181','H-200','H-201','H-210','H-211','H-212','H-213','H-214','H-215','H-220','H-221','H-222','H-223','H-224','H-225','H-230','H-231','H-232','H-233','H-234','H-235','H-236','H-240','H-241','H-242','H-243','H-244','H-245','H-260','H-261','H-262','H-263','H-264','H-265','H-270','H-271','H-290','H-291','H-292','H-293','H-294','H-295','H-296','H-297']);
+const RECORDED = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007','H-010','H-011','H-012','H-013','H-014','H-015','H-020','H-021','H-022','H-023','H-024','H-030','H-031','H-032','H-033','H-034','H-040','H-041','H-045','H-046','H-047','H-050','H-051','H-055','H-056','H-057','H-058','H-059','H-060','H-061','H-062','H-063','H-064','H-070','H-071','H-072','H-075','H-080','H-090','H-100','H-101','H-102','H-110','H-111','H-112','H-113','H-114','H-115','H-116','H-120','H-121','H-122','H-123','H-124','H-125','H-130','H-131','H-132','H-133','H-134','H-135','H-140','H-141','H-142','H-143','H-144','H-145','H-150','H-151','H-152','H-153','H-154','H-155','H-160','H-161','H-162','H-163','H-164','H-165','H-170','H-171','H-172','H-173','H-174','H-180','H-181','H-200','H-201','H-210','H-211','H-212','H-213','H-214','H-215','H-220','H-221','H-222','H-223','H-224','H-225','H-230','H-231','H-232','H-233','H-234','H-235','H-236','H-240','H-241','H-242','H-243','H-244','H-245','H-260','H-261','H-262','H-263','H-264','H-265','H-270','H-271','H-290','H-291','H-292','H-293','H-294','H-295','H-296','H-297',
+/* season 3 — Asmaa decision replies only. The 17 Haneen core lines (H-300..304, H-316, H-326, H-327, H-336, H-346, H-352, H-353, H-356, H-366, H-376, H-386, H-396) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
+'H-310','H-311','H-312','H-313','H-314','H-315','H-320','H-321','H-322','H-323','H-324','H-325','H-330','H-331','H-332','H-333','H-334','H-335','H-340','H-341','H-342','H-343','H-344','H-345','H-350','H-351','H-354','H-355','H-360','H-361','H-362','H-363','H-364','H-365','H-370','H-371','H-372','H-373','H-374','H-375','H-380','H-381','H-382','H-383','H-384','H-385','H-390','H-391','H-392','H-393','H-394','H-395']);
 const METERS = {cas:'سلامة المصابين', trust:'ثقة المجتمع', team:'سلامة الفريق', prin:'الالتزام بالمبادئ'};
 const DIFFS = {calm:{label:'هادئ', secs:0}, pressure:{label:'ضغط', secs:15}, nightmare:{label:'كابوس', secs:8}};
 const VISITOR_DOMAIN = 'code7.ercsinai.app';
@@ -36,8 +38,42 @@ function rankFor(pts) { return pts >= 400 ? 'قائد فريق' : pts >= 240 ? '
 function epDone(id) { return !!P.episodes[id]; }
 function seasonDone(snum) { return DATA.seasons[snum - 1].episodes.every(e => epDone(e.id)); }
 function allEpisodes() { return DATA.seasons.flatMap(s => s.episodes.map(e => ({...e, season: s}))); }
-function nextEpisodeId(id) { const all = allEpisodes(); const i = all.findIndex(e => e.id === id); return i >= 0 && i < all.length - 1 ? all[i + 1].id : null; }
+/* ---- season 3 branching: one incident, two paths (fire / leak-only) ----
+   After s3e2, a first path is drawn at random and stored per user; the other
+   path unlocks once the first path is finished. s3e6 (finale) needs either
+   path's last episode. Everything else keeps the linear rule. */
+const S3_CHAIN = {s3e3a:'s3e4a', s3e4a:'s3e5a', s3e5a:'s3e6', s3e3b:'s3e4b', s3e4b:'s3e5b', s3e5b:'s3e6'};
+function s3FirstPath() {
+  if (epDone('s3e3a') || epDone('s3e4a') || epDone('s3e5a')) return 'a';
+  if (epDone('s3e3b') || epDone('s3e4b') || epDone('s3e5b')) return 'b';
+  try { return localStorage.getItem('code7-s3path-' + (ME ? ME.userId : '')) || null; } catch (e) { return null; }
+}
+function s3AssignPath() {
+  let p = s3FirstPath();
+  if (!p) { p = Math.random() < 0.5 ? 'a' : 'b'; try { localStorage.setItem('code7-s3path-' + (ME ? ME.userId : ''), p); } catch (e) {} }
+  return p;
+}
+function s3Unlocked(id) { // returns true/false, or null = fall back to the linear rule
+  switch (id) {
+    case 's3e2': return epDone('s3e1');
+    case 's3e3a': { const fp = s3FirstPath() || (epDone('s3e2') ? s3AssignPath() : null); return epDone('s3e2') && (fp === 'a' || epDone('s3e5b')); }
+    case 's3e3b': { const fp = s3FirstPath() || (epDone('s3e2') ? s3AssignPath() : null); return epDone('s3e2') && (fp === 'b' || epDone('s3e5a')); }
+    case 's3e4a': return epDone('s3e3a');
+    case 's3e5a': return epDone('s3e4a');
+    case 's3e4b': return epDone('s3e3b');
+    case 's3e5b': return epDone('s3e4b');
+    case 's3e6': return epDone('s3e5a') || epDone('s3e5b');
+  }
+  return null;
+}
+function nextEpisodeId(id) {
+  if (id === 's3e2') return s3AssignPath() === 'b' ? 's3e3b' : 's3e3a';
+  if (id in S3_CHAIN) return S3_CHAIN[id];
+  if (id === 's3e6') return null;
+  const all = allEpisodes(); const i = all.findIndex(e => e.id === id); return i >= 0 && i < all.length - 1 ? all[i + 1].id : null;
+}
 function epUnlocked(ep) {
+  if (ep.id.startsWith('s3')) { const u = s3Unlocked(ep.id); if (u !== null) return u; }
   const all = allEpisodes(); const i = all.findIndex(e => e.id === ep.id);
   if (i === 0) return true;
   return epDone(all[i - 1].id);
@@ -135,7 +171,9 @@ function bubbleHTML(img, who) {
   return `<div class="haneen-row"><img src="assets/${img || 'haneen-full.webp'}" alt="القائدة حنين">
     <div class="bubble"><div class="who">${who || 'القائدة حنين'}</div><div class="txt"></div></div></div>`;
 }
-const HANEEN_LINES = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007','H-010','H-011','H-012','H-013','H-014','H-015','H-020','H-021','H-022','H-023','H-024','H-030','H-031','H-032','H-033','H-034','H-040','H-041','H-055','H-056','H-058','H-059','H-060','H-061','H-062','H-063','H-064','H-090']);
+const HANEEN_LINES = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007','H-010','H-011','H-012','H-013','H-014','H-015','H-020','H-021','H-022','H-023','H-024','H-030','H-031','H-032','H-033','H-034','H-040','H-041','H-055','H-056','H-058','H-059','H-060','H-061','H-062','H-063','H-064','H-090',
+/* season 3 core lines — Haneen's voice, pending her recording (silent slots for now) */
+'H-300','H-301','H-302','H-303','H-304','H-316','H-326','H-327','H-336','H-346','H-352','H-353','H-356','H-366','H-376','H-386','H-396']);
 function setBubble(container, line, img) {
   const mine = HANEEN_LINES.has(line.id);
   container.innerHTML = bubbleHTML(mine ? img : 'volunteer.webp', mine ? 'القائدة حنين' : 'متطوعة الهلال الأحمر');
@@ -351,7 +389,7 @@ function renderHome() {
       b.className = 'ep' + (done ? ' done' : (P.current_ep === ep.id && un ? ' cur' : '')) + (!un ? ' locked' : '');
       const st = done ? P.episodes[ep.id].stars : 0;
       b.innerHTML = `<span class="n">${done ? '✓' : AR(ep.num)}</span>
-        <span class="t"><b>الحلقة ${AR(ep.num)}: ${ep.title}</b><span>${done ? 'خلصتها — العبها تاني لتحسين نتيجتك' : un ? 'جاهزة للعب' : 'مقفولة'}</span></span>
+        <span class="t"><b>الحلقة ${AR(ep.num)}: ${ep.title}${ep.path ? ` <span style="color:#c9a44e; font-size:12px">${ep.path === 'a' ? '· مسار النار 🔥' : '· مسار التسرب 💧'}</span>` : ''}</b><span>${done ? 'خلصتها — العبها تاني لتحسين نتيجتك' : un ? 'جاهزة للعب' : 'مقفولة'}</span></span>
         <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
       if (un) b.onclick = () => { snd('click'); startEpisode(s, ep); };
       j.appendChild(b);
@@ -426,7 +464,7 @@ function startEpisode(season, ep) {
   const introLines = [];
   if (!P.seen_seasons.includes(season.id)) { introLines.push(...season.introLines); P.seen_seasons.push(season.id); }
   introLines.push(...(ep.introLines || []));
-  if (ep.scene) { const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
+  if (ep.scene) { sceneFig(body, `assets/scenes/${ep.id}.webp`); const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
   const btn = document.createElement('button'); btn.className = 'btn btn-red'; btn.textContent = 'ابدأ الحلقة';
   btn.onclick = () => { snd('click'); btn.remove(); renderDecision(); };
   if (introLines.length) {
@@ -461,7 +499,7 @@ function startEpisode(season, ep) {
 function stopEpTimer() { if (EP && EP.timer) { clearInterval(EP.timer); EP.timer = null; } stopHeartbeat(); stopLineAudio(); alarm(false); }
 
 /* =============== casualty vitals (live state the player can see) =============== */
-const VITALS_KIND = { s1e3: 'life', s1e4: 'life', s1e5: 'life', s2e3: 'life', s2e4: 'life', s2e5: 'psych' };
+const VITALS_KIND = { s1e3: 'life', s1e4: 'life', s1e5: 'life', s2e3: 'life', s2e4: 'life', s2e5: 'psych', s3e4a: 'life' };
 function updateVitals() {
   const p = el('vitalsPanel'); if (!p) return;
   if (!EP || EP.vitals == null) { p.classList.add('hidden'); return; }
@@ -491,9 +529,7 @@ function renderDecision() {
   const body = el('playBody'); body.innerHTML = '';
   const diff = DIFFS[SETTINGS.difficulty];
   // a living image for every decision
-  const fig = document.createElement('div'); fig.className = 'scene-fig';
-  fig.innerHTML = `<img src="assets/scenes/${ep.id}-d${EP.idx + 1}.webp" alt="">`;
-  body.appendChild(fig);
+  sceneFig(body, `assets/scenes/${ep.id}-d${EP.idx + 1}.webp`);
   if (EP.season.num === 2 && Math.random() < 0.3) setTimeout(() => sfx('thunder', 0.35), 900);
   if (EP.idx === 0 && ep.scene) { const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
   const q = document.createElement('div'); q.className = 'dec-prompt';
@@ -644,6 +680,7 @@ async function finishEpisode(failed) {
   const improved = !prev || EP.points > prev.points;
   if (improved) P.episodes[ep.id] = {stars: Math.max(stars, prev ? prev.stars : 0), points: EP.points};
   else if (prev && stars > prev.stars) prev.stars = stars;
+  if (ep.id === 's3e2') s3AssignPath(); // the branch event just happened — the first path is drawn now
   const nx = nextEpisodeId(ep.id);
   if (nx && (!prev || improved || P.current_ep === ep.id)) P.current_ep = nx;
   const streakLine = touchStreak();
@@ -667,6 +704,18 @@ async function finishEpisode(failed) {
     const kc = document.createElement('div'); kc.className = 'know-card';
     kc.innerHTML = `<h4>📖 بطاقة معرفة جديدة: ${ep.card.title}</h4><ul>${ep.card.lines.map(l => `<li>${l}</li>`).join('')}</ul><p style="font-size:12.5px; color:#c9a44e; margin:8px 0 0">اتحفظت في مكتبة المعرفة بتاعتك.</p>`;
     body.appendChild(kc);
+  }
+  if (ep.golden) {
+    const gc = document.createElement('div'); gc.className = 'card review-card';
+    gc.innerHTML = `<div class="rv"><span>السطر الذهبي</span><p class="gold-line">${ep.golden}</p></div>`;
+    body.appendChild(gc);
+  }
+  // open discussion question at a season finale (data-driven: season.discuss)
+  const lastEp = EP.season.episodes[EP.season.episodes.length - 1];
+  if (lastEp && lastEp.id === ep.id && EP.season.discuss) {
+    const dc = document.createElement('div'); dc.className = 'card';
+    dc.innerHTML = `<h3>💬 سؤال نقاش مفتوح</h3><p style="line-height:2; margin:6px 0">${EP.season.discuss}</p>`;
+    body.appendChild(dc);
   }
   if (streakLine) { const w2 = document.createElement('div'); w2.style.marginTop = '12px'; body.appendChild(w2); setBubble(w2, streakLine, 'haneen-celebrate.webp'); }
   if (newRank !== oldRank) {
@@ -845,8 +894,20 @@ function simImgSlot(parent, s) {
   if (s.img) {
     const im = new Image(); im.alt = '';
     im.onload = () => { fig.innerHTML = ''; fig.appendChild(im); };
-    im.src = s.img; // assets/sim/sim-NN.webp — drops in later; placeholder holds the layout until then
+    im.src = s.img; // assets/sim/sim-NN.webp — drops in later; placeholder holds the layout
   }
+  return fig;
+}
+/* story-mode image slot with the same graceful placeholder as the sim mode:
+   logo placeholder until (and unless) the real image file exists */
+function sceneFig(parent, src) {
+  const fig = document.createElement('div'); fig.className = 'scene-fig sim-fig';
+  const ph = document.createElement('div'); ph.className = 'sim-ph';
+  ph.innerHTML = '<img src="assets/logo.png" alt="">';
+  fig.appendChild(ph); parent.appendChild(fig);
+  const im = new Image(); im.alt = '';
+  im.onload = () => { fig.innerHTML = ''; fig.appendChild(im); };
+  im.src = src;
   return fig;
 }
 function openSim() {
