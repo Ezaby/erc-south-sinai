@@ -9,7 +9,9 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 /* lines that will have recorded voice files (audio/H-xxx.mp3) — all other lines are text-only */
 const RECORDED = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007','H-010','H-011','H-012','H-013','H-014','H-015','H-020','H-021','H-022','H-023','H-024','H-030','H-031','H-032','H-033','H-034','H-040','H-041','H-045','H-046','H-047','H-050','H-051','H-055','H-056','H-057','H-058','H-059','H-060','H-061','H-062','H-063','H-064','H-070','H-071','H-072','H-075','H-080','H-090','H-100','H-101','H-102','H-110','H-111','H-112','H-113','H-114','H-115','H-116','H-120','H-121','H-122','H-123','H-124','H-125','H-130','H-131','H-132','H-133','H-134','H-135','H-140','H-141','H-142','H-143','H-144','H-145','H-150','H-151','H-152','H-153','H-154','H-155','H-160','H-161','H-162','H-163','H-164','H-165','H-170','H-171','H-172','H-173','H-174','H-180','H-181','H-200','H-201','H-210','H-211','H-212','H-213','H-214','H-215','H-220','H-221','H-222','H-223','H-224','H-225','H-230','H-231','H-232','H-233','H-234','H-235','H-236','H-240','H-241','H-242','H-243','H-244','H-245','H-260','H-261','H-262','H-263','H-264','H-265','H-270','H-271','H-290','H-291','H-292','H-293','H-294','H-295','H-296','H-297',
 /* season 3 — Asmaa decision replies only. The 17 Haneen core lines (H-300..304, H-316, H-326, H-327, H-336, H-346, H-352, H-353, H-356, H-366, H-376, H-386, H-396) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
-'H-310','H-311','H-312','H-313','H-314','H-315','H-320','H-321','H-322','H-323','H-324','H-325','H-330','H-331','H-332','H-333','H-334','H-335','H-340','H-341','H-342','H-343','H-344','H-345','H-350','H-351','H-354','H-355','H-360','H-361','H-362','H-363','H-364','H-365','H-370','H-371','H-372','H-373','H-374','H-375','H-380','H-381','H-382','H-383','H-384','H-385','H-390','H-391','H-392','H-393','H-394','H-395']);
+'H-310','H-311','H-312','H-313','H-314','H-315','H-320','H-321','H-322','H-323','H-324','H-325','H-330','H-331','H-332','H-333','H-334','H-335','H-340','H-341','H-342','H-343','H-344','H-345','H-350','H-351','H-354','H-355','H-360','H-361','H-362','H-363','H-364','H-365','H-370','H-371','H-372','H-373','H-374','H-375','H-380','H-381','H-382','H-383','H-384','H-385','H-390','H-391','H-392','H-393','H-394','H-395',
+/* season 4 — Asmaa decision replies only. The 15 Haneen core lines (H-400..404, H-416, H-426, H-436, H-442, H-443, H-446, H-456, H-466, H-476, H-486) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
+'H-410','H-411','H-412','H-413','H-414','H-415','H-420','H-421','H-422','H-423','H-424','H-425','H-430','H-431','H-432','H-433','H-434','H-435','H-440','H-441','H-444','H-445','H-450','H-451','H-452','H-453','H-454','H-455','H-460','H-461','H-462','H-463','H-464','H-465','H-470','H-471','H-472','H-473','H-474','H-475','H-480','H-481','H-482','H-483','H-484','H-485']);
 const METERS = {cas:'سلامة المصابين', trust:'ثقة المجتمع', team:'سلامة الفريق', prin:'الالتزام بالمبادئ'};
 const DIFFS = {calm:{label:'هادئ', secs:0}, pressure:{label:'ضغط', secs:15}, nightmare:{label:'كابوس', secs:8}};
 const VISITOR_DOMAIN = 'code7.ercsinai.app';
@@ -74,6 +76,7 @@ function nextEpisodeId(id) {
 }
 function epUnlocked(ep) {
   if (ep.id.startsWith('s3')) { const u = s3Unlocked(ep.id); if (u !== null) return u; }
+  if (ep.id === 's4e1') return seasonDone(3); // season 4 opens only when season 3 is FULLY done (both paths + finale), not on s3e6 alone
   const all = allEpisodes(); const i = all.findIndex(e => e.id === ep.id);
   if (i === 0) return true;
   return epDone(all[i - 1].id);
@@ -173,7 +176,9 @@ function bubbleHTML(img, who) {
 }
 const HANEEN_LINES = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007','H-010','H-011','H-012','H-013','H-014','H-015','H-020','H-021','H-022','H-023','H-024','H-030','H-031','H-032','H-033','H-034','H-040','H-041','H-055','H-056','H-058','H-059','H-060','H-061','H-062','H-063','H-064','H-090',
 /* season 3 core lines — Haneen's voice, pending her recording (silent slots for now) */
-'H-300','H-301','H-302','H-303','H-304','H-316','H-326','H-327','H-336','H-346','H-352','H-353','H-356','H-366','H-376','H-386','H-396']);
+'H-300','H-301','H-302','H-303','H-304','H-316','H-326','H-327','H-336','H-346','H-352','H-353','H-356','H-366','H-376','H-386','H-396',
+/* season 4 core lines — Haneen's voice, pending her recording (silent slots for now) */
+'H-400','H-401','H-402','H-403','H-404','H-416','H-426','H-436','H-442','H-443','H-446','H-456','H-466','H-476','H-486']);
 function setBubble(container, line, img) {
   const mine = HANEEN_LINES.has(line.id);
   container.innerHTML = bubbleHTML(mine ? img : 'volunteer.webp', mine ? 'القائدة حنين' : 'متطوعة الهلال الأحمر');
@@ -505,7 +510,7 @@ function startEpisode(season, ep) {
 function stopEpTimer() { if (EP && EP.timer) { clearInterval(EP.timer); EP.timer = null; } stopHeartbeat(); stopLineAudio(); alarm(false); }
 
 /* =============== casualty vitals (live state the player can see) =============== */
-const VITALS_KIND = { s1e3: 'life', s1e4: 'life', s1e5: 'life', s2e3: 'life', s2e4: 'life', s2e5: 'psych', s3e4a: 'life' };
+const VITALS_KIND = { s1e3: 'life', s1e4: 'life', s1e5: 'life', s2e3: 'life', s2e4: 'life', s2e5: 'psych', s3e4a: 'life', s4e4: 'life' };
 function updateVitals() {
   const p = el('vitalsPanel'); if (!p) return;
   if (!EP || EP.vitals == null) { p.classList.add('hidden'); return; }
