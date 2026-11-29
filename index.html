@@ -2759,13 +2759,21 @@ document.getElementById("memoryForm").addEventListener("submit", function(ev){
   /* ---------- Samia: state from the actual data of the chosen city/day ---------- */
   function samiaState(loc, d){
     var daily = (loc && loc.daily) || {};
+    var code = (daily.weather_code || [])[d];
     var prob = (daily.precipitation_probability_max || [])[d];
     var sum  = (daily.precipitation_sum || [])[d];
     var tmax = (daily.temperature_2m_max || [])[d];
+    var tmin = (daily.temperature_2m_min || [])[d];
     var wind = (daily.wind_speed_10m_max || [])[d];
-    if((typeof prob === "number" && prob >= 50) || (typeof sum === "number" && sum >= 5)) return "alert";
+    var isStorm = (code === 95 || code === 96 || code === 99);
+    var isRain = (typeof code === "number" && ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)));
+    var isSnow = (code === 71 || code === 73 || code === 75 || code === 77 || code === 85 || code === 86);
+    if(isSnow) return "cold";
+    if(isStorm || (typeof sum === "number" && sum >= 15) || (isRain && typeof sum === "number" && sum >= 10)) return "alert";
+    if(isRain || (typeof prob === "number" && prob >= 40) || (typeof sum === "number" && sum >= 1)) return "rain";
     if(typeof tmax === "number" && tmax >= 38) return "heat";
     if(typeof wind === "number" && wind >= 40) return "wind";
+    if((typeof tmin === "number" && tmin <= 10) || (typeof tmax === "number" && tmax <= 20)) return "cold";
     return "calm";
   }
   function rainAlert(loc, d){ return samiaState(loc, d) === "alert"; }
@@ -2782,6 +2790,10 @@ document.getElementById("memoryForm").addEventListener("submit", function(ev){
     var txt;
     if(state === "alert"){
       txt = "<b>سامية بتنبّهكم:</b> فرصة مطر قوية على " + city + " " + when + " — ابعدوا عن مجاري الأودية والطرق المنخفضة، وجهّزوا نفسكم لاحتمال سيول، وتابعوا التحذيرات الرسمية أول بأول.";
+    } else if(state === "rain"){
+      txt = "<b>سامية بتنبّهكم:</b> في مطر متوقع على " + city + " " + when + " — خدوا حاجة تحميكم من المطر، وسوقوا على مهلكم لأن الطرق هتبقى زلقة، ولو المطر اشتد ابعدوا عن مجاري الأودية والأنفاق.";
+    } else if(state === "cold"){
+      txt = "<b>سامية بتنصحكم:</b> برد على " + city + " " + when + "، والصغرى " + num((daily.temperature_2m_min || [])[dayIdx]) + "°. البسوا طبقات تقيلة، ودفّوا الأطفال وكبار السن كويس، وخدوا بالكم من وسايل التدفئة في الأماكن المقفولة.";
     } else if(state === "heat"){
       txt = "<b>سامية بتنصحكم:</b> حرّ شديد على " + city + " " + when + "، والحرارة العظمى " + tmax + "°. اشربوا مية كتير، وقلّلوا المجهود وقت الضهرية، وانتبهوا لعلامات ضربة الشمس: دوخة وصداع وغثيان.";
     } else if(state === "wind"){
@@ -2797,8 +2809,9 @@ document.getElementById("memoryForm").addEventListener("submit", function(ev){
     var fab = document.getElementById("wxSamiaFab");
     if(fab) fab.setAttribute("data-state", state);
     var fabImg = document.getElementById("wxSamiaFabImg");
-    if(fabImg && fabImg.getAttribute("src") !== WX_POSES[state]){
-      fabImg.src = WX_POSES[state];
+    var fabPose = WX_POSES[state] || (state === "rain" ? WX_POSES.alert : WX_POSES.calm);
+    if(fabImg && fabImg.getAttribute("src") !== fabPose){
+      fabImg.src = fabPose;
       var fabAv = fabImg.parentNode;
       if(fabAv && fabAv.classList){ fabAv.classList.remove("wx-pose-pop"); void fabAv.offsetWidth; fabAv.classList.add("wx-pose-pop"); }
     }
@@ -2819,8 +2832,10 @@ document.getElementById("memoryForm").addEventListener("submit", function(ev){
     var sum = (daily.precipitation_sum || [])[d];
     var prob = (daily.precipitation_probability_max || [])[d];
     if(st === "alert") return ((typeof sum === "number" && sum >= 15) || (typeof prob === "number" && prob >= 80)) ? "flood" : "rain";
+    if(st === "rain") return "rain";
     if(st === "heat") return (typeof tmax === "number" && tmax >= 40) ? "veryhot" : "hot";
     if(st === "wind") return "wind";
+    if(st === "cold") return "cold";
     return (typeof tmax === "number" && tmax <= 20) ? "cold" : "mild";
   }
   function samiaStopTalk(){
