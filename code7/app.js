@@ -19,6 +19,11 @@ const VISITOR_DOMAIN = 'code7.ercsinai.app';
 const el = id => document.getElementById(id);
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function maskName(r) { return String(r.masked_name || r.display_name || 'لاعب').trim(); }
+const FREE_DAILY_CAP = 40;
+function careerRating(correct, total, minMeter, hint) { return Math.max(0, Math.min(10, Math.round(correct / total * 6 + minMeter / 100 * 3 + (hint ? 0 : 1)))); }
+function careerTitle(r) { return r >= 9 ? 'قائد ميداني' : r >= 7 ? 'مسعف واعد' : r >= 5 ? 'متطوع ملتزم' : 'محتاج تدريب تاني'; }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
@@ -697,6 +702,8 @@ async function finishEpisode(failed) {
   const streakLine = touchStreak();
   await syncUp();
   const newRank = rankFor(totalPoints());
+  const rating = careerRating(EP.correctCount, ep.decisions.length, minMeter, EP.hintUsed);
+  const seasonEnd = !nx || nx.slice(0, 2) !== ep.id.slice(0, 2);
   // outro lines + summary
   const outro = ep.outroLines && ep.outroLines.length ? ep.outroLines[0] : null;
   const starLine = stars === 3 ? lineById('H-060') : stars === 2 ? lineById('H-061') : stars === 1 ? lineById('H-062') : lineById('H-063');
@@ -708,24 +715,26 @@ async function finishEpisode(failed) {
       <div class="stat"><b>${AR(EP.correctCount)} / ${AR(ep.decisions.length)}</b><span>قرارات صح</span></div>
       <div class="stat"><b>${AR(totalPoints())}</b><span>إجمالي نقاطك</span></div>
     </div>
+    <p style="margin:12px 0 0; font-weight:800">🎖 تقييم المسيرة: ${AR(rating)} / ١٠ — ${careerTitle(rating)}</p>
+    ${seasonEnd ? '<p style="color:var(--gold,#c9a44e); margin:8px 0 0">🏁 خلّصت موسم كامل! خد استراحة وارجع بكرة — الاستمرارية بتزوّد الستريك.</p>' : ''}
     ${improved ? '<p style="color:var(--ok); font-weight:700; margin:10px 0 0">دي أحسن محاولة ليك في الحلقة دي ✅</p>' : '<p style="color:var(--muted); margin:10px 0 0">نتيجتك المحفوظة أعلى من المحاولة دي — العب تاني وحسّنها.</p>'}`;
   body.appendChild(sum);
   renderMetersInto(sum);
   if (ep.card) {
     const kc = document.createElement('div'); kc.className = 'know-card';
-    kc.innerHTML = `<h4>📖 بطاقة معرفة جديدة: ${ep.card.title}</h4><ul>${ep.card.lines.map(l => `<li>${l}</li>`).join('')}</ul><p style="font-size:12.5px; color:#c9a44e; margin:8px 0 0">اتحفظت في مكتبة المعرفة بتاعتك.</p>`;
+    kc.innerHTML = `<h4>📖 بطاقة معرفة جديدة: ${esc(ep.card.title)}</h4><ul>${ep.card.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul><p style="font-size:12.5px; color:#c9a44e; margin:8px 0 0">اتحفظت في مكتبة المعرفة بتاعتك.</p>`;
     body.appendChild(kc);
   }
   if (ep.golden) {
     const gc = document.createElement('div'); gc.className = 'card review-card';
-    gc.innerHTML = `<div class="rv"><span>السطر الذهبي</span><p class="gold-line">${ep.golden}</p></div>`;
+    gc.innerHTML = `<div class="rv"><span>السطر الذهبي</span><p class="gold-line">${esc(ep.golden)}</p></div>`;
     body.appendChild(gc);
   }
   // open discussion question at a season finale (data-driven: season.discuss)
   const lastEp = EP.season.episodes[EP.season.episodes.length - 1];
   if (lastEp && lastEp.id === ep.id && EP.season.discuss) {
     const dc = document.createElement('div'); dc.className = 'card';
-    dc.innerHTML = `<h3>💬 سؤال نقاش مفتوح</h3><p style="line-height:2; margin:6px 0">${EP.season.discuss}</p>`;
+    dc.innerHTML = `<h3>💬 سؤال نقاش مفتوح</h3><p style="line-height:2; margin:6px 0">${esc(EP.season.discuss)}</p>`;
     body.appendChild(dc);
   }
   if (streakLine) { const w2 = document.createElement('div'); w2.style.marginTop = '12px'; body.appendChild(w2); setBubble(w2, streakLine, 'haneen-celebrate.webp'); }
@@ -868,6 +877,8 @@ function freeFeedback(s, ok, fb, errors) {
       if (FREE.correctCount === FREE.qs.length) FREE.gained += 15;
       P.daily_last = todayStr();
     }
+    const _td = todayStr(); if (!P.free_day || P.free_day.d !== _td) P.free_day = {d: _td, g: 0};
+    FREE.gained = Math.max(0, Math.min(FREE.gained, FREE_DAILY_CAP - P.free_day.g)); P.free_day.g += FREE.gained;
     P.free_points = (P.free_points || 0) + FREE.gained;
     touchStreak();
     await syncUp();
@@ -1132,7 +1143,7 @@ async function loadBoard(tab) {
   const medals = ['🥇', '🥈', '🥉'];
   body.innerHTML = `<table class="lb">${rows.map((r, i) => `<tr>
     <td style="width:38px">${medals[i] || AR(i + 1)}</td>
-    <td>${r.masked_name} <span class="badge ${r.player_type === 'volunteer' ? 'vol' : ''}">${r.player_type === 'volunteer' ? 'متطوع' : 'زائر'}</span></td>
+    <td>${esc(maskName(r))} <span class="badge ${r.player_type === 'volunteer' ? 'vol' : ''}">${r.player_type === 'volunteer' ? 'متطوع' : 'زائر'}</span></td>
     <td style="text-align:left; direction:ltr; font-weight:800">${AR(r.total_points)}</td></tr>`).join('')}</table>
     <p style="color:var(--muted); font-size:12.5px; line-height:1.9">اللوحة بتعرض الاسم وعدد النقاط بس، من غير أي بيانات خاصة.</p>`;
 }
@@ -1148,7 +1159,7 @@ function renderLibrary() {
   }
   cards.forEach(({ep, s}) => {
     const kc = document.createElement('div'); kc.className = 'know-card';
-    kc.innerHTML = `<h4>📖 ${ep.card.title}</h4><p style="font-size:12px; color:#c9a44e; margin:0 0 6px">من «${ep.title}» — الموسم ${AR(s.num)}</p><ul>${ep.card.lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
+    kc.innerHTML = `<h4>📖 ${esc(ep.card.title)}</h4><p style="font-size:12px; color:#c9a44e; margin:0 0 6px">من «${ep.title}» — الموسم ${AR(s.num)}</p><ul>${ep.card.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
     body.appendChild(kc);
   });
 }

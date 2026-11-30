@@ -283,6 +283,8 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
     </div>
     <div id="journey"></div>
     <div class="menu-grid">
+      <button id="btnOps" style="grid-column:1/-1">غرفة العمليات والشهادات<small>أدر الفرق تحت الضغط · مفاجآت · شهادة باسمك لكل موسم</small></button>
+      <button id="btnLab" style="grid-column:1/-1">مختبر المهارات<small>إيقاع الإنعاش · رتّب الخطوات · حقيقة ولا أسطورة · أوسمة</small></button>
       <button id="btnSim" style="grid-column:1/-1">مواقف سريعة<small>محاكاة المتطوع — ١٤ موقف ببطاقة مراجعة وسطر ذهبي</small></button>
       <button id="btnFree" disabled>التدريب الحر<small id="freeNote">بيتفتح بعد الموسم الأول</small></button>
       <button id="btnBoard">لوحة الأوائل<small>أعلى ١٠ لاعبين</small></button>
@@ -309,6 +311,16 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
   </section>
 
   <!-- ======= FREE TRAINING ======= -->
+  <section id="scr-ops" class="screen hidden">
+    <div class="topbar"><div class="brand"><img src="assets/logo.png" alt=""> غرفة العمليات</div><button class="icon-btn" data-home>✕</button></div>
+    <div id="opsBody"></div>
+  </section>
+
+  <section id="scr-lab" class="screen hidden">
+    <div class="topbar"><div class="brand"><img src="assets/logo.png" alt=""> مختبر المهارات</div><button class="icon-btn" data-home>✕</button></div>
+    <div id="labBody"></div>
+  </section>
+
   <section id="scr-free" class="screen hidden">
     <div class="topbar">
       <div class="brand"><img src="assets/logo.png" alt=""> التدريب الحر</div>
@@ -363,6 +375,8 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
   </section>
 
 </div>
-<script src="app.js?v=20261128d"></script>
+<script src="app.js?v=20261130a"></script>
+<script src="lab.js?v=20261130b"></script>
+<script src="ops.js?v=20261130b"></script>
 </body>
 </html>

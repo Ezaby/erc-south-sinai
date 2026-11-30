@@ -1,0 +1,112 @@
+/* CODE 7 — مختبر المهارات: إيقاع الإنعاش، ترتيب الخطوات، حقيقة ولا أسطورة، أوسمة */
+(function () {
+  SCREENS.push('scr-lab');
+  const SEQ = [
+    {t: 'شخص فاقد الوعي', s: ['أأمّن المكان', 'أنادي وأهزّ الكتف بلطف', 'أطلب الإسعاف ١٢٣', 'أفحص التنفس ١٠ ثواني', 'لو مفيش تنفس طبيعي: أبدأ ضغطات الصدر']},
+    {t: 'نزيف خارجي', s: ['ألبس قفازات وأأمّن المكان', 'أطلب الإسعاف', 'أضغط مباشرة على الجرح بشاش نظيف', 'أربط رباط ضاغط فوق الشاش', 'أدفّي المصاب وأتابع حالته']},
+    {t: 'حرق بسيط', s: ['أبعد المصاب عن مصدر الحرق', 'أبرّد الحرق بمية جارية باردة ١٠–٢٠ دقيقة', 'أشيل الخواتم والساعة قبل التورم', 'أغطّيه بشاش نظيف غير لاصق', 'أطلب مساعدة طبية لو الحرق كبير أو في الوجه']},
+    {t: 'شخص بيختنق وهو واعي', s: ['أسأله: بتختنق؟', 'أشجّعه يكح', 'خمس ضربات بين الكتفين', 'خمس ضغطات على البطن', 'أكرر وأطلب الإسعاف لو ما اتفكّش']}
+  ];
+  const MYTH = [
+    ['معجون الأسنان بيهدّي الحرق.', 0, 'لأ — بيزود العدوى. الصح: مية جارية باردة.'],
+    ['نبرّد الحرق بمية جارية باردة.', 1, 'صح — ١٠ إلى ٢٠ دقيقة.'],
+    ['نرفع راس المغمى عليه ونديه مية.', 0, 'خطر اختناق — ما بنديش حد فاقد الوعي أي حاجة بالبق.'],
+    ['في نزيف الأنف، نميّل الراس لقدّام.', 1, 'صح — عشان الدم ما ينزلش في الحلق.'],
+    ['نحط ملعقة في بق اللي بيتشنّج.', 0, 'أسطورة — ممكن تأذّيه. بنبعد الأشياء الخطرة عنه ونحمي راسه.'],
+    ['ضغطات الصدر بمعدل ١٠٠–١٢٠ في الدقيقة.', 1, 'صح — ده الإيقاع الموصى به.'],
+    ['نحط تلج مباشر على الحرق.', 0, 'بيأذّي الجلد — مية جارية باردة أحسن.'],
+    ['نشيل جسم غريب عالق في جرح عميق.', 0, 'لأ — بنثبّته ونضغط حواليه.'],
+    ['الشارة ممكن تتستخدم في الدعاية.', 0, 'الشارة حماية مش إعلان.'],
+    ['الهلال بيساعد أي حد محتاج من غير تمييز.', 1, 'صح — ده مبدأ الإنسانية وعدم التحيز.'],
+    ['المتطوع ياخد مقابل صغير على الخدمة.', 0, 'الخدمة التطوعية بلا مقابل.'],
+    ['أول حاجة نأمّن المكان قبل ما نقرّب من المصاب.', 1, 'صح — سلامتك الأول.']
+  ];
+  const sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const key = () => 'code7-lab-' + (ME ? ME.userId : '');
+  const LS = () => { try { return Object.assign({cpr: 0, myth: 0, seq: {}}, JSON.parse(localStorage.getItem(key()) || '{}')); } catch (e) { return {cpr: 0, myth: 0, seq: {}}; } };
+  const save = L => { try { localStorage.setItem(key(), JSON.stringify(L)); } catch (e) {} };
+  async function award(n) {
+    const td = todayStr(); if (!P.free_day || P.free_day.d !== td) P.free_day = {d: td, g: 0};
+    n = Math.max(0, Math.min(n, FREE_DAILY_CAP - P.free_day.g)); P.free_day.g += n;
+    P.free_points = (P.free_points || 0) + n; await syncUp(); return n;
+  }
+  const body = () => el('labBody');
+  const note = n => n > 0 ? `+${AR(n)} نقطة` : 'وصلت سقف النقاط الحرة النهارده — بكرة تتجدد';
+  function badges(L) {
+    const st = totalStars(), b = [
+      ['❤️', 'قلب منتظم', L.cpr >= 1], ['🧠', 'عقل مرتب', Object.keys(L.seq).length >= SEQ.length],
+      ['🔍', 'محقق أساطير', L.myth >= 9], ['🔥', 'ملتزم', (P.streak_count || 0) >= 3], ['🌟', 'نجم الميدان', st >= 20]];
+    return `<div class="card"><h3>🏅 أوسمتك</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${b.map(x => `<span style="padding:8px 10px;border-radius:12px;border:1px solid var(--line);opacity:${x[2] ? 1 : .35}">${x[0]} ${x[1]}</span>`).join('')}</div></div>`;
+  }
+  function menu() {
+    const L = LS();
+    body().innerHTML = badges(L) + `<button class="btn btn-red" id="lCpr">❤️ إيقاع الإنعاش<small style="display:block;font-weight:400">اضغط بمعدل ١٠٠–١٢٠ في الدقيقة</small></button>
+      <button class="btn btn-dark" id="lSeq">🧩 رتّب الخطوات</button>
+      <button class="btn btn-dark" id="lMyth">⚡ حقيقة ولا أسطورة</button>
+      <p class="footer-note">تدريب مهارات مش بديل عن الكورس. العمق الصح للضغطات (٥–٦ سم) بيتدرّب عليه عملي مع المدرب.</p>`;
+    el('lCpr').onclick = cpr; el('lSeq').onclick = seq; el('lMyth').onclick = myth;
+  }
+  function cpr() {
+    let t = [], guide = true, iv = null, done = false;
+    body().innerHTML = `<div class="card"><h3>إيقاع الإنعاش</h3><p style="line-height:1.9">اضغط الزرار ١٥ مرة بنفس الإيقاع. الهدف ١٠٠–١٢٠ ضغطة في الدقيقة.</p>
+      <div id="cPulse" style="height:14px;border-radius:7px;background:#26262c;margin:10px 0"></div>
+      <button class="btn btn-dark" id="cG">الإيقاع الإرشادي: شغّال</button>
+      <button class="btn btn-red" id="cTap" style="padding:46px 0;font-size:24px">اضغط ❤️</button><p id="cOut" style="font-weight:800"></p></div>`;
+    const pulse = () => { const p = el('cPulse'); if (!p) return clearInterval(iv); p.style.background = 'var(--red)'; setTimeout(() => p.style.background = '#26262c', 120); };
+    const run = () => { clearInterval(iv); if (guide) iv = setInterval(pulse, 545); };
+    run();
+    el('cG').onclick = () => { guide = !guide; el('cG').textContent = 'الإيقاع الإرشادي: ' + (guide ? 'شغّال' : 'مقفول'); run(); };
+    el('cTap').onclick = async () => {
+      if (done) return; t.push(Date.now()); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+      el('cOut').textContent = AR(t.length) + ' / ١٥';
+      if (t.length < 15) return;
+      done = true; clearInterval(iv);
+      const bpm = Math.round(60000 / ((t[t.length - 1] - t[3]) / (t.length - 4)));
+      const ok = bpm >= 100 && bpm <= 120, pts = ok ? 15 : (bpm >= 90 && bpm <= 130 ? 8 : 3);
+      const L = LS(); if (ok) L.cpr = (L.cpr || 0) + 1; save(L);
+      const g = await award(pts);
+      el('cOut').innerHTML = `${AR(bpm)} ضغطة/دقيقة — ${ok ? '✅ إيقاع ممتاز' : bpm < 100 ? '🐢 بطيء، زوّد شوية' : '🐇 سريع، هدّي'}<br>${note(g)}<br><button class="btn btn-dark" id="cAgain">جرّب تاني</button><button class="btn btn-dark" id="cBack">رجوع</button>`;
+      el('cAgain').onclick = cpr; el('cBack').onclick = menu;
+    };
+  }
+  function seq() {
+    body().innerHTML = '<div class="card"><h3>اختار الموقف</h3></div>' + SEQ.map((q, i) => `<button class="btn btn-dark" data-i="${i}">${q.t}${LS().seq[i] ? ' ✅' : ''}</button>`).join('') + '<button class="btn btn-dark" id="sBack">رجوع</button>';
+    el('sBack').onclick = menu;
+    body().querySelectorAll('[data-i]').forEach(b => b.onclick = () => seqPlay(+b.dataset.i));
+  }
+  function seqPlay(i) {
+    const q = SEQ[i]; let next = 0, bad = 0;
+    body().innerHTML = `<div class="card"><h3>${q.t}</h3><p>رتّب الخطوات بالترتيب الصح بالضغط عليها.</p><div id="sBox"></div><p id="sOut" style="font-weight:800"></p></div>`;
+    sh(q.s.map((x, k) => ({x, k}))).forEach(o => {
+      const b = document.createElement('button'); b.className = 'btn btn-dark'; b.textContent = o.x;
+      b.onclick = async () => {
+        if (o.k !== next) { bad++; b.style.borderColor = 'var(--bad)'; setTimeout(() => b.style.borderColor = '', 400); return; }
+        b.disabled = true; b.style.borderColor = 'var(--ok)'; b.textContent = AR(++next) + '. ' + o.x;
+        if (next < q.s.length) return;
+        const L = LS(); L.seq[i] = 1; save(L); const g = await award(Math.max(3, 12 - bad * 3));
+        el('sOut').innerHTML = `✅ كده الترتيب صح — غلطات: ${AR(bad)}<br>${note(g)}<br><button class="btn btn-dark" id="sBk">رجوع</button>`; el('sBk').onclick = seq;
+      };
+      el('sBox').appendChild(b);
+    });
+  }
+  function myth() {
+    const qs = sh(MYTH).slice(0, 10); let i = 0, ok = 0, t0 = Date.now();
+    const draw = () => {
+      if (i >= qs.length) return end();
+      const q = qs[i];
+      body().innerHTML = `<div class="card"><p>${AR(i + 1)} / ${AR(qs.length)}</p><h3 style="line-height:1.8">${q[0]}</h3>
+        <button class="btn btn-red" id="mT">حقيقة ✅</button><button class="btn btn-dark" id="mF">أسطورة ❌</button><p id="mW" style="line-height:1.9"></p></div>`;
+      const ans = v => { const right = v === q[1]; if (right) ok++; el('mT').disabled = el('mF').disabled = true;
+        el('mW').innerHTML = (right ? '✅ ' : '❌ ') + q[2] + '<br><button class="btn btn-dark" id="mN">التالي</button>'; el('mN').onclick = () => { i++; draw(); }; };
+      el('mT').onclick = () => ans(1); el('mF').onclick = () => ans(0);
+    };
+    async function end() {
+      const L = LS(); L.myth = Math.max(L.myth || 0, ok); save(L); const g = await award(ok);
+      body().innerHTML = `<div class="card"><h3>نتيجتك: ${AR(ok)} / ${AR(qs.length)}</h3><p>${note(g)}</p><button class="btn btn-red" id="mA">لعب تاني</button><button class="btn btn-dark" id="mB">رجوع</button></div>`;
+      el('mA').onclick = myth; el('mB').onclick = menu;
+    }
+    draw();
+  }
+  window.c7Award = award;
+  el('btnLab').onclick = () => { snd('click'); menu(); show('scr-lab'); };
+})();
