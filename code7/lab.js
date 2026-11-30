@@ -27,7 +27,7 @@
   const save = L => { try { localStorage.setItem(key(), JSON.stringify(L)); } catch (e) {} };
   async function award(n) {
     const td = todayStr(); if (!P.free_day || P.free_day.d !== td) P.free_day = {d: td, g: 0};
-    n = Math.max(0, Math.min(n, FREE_DAILY_CAP - P.free_day.g)); P.free_day.g += n;
+    n = (typeof isOwner === 'function' && isOwner()) ? n : Math.max(0, Math.min(n, FREE_DAILY_CAP - P.free_day.g)); P.free_day.g += n;
     P.free_points = (P.free_points || 0) + n; await syncUp(); return n;
   }
   const body = () => el('labBody');

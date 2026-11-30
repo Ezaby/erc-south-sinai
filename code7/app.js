@@ -22,6 +22,8 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function maskName(r) { return String(r.masked_name || r.display_name || 'لاعب').trim(); }
 const FREE_DAILY_CAP = 40;
+const OWNER_NO = 426; // Mohamed (site owner): full test access — no season locks, no daily caps
+function isOwner() { return !!(ME && ME.type === 'volunteer' && +ME.membership === OWNER_NO); }
 function careerRating(correct, total, minMeter, hint) { return Math.max(0, Math.min(10, Math.round(correct / total * 6 + minMeter / 100 * 3 + (hint ? 0 : 1)))); }
 function careerTitle(r) { return r >= 9 ? 'قائد ميداني' : r >= 7 ? 'مسعف واعد' : r >= 5 ? 'متطوع ملتزم' : 'محتاج تدريب تاني'; }
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -80,6 +82,7 @@ function nextEpisodeId(id) {
   const all = allEpisodes(); const i = all.findIndex(e => e.id === id); return i >= 0 && i < all.length - 1 ? all[i + 1].id : null;
 }
 function epUnlocked(ep) {
+  if (isOwner()) return true;
   if (ep.id.startsWith('s3')) { const u = s3Unlocked(ep.id); if (u !== null) return u; }
   if (ep.id === 's4e1') return seasonDone(3); // season 4 opens only when season 3 is FULLY done (both paths + finale), not on s3e6 alone
   const all = allEpisodes(); const i = all.findIndex(e => e.id === ep.id);
@@ -261,7 +264,7 @@ async function makeVolunteerRow(user, profile) {
   if (!name && profile && profile.membership_no) {
     try { const r = await sb.rpc('check_membership', {p_no: String(profile.membership_no)}); if (r.data && r.data.full_name) name = r.data.full_name; } catch (e) {}
   }
-  ME = {userId: user.id, type: 'volunteer', name: name || 'متطوع الهلال', phone: (profile && profile.phone) || null};
+  ME = {userId: user.id, type: 'volunteer', name: name || 'متطوع الهلال', phone: (profile && profile.phone) || null, membership: (profile && profile.membership_no) || null};
   const had = await loadProgress(user.id);
   ME.type = 'volunteer';
   if (!had) P = defaultProgress();
@@ -392,12 +395,12 @@ function renderHome() {
   let curSi = DATA.seasons.findIndex((s, i) => !seasonDone(i + 1));
   if (curSi < 0) curSi = DATA.seasons.length - 1;
   DATA.seasons.forEach((s, si) => {
-    const locked = si > 0 && !seasonDone(si);
+    const locked = !isOwner() && si > 0 && !seasonDone(si);
     const h = document.createElement('div');
     h.className = 'season-title';
     h.innerHTML = `الموسم ${AR(s.num)}: «${s.title}» ${locked ? '<span class="lock-note">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}`;
     j.appendChild(h);
-    if (si > curSi) return; // name-only season: header above, no episode rows
+    if (si > curSi && !isOwner()) return; // name-only season: header above, no episode rows
     s.episodes.forEach(ep => {
       const b = document.createElement('button');
       const un = epUnlocked(ep) && !locked;
@@ -411,7 +414,7 @@ function renderHome() {
       j.appendChild(b);
     });
   });
-  const free = seasonDone(1);
+  const free = seasonDone(1) || isOwner();
   el('btnFree').disabled = !free;
   el('freeNote').textContent = free ? 'مواقف سريعة من بنك التدريب' : 'بيتفتح بعد الموسم الأول';
 }
@@ -693,16 +696,17 @@ async function finishEpisode(failed) {
   if (stars === 2 && minMeter <= 34 && EP.correctCount === 2) stars = 1;
   const oldRank = rankFor(totalPoints());
   const prev = P.episodes[ep.id];
+  const rating0 = careerRating(EP.correctCount, ep.decisions.length, minMeter, EP.hintUsed);
   const improved = !prev || EP.points > prev.points;
-  if (improved) P.episodes[ep.id] = {stars: Math.max(stars, prev ? prev.stars : 0), points: EP.points};
-  else if (prev && stars > prev.stars) prev.stars = stars;
+  if (improved) P.episodes[ep.id] = {stars: Math.max(stars, prev ? prev.stars : 0), points: EP.points, rating: Math.max(rating0, prev && prev.rating ? prev.rating : 0)};
+  else if (prev) { if (stars > prev.stars) prev.stars = stars; if (rating0 > (prev.rating || 0)) prev.rating = rating0; }
   if (ep.id === 's3e2') s3AssignPath(); // the branch event just happened — the first path is drawn now
   const nx = nextEpisodeId(ep.id);
   if (nx && (!prev || improved || P.current_ep === ep.id)) P.current_ep = nx;
   const streakLine = touchStreak();
   await syncUp();
   const newRank = rankFor(totalPoints());
-  const rating = careerRating(EP.correctCount, ep.decisions.length, minMeter, EP.hintUsed);
+  const rating = rating0;
   const seasonEnd = !nx || nx.slice(0, 2) !== ep.id.slice(0, 2);
   // outro lines + summary
   const outro = ep.outroLines && ep.outroLines.length ? ep.outroLines[0] : null;
@@ -716,7 +720,7 @@ async function finishEpisode(failed) {
       <div class="stat"><b>${AR(totalPoints())}</b><span>إجمالي نقاطك</span></div>
     </div>
     <p style="margin:12px 0 0; font-weight:800">🎖 تقييم المسيرة: ${AR(rating)} / ١٠ — ${careerTitle(rating)}</p>
-    ${seasonEnd ? '<p style="color:var(--gold,#c9a44e); margin:8px 0 0">🏁 خلّصت موسم كامل! خد استراحة وارجع بكرة — الاستمرارية بتزوّد الستريك.</p>' : ''}
+    ${seasonEnd && !isOwner() ? '<p style="color:var(--gold,#c9a44e); margin:8px 0 0">🏁 خلّصت موسم كامل! خد استراحة وارجع بكرة — الاستمرارية بتزوّد الستريك.</p>' : ''}
     ${improved ? '<p style="color:var(--ok); font-weight:700; margin:10px 0 0">دي أحسن محاولة ليك في الحلقة دي ✅</p>' : '<p style="color:var(--muted); margin:10px 0 0">نتيجتك المحفوظة أعلى من المحاولة دي — العب تاني وحسّنها.</p>'}`;
   body.appendChild(sum);
   renderMetersInto(sum);
@@ -750,6 +754,7 @@ async function finishEpisode(failed) {
     oc.innerHTML = '<h3>وعد الموسم الأول</h3>' + EP.season.oath.filter(o => !['H-170', 'H-174'].includes(o.id)).map(o => `<p style="line-height:2; margin:6px 0">✋ ${o.text}</p>`).join('');
     body.appendChild(oc);
   }
+  if (window.C7Career) { try { C7Career.record(ep, rating, stars, EP.meters, !prev); } catch (e) {} }
   const done = document.createElement('button'); done.className = 'btn btn-red'; done.textContent = nx ? 'كمّل الرحلة' : 'رجوع للرحلة';
   done.onclick = () => { renderHome(); show('scr-home'); };
   body.appendChild(done);
@@ -785,14 +790,14 @@ function openFree() {
   rnd.onclick = () => startFreeRun(DATA.bank.scenarios, 'مهمة عشوائية');
   body.appendChild(rnd);
   const daily = document.createElement('button'); daily.className = 'btn btn-gold';
-  const doneToday = P.daily_last === todayStr();
+  const doneToday = !isOwner() && P.daily_last === todayStr();
   daily.textContent = doneToday ? '✅ اختبار اليوم خلص — ارجع بكرة' : '⭐ اختبار اليوم — ٣ مواقف وبونص لو كله صح';
   daily.disabled = doneToday;
   daily.onclick = () => startDaily();
   body.appendChild(daily);
 }
 function startDaily() {
-  const seed = todayStr().split('').reduce((s, c) => s + c.charCodeAt(0), 0);
+  const seed = isOwner() ? Date.now() : todayStr().split('').reduce((s, c) => s + c.charCodeAt(0), 0);
   const pool = DATA.bank.scenarios.slice();
   const chosen = [];
   let x = seed;
@@ -878,7 +883,7 @@ function freeFeedback(s, ok, fb, errors) {
       P.daily_last = todayStr();
     }
     const _td = todayStr(); if (!P.free_day || P.free_day.d !== _td) P.free_day = {d: _td, g: 0};
-    FREE.gained = Math.max(0, Math.min(FREE.gained, FREE_DAILY_CAP - P.free_day.g)); P.free_day.g += FREE.gained;
+    FREE.gained = isOwner() ? FREE.gained : Math.max(0, Math.min(FREE.gained, FREE_DAILY_CAP - P.free_day.g)); P.free_day.g += FREE.gained;
     P.free_points = (P.free_points || 0) + FREE.gained;
     touchStreak();
     await syncUp();

@@ -7,7 +7,7 @@
   const body = () => el('opsBody');
   const bkey = () => 'code7-ops-' + (ME ? ME.userId : '');
   const best = () => +(localStorage.getItem(bkey()) || 0);
-  const done = i => Array.from({length: SEASONS[i][1]}, (_, k) => P.episodes['s' + (i + 1) + 'e' + (k + 1)]).every(e => e && e.stars > 0);
+  const done = i => (typeof isOwner === 'function' && isOwner()) || Array.from({length: SEASONS[i][1]}, (_, k) => P.episodes['s' + (i + 1) + 'e' + (k + 1)]).every(e => e && e.stars > 0);
   let timer = null; const stop = () => { clearInterval(timer); timer = null; };
   const _show = show; show = function (id) { stop(); _show(id); };
   function menu() {
