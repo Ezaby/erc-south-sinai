@@ -206,6 +206,12 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
         <div class="field"><label>كلمة السر</label><input id="vPass" type="password" dir="ltr" autocomplete="current-password"></div>
         <button class="btn btn-red" id="btnVolLogin">دخول</button>
         <div class="msg" id="volMsg"></div>
+        <p style="font-size:13px; margin:8px 0 0"><button class="linkish" id="linkForgot">نسيت كلمة السر؟</button></p>
+        <div id="volReset" class="hidden">
+          <div class="field"><label>بريدك الإلكتروني — هنبعت لك لينك تعيين كلمة سر جديدة</label><input id="rEmail" type="email" dir="ltr" autocomplete="email"></div>
+          <button class="btn btn-dark" id="btnSendReset">ابعت لينك الاستعادة</button>
+          <div class="msg" id="resetMsg"></div>
+        </div>
         <p style="font-size:13px; color:var(--muted); line-height:1.9">لسه معندكش حساب في موقع الفرع؟ <button class="linkish" id="linkVolSignup">اعمل حساب واربطه برقم عضويتك</button></p>
       </div>
       <div id="volSignup" class="hidden">
@@ -224,6 +230,16 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
         <div class="msg" id="claimMsg"></div>
       </div>
       <button class="btn btn-ghost" data-back>رجوع</button>
+    </div>
+
+    <!-- password recovery (from email link) -->
+    <div id="authRecovery" class="card hidden">
+      <h3>تعيين كلمة سر جديدة</h3>
+      <p style="line-height:1.9; font-size:14.5px">وصلت من لينك الاستعادة. اكتب كلمة سر جديدة لحسابك:</p>
+      <div class="field"><label>كلمة السر الجديدة (٦ أحرف على الأقل)</label><input id="recPass" type="password" dir="ltr" autocomplete="new-password"></div>
+      <div class="field"><label>أكّد كلمة السر</label><input id="recPass2" type="password" dir="ltr" autocomplete="new-password"></div>
+      <button class="btn btn-red" id="btnSavePass">حفظ ودخول</button>
+      <div class="msg" id="recMsg"></div>
     </div>
 
     <!-- visitor auth -->
@@ -381,7 +397,7 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
   </section>
 
 </div>
-<script src="app.js?v=20261130c"></script>
+<script src="app.js?v=20261130d"></script>
 <script src="lab.js?v=20261130c"></script>
 <script src="ops.js?v=20261130c"></script>
 <script src="career.js?v=20261130c"></script>

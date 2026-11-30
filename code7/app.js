@@ -5,6 +5,8 @@
 const SUPABASE_URL = 'https://cbzpfwivbkjhxuzxnhqc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNienBmd2l2YmtqaHh1enhuaHFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNzczNDQsImV4cCI6MjExMDc1MzM0NH0.-3PD1kPWcBB_qrW31NrVb_on1llii8AWhyV8GWSWi-4';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let RECOVERY_MODE = /type=recovery/.test(location.hash || '');
+try { sb.auth.onAuthStateChange((evName) => { if (evName === 'PASSWORD_RECOVERY') { RECOVERY_MODE = true; if (document.readyState !== 'loading' && typeof showRecovery === 'function') showRecovery(); } }); } catch (e) {}
 
 /* lines that will have recorded voice files (audio/H-xxx.mp3) — all other lines are text-only */
 const RECORDED = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007','H-010','H-011','H-012','H-013','H-014','H-015','H-020','H-021','H-022','H-023','H-024','H-030','H-031','H-032','H-033','H-034','H-040','H-041','H-045','H-046','H-047','H-050','H-051','H-055','H-056','H-057','H-058','H-059','H-060','H-061','H-062','H-063','H-064','H-070','H-071','H-072','H-075','H-080','H-090','H-100','H-101','H-102','H-110','H-111','H-112','H-113','H-114','H-115','H-116','H-120','H-121','H-122','H-123','H-124','H-125','H-130','H-131','H-132','H-133','H-134','H-135','H-140','H-141','H-142','H-143','H-144','H-145','H-150','H-151','H-152','H-153','H-154','H-155','H-160','H-161','H-162','H-163','H-164','H-165','H-170','H-171','H-172','H-173','H-174','H-180','H-181','H-200','H-201','H-210','H-211','H-212','H-213','H-214','H-215','H-220','H-221','H-222','H-223','H-224','H-225','H-230','H-231','H-232','H-233','H-234','H-235','H-236','H-240','H-241','H-242','H-243','H-244','H-245','H-260','H-261','H-262','H-263','H-264','H-265','H-270','H-271','H-290','H-291','H-292','H-293','H-294','H-295','H-296','H-297',
@@ -271,7 +273,15 @@ async function makeVolunteerRow(user, profile) {
   if (name) ME.name = name;
   await enterGame();
 }
+function showRecovery() {
+  INTRO_DEAD = true; try { stopLineAudio(); } catch (e) {}
+  const g = el('btnStartIntro'); if (g) g.remove();
+  ['authMain', 'authVisitor', 'authVolunteer'].forEach(id => { const n = el(id); if (n) n.classList.add('hidden'); });
+  el('authRecovery').classList.remove('hidden');
+  show('scr-auth');
+}
 async function routeAfterLogin(user) {
+  if (RECOVERY_MODE) { showRecovery(); return; }
   INTRO_DEAD = true; stopLineAudio();
   const gate0 = el('btnStartIntro'); if (gate0) gate0.remove();
   const had = await loadProgress(user.id);
@@ -310,6 +320,29 @@ function wireAuth() {
     el('btnVolLogin').disabled = false;
     if (r.error) return msg(el('volMsg'), 'الدخول ما تمش: تأكد من البريد وكلمة السر.');
     routeAfterLogin(r.data.user);
+  };
+  el('linkForgot').onclick = () => { el('volReset').classList.toggle('hidden'); const em = el('vEmail').value.trim(); if (em) el('rEmail').value = em; };
+  el('btnSendReset').onclick = async () => {
+    const email = el('rEmail').value.trim();
+    if (!email) return msg(el('resetMsg'), 'اكتب بريدك الإلكتروني.');
+    el('btnSendReset').disabled = true;
+    const r = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+    el('btnSendReset').disabled = false;
+    if (r.error) return msg(el('resetMsg'), 'ما اتبعتش — تأكد من البريد وحاول تاني.');
+    msg(el('resetMsg'), '✅ اتبعت لينك الاستعادة على بريدك. افتحه من نفس الجهاز وكمّل.');
+  };
+  el('btnSavePass').onclick = async () => {
+    const p1 = el('recPass').value, p2 = el('recPass2').value;
+    if (p1.length < 6) return msg(el('recMsg'), 'كلمة السر ٦ أحرف على الأقل.');
+    if (p1 !== p2) return msg(el('recMsg'), 'كلمتا السر مش زي بعض.');
+    el('btnSavePass').disabled = true;
+    const r = await sb.auth.updateUser({password: p1});
+    el('btnSavePass').disabled = false;
+    if (r.error) return msg(el('recMsg'), 'اللينك منتهي أو استُخدم قبل كده — اطلب لينك استعادة جديد من صفحة الدخول.');
+    RECOVERY_MODE = false;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    el('authRecovery').classList.add('hidden');
+    if (r.data && r.data.user) routeAfterLogin(r.data.user);
   };
   el('btnVolSignup').onclick = async () => {
     const email = el('sEmail').value.trim(), pass = el('sPass').value,
@@ -1263,6 +1296,7 @@ async function drawCard() {
 let INTRO_DEAD = false;
 async function boot() {
   wireAuth(); wireHome();
+  if (RECOVERY_MODE) showRecovery();
   try {
     const [s, l, b] = await Promise.all([
       fetch('data/seasons.json', { cache: 'no-store' }).then(r => r.json()),
