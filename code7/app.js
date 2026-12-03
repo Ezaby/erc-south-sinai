@@ -119,6 +119,7 @@ function stopLineAudio() {
     try { CURRENT_LINE_AUDIO.pause(); CURRENT_LINE_AUDIO.currentTime = 0; } catch (e) {}
     CURRENT_LINE_AUDIO = null;
   }
+  const hw = el('sceneHaneenWrap'); if (hw) hw.classList.remove('speaking');
 }
 function lineAudio(lineId) {
   if (!lineId || !RECORDED.has(lineId) || SETTINGS.muted) return null;
@@ -168,6 +169,15 @@ function typewrite(node, text, lineId) {
   if (node._tw) { clearTimeout(node._tw); node._tw = null; }
   node.textContent = '';
   const __aud = lineAudio(lineId);
+  // living-scene Haneen: speaking state while HER line is voiced or typed (scene mode only renders her)
+  const __hw = el('sceneHaneenWrap');
+  const __mine = __hw && typeof HANEEN_LINES !== 'undefined' && HANEEN_LINES.has(lineId);
+  if (__mine) {
+    if (__aud) {
+      __aud.addEventListener('playing', () => __hw.classList.add('speaking'));
+      ['ended', 'pause', 'playfailed'].forEach(ev => __aud.addEventListener(ev, () => __hw.classList.remove('speaking')));
+    } else __hw.classList.add('speaking'); // silent Haneen line: she "speaks" for the length of the typing
+  }
   let i = 0;
   const full = text || '';
   let per = 26; // ms per char when there is no voice to follow
@@ -175,9 +185,9 @@ function typewrite(node, text, lineId) {
     const setPace = () => { if (isFinite(__aud.duration) && __aud.duration > 0) per = Math.max(16, (__aud.duration * 880) / Math.max(full.length, 1)); };
     if (isFinite(__aud.duration) && __aud.duration > 0) setPace(); else __aud.addEventListener('loadedmetadata', setPace, { once: true });
   }
-  const step = () => { if (i < full.length) { i++; node.textContent = full.slice(0, i); node._tw = setTimeout(step, per); } else node._tw = null; };
+  const step = () => { if (i < full.length) { i++; node.textContent = full.slice(0, i); node._tw = setTimeout(step, per); } else { node._tw = null; if (__mine && !__aud) __hw.classList.remove('speaking'); } };
   step();
-  node.onclick = () => { if (node._tw) { clearTimeout(node._tw); node._tw = null; } node.textContent = full; };
+  node.onclick = () => { if (node._tw) { clearTimeout(node._tw); node._tw = null; } node.textContent = full; if (__mine && !__aud) __hw.classList.remove('speaking'); };
   return __aud;
 }
 function bubbleHTML(img, who) {
@@ -199,6 +209,7 @@ function lineById(id) { return DATA.lines[id] || {id, text: ''}; }
 /* =============== screens =============== */
 const SCREENS = ['scr-auth', 'scr-home', 'scr-play', 'scr-free', 'scr-sim', 'scr-board', 'scr-card', 'scr-library'];
 function show(id) {
+  if (id !== 'scr-play') sceneOff(); // leaving the player always tears the living scene down
   SCREENS.forEach(s => el(s).classList.toggle('hidden', s !== id));
   stopHeartbeat(); ambStop(); alarm(false); stopSimTimer();
   window.scrollTo(0, 0);
@@ -498,6 +509,7 @@ function renderMeters() {
 function startEpisode(season, ep) {
   EP = {season, ep, idx: 0, meters: {cas: 100, trust: 100, team: 100, prin: 100},
         wrongs: 0, points: 0, correctCount: 0, hintUsed: false, failed: false, timer: null, remain: 0};
+  EP.sceneMode = SCENE_EPISODES.has(ep.id); // living scene is scoped to s3e1 only
   EP.vitalsKind = VITALS_KIND[ep.id] || null;
   EP.vitals = EP.vitalsKind ? 100 : null;
   el('vitalsLabel').textContent = EP.vitalsKind === 'psych' ? 'الحالة النفسية للمصاب' : 'حالة المصاب';
@@ -505,6 +517,7 @@ function startEpisode(season, ep) {
   updateVitals();
   el('playTitle').textContent = `الموسم ${AR(season.num)} — الحلقة ${AR(ep.num)}`;
   show('scr-play');
+  if (EP.sceneMode) { clearConeLayer(); sceneOn(); } else sceneOff();
   const rv = el('bgRain');
   if (rv) { const on = season.num === 2; rv.hidden = !on; if (on) { const pr = rv.play(); if (pr && pr.catch) pr.catch(() => {}); } else { rv.pause(); } }
   // ambience: season 2 is the flood — rain, or rushing water in rescue episodes; season 1 is the windy coast
@@ -516,7 +529,7 @@ function startEpisode(season, ep) {
   const introLines = [];
   if (!P.seen_seasons.includes(season.id)) { introLines.push(...season.introLines); P.seen_seasons.push(season.id); }
   introLines.push(...(ep.introLines || []));
-  if (ep.scene) { sceneFig(body, `assets/scenes/${ep.id}.webp`); const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
+  if (ep.scene) { if (!EP.sceneMode) sceneFig(body, `assets/scenes/${ep.id}.webp`); const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
   const btn = document.createElement('button'); btn.className = 'btn btn-red'; btn.textContent = 'ابدأ الحلقة';
   btn.onclick = () => { snd('click'); btn.remove(); renderDecision(); };
   if (introLines.length) {
@@ -577,11 +590,14 @@ function renderDecision() {
   stopLineAudio();
   const ep = EP.ep, d = ep.decisions[EP.idx];
   EP.hintUsed = false;
+  EP.coneActive = false;
+  const isCone = !!(EP.sceneMode && EP.idx === 1); // s3e1 decision 2 plays as the cone action inside the scene
+  if (!isCone) clearConeLayer();
   renderMeters();
   const body = el('playBody'); body.innerHTML = '';
   const diff = DIFFS[SETTINGS.difficulty];
-  // a living image for every decision
-  sceneFig(body, `assets/scenes/${ep.id}-d${EP.idx + 1}.webp`);
+  // a living image for every decision (scene mode: the live scene replaces the still)
+  if (!EP.sceneMode) sceneFig(body, `assets/scenes/${ep.id}-d${EP.idx + 1}.webp`);
   if (EP.season.num === 2 && Math.random() < 0.3) setTimeout(() => sfx('thunder', 0.35), 900);
   if (EP.idx === 0 && ep.scene) { const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
   const q = document.createElement('div'); q.className = 'dec-prompt';
@@ -596,13 +612,17 @@ function renderDecision() {
     timerNum = document.createElement('div'); timerNum.className = 'timer-num'; body.appendChild(timerNum);
   }
   const optsWrap = document.createElement('div'); body.appendChild(optsWrap);
-  const order = shuffle(d.options.map((t, i) => ({t, i})));
-  order.forEach(o => {
-    const b = document.createElement('button');
-    b.className = 'opt'; b.textContent = o.t;
-    b.onclick = () => chooseOption(o.i, b, optsWrap);
-    optsWrap.appendChild(b);
-  });
+  if (isCone) {
+    buildConeDecision(body, d);
+  } else {
+    const order = shuffle(d.options.map((t, i) => ({t, i})));
+    order.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt'; b.textContent = o.t;
+      b.onclick = () => chooseOption(o.i, b, optsWrap);
+      optsWrap.appendChild(b);
+    });
+  }
   if (SETTINGS.difficulty === 'calm') {
     const hb2 = document.createElement('button');
     hb2.className = 'btn btn-ghost small'; hb2.style.marginTop = '12px'; hb2.textContent = '💡 تلميح (−٣ نقاط)';
@@ -626,20 +646,19 @@ function renderDecision() {
         EP.vitals = Math.max(0, EP.vitals - (SETTINGS.difficulty === 'nightmare' ? 0.16 : 0.09));
         updateVitals();
         alarm(EP.vitals < 30 && EP.vitals > 0);
-        if (EP.vitals <= 0) { stopEpTimer(); snd('flatline'); chooseOption(-1, null, optsWrap); return; }
+        if (EP.vitals <= 0) { stopEpTimer(); snd('flatline'); if (EP.coneActive) resolveCone(false, true); else chooseOption(-1, null, optsWrap); return; }
       }
       const frac = EP.remain / (diff.secs * 10);
       if (timerFill) { timerFill.style.width = (frac * 100) + '%'; timerFill.style.background = frac < 0.25 ? 'var(--bad)' : 'var(--red)'; }
       if (timerNum) timerNum.textContent = Math.ceil(EP.remain / 10) + 's';
       heartbeat(frac > 0.5 ? 'normal' : frac > 0.25 ? 'slow' : 'dying');
-      if (EP.remain <= 0) { stopEpTimer(); snd('flatline'); chooseOption(-1, null, optsWrap); }
+      if (EP.remain <= 0) { stopEpTimer(); snd('flatline'); if (EP.coneActive) resolveCone(false, true); else chooseOption(-1, null, optsWrap); }
     }, 100);
   }
 }
 function chooseOption(chosen, btn, optsWrap) {
   stopEpTimer();
   const d = EP.ep.decisions[EP.idx];
-  const diff = DIFFS[SETTINGS.difficulty];
   const timedOut = chosen === -1;
   const correct = !timedOut && chosen === d.correct;
   // mark options
@@ -651,6 +670,21 @@ function chooseOption(chosen, btn, optsWrap) {
     else if (b === btn) { b.classList.add('picked-bad'); b.insertAdjacentHTML('beforeend', ' <span class="tag" style="color:var(--bad)">✗ اختيارك</span>'); }
     else b.classList.add('dim');
   });
+  applyOutcome(correct, timedOut);
+}
+/* the cone action (s3e1 decision 2) resolves through the exact same outcome path as a card pick */
+function resolveCone(success, timedOut) {
+  if (!EP || EP.coneDone) return;
+  EP.coneDone = true; EP.coneActive = false;
+  stopEpTimer();
+  document.querySelectorAll('.scene-cone').forEach(n => n.classList.add('placed'));
+  applyOutcome(!!success, !!timedOut);
+}
+/* shared outcome: points, meters, vitals, feedback line, fail checks, next button.
+   Used by card picks (chooseOption) and by the cone action (resolveCone) alike. */
+function applyOutcome(correct, timedOut) {
+  const d = EP.ep.decisions[EP.idx];
+  const diff = DIFFS[SETTINGS.difficulty];
   let gained = 0;
   if (correct) {
     gained = 10;
@@ -800,6 +834,183 @@ function renderMetersInto(parent) {
     return `<div class="meter ${v <= 34 ? 'low' : ''}">${METERS[k]} — ${AR(v)}٪<div class="bar"><div class="fill" style="width:${v}%"></div></div></div>`;
   }).join('');
   parent.appendChild(m);
+}
+
+/* =============== living scene mode — s3e1 «البلاغ» only ===============
+   The episode plays INSIDE the tanker scene: full-bleed photo, animated
+   smoke / emergency-light glow / embers, Haneen standing in the scene,
+   dialogue + decisions overlaid, and decision 2 as a cone-drag perimeter
+   action on the road. All texts, voices, meters and outcome logic come
+   from the episode data unchanged (applyOutcome is shared with cards).
+   Anchors are image fractions run through a cover-fit transform, so the
+   spots/cones/danger zone track the photo at any screen aspect. */
+const SCENE_EPISODES = new Set(['s3e1']);
+const SCENE_IMG = {w: 1600, h: 900, focalX: 0.60, focalY: 0.40};
+const CONE_SPOTS = [{fx: .555, fy: .545}, {fx: .610, fy: .520}, {fx: .665, fy: .520}, {fx: .715, fy: .550}]; // on the road, arc in front of the tanker
+const CONE_DANGER = {cx: .630, cy: .400, rx: .170, ry: .115}; // tanker body + spill — too close is danger
+const CONE_HOME = [{fx: .545, fy: .855}, {fx: .600, fy: .880}, {fx: .655, fy: .855}, {fx: .710, fy: .880}]; // staging row on the near road
+let SCENE_ON = false;
+
+function sceneTransform() {
+  const st = el('sceneStage'); const r = st.getBoundingClientRect();
+  const s = Math.max(r.width / SCENE_IMG.w, r.height / SCENE_IMG.h);
+  const w = SCENE_IMG.w * s, h = SCENE_IMG.h * s;
+  let ox = SCENE_IMG.focalX * w - r.width / 2; ox = Math.max(0, Math.min(w - r.width, ox));
+  let oy = SCENE_IMG.focalY * h - r.height / 2; oy = Math.max(0, Math.min(h - r.height, oy));
+  return {w, h, ox, oy, rw: r.width, rh: r.height};
+}
+function fracToPx(fx, fy, t) { return {x: fx * t.w - t.ox, y: fy * t.h - t.oy}; }
+function pxToFrac(px, py, t) { return {fx: (px + t.ox) / t.w, fy: (py + t.oy) / t.h}; }
+
+function buildSceneFx() {
+  const smoke = el('sceneSmoke'); smoke.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('div'); p.className = 'sc-puff';
+    const sz = 60 + Math.random() * 80;
+    p.style.width = sz + 'px'; p.style.height = (sz * .62) + 'px';
+    p.style.setProperty('--drift', (Math.random() * 60 - 10) + 'px');
+    p.style.animationDuration = (7 + Math.random() * 5) + 's';
+    p.style.animationDelay = (-Math.random() * 9) + 's';
+    p.dataset.fx = .56 + Math.random() * .16; p.dataset.fy = .30 + Math.random() * .05;
+    smoke.appendChild(p);
+  }
+  const emb = el('sceneEmbers'); emb.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div'); p.className = 'sc-ember';
+    const sz = 3 + Math.random() * 3.5;
+    p.style.width = sz + 'px'; p.style.height = sz + 'px';
+    p.style.setProperty('--drift', (Math.random() * 44 - 22) + 'px');
+    p.style.animationDuration = (2.6 + Math.random() * 2.6) + 's';
+    p.style.animationDelay = (-Math.random() * 4) + 's';
+    p.dataset.fx = .52 + Math.random() * .2; p.dataset.fy = .44 + Math.random() * .04;
+    emb.appendChild(p);
+  }
+}
+function layoutScene() {
+  if (!SCENE_ON) return;
+  const t = sceneTransform();
+  const bg = el('sceneBg');
+  bg.style.width = t.w + 'px'; bg.style.height = t.h + 'px';
+  bg.style.left = (-t.ox) + 'px'; bg.style.top = (-t.oy) + 'px';
+  const truck = fracToPx(.285, .275, t); // the fire truck's light bar in the photo
+  document.querySelectorAll('.sc-glow').forEach(g => { g.style.left = (truck.x - 90) + 'px'; g.style.top = (truck.y - 60) + 'px'; });
+  document.querySelectorAll('.sc-puff, .sc-ember').forEach(p => {
+    const pt = fracToPx(parseFloat(p.dataset.fx), parseFloat(p.dataset.fy), t);
+    p.style.left = (pt.x - p.offsetWidth / 2) + 'px'; p.style.top = (pt.y - p.offsetHeight / 2) + 'px';
+  });
+  document.querySelectorAll('.scene-spot').forEach(s => {
+    const pt = fracToPx(CONE_SPOTS[+s.dataset.i].fx, CONE_SPOTS[+s.dataset.i].fy, t);
+    s.style.left = pt.x + 'px'; s.style.top = pt.y + 'px';
+  });
+  if (EP && EP.coneState) EP.coneState.forEach(c => {
+    if (!c.node) return;
+    const pt = fracToPx(c.fx, c.fy, t);
+    c.node.style.left = pt.x + 'px'; c.node.style.top = pt.y + 'px';
+  });
+}
+function sceneOn() {
+  const scr = el('scr-play'); if (!scr) return;
+  SCENE_ON = true;
+  scr.classList.add('scene-on');
+  buildSceneFx();
+  requestAnimationFrame(layoutScene);
+}
+function sceneOff() {
+  SCENE_ON = false;
+  const scr = el('scr-play'); if (scr) scr.classList.remove('scene-on');
+  clearConeLayer();
+}
+function clearConeLayer() {
+  const sp = el('sceneSpots'), cn = el('sceneCones');
+  if (sp) sp.innerHTML = '';
+  if (cn) cn.innerHTML = '';
+  if (EP) { EP.coneState = null; EP.coneActive = false; }
+}
+window.addEventListener('resize', layoutScene);
+
+/* ---- decision 2 as an action: drag 4 cones onto the lit marks around the tanker ---- */
+function buildConeDecision(body, d) {
+  EP.coneActive = true; EP.coneDone = false;
+  EP.coneState = CONE_HOME.map(p => ({fx: p.fx, fy: p.fy, home: {fx: p.fx, fy: p.fy}, spot: -1, node: null}));
+  EP.coneBad = 0; EP.conePlaced = 0;
+  const ui = document.createElement('div');
+  ui.innerHTML = `<p class="cone-hint">🚧 اسحب الأقماع الأربعة إلى العلامات المضيئة حوالين الناقلة — وإياك تقرّب منها أو من بقعة الوقود المتسرب.</p>
+    <p class="cone-count">الأقماع الموضوعة: <b id="coneCount">٠</b> / ٤</p>`;
+  body.appendChild(ui);
+  const warn = document.createElement('div'); warn.id = 'coneWarn'; body.appendChild(warn);
+  const spots = el('sceneSpots'); spots.innerHTML = '';
+  CONE_SPOTS.forEach((sp, i) => {
+    const s = document.createElement('div'); s.className = 'scene-spot'; s.dataset.i = i;
+    spots.appendChild(s);
+  });
+  const layer = el('sceneCones'); layer.innerHTML = '';
+  EP.coneState.forEach((c, i) => {
+    const img = document.createElement('img');
+    img.className = 'scene-cone'; img.src = 'assets/cone.webp'; img.alt = ''; img.draggable = false;
+    layer.appendChild(img); c.node = img;
+    wireConeDrag(img, i);
+  });
+  layoutScene();
+}
+function wireConeDrag(node, idx) {
+  node.addEventListener('pointerdown', e => {
+    if (!EP || EP.coneDone || !EP.coneState || EP.coneState[idx].spot >= 0) return;
+    e.preventDefault();
+    try { node.setPointerCapture(e.pointerId); } catch (err) {}
+    node.classList.add('drag');
+    const st = el('sceneStage').getBoundingClientRect();
+    const move = ev => { node.style.left = (ev.clientX - st.left) + 'px'; node.style.top = (ev.clientY - st.top) + 'px'; };
+    const up = ev => {
+      node.classList.remove('drag');
+      node.removeEventListener('pointermove', move);
+      node.removeEventListener('pointerup', up);
+      node.removeEventListener('pointercancel', up);
+      dropCone(idx, ev.clientX - st.left, ev.clientY - st.top);
+    };
+    node.addEventListener('pointermove', move);
+    node.addEventListener('pointerup', up);
+    node.addEventListener('pointercancel', up);
+  });
+}
+function dropCone(idx, px, py) {
+  if (!EP || EP.coneDone || !EP.coneState) return;
+  const c = EP.coneState[idx]; if (!c || c.spot >= 0) return;
+  const t = sceneTransform();
+  const f = pxToFrac(px, py, t);
+  c.fx = f.fx; c.fy = f.fy;
+  // danger first: a drop inside the tanker/spill ellipse is a bad drop (H-313 warning; two = the decision fails)
+  const dz = ((f.fx - CONE_DANGER.cx) / CONE_DANGER.rx) ** 2 + ((f.fy - CONE_DANGER.cy) / CONE_DANGER.ry) ** 2;
+  if (dz < 1) {
+    EP.coneBad++;
+    snd('wrong');
+    const st = el('sceneStage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+    c.fx = c.home.fx; c.fy = c.home.fy; layoutScene();
+    if (EP.coneBad >= 2) { resolveCone(false, false); return; }
+    const warn = el('coneWarn');
+    if (warn) setBubble(warn, EP.ep.decisions[EP.idx].badLine, 'haneen-serious.webp');
+    return;
+  }
+  // snap to the nearest free marked spot
+  let best = -1, bestD = 64;
+  CONE_SPOTS.forEach((sp, i) => {
+    if (EP.coneState.some(o => o.spot === i)) return;
+    const p = fracToPx(sp.fx, sp.fy, t);
+    const dist = Math.hypot(p.x - px, p.y - py);
+    if (dist < bestD) { bestD = dist; best = i; }
+  });
+  if (best >= 0) {
+    c.spot = best; c.fx = CONE_SPOTS[best].fx; c.fy = CONE_SPOTS[best].fy;
+    c.node.classList.add('placed');
+    const spotEl = document.querySelector('.scene-spot[data-i="' + best + '"]');
+    if (spotEl) spotEl.classList.add('filled');
+    snd('click');
+    EP.conePlaced++;
+    const cc = el('coneCount'); if (cc) cc.textContent = AR(EP.conePlaced);
+    layoutScene();
+    if (EP.conePlaced >= 4) setTimeout(() => resolveCone(true, false), 500);
+    return;
+  }
+  layoutScene(); // no snap: the cone stays where it was dropped
 }
 
 /* =============== free training =============== */
