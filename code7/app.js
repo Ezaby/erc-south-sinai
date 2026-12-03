@@ -517,7 +517,7 @@ function startEpisode(season, ep) {
   updateVitals();
   el('playTitle').textContent = `الموسم ${AR(season.num)} — الحلقة ${AR(ep.num)}`;
   show('scr-play');
-  if (EP.sceneMode) { clearConeLayer(); sceneOn(); } else sceneOff();
+  if (EP.sceneMode) { clearActionLayer(); sceneOn(); } else sceneOff();
   const rv = el('bgRain');
   if (rv) { const on = season.num === 2; rv.hidden = !on; if (on) { const pr = rv.play(); if (pr && pr.catch) pr.catch(() => {}); } else { rv.pause(); } }
   // ambience: season 2 is the flood — rain, or rushing water in rescue episodes; season 1 is the windy coast
@@ -590,9 +590,9 @@ function renderDecision() {
   stopLineAudio();
   const ep = EP.ep, d = ep.decisions[EP.idx];
   EP.hintUsed = false;
-  EP.coneActive = false;
-  const isCone = !!(EP.sceneMode && EP.idx === 1); // s3e1 decision 2 plays as the cone action inside the scene
-  if (!isCone) clearConeLayer();
+  EP.vehActive = false;
+  const isAction = !!(EP.sceneMode && EP.idx === 1); // s3e1 decision 2 plays as the vehicle-positioning action inside the scene
+  if (!isAction) clearActionLayer();
   renderMeters();
   const body = el('playBody'); body.innerHTML = '';
   const diff = DIFFS[SETTINGS.difficulty];
@@ -612,8 +612,8 @@ function renderDecision() {
     timerNum = document.createElement('div'); timerNum.className = 'timer-num'; body.appendChild(timerNum);
   }
   const optsWrap = document.createElement('div'); body.appendChild(optsWrap);
-  if (isCone) {
-    buildConeDecision(body, d);
+  if (isAction) {
+    buildVehicleDecision(body, d);
   } else {
     const order = shuffle(d.options.map((t, i) => ({t, i})));
     order.forEach(o => {
@@ -646,13 +646,13 @@ function renderDecision() {
         EP.vitals = Math.max(0, EP.vitals - (SETTINGS.difficulty === 'nightmare' ? 0.16 : 0.09));
         updateVitals();
         alarm(EP.vitals < 30 && EP.vitals > 0);
-        if (EP.vitals <= 0) { stopEpTimer(); snd('flatline'); if (EP.coneActive) resolveCone(false, true); else chooseOption(-1, null, optsWrap); return; }
+        if (EP.vitals <= 0) { stopEpTimer(); snd('flatline'); if (EP.vehActive) resolveVehicle(false, true); else chooseOption(-1, null, optsWrap); return; }
       }
       const frac = EP.remain / (diff.secs * 10);
       if (timerFill) { timerFill.style.width = (frac * 100) + '%'; timerFill.style.background = frac < 0.25 ? 'var(--bad)' : 'var(--red)'; }
       if (timerNum) timerNum.textContent = Math.ceil(EP.remain / 10) + 's';
       heartbeat(frac > 0.5 ? 'normal' : frac > 0.25 ? 'slow' : 'dying');
-      if (EP.remain <= 0) { stopEpTimer(); snd('flatline'); if (EP.coneActive) resolveCone(false, true); else chooseOption(-1, null, optsWrap); }
+      if (EP.remain <= 0) { stopEpTimer(); snd('flatline'); if (EP.vehActive) resolveVehicle(false, true); else chooseOption(-1, null, optsWrap); }
     }, 100);
   }
 }
@@ -672,16 +672,16 @@ function chooseOption(chosen, btn, optsWrap) {
   });
   applyOutcome(correct, timedOut);
 }
-/* the cone action (s3e1 decision 2) resolves through the exact same outcome path as a card pick */
-function resolveCone(success, timedOut) {
-  if (!EP || EP.coneDone) return;
-  EP.coneDone = true; EP.coneActive = false;
+/* the vehicle action (s3e1 decision 2) resolves through the exact same outcome path as a card pick */
+function resolveVehicle(success, timedOut) {
+  if (!EP || EP.vehDone) return;
+  EP.vehDone = true; EP.vehActive = false;
   stopEpTimer();
-  document.querySelectorAll('.scene-cone').forEach(n => n.classList.add('placed'));
+  document.querySelectorAll('.scene-veh').forEach(n => n.classList.add('placed'));
   applyOutcome(!!success, !!timedOut);
 }
 /* shared outcome: points, meters, vitals, feedback line, fail checks, next button.
-   Used by card picks (chooseOption) and by the cone action (resolveCone) alike. */
+   Used by card picks (chooseOption) and by the vehicle action (resolveVehicle) alike. */
 function applyOutcome(correct, timedOut) {
   const d = EP.ep.decisions[EP.idx];
   const diff = DIFFS[SETTINGS.difficulty];
@@ -839,16 +839,18 @@ function renderMetersInto(parent) {
 /* =============== living scene mode — s3e1 «البلاغ» only ===============
    The episode plays INSIDE the tanker scene: full-bleed photo, animated
    smoke / emergency-light glow / embers, Haneen standing in the scene,
-   dialogue + decisions overlaid, and decision 2 as a cone-drag perimeter
-   action on the road. All texts, voices, meters and outcome logic come
+   dialogue + decisions overlaid, and decision 2 as a vehicle-positioning
+   action on the road: the player parks the crew's vehicle in its fend-off
+   spot before the tanker. All texts, voices, meters and outcome logic come
    from the episode data unchanged (applyOutcome is shared with cards).
    Anchors are image fractions run through a cover-fit transform, so the
-   spots/cones/danger zone track the photo at any screen aspect. */
+   target zone/vehicle/danger zone track the photo at any screen aspect. */
 const SCENE_EPISODES = new Set(['s3e1']);
 const SCENE_IMG = {w: 1600, h: 900, focalX: 0.60, focalY: 0.40};
-const CONE_SPOTS = [{fx: .555, fy: .545}, {fx: .610, fy: .520}, {fx: .665, fy: .520}, {fx: .715, fy: .550}]; // on the road, arc in front of the tanker
-const CONE_DANGER = {cx: .630, cy: .400, rx: .170, ry: .115}; // tanker body + spill — too close is danger
-const CONE_HOME = [{fx: .545, fy: .855}, {fx: .600, fy: .880}, {fx: .655, fy: .855}, {fx: .710, fy: .880}]; // staging row on the near road
+const VEH_ZONE = {fx: .565, fy: .550, rx: .040, ry: .052}; // the fend-off spot: on the road before the tanker, off the spill, at a safe distance
+const VEH_DANGER = {cx: .630, cy: .400, rx: .170, ry: .115}; // tanker body + spill core — parking in/near it is danger
+const VEH_HOME = {fx: .620, fy: .905}; // staging point on the near road
+function vehWidthFrac(fy) { return 0.098 + Math.max(0, fy - 0.52) * 0.17; } // perspective: the vehicle grows as it comes nearer
 let SCENE_ON = false;
 
 function sceneTransform() {
@@ -898,15 +900,23 @@ function layoutScene() {
     const pt = fracToPx(parseFloat(p.dataset.fx), parseFloat(p.dataset.fy), t);
     p.style.left = (pt.x - p.offsetWidth / 2) + 'px'; p.style.top = (pt.y - p.offsetHeight / 2) + 'px';
   });
-  document.querySelectorAll('.scene-spot').forEach(s => {
-    const pt = fracToPx(CONE_SPOTS[+s.dataset.i].fx, CONE_SPOTS[+s.dataset.i].fy, t);
-    s.style.left = pt.x + 'px'; s.style.top = pt.y + 'px';
+  document.querySelectorAll('.scene-veh-ring').forEach(r => {
+    const pt = fracToPx(VEH_ZONE.fx, VEH_ZONE.fy, t);
+    r.style.left = pt.x + 'px'; r.style.top = (pt.y - 4) + 'px';
+    r.style.width = (VEH_ZONE.rx * 2 * t.w) + 'px'; r.style.height = (VEH_ZONE.ry * t.h) + 'px';
   });
-  if (EP && EP.coneState) EP.coneState.forEach(c => {
-    if (!c.node) return;
-    const pt = fracToPx(c.fx, c.fy, t);
-    c.node.style.left = pt.x + 'px'; c.node.style.top = pt.y + 'px';
+  document.querySelectorAll('.scene-veh-ghost').forEach(g => {
+    const pt = fracToPx(VEH_ZONE.fx, VEH_ZONE.fy, t);
+    g.style.left = pt.x + 'px'; g.style.top = pt.y + 'px';
+    g.style.width = (vehWidthFrac(VEH_ZONE.fy) * t.w) + 'px';
   });
+  if (EP && EP.vehState && EP.vehState.node) {
+    const v = EP.vehState;
+    const pt = fracToPx(v.fx, v.fy, t);
+    v.node.style.left = pt.x + 'px'; v.node.style.top = pt.y + 'px';
+    v.node.style.width = (vehWidthFrac(v.fy) * t.w) + 'px';
+    v.node.style.transform = 'translate(-50%,-100%) rotate(' + (v.parked ? -7 : 0) + 'deg)';
+  }
 }
 function sceneOn() {
   const scr = el('scr-play'); if (!scr) return;
@@ -918,99 +928,90 @@ function sceneOn() {
 function sceneOff() {
   SCENE_ON = false;
   const scr = el('scr-play'); if (scr) scr.classList.remove('scene-on');
-  clearConeLayer();
+  clearActionLayer();
 }
-function clearConeLayer() {
-  const sp = el('sceneSpots'), cn = el('sceneCones');
-  if (sp) sp.innerHTML = '';
-  if (cn) cn.innerHTML = '';
-  if (EP) { EP.coneState = null; EP.coneActive = false; }
+function clearActionLayer() {
+  const tg = el('sceneTarget'), vh = el('sceneVehicle');
+  if (tg) tg.innerHTML = '';
+  if (vh) vh.innerHTML = '';
+  if (EP) { EP.vehState = null; EP.vehActive = false; }
 }
 window.addEventListener('resize', layoutScene);
 
-/* ---- decision 2 as an action: drag 4 cones onto the lit marks around the tanker ---- */
-function buildConeDecision(body, d) {
-  EP.coneActive = true; EP.coneDone = false;
-  EP.coneState = CONE_HOME.map(p => ({fx: p.fx, fy: p.fy, home: {fx: p.fx, fy: p.fy}, spot: -1, node: null}));
-  EP.coneBad = 0; EP.conePlaced = 0;
+/* ---- decision 2 as an action: park the crew vehicle in its fend-off spot before the tanker ---- */
+function buildVehicleDecision(body, d) {
+  EP.vehActive = true; EP.vehDone = false;
+  EP.vehState = {fx: VEH_HOME.fx, fy: VEH_HOME.fy, home: {fx: VEH_HOME.fx, fy: VEH_HOME.fy}, parked: false, node: null};
+  EP.vehBad = 0;
   const ui = document.createElement('div');
-  ui.innerHTML = `<p class="cone-hint">🚧 اسحب الأقماع الأربعة إلى العلامات المضيئة حوالين الناقلة — وإياك تقرّب منها أو من بقعة الوقود المتسرب.</p>
-    <p class="cone-count">الأقماع الموضوعة: <b id="coneCount">٠</b> / ٤</p>`;
+  ui.innerHTML = `<p class="veh-hint">🚑 اسحب عربية الفريق ووقّفها في العلامة المضيئة قبل الحادث — وقفة حماية على مسافة أمان من الناقلة، وبعيد عن بقعة الوقود المتسربة.</p>`;
   body.appendChild(ui);
-  const warn = document.createElement('div'); warn.id = 'coneWarn'; body.appendChild(warn);
-  const spots = el('sceneSpots'); spots.innerHTML = '';
-  CONE_SPOTS.forEach((sp, i) => {
-    const s = document.createElement('div'); s.className = 'scene-spot'; s.dataset.i = i;
-    spots.appendChild(s);
-  });
-  const layer = el('sceneCones'); layer.innerHTML = '';
-  EP.coneState.forEach((c, i) => {
-    const img = document.createElement('img');
-    img.className = 'scene-cone'; img.src = 'assets/cone.webp'; img.alt = ''; img.draggable = false;
-    layer.appendChild(img); c.node = img;
-    wireConeDrag(img, i);
-  });
+  const warn = document.createElement('div'); warn.id = 'vehWarn'; body.appendChild(warn);
+  const target = el('sceneTarget'); target.innerHTML = '';
+  const ring = document.createElement('div'); ring.className = 'scene-veh-ring'; target.appendChild(ring);
+  const ghost = document.createElement('img');
+  ghost.className = 'scene-veh-ghost'; ghost.src = 'assets/vehicle.webp'; ghost.alt = ''; ghost.draggable = false;
+  target.appendChild(ghost);
+  const layer = el('sceneVehicle'); layer.innerHTML = '';
+  const node = document.createElement('div'); node.className = 'scene-veh';
+  node.innerHTML = '<div class="veh-ground"></div><img src="assets/vehicle.webp" alt="" draggable="false">';
+  layer.appendChild(node); EP.vehState.node = node;
+  wireVehicleDrag(node);
   layoutScene();
 }
-function wireConeDrag(node, idx) {
+function wireVehicleDrag(node) {
   node.addEventListener('pointerdown', e => {
-    if (!EP || EP.coneDone || !EP.coneState || EP.coneState[idx].spot >= 0) return;
+    if (!EP || EP.vehDone || !EP.vehState || EP.vehState.parked) return;
     e.preventDefault();
     try { node.setPointerCapture(e.pointerId); } catch (err) {}
     node.classList.add('drag');
     const st = el('sceneStage').getBoundingClientRect();
-    const move = ev => { node.style.left = (ev.clientX - st.left) + 'px'; node.style.top = (ev.clientY - st.top) + 'px'; };
+    const move = ev => {
+      const px = ev.clientX - st.left, py = ev.clientY - st.top;
+      node.style.left = px + 'px'; node.style.top = py + 'px';
+      const t = sceneTransform();
+      const f = pxToFrac(px, py, t);
+      node.style.width = (vehWidthFrac(f.fy) * t.w) + 'px'; // perspective while dragging
+    };
     const up = ev => {
       node.classList.remove('drag');
       node.removeEventListener('pointermove', move);
       node.removeEventListener('pointerup', up);
       node.removeEventListener('pointercancel', up);
-      dropCone(idx, ev.clientX - st.left, ev.clientY - st.top);
+      dropVehicle(ev.clientX - st.left, ev.clientY - st.top);
     };
     node.addEventListener('pointermove', move);
     node.addEventListener('pointerup', up);
     node.addEventListener('pointercancel', up);
   });
 }
-function dropCone(idx, px, py) {
-  if (!EP || EP.coneDone || !EP.coneState) return;
-  const c = EP.coneState[idx]; if (!c || c.spot >= 0) return;
+function dropVehicle(px, py) {
+  if (!EP || EP.vehDone || !EP.vehState) return;
+  const v = EP.vehState; if (!v || v.parked) return;
   const t = sceneTransform();
   const f = pxToFrac(px, py, t);
-  c.fx = f.fx; c.fy = f.fy;
-  // danger first: a drop inside the tanker/spill ellipse is a bad drop (H-313 warning; two = the decision fails)
-  const dz = ((f.fx - CONE_DANGER.cx) / CONE_DANGER.rx) ** 2 + ((f.fy - CONE_DANGER.cy) / CONE_DANGER.ry) ** 2;
-  if (dz < 1) {
-    EP.coneBad++;
-    snd('wrong');
-    const st = el('sceneStage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
-    c.fx = c.home.fx; c.fy = c.home.fy; layoutScene();
-    if (EP.coneBad >= 2) { resolveCone(false, false); return; }
-    const warn = el('coneWarn');
-    if (warn) setBubble(warn, EP.ep.decisions[EP.idx].badLine, 'haneen-serious.webp');
-    return;
-  }
-  // snap to the nearest free marked spot
-  let best = -1, bestD = 64;
-  CONE_SPOTS.forEach((sp, i) => {
-    if (EP.coneState.some(o => o.spot === i)) return;
-    const p = fracToPx(sp.fx, sp.fy, t);
-    const dist = Math.hypot(p.x - px, p.y - py);
-    if (dist < bestD) { bestD = dist; best = i; }
-  });
-  if (best >= 0) {
-    c.spot = best; c.fx = CONE_SPOTS[best].fx; c.fy = CONE_SPOTS[best].fy;
-    c.node.classList.add('placed');
-    const spotEl = document.querySelector('.scene-spot[data-i="' + best + '"]');
-    if (spotEl) spotEl.classList.add('filled');
+  v.fx = f.fx; v.fy = f.fy;
+  // the one correct park: inside the marked fend-off zone before the tanker
+  const zz = ((f.fx - VEH_ZONE.fx) / VEH_ZONE.rx) ** 2 + ((f.fy - VEH_ZONE.fy) / VEH_ZONE.ry) ** 2;
+  if (zz <= 1) {
+    v.parked = true; v.fx = VEH_ZONE.fx; v.fy = VEH_ZONE.fy;
+    v.node.classList.add('placed');
+    const ring = document.querySelector('.scene-veh-ring'); if (ring) ring.classList.add('filled');
+    const ghost = document.querySelector('.scene-veh-ghost'); if (ghost) ghost.classList.add('filled');
     snd('click');
-    EP.conePlaced++;
-    const cc = el('coneCount'); if (cc) cc.textContent = AR(EP.conePlaced);
     layoutScene();
-    if (EP.conePlaced >= 4) setTimeout(() => resolveCone(true, false), 500);
+    setTimeout(() => resolveVehicle(true, false), 600);
     return;
   }
-  layoutScene(); // no snap: the cone stays where it was dropped
+  // any other park is a bad one: inside/near the tanker danger ellipse, downstream on the
+  // spreading fuel, or too far away to shield the team — H-313 warning; two bad parks fail
+  EP.vehBad++;
+  snd('wrong');
+  const st = el('sceneStage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+  v.fx = v.home.fx; v.fy = v.home.fy; layoutScene();
+  if (EP.vehBad >= 2) { resolveVehicle(false, false); return; }
+  const warn = el('vehWarn');
+  if (warn) setBubble(warn, EP.ep.decisions[EP.idx].badLine, 'haneen-serious.webp');
 }
 
 /* =============== free training =============== */

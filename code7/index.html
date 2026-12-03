@@ -195,16 +195,20 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
 @keyframes scBreathe{0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-4px) scale(1.007)}}
 #sceneHaneenWrap.speaking #sceneHaneen{animation:scSpeak .62s ease-in-out infinite}
 @keyframes scSpeak{0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-6px) scale(1.013)}}
-.scene-spot{position:absolute; width:48px; height:27px; margin:-14px 0 0 -24px; border:2.5px dashed rgba(255,210,90,.95); border-radius:50%; box-shadow:0 0 10px rgba(255,190,60,.45), inset 0 0 8px rgba(255,190,60,.3); pointer-events:none; z-index:2; animation:scSpotPulse 1.5s ease-in-out infinite}
-@keyframes scSpotPulse{0%,100%{transform:scale(1); opacity:.85} 50%{transform:scale(1.13); opacity:1}}
-.scene-spot.filled{border-style:solid; border-color:var(--ok); box-shadow:0 0 10px rgba(47,191,113,.6); animation:none}
-.scene-cone{position:absolute; width:52px; height:64px; margin:-64px 0 0 -26px; cursor:grab; touch-action:none; z-index:5; filter:drop-shadow(0 3px 4px rgba(0,0,0,.5)); transition:left .35s ease, top .35s ease}
-.scene-cone.drag{transition:none; cursor:grabbing; z-index:6}
-.scene-cone.placed{pointer-events:none}
+.scene-veh-ring{position:absolute; border:2.5px dashed rgba(255,210,90,.95); border-radius:50%; box-shadow:0 0 10px rgba(255,190,60,.45), inset 0 0 8px rgba(255,190,60,.3); pointer-events:none; z-index:2; transform:translate(-50%,-50%); animation:scSpotPulse 1.5s ease-in-out infinite}
+@keyframes scSpotPulse{0%,100%{opacity:.85} 50%{opacity:1}}
+.scene-veh-ring.filled{border-style:solid; border-color:var(--ok); box-shadow:0 0 10px rgba(47,191,113,.6); animation:none}
+.scene-veh-ghost{position:absolute; pointer-events:none; z-index:2; opacity:.34; filter:grayscale(.25) brightness(1.18) drop-shadow(0 3px 4px rgba(0,0,0,.4)); transform:translate(-50%,-100%) rotate(-7deg); animation:scGhostPulse 1.5s ease-in-out infinite}
+@keyframes scGhostPulse{0%,100%{opacity:.25} 50%{opacity:.42}}
+.scene-veh-ghost.filled{opacity:0; animation:none; transition:opacity .3s ease}
+.scene-veh{position:absolute; z-index:5; cursor:grab; touch-action:none; transition:left .35s ease, top .35s ease, width .35s ease, transform .35s ease}
+.scene-veh img{width:100%; display:block; pointer-events:none; filter:drop-shadow(0 5px 6px rgba(0,0,0,.5))}
+.scene-veh .veh-ground{position:absolute; left:3%; right:3%; bottom:-3px; height:13px; border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,.52), rgba(0,0,0,0) 70%); pointer-events:none}
+.scene-veh.drag{transition:none; cursor:grabbing; z-index:6}
+.scene-veh.placed{pointer-events:none}
 #sceneStage.shake{animation:scShake .45s ease}
 @keyframes scShake{0%,100%{transform:translateX(-50%)} 20%{transform:translateX(calc(-50% - 7px))} 45%{transform:translateX(calc(-50% + 6px))} 70%{transform:translateX(calc(-50% - 4px))}}
-.cone-hint{font-size:16.5px; font-weight:800; line-height:1.9; background:rgba(10,10,14,.72); border-radius:12px; padding:8px 12px; margin:10px 0 0}
-.cone-count{font-size:14.5px; font-weight:700; color:#ffd76e; background:rgba(10,10,14,.6); border-radius:10px; padding:5px 10px; display:inline-block; margin:8px 0 0}
+.veh-hint{font-size:16.5px; font-weight:800; line-height:1.9; background:rgba(10,10,14,.72); border-radius:12px; padding:8px 12px; margin:10px 0 0}
 /* translucent panels while the scene is live */
 #scr-play.scene-on .scene-txt{background:rgba(12,12,17,.78); backdrop-filter:blur(3px)}
 #scr-play.scene-on .opt{background:rgba(15,15,20,.87); backdrop-filter:blur(3px); color:var(--ink)}
@@ -362,9 +366,9 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
       <div id="sceneSmoke"></div>
       <div id="sceneEmbers"></div>
       <div class="sc-vignette"></div>
-      <div id="sceneSpots"></div>
+      <div id="sceneTarget"></div>
       <div id="sceneHaneenWrap"><div class="sc-shadow"></div><img id="sceneHaneen" src="assets/haneen-scene.webp" alt=""></div>
-      <div id="sceneCones"></div>
+      <div id="sceneVehicle"></div>
     </div>
     <video id="bgRain" src="assets/rain-bg-s2.mp4" muted loop playsinline preload="auto" hidden></video>
     <div class="topbar">
@@ -450,7 +454,7 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
   </section>
 
 </div>
-<script src="app.js?v=20261204a"></script>
+<script src="app.js?v=20261204b"></script>
 <script src="lab.js?v=20261130c"></script>
 <script src="ops.js?v=20261130c"></script>
 <script src="career.js?v=20261130c"></script>
