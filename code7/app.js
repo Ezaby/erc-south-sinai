@@ -591,7 +591,7 @@ function renderDecision() {
   const ep = EP.ep, d = ep.decisions[EP.idx];
   EP.hintUsed = false;
   EP.vehActive = false;
-  const isAction = !!(EP.sceneMode && EP.idx === 1); // s3e1 decision 2 plays as the vehicle-positioning action inside the scene
+  const isAction = false; // s3e1 decision 2 renders as plain choice buttons like every other decision (owner's call, 2026-12-04): the vehicle-drag action was rejected and is no longer routed to — buildVehicleDecision below stays unused
   if (!isAction) clearActionLayer();
   renderMeters();
   const body = el('playBody'); body.innerHTML = '';
@@ -839,9 +839,10 @@ function renderMetersInto(parent) {
 /* =============== living scene mode — s3e1 «البلاغ» only ===============
    The episode plays INSIDE the tanker scene: full-bleed photo, animated
    smoke / emergency-light glow / embers, Haneen standing in the scene,
-   dialogue + decisions overlaid, and decision 2 as a vehicle-positioning
-   action on the road: the player parks the crew's vehicle in its fend-off
-   spot before the tanker. All texts, voices, meters and outcome logic come
+   dialogue + decisions overlaid as plain choice buttons — decision 2
+   included (a vehicle-drag action for it was built, rejected by the owner,
+   and unrouted on 2026-12-04; its code remains below, unused).
+   All texts, voices, meters and outcome logic come
    from the episode data unchanged (applyOutcome is shared with cards).
    Anchors are image fractions run through a cover-fit transform, so the
    target zone/vehicle/danger zone track the photo at any screen aspect. */
