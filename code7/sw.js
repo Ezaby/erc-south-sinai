@@ -1,0 +1,80 @@
+/* CODE 7 service worker (WS4) — versioned cache.
+   Strategy: network-first for HTML/JS/JSON (fresh code wins, cache is the
+   offline fallback); cache-first for audio/images/fonts (big, immutable).
+   Cross-origin requests (Supabase, CDNs, fonts API) are never intercepted.
+   Bump SW_VERSION on every deploy that changes cached files. */
+'use strict';
+const SW_VERSION = 'code7-v1-20261204-ws4';
+const SHELL = [
+  './',
+  'index.html',
+  'app.js',
+  'lab.js',
+  'ops.js',
+  'career.js',
+  'data/seasons.json',
+  'data/lines.json',
+  'data/bank.json',
+  'data/sim.json',
+  'assets/logo.png',
+  'assets/icons/icon-192.png',
+  'assets/icons/icon-512.png',
+  'manifest.webmanifest'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(SW_VERSION);
+    // allSettled: one missing file must never block the install
+    await Promise.allSettled(SHELL.map(u => cache.add(u)));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== SW_VERSION).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+function isStaticAsset(url) {
+  return /\.(?:png|jpe?g|webp|gif|svg|mp3|wav|mp4|woff2?|ttf)$/i.test(url.pathname);
+}
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return; // Supabase / CDNs pass through untouched
+
+  if (isStaticAsset(url)) {
+    // cache-first for media
+    event.respondWith((async () => {
+      const cache = await caches.open(SW_VERSION);
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res && res.ok) { try { await cache.put(req, res.clone()); } catch (e) {} }
+      return res;
+    })());
+    return;
+  }
+
+  // network-first for documents, scripts and data
+  event.respondWith((async () => {
+    const cache = await caches.open(SW_VERSION);
+    try {
+      const res = await fetch(req);
+      if (res && res.ok) { try { await cache.put(req, res.clone()); } catch (e) {} }
+      return res;
+    } catch (e) {
+      const hit = await cache.match(req, { ignoreSearch: true })
+        || (req.mode === 'navigate' ? await cache.match('index.html') : null);
+      if (hit) return hit;
+      throw e;
+    }
+  })());
+});

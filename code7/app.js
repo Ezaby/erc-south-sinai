@@ -155,6 +155,82 @@ function amb(name, vol) {
 }
 function ambStop() { if (AMB.audio) { try { AMB.audio.pause(); } catch (e) {} } AMB = {name: null, audio: null, vol: 0.5}; }
 function ambDuck(on) { if (AMB.audio) { try { AMB.audio.volume = on ? AMB.vol * 0.3 : AMB.vol; } catch (e) {} } }
+/* =============== per-episode sound design (WS2, 2026-12-04) ===============
+   Every episode: one seamless ambient bed (sfx/sfx-<ep>-<slug>.mp3, see
+   sfx/SOURCES.md) + 1-3 event SFX at key beats. Ambience is the priority.
+   Startling SFX are skipped on the calm difficulty; beds always play. */
+const EP_AMB = {
+  s1e1: {a: 'sfx-s1e1-hall', v: 0.40}, s1e2: {a: 'sfx-s1e2-village', v: 0.42},
+  s1e3: {a: 'sfx-s1e3-highway', v: 0.40}, s1e4: {a: 'sfx-s1e4-fire', v: 0.46},
+  s1e5: {a: 'sfx-s1e5-marathon', v: 0.44}, s1e6: {a: 'sfx-s1e6-office', v: 0.32},
+  s2e1: {a: 'sfx-s2e1-rain', v: 0.50}, s2e2: {a: 'sfx-s2e2-wind', v: 0.46},
+  s2e3: {a: 'sfx-s2e3-yard', v: 0.44}, s2e4: {a: 'sfx-s2e4-rush', v: 0.50},
+  s2e5: {a: 'sfx-s2e5-drips', v: 0.36}, s2e6: {a: 'sfx-s2e6-shelter', v: 0.44},
+  s3e1: {a: 'sfx-s3e1-ops', v: 0.36}, s3e2: {a: 'sfx-s3e2-ringroad', v: 0.42},
+  s3e3a: {a: 'sfx-s3e3a-fireroar', v: 0.50}, s3e4a: {a: 'sfx-s3e4a-ambbay', v: 0.44},
+  s3e5a: {a: 'sfx-s3e5a-hoses', v: 0.48}, s3e3b: {a: 'sfx-s3e3b-dripfuel', v: 0.36},
+  s3e4b: {a: 'sfx-s3e4b-traffic', v: 0.44}, s3e5b: {a: 'sfx-s3e5b-nightcalm', v: 0.36},
+  s3e6: {a: 'sfx-s3e6-dawn', v: 0.38},
+  s4e1: {a: 'sfx-s4e1-office', v: 0.40}, s4e2: {a: 'sfx-s4e2-schoolyard', v: 0.46},
+  s4e3: {a: 'sfx-s4e3-street', v: 0.42}, s4e4: {a: 'sfx-s4e4-digging', v: 0.40},
+  s4e5: {a: 'sfx-s4e5-rescue', v: 0.46}, s4e6: {a: 'sfx-s4e6-nightstreet', v: 0.34},
+  s4e7: {a: 'sfx-s4e7-camp', v: 0.44}, s4e8: {a: 'sfx-s4e8-coord', v: 0.36}
+};
+/* scene-establishing hits at episode start: [sfx name, volume, delay ms] */
+const EP_INTRO_SFX = {
+  s1e1: [['sfx-ev-applause', 0.35, 900]],
+  s1e3: [['sfx-ev-crash', 0.55, 500], ['sfx-ev-glass', 0.40, 1150], ['sfx-ev-sirenpass', 0.30, 2200]],
+  s1e5: [['sfx-ev-whistle', 0.40, 800]],
+  s1e6: [['sfx-ev-phonebuzz', 0.35, 1000], ['sfx-ev-shutter', 0.30, 2100]],
+  s2e1: [['sfx-ev-thunderclap', 0.50, 1200], ['sfx-ev-radio', 0.35, 2600]],
+  s2e2: [['sfx-ev-radio', 0.30, 1500]],
+  s2e3: [['sfx-ev-sirenpass', 0.25, 1300]],
+  s2e4: [['sfx-ev-splash', 0.35, 1200]],
+  s2e5: [['sfx-ev-breathing', 0.30, 1500]],
+  s3e1: [['sfx-ev-radio', 0.45, 700]],
+  s3e2: [['sfx-ev-horns', 0.25, 1500]],
+  s3e3a: [['sfx-ev-explosion', 0.45, 900]],
+  s3e4a: [['sfx-ev-sirenpass', 0.35, 800]],
+  s3e5a: [['sfx-ev-whistle', 0.35, 900]],
+  s3e4b: [['sfx-ev-horns', 0.30, 900], ['sfx-ev-engine', 0.30, 2000]],
+  s3e6: [['sfx-ev-radio', 0.35, 1200]],
+  s4e1: [['sfx-ev-quake', 0.80, 600], ['sfx-ev-rubble', 0.50, 2400]],
+  s4e2: [['sfx-ev-schoolbell', 0.45, 700], ['sfx-ev-whistle', 0.30, 1800]],
+  s4e3: [['sfx-ev-rubble', 0.40, 1100]],
+  s4e4: [['sfx-ev-pickaxe', 0.35, 1300]],
+  s4e5: [['sfx-ev-excavator', 0.40, 900]],
+  s4e6: [['sfx-ev-aftershock', 0.50, 1400]],
+  s4e8: [['sfx-ev-printer', 0.35, 1000], ['sfx-ev-stamp', 0.40, 2300]]
+};
+/* physical-event SFX on a decision outcome (only where the event matches) */
+const EP_OUTCOME_SFX = {
+  s1e4: {ok: [['sfx-ev-extinguisher', 0.50]]},
+  s1e5: {ok: [['sfx-ev-splash', 0.40]]},
+  s2e4: {ok: [['sfx-ev-rope', 0.45], ['sfx-ev-splash', 0.35]]},
+  s3e3a: {ok: [['sfx-ev-sand', 0.45]], bad: [['sfx-ev-explosion', 0.40]]},
+  s3e5a: {ok: [['sfx-ev-hose', 0.40]]},
+  s3e3b: {ok: [['sfx-ev-sand', 0.40]]},
+  s3e4b: {bad: [['sfx-ev-engine', 0.40]]},
+  s3e5b: {ok: [['sfx-ev-chains', 0.40]]},
+  s4e4: {ok: [['sfx-ev-pickaxe', 0.40]]},
+  s4e5: {ok: [['sfx-ev-excavator', 0.35]]},
+  s4e8: {ok: [['sfx-ev-stamp', 0.45]]}
+};
+const EP_OUTRO_SFX = {
+  s1e1: [['sfx-ev-applause', 0.30]],
+  s3e6: [['sfx-ev-doorclose', 0.35]],
+  s4e8: [['sfx-ev-applause', 0.30]]
+};
+const STARTLING_SFX = new Set(['sfx-ev-crash', 'sfx-ev-glass', 'sfx-ev-quake', 'sfx-ev-aftershock', 'sfx-ev-explosion', 'sfx-ev-thunderclap']);
+function epSfx(name, vol) { // event SFX with calm-difficulty gating (beds are never gated)
+  if (SETTINGS.difficulty === 'calm' && STARTLING_SFX.has(name)) return null;
+  return sfx(name, vol);
+}
+function playEpIntro(epId) {
+  (EP_INTRO_SFX[epId] || []).forEach(([n, v, d]) => setTimeout(() => {
+    if (EP && EP.ep.id === epId) epSfx(n, v); // episode may have been quit meanwhile
+  }, d));
+}
 let ALARM_ON = false;
 function alarm(on) {
   if (on === ALARM_ON) return; ALARM_ON = on;
@@ -207,7 +283,7 @@ function setBubble(container, line, img) {
 function lineById(id) { return DATA.lines[id] || {id, text: ''}; }
 
 /* =============== screens =============== */
-const SCREENS = ['scr-auth', 'scr-home', 'scr-play', 'scr-free', 'scr-sim', 'scr-board', 'scr-card', 'scr-library'];
+const SCREENS = ['scr-auth', 'scr-home', 'scr-play', 'scr-free', 'scr-sim', 'scr-board', 'scr-card', 'scr-library', 'scr-review'];
 function show(id) {
   if (id !== 'scr-play') sceneOff(); // leaving the player always tears the living scene down
   SCREENS.forEach(s => el(s).classList.toggle('hidden', s !== id));
@@ -263,11 +339,68 @@ function touchStreak() {
   return null;
 }
 
+/* =============== learning loop (WS4, 2026-12-04) ===============
+   Structured debrief + spaced-retrieval review queue.
+   STORAGE VERDICT: game_progress has a FIXED column set and syncUp() builds
+   an explicit row (user_id, player_type, display_name, phone, total_points,
+   episodes, current_ep, free_points, streak_count, streak_last, daily_last,
+   seen_seasons, updated_at) — there is no generic JSON column, so review /
+   debrief data CANNOT ride Supabase without a schema change. It therefore
+   lives in a dedicated localStorage store keyed by userId
+   ('code7-learning-<userId>': {review:{}, debrief:{}}), mirrored onto
+   P.review / P.debrief in memory for convenience. Local-only by design. */
+const REVIEW_INTERVALS = [1, 3, 7, 21]; // stage -> days until due again; a correct review at the last stage graduates the item
+const COMMITMENTS = ['هبدأ بتأمين المكان قبل أي إسعاف', 'هراجع الفرز قبل ما أتحرك', 'هسمع أكتر قبل ما أقرر'];
+let LEARNING = {review: {}, debrief: {}};
+function learningKey() { return 'code7-learning-' + (ME && ME.userId ? ME.userId : 'guest'); }
+function loadLearning() {
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem(learningKey()) || 'null'); } catch (e) {}
+  LEARNING = {review: (stored && stored.review) || {}, debrief: (stored && stored.debrief) || {}};
+  // older progress copies may carry review/debrief from saveLocal — adopt them if the store is empty
+  if (P) {
+    if (!Object.keys(LEARNING.review).length && P.review) LEARNING.review = P.review;
+    if (!Object.keys(LEARNING.debrief).length && P.debrief) LEARNING.debrief = P.debrief;
+    P.review = LEARNING.review; P.debrief = LEARNING.debrief;
+  }
+}
+function saveLearning() {
+  if (P) { P.review = LEARNING.review; P.debrief = LEARNING.debrief; }
+  try { localStorage.setItem(learningKey(), JSON.stringify(LEARNING)); } catch (e) {}
+  saveLocal();
+}
+function dueDateStr(days) { return new Date(Date.now() + days * 864e5).toISOString().slice(0, 10); }
+function findEpisode(epId) { return allEpisodes().find(e => e.id === epId) || null; }
+function findDecision(epId, decN) {
+  const ep = findEpisode(epId); if (!ep) return null;
+  return ep.decisions.find(d => (d.n || 0) === decN) || ep.decisions[decN - 1] || null;
+}
+/* a wrong (or timed-out) episode decision enters / resets the review queue */
+function queueReview(epId, decN) {
+  const key = epId + ':' + decN;
+  LEARNING.review[key] = {ep: epId, dec: decN, stage: 0, due: dueDateStr(REVIEW_INTERVALS[0])};
+}
+/* due items, resolved against current data; stale items are dropped silently */
+function dueReviewItems() {
+  const t = todayStr(), out = [];
+  let dirty = false;
+  Object.keys(LEARNING.review).forEach(key => {
+    const it = LEARNING.review[key];
+    if (!it || it.due > t) return;
+    const ep = findEpisode(it.ep), d = findDecision(it.ep, it.dec);
+    if (!ep || !d) { delete LEARNING.review[key]; dirty = true; return; }
+    out.push({key, ep: it.ep, dec: it.dec, stage: it.stage || 0, epObj: ep, decObj: d});
+  });
+  if (dirty) saveLearning();
+  return out;
+}
+
 /* =============== auth =============== */
 function msg(node, text, ok) { node.textContent = text || ''; node.className = 'msg ' + (ok ? 'ok' : 'err'); }
 function visitorEmail(phone) { return 'v' + String(phone).replace(/\D/g, '') + '@' + VISITOR_DOMAIN; }
 
 async function enterGame() {
+  loadLearning();
   await syncUp();
   renderHome();
   show('scr-home');
@@ -431,6 +564,20 @@ function renderHome() {
   const wrap = document.createElement('div');
   el('homeBubble').appendChild(wrap);
   setBubble(wrap, line, 'haneen-welcome.webp');
+  // WS4: spaced-retrieval card — only when something is due today or overdue
+  const rSlot = el('reviewSlot');
+  if (rSlot) {
+    rSlot.innerHTML = '';
+    const due = dueReviewItems();
+    if (due.length) {
+      const rc = document.createElement('div'); rc.className = 'card review-due-card';
+      rc.innerHTML = `<h3>🔁 مراجعة ما فات</h3><p style="line-height:1.9; margin:4px 0 0">عندك ${AR(due.length)} ${due.length === 1 ? 'قرار' : 'قرارات'} محتاجة مراجعة النهاردة — المراجعة السريعة دي اللي بتثبّت المعلومة.</p>`;
+      const rb = document.createElement('button'); rb.className = 'btn btn-gold'; rb.textContent = 'ابدأ المراجعة';
+      rb.onclick = () => { snd('click'); startReview(); };
+      rc.appendChild(rb);
+      rSlot.appendChild(rc);
+    }
+  }
   // journey
   const j = el('journey'); j.innerHTML = '';
   // Display rule (Mohamed, 2026-11-28): episode lists appear only for seasons up to
@@ -508,7 +655,8 @@ function renderMeters() {
 }
 function startEpisode(season, ep) {
   EP = {season, ep, idx: 0, meters: {cas: 100, trust: 100, team: 100, prin: 100},
-        wrongs: 0, points: 0, correctCount: 0, hintUsed: false, failed: false, timer: null, remain: 0};
+        wrongs: 0, points: 0, correctCount: 0, hintUsed: false, failed: false, timer: null, remain: 0,
+        log: [], pendingChosen: null};
   EP.sceneMode = SCENE_EPISODES.has(ep.id); // living scene is scoped to s3e1 only
   EP.vitalsKind = VITALS_KIND[ep.id] || null;
   EP.vitals = EP.vitalsKind ? 100 : null;
@@ -520,10 +668,10 @@ function startEpisode(season, ep) {
   if (EP.sceneMode) { clearActionLayer(); sceneOn(); } else sceneOff();
   const rv = el('bgRain');
   if (rv) { const on = season.num === 2; rv.hidden = !on; if (on) { const pr = rv.play(); if (pr && pr.catch) pr.catch(() => {}); } else { rv.pause(); } }
-  // ambience: season 2 is the flood — rain, or rushing water in rescue episodes; season 1 is the windy coast
-  if (season.num === 2) { amb(EP.vitalsKind === 'life' ? 'flood' : 'rain', 0.5); setTimeout(() => sfx('thunder', 0.45), 1500); }
-  else amb('wind', 0.38);
-  if (ep.id === 's1e3') setTimeout(() => sfx('siren', 0.45), 700);
+  // ambience: per-episode bed from the sound-design map (WS2) + scene-establishing SFX
+  const ambSpec = EP_AMB[ep.id];
+  if (ambSpec) amb(ambSpec.a, ambSpec.v); else amb('wind', 0.38);
+  playEpIntro(ep.id);
   renderMeters();
   const body = el('playBody'); body.innerHTML = '';
   const introLines = [];
@@ -598,7 +746,7 @@ function renderDecision() {
   const diff = DIFFS[SETTINGS.difficulty];
   // a living image for every decision (scene mode: the live scene replaces the still)
   if (!EP.sceneMode) sceneFig(body, `assets/scenes/${ep.id}-d${EP.idx + 1}.webp`);
-  if (EP.season.num === 2 && Math.random() < 0.3) setTimeout(() => sfx('thunder', 0.35), 900);
+  if ((ep.id === 's2e1' || ep.id === 's2e2') && Math.random() < 0.3) setTimeout(() => epSfx('sfx-ev-thunderclap', 0.30), 900);
   if (EP.idx === 0 && ep.scene) { const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
   const q = document.createElement('div'); q.className = 'dec-prompt';
   q.textContent = `قرار ${AR(EP.idx + 1)} من ${AR(ep.decisions.length)}: ${d.prompt}`;
@@ -657,6 +805,7 @@ function renderDecision() {
   }
 }
 function chooseOption(chosen, btn, optsWrap) {
+  EP.pendingChosen = chosen;
   stopEpTimer();
   const d = EP.ep.decisions[EP.idx];
   const timedOut = chosen === -1;
@@ -676,6 +825,7 @@ function chooseOption(chosen, btn, optsWrap) {
 function resolveVehicle(success, timedOut) {
   if (!EP || EP.vehDone) return;
   EP.vehDone = true; EP.vehActive = false;
+  EP.pendingChosen = null; // action resolution: no option index was picked
   stopEpTimer();
   document.querySelectorAll('.scene-veh').forEach(n => n.classList.add('placed'));
   applyOutcome(!!success, !!timedOut);
@@ -684,6 +834,10 @@ function resolveVehicle(success, timedOut) {
    Used by card picks (chooseOption) and by the vehicle action (resolveVehicle) alike. */
 function applyOutcome(correct, timedOut) {
   const d = EP.ep.decisions[EP.idx];
+  // WS4 decision log (foundation for the debrief + review queue): no behaviour change
+  if (EP.log) EP.log.push({epId: EP.ep.id, decN: d.n || (EP.idx + 1), prompt: d.prompt,
+    chosenIdx: EP.pendingChosen == null ? null : EP.pendingChosen,
+    correctIdx: d.correct, correct: !!correct, timedOut: !!timedOut});
   const diff = DIFFS[SETTINGS.difficulty];
   let gained = 0;
   if (correct) {
@@ -700,11 +854,16 @@ function applyOutcome(correct, timedOut) {
     else if (EP.vitalsKind === 'psych' && !timedOut) sfx('gasp', 0.7);
     renderMeters();
   }
+  // WS2: physical-event SFX for this episode's outcome, where one matches
+  const ocSfx = EP_OUTCOME_SFX[EP.ep.id];
+  if (ocSfx) (correct ? (ocSfx.ok || []) : (ocSfx.bad || [])).forEach(([n, v]) => epSfx(n, v));
   let vitalsDead = false;
   if (EP.vitals != null) {
     EP.vitals = Math.max(0, Math.min(100, EP.vitals + (correct ? 6 : -16)));
     updateVitals();
     vitalsDead = EP.vitals <= 0;
+    // casualty deterioration beat: a radio call goes out as the casualty slips
+    if (!correct && !vitalsDead && EP.vitals <= 35) epSfx('sfx-ev-radio', 0.25);
   }
   if (vitalsDead) { alarm(false); snd('flatline'); }
   const fb = el('epFeedback');
@@ -771,6 +930,9 @@ async function finishEpisode(failed) {
   const nx = nextEpisodeId(ep.id);
   if (nx && (!prev || improved || P.current_ep === ep.id)) P.current_ep = nx;
   const streakLine = touchStreak();
+  // WS4: every wrong / timed-out decision of this run enters the spaced-retrieval queue
+  (EP.log || []).forEach(en => { if (!en.correct) queueReview(en.epId, en.decN); });
+  saveLearning();
   await syncUp();
   const newRank = rankFor(totalPoints());
   const rating = rating0;
@@ -791,6 +953,37 @@ async function finishEpisode(failed) {
     ${improved ? '<p style="color:var(--ok); font-weight:700; margin:10px 0 0">دي أحسن محاولة ليك في الحلقة دي ✅</p>' : '<p style="color:var(--muted); margin:10px 0 0">نتيجتك المحفوظة أعلى من المحاولة دي — العب تاني وحسّنها.</p>'}`;
   body.appendChild(sum);
   renderMetersInto(sum);
+  // WS4: structured debrief «الخلاصة» — every decision, what happened, and why
+  if (EP.log && EP.log.length) {
+    const dc2 = document.createElement('div'); dc2.className = 'card debrief-card';
+    dc2.innerHTML = '<h3>📝 الخلاصة — راجع قراراتك</h3>' + EP.log.map(en => {
+      const dd = findDecision(en.epId, en.decN) || EP.ep.decisions[en.decN - 1];
+      if (!dd) return '';
+      const fbTxt = en.correct ? (dd.okLine && dd.okLine.text) : (dd.badLine && dd.badLine.text);
+      const res = en.timedOut ? '⏱ الوقت خلص' : en.correct ? '✅ صح' : '✗ غلط';
+      const short = en.prompt.length > 90 ? en.prompt.slice(0, 90) + '…' : en.prompt;
+      return `<div class="debrief-row"><div class="debrief-head"><span>${esc(short)}</span><b>${res}</b></div>` +
+        (!en.correct ? `<p class="debrief-correct">الصح: ${esc(dd.options[dd.correct])}</p>` : '') +
+        (fbTxt ? `<p class="debrief-why">${esc(fbTxt)}</p>` : '') + '</div>';
+    }).join('');
+    // one self-commitment tap — light, optional, never blocks finishing the episode
+    const cm = document.createElement('div'); cm.className = 'commit-box';
+    cm.innerHTML = '<p style="font-weight:800; margin:10px 0 4px">حاجة واحدة هعملها بشكل مختلف المرة الجاية:</p>';
+    const cmRow = document.createElement('div');
+    COMMITMENTS.forEach((c, ci) => {
+      const b = document.createElement('button');
+      b.className = 'commit-chip' + (LEARNING.debrief[ep.id] === ci ? ' on' : '');
+      b.textContent = c;
+      b.onclick = () => {
+        LEARNING.debrief[ep.id] = ci; saveLearning(); snd('click');
+        cmRow.querySelectorAll('.commit-chip').forEach((x, xi) => x.classList.toggle('on', xi === ci));
+      };
+      cmRow.appendChild(b);
+    });
+    cm.appendChild(cmRow);
+    dc2.appendChild(cm);
+    body.appendChild(dc2);
+  }
   if (ep.card) {
     const kc = document.createElement('div'); kc.className = 'know-card';
     kc.innerHTML = `<h4>📖 بطاقة معرفة جديدة: ${esc(ep.card.title)}</h4><ul>${ep.card.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul><p style="font-size:12.5px; color:#c9a44e; margin:8px 0 0">اتحفظت في مكتبة المعرفة بتاعتك.</p>`;
@@ -825,6 +1018,7 @@ async function finishEpisode(failed) {
   const done = document.createElement('button'); done.className = 'btn btn-red'; done.textContent = nx ? 'كمّل الرحلة' : 'رجوع للرحلة';
   done.onclick = () => { renderHome(); show('scr-home'); };
   body.appendChild(done);
+  (EP_OUTRO_SFX[ep.id] || []).forEach(([n, v]) => epSfx(n, v)); // WS2 episode outro beat
   snd('success'); if (stars >= 2) sfx('cheer', 0.45);
 }
 function renderMetersInto(parent) {
@@ -1379,6 +1573,89 @@ function simEnd() {
   snd('success');
 }
 
+/* =============== spaced-retrieval review session «مراجعة ما فات» (WS4) ===============
+   Training only: answers here NEVER touch episode stars, points or career —
+   they only move items through the queue stages [1, 3, 7, 21 days]. */
+let REVIEW = null;
+function startReview() {
+  const items = dueReviewItems();
+  if (!items.length) { renderHome(); show('scr-home'); return; }
+  REVIEW = {items, idx: 0, graduated: 0, answered: 0};
+  show('scr-review');
+  renderReviewQ();
+}
+function renderReviewQ() {
+  const body = el('reviewBody'); body.innerHTML = '';
+  const it = REVIEW.items[REVIEW.idx];
+  const head = document.createElement('p'); head.className = 'q-count';
+  head.textContent = `مراجعة ما فات — قرار ${AR(REVIEW.idx + 1)} من ${AR(REVIEW.items.length)} · من حلقة «${it.epObj.title}»`;
+  body.appendChild(head);
+  sceneFig(body, `assets/scenes/${it.ep}-d${it.dec}.webp`);
+  const q = document.createElement('div'); q.className = 'dec-prompt'; q.textContent = it.decObj.prompt;
+  body.appendChild(q);
+  const wrap = document.createElement('div'); body.appendChild(wrap);
+  const fb = document.createElement('div'); fb.className = 'feedback'; body.appendChild(fb);
+  shuffle(it.decObj.options.map((t, i) => ({t, i}))).forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o.t;
+    b.onclick = () => answerReview(o.i, b, wrap, fb);
+    wrap.appendChild(b);
+  });
+}
+function answerReview(chosen, btn, wrap, fb) {
+  const it = REVIEW.items[REVIEW.idx];
+  const d = it.decObj;
+  const correct = chosen === d.correct;
+  [...wrap.children].forEach(b => {
+    b.disabled = true;
+    const origIdx = d.options.indexOf(b.textContent);
+    if (origIdx === d.correct) { b.classList.add('picked-ok'); b.insertAdjacentHTML('beforeend', ' <span class="tag" style="color:var(--ok)">✓ الصح</span>'); }
+    else if (b === btn) { b.classList.add('picked-bad'); b.insertAdjacentHTML('beforeend', ' <span class="tag" style="color:var(--bad)">✗ اختيارك</span>'); }
+    else b.classList.add('dim');
+  });
+  if (correct) snd('correct'); else snd('wrong');
+  // advance / reset the queue item
+  const cur = LEARNING.review[it.key];
+  if (cur) {
+    if (correct) {
+      const ns = (cur.stage || 0) + 1;
+      if (ns >= REVIEW_INTERVALS.length) { delete LEARNING.review[it.key]; REVIEW.graduated++; }
+      else { cur.stage = ns; cur.due = dueDateStr(REVIEW_INTERVALS[ns]); }
+    } else { cur.stage = 0; cur.due = dueDateStr(REVIEW_INTERVALS[0]); }
+    saveLearning();
+  }
+  REVIEW.answered++;
+  const line = correct ? d.okLine : d.badLine;
+  if (line) setBubble(fb, line, correct ? 'haneen-proud.webp' : 'haneen-serious.webp'); // plays its recorded audio via lineAudio when available
+  const info = document.createElement('p');
+  info.style.cssText = 'font-weight:800; margin:10px 2px 0';
+  info.textContent = correct ? 'قرار صح ✅ — القرار ده اتقدّم خطوة في جدول المراجعة' : 'قرار غلط ✗ — هراجعه معاك تاني بكرة';
+  fb.appendChild(info);
+  const next = document.createElement('button');
+  next.className = 'btn btn-red';
+  const last = REVIEW.idx >= REVIEW.items.length - 1;
+  next.textContent = last ? 'خلّص المراجعة' : 'القرار اللي بعده';
+  next.onclick = () => { snd('click'); REVIEW.idx++; last ? endReview() : renderReviewQ(); };
+  fb.appendChild(next);
+}
+function endReview() {
+  stopLineAudio();
+  const body = el('reviewBody'); body.innerHTML = '';
+  const w = document.createElement('div'); body.appendChild(w);
+  setBubble(w, lineById('H-060'), 'haneen-celebrate.webp');
+  const sum = document.createElement('div'); sum.className = 'card';
+  sum.innerHTML = `<h3>خلصت مراجعة اليوم ✅</h3><div class="summary-nums">
+    <div class="stat"><b>${AR(REVIEW.answered)}</b><span>قرار اتراجع</span></div>
+    <div class="stat"><b>${AR(REVIEW.graduated)}</b><span>اتخرّج من المراجعة 🎓</span></div>
+    <div class="stat"><b>${AR(Object.keys(LEARNING.review).length)}</b><span>لسه في القائمة</span></div></div>
+    <p style="line-height:1.9; margin:10px 0 0">المراجعة دي تدريب بس — ما بتغيّرش نجوم ولا نقاط. ارجع بكرة واللي لسه محتاج تثبيت هتلاقيه مستنيك.</p>`;
+  body.appendChild(sum);
+  const back = document.createElement('button'); back.className = 'btn btn-red'; back.textContent = 'رجوع للرحلة';
+  back.onclick = () => { snd('click'); renderHome(); show('scr-home'); };
+  body.appendChild(back);
+  snd('success');
+}
+
 /* =============== leaderboard =============== */
 async function loadBoard(tab) {
   const body = el('boardBody');
@@ -1550,3 +1827,12 @@ async function boot() {
   } catch (e) {}
 }
 document.addEventListener('DOMContentLoaded', boot);
+
+/* =============== PWA service worker (WS4) — defensive: a failure here can never break the game =============== */
+try {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+    });
+  }
+} catch (e) {}

@@ -6,6 +6,13 @@
 <title>CODE 7 — لعبة محاكاة المتطوع | الهلال الأحمر المصري، جنوب سيناء</title>
 <meta name="description" content="لعبة محاكاة مواقف للمتطوع: رحلة من أول يوم بالشارة لحد قيادة فريق. الهلال الأحمر المصري، فرع جنوب سيناء.">
 <link rel="icon" href="assets/logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CODE 7">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -171,6 +178,16 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
 .sim-slots:empty::before{content:"دوس على الخطوات بالترتيب الصح"; color:var(--muted); font-size:13.5px}
 .sim-pool{margin-top:10px}
 .chip-num{display:inline-flex; width:22px; height:22px; border-radius:50%; background:var(--red); color:#fff; align-items:center; justify-content:center; font-size:12px; font-weight:800; margin-left:6px}
+/* ---------- debrief + review queue (WS4) ---------- */
+.debrief-row{padding:10px 0; border-top:1px solid var(--line)}
+.debrief-row:first-of-type{border-top:none}
+.debrief-head{display:flex; justify-content:space-between; gap:10px; font-size:15px; line-height:1.8}
+.debrief-head b{flex:none}
+.debrief-correct{margin:4px 0 0; color:var(--ok); font-weight:700; font-size:14.5px; line-height:1.8}
+.debrief-why{margin:4px 0 0; color:var(--muted); font-size:14.5px; line-height:1.9}
+.commit-chip{display:block; width:100%; text-align:right; background:#121215; border:1.5px solid var(--line); border-radius:12px; padding:11px 12px; font-size:14.5px; font-weight:700; color:var(--ink); margin-top:7px}
+.commit-chip.on{border-color:var(--gold); background:rgba(217,164,65,.14); color:var(--gold)}
+.review-due-card{border-color:var(--gold)}
 .discuss-card{background:linear-gradient(160deg,#2b2110,#211a0c); border:1px solid #5c4a1e; border-radius:14px; padding:15px 16px; margin-top:14px}
 .discuss-card h4{margin:0 0 8px; color:#e8c877; font-size:16px}
 .discuss-card p{margin:4px 0; line-height:2; font-size:15px}
@@ -334,6 +351,7 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
       </div>
     </div>
     <div id="homeBubble"></div>
+    <div id="reviewSlot"></div>
     <div class="card">
       <h3>مستوى التحدي</h3>
       <div class="diff-row" id="diffRow">
@@ -415,6 +433,15 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
       <button class="icon-btn" id="btnQuitSim">✕</button>
     </div>
     <div id="simBody"></div>
+  </section>
+
+  <!-- ======= SPACED-RETRIEVAL REVIEW (WS4) ======= -->
+  <section id="scr-review" class="screen hidden">
+    <div class="topbar">
+      <div class="brand"><img src="assets/logo.png" alt=""> مراجعة ما فات</div>
+      <button class="icon-btn" data-home>✕</button>
+    </div>
+    <div id="reviewBody"></div>
   </section>
 
   <!-- ======= LEADERBOARD ======= -->
