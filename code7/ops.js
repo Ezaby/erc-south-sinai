@@ -1,7 +1,7 @@
-/* CODE 7 — غرفة العمليات (إدارة موارد تحت ضغط + مفاجآت) وشهادات إتمام المواسم */
+/* CODE 7 — غرفة العمليات (نسخة مبسطة: بلاغ → اختار الفريق الصح) وشهادات إتمام المواسم */
 (function () {
   SCREENS.push('scr-ops');
-  const TM = [['med', '🚑', 'إسعاف'], ['sup', '📦', 'لوجستيات'], ['psy', '💬', 'دعم نفسي']];
+  const TM = [['med', '🚑', 'إسعاف', 'إصابات وحالات طبية'], ['sup', '📦', 'لوجستيات', 'مياه وأكل وبطاطين ونقص إمدادات'], ['psy', '💬', 'دعم نفسي', 'تايه أو خايف أو منهارة']];
   const INC = {med: ['مصاب بنزيف عند مدخل السوق', 'حالة إغماء في الطابور', 'طفل وقع من الدراجة'], sup: ['مياه الشرب خلصت في مركز الإيواء', 'أسرة محتاجة بطاطين', 'نقص شاش ومطهرات'], psy: ['أم منهارة بتدوّر على ابنها', 'طفل تايه بيعيط', 'متطوع جديد متوتر']};
   const SEASONS = [['الشارة', 6], ['السيل', 6], ['ليلة على الدائري', 9], ['٣:٠٩', 8]];
   const body = () => el('opsBody');
@@ -13,37 +13,48 @@
   function menu() {
     stop();
     body().innerHTML = `<div class="card"><h3>🎖 شهاداتك</h3>${SEASONS.map((s, i) => `<button class="btn btn-dark" data-c="${i}" ${done(i) ? '' : 'disabled style="opacity:.4"'}>شهادة الموسم ${AR(i + 1)}: ${s[0]} ${done(i) ? '' : '🔒'}</button>`).join('')}</div>
-      <button class="btn btn-red" id="oGo">🚨 ابدأ وردية غرفة العمليات<small style="display:block;font-weight:400">أعلى نتيجة ليك: ${AR(best())}</small></button>
-      <p class="footer-note">٦٠ ثانية: بلاغات بتوصل والوقت بيجري. وزّع الفرق صح، واحذر المفاجآت.</p>`;
+      <div class="card"><h3>🚨 وردية غرفة العمليات — إزاي تلعب؟</h3>
+      <p style="line-height:2">١- هيوصلك <b>بلاغ</b> 📋.. دوس عليه.<br>٢- فكّر: البلاغ ده شغلانة مين؟<br>٣- دوس على <b>الفريق الصح</b> من التلاتة اللي تحت.</p>
+      <p style="line-height:2">${TM.map(t => `${t[1]} <b>${t[2]}</b>: ${t[3]}`).join('<br>')}</p>
+      <p>مثال: «طفل تايه بيعيط» 👈 ده شغل 💬 <b>الدعم النفسي</b>.<br>عندك ٦٠ ثانية.. كل بلاغ صح بـ١٠ نقاط، والغلط أو البلاغ اللي يضيع بينقّص من قلوب الثقة ❤️</p></div>
+      <button class="btn btn-red" id="oGo">🚨 ابدأ الوردية<small style="display:block;font-weight:400">أعلى نتيجة ليك: ${AR(best())}</small></button>`;
     el('oGo').onclick = shift; body().querySelectorAll('[data-c]').forEach(b => b.onclick = () => cert(+b.dataset.c));
   }
   function shift() {
-    const S = {score: 0, trust: 3, busy: [0, 0, 0], inc: [], sel: null, t0: Date.now(), next: Date.now() + 800, id: 0, sur: false, msg: 'اختار الفريق وبعدين البلاغ'};
-    const spawn = () => { const k = Object.keys(INC)[Math.floor(Math.random() * 3)], a = INC[k]; S.inc.push({id: ++S.id, k, txt: a[Math.floor(Math.random() * a.length)], t0: Date.now(), ttl: 12000}); };
-    body().innerHTML = '<div class="card"><div id="oHud" style="font-weight:800"></div><div id="oMsg" style="margin:8px 0;min-height:24px"></div><div id="oInc"></div></div><div id="oTeams" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>';
+    const S = {score: 0, trust: 3, busy: [0, 0, 0], inc: [], sel: null, t0: Date.now(), next: Date.now() + 900, id: 0, sur: false, msg: 'دوس على أي بلاغ 📋 عشان تبدأ'};
+    const spawn = () => { const k = Object.keys(INC)[Math.floor(Math.random() * 3)], a = INC[k]; S.inc.push({id: ++S.id, k, txt: a[Math.floor(Math.random() * a.length)], t0: Date.now(), ttl: 18000}); };
+    body().innerHTML = `<div class="card"><div id="oHud" style="font-weight:800"></div><div id="oMsg" style="margin:8px 0;min-height:24px;font-weight:700"></div><div id="oInc"></div></div>
+      <p style="text-align:center;margin:6px 0;font-weight:700">مين الفريق الصح للبلاغ اللي اخترته؟ 👇</p>
+      <div id="oTeams" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+      <p class="footer-note">${TM.map(t => `${t[1]} ${t[2]}: ${t[3]}`).join(' · ')}</p>`;
     const draw = () => {
-      el('oInc').innerHTML = S.inc.map(c => `<button class="btn btn-dark" data-i="${c.id}" style="text-align:right">${TM.find(t => t[0] === c.k)[1]} ${c.txt}<div class="ib" style="height:5px;border-radius:3px;background:var(--red);margin-top:8px;width:100%"></div></button>`).join('');
-      el('oInc').querySelectorAll('[data-i]').forEach(b => b.onclick = () => hit(+b.dataset.i));
+      el('oInc').innerHTML = S.inc.length ? S.inc.map(c => `<button class="btn ${S.sel === c.id ? 'btn-red' : 'btn-dark'}" data-i="${c.id}" style="text-align:right">📋 ${c.txt}<div class="ib" style="height:5px;border-radius:3px;background:var(--red);margin-top:8px;width:100%"></div></button>`).join('') : '<p style="text-align:center;opacity:.7">استنى.. بلاغ جديد جاي 📞</p>';
+      el('oInc').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { S.sel = +b.dataset.i; const c = S.inc.find(x => x.id === S.sel); S.msg = `اخترت: «${c.txt}».. مين يتعامل معاه؟ دوس على الفريق الصح 👇`; draw(); });
     };
-    el('oTeams').innerHTML = TM.map((t, i) => `<button class="btn btn-dark" data-t="${i}">${t[1]}<small style="display:block">${t[2]}</small></button>`).join('');
-    el('oTeams').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (Date.now() > S.busy[+b.dataset.t]) S.sel = +b.dataset.t; S.msg = S.sel == null ? 'الفريق مشغول' : 'اختار البلاغ'; });
-    function hit(id) {
-      if (S.sel == null) { S.msg = 'اختار فريق الأول'; return; }
-      const c = S.inc.find(x => x.id === id); if (!c) return;
-      if (TM[S.sel][0] === c.k) { S.score += 10; S.busy[S.sel] = Date.now() + 4000; S.msg = '✅ تم التعامل'; } else { S.trust--; S.busy[S.sel] = Date.now() + 3000; S.msg = '❌ فريق غلط — ضاعت دقايق'; }
-      S.inc = S.inc.filter(x => x.id !== id); S.sel = null; draw();
+    el('oTeams').innerHTML = TM.map((t, i) => `<button class="btn btn-dark" data-t="${i}">${t[1]}<small style="display:block">${t[2]}</small><small class="bz" style="display:block;font-weight:400"></small></button>`).join('');
+    el('oTeams').querySelectorAll('[data-t]').forEach(b => b.onclick = () => team(+b.dataset.t));
+    function team(i) {
+      if (S.sel == null) { S.msg = 'اختار بلاغ الأول 📋 دوس على أي بلاغ فوق'; return; }
+      const now = Date.now();
+      if (now < S.busy[i]) { S.msg = `فريق ${TM[i][2]} مشغول دلوقتي.. استنى ثواني أو اختار بلاغ تاني`; return; }
+      const c = S.inc.find(x => x.id === S.sel); if (!c) { S.sel = null; draw(); return; }
+      const right = TM.find(t => t[0] === c.k);
+      if (TM[i][0] === c.k) { S.score += 10; S.busy[i] = now + 2500; S.msg = `✅ صح! «${c.txt}» دي شغلانة ${right[1]} ${right[2]}`; }
+      else { S.trust--; S.busy[i] = now + 2000; S.msg = `❌ غلط.. «${c.txt}» دي شغلانة ${right[1]} ${right[2]} مش ${TM[i][2]}`; }
+      S.inc = S.inc.filter(x => x.id !== c.id); S.sel = null; draw();
     }
     timer = setInterval(() => {
       const now = Date.now(), el_ = now - S.t0;
-      const before = S.inc.length; S.inc = S.inc.filter(c => { if (now - c.t0 > c.ttl) { S.trust--; S.msg = '⏰ بلاغ ضاع'; return false; } return true; });
-      if (now >= S.next && S.inc.length < 5) { spawn(); S.next = now + Math.max(1700, 3600 - el_ * 30); draw(); } else if (before !== S.inc.length) draw();
-      if (!S.sur && el_ > 28000) { S.sur = true; if (Math.random() < .5) { S.busy[0] = now + 8000; S.msg = '🌩 عاصفة رملية: فريق الإسعاف متوقف ٨ ثواني!'; } else { spawn(); spawn(); spawn(); draw(); S.msg = '🚨 تدافع! ٣ بلاغات مرة واحدة!'; } }
-      el('oHud').textContent = `النتيجة ${AR(S.score)} · الثقة ${'❤️'.repeat(Math.max(S.trust, 0))} · ${AR(Math.max(0, 60 - Math.floor(el_ / 1000)))} ث`;
+      const before = S.inc.length; S.inc = S.inc.filter(c => { if (now - c.t0 > c.ttl) { S.trust--; if (S.sel === c.id) S.sel = null; S.msg = `⏰ البلاغ «${c.txt}» ضاع قبل ما حد يتعامل معاه`; return false; } return true; });
+      if (now >= S.next && S.inc.length < 4) { spawn(); S.next = now + Math.max(2200, 4200 - el_ * 30); draw(); } else if (before !== S.inc.length) draw();
+      if (!S.sur && el_ > 30000) { S.sur = true; if (Math.random() < .5) { S.busy[0] = now + 6000; S.msg = '🌩 مفاجأة: عاصفة رملية! فريق الإسعاف واقف ٦ ثواني'; } else { spawn(); spawn(); draw(); S.msg = '🚨 مفاجأة: تدافع عند البوابة! بلاغات زيادة وصلت'; } }
+      el('oHud').textContent = `النتيجة ${AR(S.score)} · الثقة ${'❤️'.repeat(Math.max(S.trust, 0))} · فاضل ${AR(Math.max(0, 60 - Math.floor(el_ / 1000)))} ثانية`;
       el('oMsg').textContent = S.msg;
       el('oInc').querySelectorAll('[data-i]').forEach(b => { const c = S.inc.find(x => x.id === +b.dataset.i); if (c) b.querySelector('.ib').style.width = Math.max(0, 100 - (now - c.t0) / c.ttl * 100) + '%'; });
-      el('oTeams').querySelectorAll('[data-t]').forEach(b => { const i = +b.dataset.t; b.style.opacity = now < S.busy[i] ? .35 : 1; b.style.borderColor = S.sel === i ? 'var(--red)' : ''; });
+      el('oTeams').querySelectorAll('[data-t]').forEach(b => { const i = +b.dataset.t, bz = now < S.busy[i]; b.style.opacity = bz ? .45 : 1; b.querySelector('.bz').textContent = bz ? 'مشغول..' : ''; });
       if (el_ >= 60000 || S.trust <= 0) end(S);
     }, 250);
+    draw();
   }
   async function end(S) {
     stop(); const b = best(); if (S.score > b) try { localStorage.setItem(bkey(), S.score); } catch (e) {}

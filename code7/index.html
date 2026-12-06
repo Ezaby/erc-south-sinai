@@ -44,6 +44,12 @@ input,select{font-family:inherit}
 .haneen-fig{display:flex; flex-direction:column; flex:none; width:96px}
 .haneen-fig img{width:96px; height:126px; border-bottom-left-radius:0; border-bottom-right-radius:0; border-bottom:none}
 .haneen-fig span{background:var(--red); color:#fff; font-size:12.5px; font-weight:800; text-align:center; padding:5px 2px; border-radius:0 0 14px 14px}
+.haneen-fig video{width:96px; height:126px; object-fit:cover; object-position:top center; border-radius:14px 14px 0 0; display:none; background:#160404}
+.haneen-row.live{flex-direction:column; align-items:center}
+.haneen-row.live .haneen-fig{width:min(240px,72vw)}
+.haneen-row.live .haneen-fig img{display:none}
+.haneen-row.live .haneen-fig video{display:block; width:100%; height:min(240px,72vw)}
+.haneen-row.live .bubble{width:100%}
 .bubble{background:var(--card); border:1px solid var(--line); border-radius:18px; border-bottom-right-radius:4px; padding:12px 14px; font-size:16px; line-height:1.9; flex:1; min-height:96px; box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .bubble .who{font-weight:800; color:var(--red-hi); font-size:13px; margin-bottom:2px}
 .bubble .txt{min-height:56px}
@@ -249,7 +255,7 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
       <p class="sub">الهلال الأحمر المصري — فرع جنوب سيناء</p>
     </div>
     <div class="haneen-row">
-      <div class="haneen-fig"><img src="assets/haneen-full.webp" alt="القائدة حنين"><span>القائدة حنين</span></div>
+      <div class="haneen-fig"><img src="assets/haneen-full.webp" alt="القائدة حنين"><video id="introVid" playsinline preload="auto"></video><span>القائدة حنين</span></div>
       <div class="bubble"><div class="txt" id="introTxt">دوس «ابدأ» تحت… القائدة حنين هتعرّفك باللعبة بصوتها 🔊</div></div>
     </div>
     <button class="btn btn-red" id="btnStartIntro" style="margin-top:14px">▶ ابدأ — اسمع القائدة حنين</button>
@@ -483,7 +489,7 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
 </div>
 <script src="app.js?v=20261204c"></script>
 <script src="lab.js?v=20261130c"></script>
-<script src="ops.js?v=20261130c"></script>
+<script src="ops.js?v=20261205a"></script>
 <script src="career.js?v=20261130c"></script>
 </body>
 </html>
