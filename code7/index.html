@@ -370,6 +370,9 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
     <div class="menu-grid">
       <button id="btnOps" style="grid-column:1/-1">غرفة العمليات والشهادات<small>أدر الفرق تحت الضغط · مفاجآت · شهادة باسمك لكل موسم</small></button>
       <button id="btnLab" style="grid-column:1/-1">مختبر المهارات<small>إيقاع الإنعاش · رتّب الخطوات · حقيقة ولا أسطورة · أوسمة</small></button>
+      <button id="btnGames" style="grid-column:1/-1">ألعاب تدريب سريعة<small>فرز المصابين بوقت · رتّب الخطوات تحت الضغط</small></button>
+      <button id="btnShift" style="grid-column:1/-1">وضع المناوبة<small>مناوبة ١٠ دقائق على خريطة جنوب سيناء · بلاغات وفرق وإنقاذ</small></button>
+      <button id="btnWeekly" style="grid-column:1/-1">مهمة الأسبوع<small>سيناريو جديد كل أسبوع من واقعة حقيقية موثقة</small></button>
       <button id="btnCareer" style="grid-column:1/-1">مسيرتي<small>تقييمك ومهاراتك وأحداث مسيرتك · بطاقة مسيرة باسمك</small></button>
       <button id="btnSim" style="grid-column:1/-1">مواقف سريعة<small>محاكاة المتطوع — ١٤ موقف ببطاقة مراجعة وسطر ذهبي</small></button>
       <button id="btnFree" disabled>التدريب الحر<small id="freeNote">بيتفتح بعد الموسم الأول</small></button>
@@ -417,6 +420,21 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
   <section id="scr-lab" class="screen hidden">
     <div class="topbar"><div class="brand"><img src="assets/logo.png" alt=""> مختبر المهارات</div><button class="icon-btn" data-home>✕</button></div>
     <div id="labBody"></div>
+  </section>
+
+  <section id="scr-games" class="screen hidden">
+    <div class="topbar"><div class="brand"><img src="assets/logo.png" alt=""> ألعاب تدريب سريعة</div><button class="icon-btn" data-home>✕</button></div>
+    <div id="gamesBody"></div>
+  </section>
+
+  <section id="scr-shift" class="screen hidden">
+    <div class="topbar"><div class="brand"><img src="assets/logo.png" alt=""> وضع المناوبة</div><button class="icon-btn" data-home>✕</button></div>
+    <div id="shiftBody"></div>
+  </section>
+
+  <section id="scr-weekly" class="screen hidden">
+    <div class="topbar"><div class="brand"><img src="assets/logo.png" alt=""> مهمة الأسبوع</div><button class="icon-btn" data-home>✕</button></div>
+    <div id="weeklyBody"></div>
   </section>
 
   <section id="scr-career" class="screen hidden">
@@ -487,8 +505,17 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
   </section>
 
 </div>
-<script src="app.js?v=20261204c"></script>
-<script src="lab.js?v=20261130c"></script>
+<script src="app.js?v=20261209a"></script>
+<script src="fx.js?v=20261209a"></script>
+<script src="intro.js?v=20261209a"></script>
+<script src="hotspots.js?v=20261209a"></script>
+<script src="lab.js?v=20261209a"></script>
+<script src="minigames.js?v=20261209a"></script>
+<script src="living.js?v=20261209a"></script>
+<script src="weather.js?v=20261209a"></script>
+<script src="shift.js?v=20261209a"></script>
+<script src="coop.js?v=20261209a"></script>
+<script src="weekly.js?v=20261209a"></script>
 <script src="ops.js?v=20261205a"></script>
 <script src="career.js?v=20261130c"></script>
 </body>

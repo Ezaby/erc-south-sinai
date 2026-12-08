@@ -18,6 +18,8 @@
       <p style="line-height:2">${TM.map(t => `${t[1]} <b>${t[2]}</b>: ${t[3]}`).join('<br>')}</p>
       <p>مثال: «طفل تايه بيعيط» 👈 ده شغل 💬 <b>الدعم النفسي</b>.<br>عندك ٦٠ ثانية.. كل بلاغ صح بـ١٠ نقاط، والغلط أو البلاغ اللي يضيع بينقّص من قلوب الثقة ❤️</p></div>
       <button class="btn btn-red" id="oGo">🚨 ابدأ الوردية<small style="display:block;font-weight:400">أعلى نتيجة ليك: ${AR(best())}</small></button>`;
+    // Samia's live-conditions update for the ops room (weather only, guarded)
+    if (window.C7Weather) { try { const wx = document.createElement('div'); wx.style.marginTop = '14px'; body().appendChild(wx); C7Weather.renderBriefing(wx, {from: 'ops'}); } catch (e) {} }
     el('oGo').onclick = shift; body().querySelectorAll('[data-c]').forEach(b => b.onclick = () => cert(+b.dataset.c));
   }
   function shift() {

@@ -656,13 +656,18 @@ function renderMeters() {
 function startEpisode(season, ep) {
   EP = {season, ep, idx: 0, meters: {cas: 100, trust: 100, team: 100, prin: 100},
         wrongs: 0, points: 0, correctCount: 0, hintUsed: false, failed: false, timer: null, remain: 0,
-        log: [], pendingChosen: null};
+        log: [], pendingChosen: null,
+        snapshots: {}, sealedIdx: null, sealedByLiving: false, livingLost: 0};
   EP.sceneMode = SCENE_EPISODES.has(ep.id); // living scene is scoped to s3e1 only
   EP.vitalsKind = VITALS_KIND[ep.id] || null;
   EP.vitals = EP.vitalsKind ? 100 : null;
   el('vitalsLabel').textContent = EP.vitalsKind === 'psych' ? 'الحالة النفسية للمصاب' : 'حالة المصاب';
   el('vitalsPanel').classList.toggle('psych', EP.vitalsKind === 'psych');
   updateVitals();
+  // living companions panel + live-weather flood risk for this run (both guarded)
+  if (window.C7Living) { try { C7Living.start(ep, EP); } catch (e) {} }
+  EP.wxRisk = 'low';
+  if (window.C7Weather && ep.id.charAt(0) === 's' && ep.id.charAt(1) === '2') { try { EP.wxRisk = C7Weather.riskForEpisode(ep.id) || 'low'; } catch (e) {} }
   el('playTitle').textContent = `الموسم ${AR(season.num)} — الحلقة ${AR(ep.num)}`;
   show('scr-play');
   if (EP.sceneMode) { clearActionLayer(); sceneOn(); } else sceneOff();
@@ -674,10 +679,16 @@ function startEpisode(season, ep) {
   playEpIntro(ep.id);
   renderMeters();
   const body = el('playBody'); body.innerHTML = '';
+  // Samia's live-conditions briefing tops every flood-season episode (weather only)
+  if (window.C7Weather && season.num === 2) {
+    try { const wxDiv = document.createElement('div'); body.appendChild(wxDiv); C7Weather.renderBriefing(wxDiv, {context: 'episode'}); } catch (e) {}
+  }
   const introLines = [];
-  if (!P.seen_seasons.includes(season.id)) { introLines.push(...season.introLines); P.seen_seasons.push(season.id); }
+  const firstInSeason = !P.seen_seasons.includes(season.id);
+  if (firstInSeason) { introLines.push(...season.introLines); P.seen_seasons.push(season.id); }
   introLines.push(...(ep.introLines || []));
   if (ep.scene) { if (!EP.sceneMode) sceneFig(body, `assets/scenes/${ep.id}.webp`); const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
+  const beginIntro = () => {
   const btn = document.createElement('button'); btn.className = 'btn btn-red'; btn.textContent = 'ابدأ الحلقة';
   btn.onclick = () => { snd('click'); btn.remove(); renderDecision(); };
   if (introLines.length) {
@@ -707,12 +718,17 @@ function startEpisode(season, ep) {
   } else {
     body.appendChild(btn);
   }
-  el('btnQuitEp').onclick = () => { stopEpTimer(); const r2 = el('bgRain'); if (r2) { r2.pause(); r2.hidden = true; } renderHome(); show('scr-home'); };
+  };
+  // cinematic season intro (Phase 1): first episode of a season opens with the
+  // animated season card; the intro-lines flow starts when it finishes/skips
+  if (firstInSeason && window.C7Intro) { try { C7Intro.play(season, beginIntro); } catch (e) { beginIntro(); } }
+  else beginIntro();
+  el('btnQuitEp').onclick = () => { stopEpTimer(); if (window.C7Living) { try { C7Living.stop(); } catch (e) {} } const r2 = el('bgRain'); if (r2) { r2.pause(); r2.hidden = true; } renderHome(); show('scr-home'); };
 }
 function stopEpTimer() { if (EP && EP.timer) { clearInterval(EP.timer); EP.timer = null; } stopHeartbeat(); stopLineAudio(); alarm(false); }
 
 /* =============== casualty vitals (live state the player can see) =============== */
-const VITALS_KIND = { s1e3: 'life', s1e4: 'life', s1e5: 'life', s2e3: 'life', s2e4: 'life', s2e5: 'psych', s3e4a: 'life', s4e4: 'life' };
+const VITALS_KIND = { s1e3: 'life', s1e4: 'life', s1e5: 'life', s2e3: 'life', s2e4: 'life', s2e5: 'psych', s3e4a: 'life', s3e4b: 'psych', s4e4: 'life' };
 function updateVitals() {
   const p = el('vitalsPanel'); if (!p) return;
   if (!EP || EP.vitals == null) { p.classList.add('hidden'); return; }
@@ -736,7 +752,12 @@ function updateVitals() {
 
 function renderDecision() {
   stopLineAudio();
+  if (window.C7Hotspots) C7Hotspots.clearAll();
   const ep = EP.ep, d = ep.decisions[EP.idx];
+  // decisive-moment replay: snapshot the full run state at the START of every
+  // decision, so a failure can rewind to the exact decision that sealed it
+  if (EP.snapshots) EP.snapshots[EP.idx] = {meters: {...EP.meters}, vitals: EP.vitals,
+    points: EP.points, wrongs: EP.wrongs, correctCount: EP.correctCount, logLen: EP.log.length};
   EP.hintUsed = false;
   EP.vehActive = false;
   const isAction = false; // s3e1 decision 2 renders as plain choice buttons like every other decision (owner's call, 2026-12-04): the vehicle-drag action was rejected and is no longer routed to — buildVehicleDecision below stays unused
@@ -745,7 +766,8 @@ function renderDecision() {
   const body = el('playBody'); body.innerHTML = '';
   const diff = DIFFS[SETTINGS.difficulty];
   // a living image for every decision (scene mode: the live scene replaces the still)
-  if (!EP.sceneMode) sceneFig(body, `assets/scenes/${ep.id}-d${EP.idx + 1}.webp`);
+  let decFig = null;
+  if (!EP.sceneMode) decFig = sceneFig(body, `assets/scenes/${ep.id}-d${EP.idx + 1}.webp`);
   if ((ep.id === 's2e1' || ep.id === 's2e2') && Math.random() < 0.3) setTimeout(() => epSfx('sfx-ev-thunderclap', 0.30), 900);
   if (EP.idx === 0 && ep.scene) { const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
   const q = document.createElement('div'); q.className = 'dec-prompt';
@@ -764,12 +786,23 @@ function renderDecision() {
     buildVehicleDecision(body, d);
   } else {
     const order = shuffle(d.options.map((t, i) => ({t, i})));
+    const optBtns = {};
     order.forEach(o => {
       const b = document.createElement('button');
       b.className = 'opt'; b.textContent = o.t;
       b.onclick = () => chooseOption(o.i, b, optsWrap);
       optsWrap.appendChild(b);
+      optBtns[o.i] = b;
     });
+    // in-scene TAP hotspots (Phase 2): tapping the referent in the image picks the
+    // same option through the exact same path; text buttons always remain as fallback
+    if (window.C7Hotspots) {
+      try {
+        const pick = i => { const bb = optBtns[i]; if (bb && !bb.disabled) chooseOption(i, bb, optsWrap); };
+        if (EP.sceneMode) C7Hotspots.attach({container: el('sceneStage'), epId: ep.id, decIdx: EP.idx, onPick: pick});
+        else if (decFig) C7Hotspots.attach({container: decFig, epId: ep.id, decIdx: EP.idx, onPick: pick});
+      } catch (e) {}
+    }
   }
   if (SETTINGS.difficulty === 'calm') {
     const hb2 = document.createElement('button');
@@ -791,7 +824,7 @@ function renderDecision() {
     EP.timer = setInterval(() => {
       EP.remain--;
       if (EP.vitals != null) {
-        EP.vitals = Math.max(0, EP.vitals - (SETTINGS.difficulty === 'nightmare' ? 0.16 : 0.09));
+        EP.vitals = Math.max(0, EP.vitals - (SETTINGS.difficulty === 'nightmare' ? 0.16 : 0.09) * (EP.wxRisk === 'high' ? 1.5 : EP.wxRisk === 'watch' ? 1.25 : 1));
         updateVitals();
         alarm(EP.vitals < 30 && EP.vitals > 0);
         if (EP.vitals <= 0) { stopEpTimer(); snd('flatline'); if (EP.vehActive) resolveVehicle(false, true); else chooseOption(-1, null, optsWrap); return; }
@@ -806,6 +839,7 @@ function renderDecision() {
 }
 function chooseOption(chosen, btn, optsWrap) {
   EP.pendingChosen = chosen;
+  if (window.C7Hotspots) C7Hotspots.clearAll();
   stopEpTimer();
   const d = EP.ep.decisions[EP.idx];
   const timedOut = chosen === -1;
@@ -865,6 +899,8 @@ function applyOutcome(correct, timedOut) {
     // casualty deterioration beat: a radio call goes out as the casualty slips
     if (!correct && !vitalsDead && EP.vitals <= 35) epSfx('sfx-ev-radio', 0.25);
   }
+  // living companions (Phase-expansion): the same outcome moves their states too
+  if (window.C7Living) { try { C7Living.onOutcome(correct, EP); } catch (e) {} }
   if (vitalsDead) { alarm(false); snd('flatline'); }
   const fb = el('epFeedback');
   const line = timedOut ? pick([lineById('H-040'), lineById('H-041')]) : (correct ? d.okLine : d.badLine);
@@ -877,6 +913,8 @@ function applyOutcome(correct, timedOut) {
   // fail conditions
   const meterDead = Object.values(EP.meters).some(v => v <= 0);
   const nightmareFail = SETTINGS.difficulty === 'nightmare' && EP.wrongs >= 2;
+  // decisive-moment replay: the first outcome that seals the episode's fate
+  if ((meterDead || nightmareFail || vitalsDead) && EP.sealedIdx == null) EP.sealedIdx = EP.idx;
   const next = document.createElement('button');
   next.className = 'btn ' + ((meterDead || nightmareFail || vitalsDead) ? 'btn-dark' : 'btn-red');
   const isLast = EP.idx >= EP.ep.decisions.length - 1;
@@ -896,10 +934,77 @@ function applyOutcome(correct, timedOut) {
     setTimeout(unlock, (isFinite(fbAud.duration) && fbAud.duration ? fbAud.duration * 1000 : 9000) + 2500);
   }
 }
+/* =============== decisive-moment replay (إعادة اللحظة الحاسمة) ===============
+   When a casualty is lost or the episode fails, offer a teaching recap of the
+   exact decision that sealed the outcome, then rewind the run to that decision
+   (state restored from the per-decision snapshot) and let the player retry. */
+function sealedDecisionIdx() {
+  if (!EP) return null;
+  if (EP.sealedIdx != null && EP.snapshots && EP.snapshots[EP.sealedIdx]) return EP.sealedIdx;
+  // fallback: the last wrong / timed-out decision in this run's log
+  const wrong = (EP.log || []).filter(en => !en.correct);
+  if (wrong.length) { const idx = (wrong[wrong.length - 1].decN || 1) - 1; if (EP.snapshots && EP.snapshots[idx]) return idx; }
+  return null;
+}
+function offerReplayButton(parent) {
+  const idx = sealedDecisionIdx();
+  if (idx == null) return;
+  const b = document.createElement('button');
+  b.className = 'btn btn-gold'; b.id = 'btnDecisiveReplay';
+  b.textContent = '⏪ إعادة اللحظة الحاسمة — شوف القرار اللي حسم النتيجة';
+  b.onclick = () => { snd('click'); showReplayRecap(idx); };
+  parent.appendChild(b);
+}
+function showReplayRecap(idx) {
+  stopEpTimer(); alarm(false);
+  const ep = EP.ep, d = ep.decisions[idx];
+  const entry = (EP.log || []).find(en => (en.decN || 0) === idx + 1) || {};
+  const body = el('playBody'); body.innerHTML = '';
+  const head = document.createElement('div'); head.className = 'card';
+  head.innerHTML = '<h3>⏪ اللحظة الحاسمة — قرار ' + AR(idx + 1) + '</h3>' +
+    '<p style="line-height:2; margin:6px 0">' + esc(d.prompt) + '</p>';
+  body.appendChild(head);
+  const w = document.createElement('div'); w.style.marginTop = '12px'; body.appendChild(w);
+  const chosenTxt = entry.timedOut ? 'الوقت خلص من غير ما تختار — والتردد في اللحظات دي بيحسم زي القرار الغلط.'
+    : (entry.chosenIdx != null && d.options[entry.chosenIdx]) ? 'قرارك كان: «' + d.options[entry.chosenIdx] + '»' : '';
+  const teach = (d.okLine && d.okLine.text) ? d.okLine.text : '';
+  setBubble(w, {id: '', text: (chosenTxt ? chosenTxt + '\n' : '') +
+    'الاختيار اللي كان هيغيّر النتيجة: «' + d.options[d.correct] + '».' + (teach ? '\n' + teach : '')}, 'haneen-serious.webp');
+  const rb = document.createElement('button'); rb.className = 'btn btn-red'; rb.id = 'btnReplayRetry';
+  rb.textContent = '🔁 ارجع للقرار ده وحاول تاني';
+  rb.onclick = () => { snd('click'); restoreFromSnapshot(idx); };
+  body.appendChild(rb);
+  const hb = document.createElement('button'); hb.className = 'btn btn-ghost'; hb.textContent = 'رجوع للرحلة';
+  hb.onclick = () => { if (window.C7Living) C7Living.stop(); renderHome(); show('scr-home'); };
+  body.appendChild(hb);
+}
+function restoreFromSnapshot(idx) {
+  const snap = EP.snapshots && EP.snapshots[idx];
+  if (!snap) { startEpisode(EP.season, EP.ep); return; }
+  EP.meters = {...snap.meters};
+  EP.vitals = snap.vitals;
+  EP.points = snap.points; EP.wrongs = snap.wrongs; EP.correctCount = snap.correctCount;
+  EP.log.length = snap.logLen;
+  EP.idx = idx; EP.failed = false; EP.sealedIdx = null; EP.sealedByLiving = false; EP.livingLost = 0;
+  EP.pendingChosen = null;
+  // living companions rewind with the run (fresh states, as at that decision)
+  if (window.C7Living) { try { C7Living.start(EP.ep, EP); } catch (e) {} }
+  // restore the season-2 rain bed that finishEpisode paused
+  const rv = el('bgRain');
+  if (rv) { const on = EP.season.num === 2; rv.hidden = !on; if (on) { const pr = rv.play(); if (pr && pr.catch) pr.catch(() => {}); } }
+  const ambSpec = EP_AMB[EP.ep.id];
+  if (ambSpec) amb(ambSpec.a, ambSpec.v); else amb('wind', 0.38);
+  updateVitals(); renderMeters();
+  renderDecision();
+}
+
 async function finishEpisode(failed) {
   const rvF = el('bgRain'); if (rvF) { rvF.pause(); rvF.hidden = true; }
   stopEpTimer(); ambStop(); alarm(false);
   const ep = EP.ep;
+  // freeze the living companions and keep their outcome line for the summary
+  let livingSummary = '';
+  if (window.C7Living) { try { livingSummary = (typeof C7Living.summaryHTML === 'function') ? C7Living.summaryHTML() : ''; C7Living.stop(); } catch (e) {} }
   const body = el('playBody'); body.innerHTML = '';
   const wrap = document.createElement('div'); body.appendChild(wrap);
   if (failed) {
@@ -912,7 +1017,7 @@ async function finishEpisode(failed) {
     r.onclick = () => startEpisode(EP.season, ep);
     const h = document.createElement('button'); h.className = 'btn btn-ghost'; h.textContent = 'رجوع للرحلة';
     h.onclick = () => { renderHome(); show('scr-home'); };
-    body.appendChild(r); body.appendChild(h);
+    body.appendChild(r); offerReplayButton(body); body.appendChild(h);
     return;
   }
   // stars
@@ -951,6 +1056,7 @@ async function finishEpisode(failed) {
     <p style="margin:12px 0 0; font-weight:800">🎖 تقييم المسيرة: ${AR(rating)} / ١٠ — ${careerTitle(rating)}</p>
     ${seasonEnd && !isOwner() ? '<p style="color:var(--gold,#c9a44e); margin:8px 0 0">🏁 خلّصت موسم كامل! خد استراحة وارجع بكرة — الاستمرارية بتزوّد الستريك.</p>' : ''}
     ${improved ? '<p style="color:var(--ok); font-weight:700; margin:10px 0 0">دي أحسن محاولة ليك في الحلقة دي ✅</p>' : '<p style="color:var(--muted); margin:10px 0 0">نتيجتك المحفوظة أعلى من المحاولة دي — العب تاني وحسّنها.</p>'}`;
+  if (livingSummary) { const lp = document.createElement('p'); lp.style.cssText = 'font-weight:800; margin:10px 0 0'; lp.textContent = livingSummary; sum.appendChild(lp); }
   body.appendChild(sum);
   renderMetersInto(sum);
   // WS4: structured debrief «الخلاصة» — every decision, what happened, and why
@@ -1015,6 +1121,13 @@ async function finishEpisode(failed) {
     body.appendChild(oc);
   }
   if (window.C7Career) { try { C7Career.record(ep, rating, stars, EP.meters, !prev); } catch (e) {} }
+  // a companion casualty was lost on a passed episode: still offer the replay
+  if (EP.livingLost > 0) {
+    const lw = document.createElement('div'); lw.className = 'card';
+    lw.innerHTML = '<p style="line-height:2; margin:0">الحلقة عدّت، بس فقدنا مصاب من اللي كانوا معاك في المشهد. تقدر ترجع للحظة اللي اتحسمت فيها حالته وتتعلم منها.</p>';
+    body.appendChild(lw);
+    offerReplayButton(body);
+  }
   const done = document.createElement('button'); done.className = 'btn btn-red'; done.textContent = nx ? 'كمّل الرحلة' : 'رجوع للرحلة';
   done.onclick = () => { renderHome(); show('scr-home'); };
   body.appendChild(done);
@@ -1373,7 +1486,10 @@ function sceneFig(parent, src) {
   ph.innerHTML = '<img src="assets/logo.png" alt="">';
   fig.appendChild(ph); parent.appendChild(fig);
   const im = new Image(); im.alt = '';
-  im.onload = () => { fig.innerHTML = ''; fig.appendChild(im); };
+  // NOTE: clear only the placeholder, never innerHTML='' — in-scene hotspot
+  // markers (hotspots.js) are appended to this figure synchronously by
+  // renderDecision and must survive the image load (fix verified 2026-12-09).
+  im.onload = () => { fig.querySelectorAll(':scope > .sim-ph').forEach(n => n.remove()); fig.prepend(im); try { if (window.C7FX) C7FX.attach(fig, src); } catch (e) {} };
   im.src = src;
   return fig;
 }
@@ -1804,18 +1920,47 @@ async function boot() {
   const seq = ['H-001', 'H-002', 'H-003', 'H-004', 'H-005', 'H-006', 'H-007'].map(lineById);
   let i = 0;
   const node = el('introTxt');
+  // living Haneen (SadTalker clips): during the intro she speaks as a real talking video;
+  // any failure falls back silently to the classic audio path for that line.
+  const INTRO_CLIPS = new Set([]); // living-Haneen clips held back until frame review (Mohamed)
+  const vid = el('introVid');
+  const hrow = document.querySelector('.haneen-row');
   const stepIntro = () => {
-    if (INTRO_DEAD || i >= seq.length) return;
+    if (INTRO_DEAD) return;
+    if (i >= seq.length) { if (hrow) hrow.classList.remove('live'); if (vid) { try { vid.pause(); } catch (e) {} vid.style.display = 'none'; } return; }
     const line = seq[i]; i++;
     const aud = typewrite(node, line.text, line.id);
     const wait = Math.max(2600, line.text.length * 46);
-    if (!aud) { setTimeout(stepIntro, wait); return; }
     let done = false;
     const adv = () => { if (!done) { done = true; stepIntro(); } };
-    aud.onended = adv;
-    let fb = setTimeout(adv, wait + 9000);
-    aud.onloadedmetadata = () => { clearTimeout(fb); fb = setTimeout(adv, (aud.duration || 0) * 1000 + 2500); };
-    aud.addEventListener('playfailed', () => { clearTimeout(fb); fb = setTimeout(adv, wait); });
+    const useAudio = () => {
+      if (!aud) { setTimeout(adv, wait); return; }
+      aud.onended = adv;
+      let fb = setTimeout(adv, wait + 9000);
+      aud.onloadedmetadata = () => { clearTimeout(fb); fb = setTimeout(adv, (aud.duration || 0) * 1000 + 2500); };
+      aud.addEventListener('playfailed', () => { clearTimeout(fb); fb = setTimeout(adv, wait); });
+    };
+    if (vid && INTRO_CLIPS.has(line.id)) {
+      if (aud) { try { aud.pause(); aud.currentTime = 0; } catch (e) {} }
+      try { vid.muted = !!(typeof SETTINGS !== 'undefined' && SETTINGS.muted); } catch (e) {}
+      vid.src = 'living-haneen/intro/' + line.id + '.mp4';
+      if (hrow) hrow.classList.add('live');
+      vid.style.display = 'block';
+      let fell = false;
+      const fall = () => {
+        if (fell || done) return; fell = true;
+        vid.style.display = 'none'; if (hrow) hrow.classList.remove('live');
+        try { ambDuck(false); } catch (e) {}
+        if (aud) { try { aud.currentTime = 0; const p = aud.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+        useAudio();
+      };
+      vid.onerror = fall;
+      vid.onended = () => { try { ambDuck(false); } catch (e) {} adv(); };
+      const pr = vid.play(); if (pr && pr.catch) pr.catch(fall);
+      try { ambDuck(true); } catch (e) {}
+      setTimeout(() => { if (!done && !fell && vid.readyState < 2) fall(); }, 7000);
+      setTimeout(adv, wait + 14000);
+    } else useAudio();
   };
   const gate = el('btnStartIntro');
   if (gate) gate.onclick = () => { gate.remove(); snd('click'); stepIntro(); };
