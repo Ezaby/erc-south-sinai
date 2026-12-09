@@ -178,7 +178,8 @@ const EP_AMB = {
 };
 /* scene-establishing hits at episode start: [sfx name, volume, delay ms] */
 const EP_INTRO_SFX = {
-  s1e1: [['sfx-ev-applause', 0.35, 900]],
+  /* s1e1: NO intro hit — the old applause cue (sfx-ev-applause) was removed
+     2026-12-09 (owner: no clapping anywhere); the hall crowd-murmur bed stays. */
   s1e3: [['sfx-ev-crash', 0.55, 500], ['sfx-ev-glass', 0.40, 1150], ['sfx-ev-sirenpass', 0.30, 2200]],
   s1e5: [['sfx-ev-whistle', 0.40, 800]],
   s1e6: [['sfx-ev-phonebuzz', 0.35, 1000], ['sfx-ev-shutter', 0.30, 2100]],
@@ -217,9 +218,8 @@ const EP_OUTCOME_SFX = {
   s4e8: {ok: [['sfx-ev-stamp', 0.45]]}
 };
 const EP_OUTRO_SFX = {
-  s1e1: [['sfx-ev-applause', 0.30]],
-  s3e6: [['sfx-ev-doorclose', 0.35]],
-  s4e8: [['sfx-ev-applause', 0.30]]
+  /* applause outros (ex-s1e1, ex-s4e8) removed 2026-12-09 — no clapping anywhere */
+  s3e6: [['sfx-ev-doorclose', 0.35]]
 };
 const STARTLING_SFX = new Set(['sfx-ev-crash', 'sfx-ev-glass', 'sfx-ev-quake', 'sfx-ev-aftershock', 'sfx-ev-explosion', 'sfx-ev-thunderclap']);
 function epSfx(name, vol) { // event SFX with calm-difficulty gating (beds are never gated)
@@ -803,6 +803,24 @@ function renderDecision() {
         else if (decFig) C7Hotspots.attach({container: decFig, epId: ep.id, decIdx: EP.idx, onPick: pick});
       } catch (e) {}
     }
+    // «مشهد حي»: when in-scene hotspots exist, they are primary — demote the
+    // text buttons behind a small toggle (fallback stays one tap away)
+    try {
+      if (window.C7Hotspots && C7Hotspots.has(ep.id, EP.idx)) {
+        optsWrap.style.display = 'none';
+        const tog = document.createElement('button');
+        tog.className = 'btn btn-ghost small';
+        tog.textContent = '✋ الاختيارات نصيًا';
+        tog.style.marginTop = '10px';
+        tog.onclick = () => {
+          snd('click');
+          const showOpts = optsWrap.style.display === 'none';
+          optsWrap.style.display = showOpts ? '' : 'none';
+          tog.textContent = showOpts ? 'إخفاء الاختيارات النصية' : '✋ الاختيارات نصيًا';
+        };
+        body.insertBefore(tog, optsWrap);
+      }
+    } catch (e) {}
   }
   if (SETTINGS.difficulty === 'calm') {
     const hb2 = document.createElement('button');
@@ -1473,7 +1491,7 @@ function simImgSlot(parent, s) {
   fig.appendChild(ph); parent.appendChild(fig);
   if (s.img) {
     const im = new Image(); im.alt = '';
-    im.onload = () => { fig.innerHTML = ''; fig.appendChild(im); };
+    im.onload = () => { if (ph.parentNode) ph.remove(); fig.appendChild(im); };
     im.src = s.img; // assets/sim/sim-NN.webp — drops in later; placeholder holds the layout
   }
   return fig;
@@ -1584,6 +1602,32 @@ function renderSimChoices(s, wrap, fb) {
     wrap.appendChild(b);
   });
   SIM.optsWrap = wrap;
+  // «مشهد حي» for sims: choice-type sims with an image + hotspot data play
+  // in-scene; the text buttons demote behind the same toggle as episodes
+  try {
+    if (s.type === 'c' && s.img && window.C7Hotspots && C7Hotspots.has('sim-' + s.id, 0)) {
+      const fig = wrap.parentElement ? wrap.parentElement.querySelector('.sim-fig') : null;
+      if (fig) {
+        C7Hotspots.attach({container: fig, epId: 'sim-' + s.id, decIdx: 0, onPick: i => {
+          const target = s.options[i];
+          const b = [...wrap.children].find(x => x.textContent === target);
+          if (b) b.click();
+        }});
+        wrap.style.display = 'none';
+        const tog = document.createElement('button');
+        tog.className = 'btn btn-ghost small';
+        tog.textContent = '✋ الاختيارات نصيًا';
+        tog.style.marginTop = '10px';
+        tog.onclick = () => {
+          snd('click');
+          const showOpts = wrap.style.display === 'none';
+          wrap.style.display = showOpts ? '' : 'none';
+          tog.textContent = showOpts ? 'إخفاء الاختيارات النصية' : '✋ الاختيارات نصيًا';
+        };
+        wrap.parentElement.insertBefore(tog, wrap);
+      }
+    }
+  } catch (e) {}
 }
 function renderSimOrdering(s, wrap, fb) {
   SIM.placed = [];

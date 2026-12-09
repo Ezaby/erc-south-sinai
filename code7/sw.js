@@ -4,7 +4,7 @@
    Cross-origin requests (Supabase, CDNs, fonts API) are never intercepted.
    Bump SW_VERSION on every deploy that changes cached files. */
 'use strict';
-const SW_VERSION = 'code7-v3-20261209-exp';
+const SW_VERSION = 'code7-v4-20261209-fix';
 const SHELL = [
   './',
   'index.html',
@@ -60,6 +60,7 @@ self.addEventListener('fetch', event => {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return; // Supabase / CDNs pass through untouched
+  if (url.pathname.startsWith('/_vercel/')) return; // Vercel Analytics: never intercept or cache
 
   if (isStaticAsset(url)) {
     // cache-first for media

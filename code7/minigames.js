@@ -38,8 +38,10 @@
 
   /* =====================================================================
      GAME A — TRIAGE (فرز المصابين) — START
-     red 🔴 فوري / yellow 🟡 مؤجل / green 🟢 بسيط / black ⚫ متوفى/ميؤوس
-     START: walking → green · not breathing: open airway → still none = black,
+     red 🔴 فوري / yellow 🟡 مؤجل / green 🟢 بسيط / resus 🟣 إنعاش فوري
+     START: walking → green · not breathing: open airway → still none = resus
+     (a dedicated rescuer starts CPR at once and does not stop until the
+     ambulance arrives — nobody is ever written off),
      breathing after airway = red · RR > 30 = red · bad perfusion / uncontrolled
      bleeding = red · follows commands + normal vitals = yellow.
      sev = width % of the casualty state bar (lower = more critical).
@@ -48,7 +50,7 @@
     red:    { label: '🔴 فوري',        color: '#e8112d', sev: 22 },
     yellow: { label: '🟡 مؤجل',        color: '#d9a441', sev: 55 },
     green:  { label: '🟢 بسيط',        color: '#2fbf71', sev: 88 },
-    black:  { label: '⚫ متوفى/ميؤوس', color: '#55555e', sev: 4 }
+    resus:  { label: '🟣 إنعاش فوري',   color: '#6d28d9', sev: 4 }
   };
   var CASES = [
     { who: 'رجل، ٣٥ سنة', cat: 'green',
@@ -57,9 +59,9 @@
     { who: 'ست، ٤٠ سنة', cat: 'red',
       obs: ['المشي: مش قادرة تمشي', 'التنفس: ٣٤ في الدقيقة، سريع وواضح عليه التعب', 'النبض: موجود', 'النزيف: جرح في رجلها مربوط ومسيطر عليه'],
       why: 'التنفس أكتر من ٣٠ في الدقيقة = فوري 🔴 حسب START، حتى لو النزيف مسيطر عليه.' },
-    { who: 'رجل، ٥٠ سنة', cat: 'black',
+    { who: 'رجل، ٥٠ سنة', cat: 'resus',
       obs: ['المشي: لا يمشي', 'التنفس: مفيش تنفس خالص', 'بعد فتح مجرى الهوا: لسه مفيش تنفس', 'الوعي: لا يستجيب لأي حاجة'],
-      why: 'مش بيتنفس، وفضل مش بيتنفس بعد فتح مجرى الهوا — في حوادث الإصابات الجماعية بيتصنّف متوفى/ميؤوس ⚫ وبنتحرك للي فرصته أكبر.' },
+      why: 'فاقد الوعي ولا يتنفس بعد فتح مجرى الهوا — ابدأ الإنعاش فورًا ومتوقّفش، وخصّص له مسعف، لحد ما الإسعاف يوصل. وباقي الفريق يكمّل فرز باقي المصابين — محدش بيتصنّف ميت ولا بنسيب حد.' },
     { who: 'طفل، ٦ سنين', cat: 'green',
       obs: ['المشي: بيمشي ورايح ناحية أمه', 'التنفس: بيبكي بصوت عالي وقوي', 'النبض: طبيعي', 'النزيف: خدوش بسيطة في إيده'],
       why: 'بيمشي والبكا العالي معناه مجرى هوا وتنفس كويسين — بسيط 🟢 (مع متابعة وتهدئة).' },
@@ -108,7 +110,7 @@
         '<div class="v-bar"><div style="height:100%;border-radius:99px;width:' + sev + '%;background:' + CATS[c.cat].color + '"></div></div></div>' +
         '<div style="line-height:2;font-size:15.5px">' + c.obs.map(function (o) { return '<div>• ' + o + '</div>'; }).join('') + '</div>' +
         '<div class="mg-cats">' +
-        ['red', 'yellow', 'green', 'black'].map(function (k) {
+        ['red', 'resus', 'yellow', 'green'].map(function (k) {
           return '<button class="btn" data-cat="' + k + '" style="background:' + CATS[k].color + ';color:#fff">' + CATS[k].label + '</button>';
         }).join('') +
         '</div><div id="gFb"></div></div>';

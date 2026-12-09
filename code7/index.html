@@ -123,11 +123,11 @@ input,select{font-family:inherit}
   #scr-play .topbar, #scr-play .meters, #scr-play #playBody, #scr-play .vitals{position:relative; z-index:1}
   .scene-txt{font-size:16.5px; line-height:2; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:12px}
 .dec-prompt{font-size:18px; font-weight:800; line-height:1.9; margin:16px 2px 4px}
-.opt{display:block; width:100%; text-align:right; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:15px 14px; font-size:16px; line-height:1.8; margin-top:9px; font-weight:700}
+.opt{display:block; width:100%; text-align:right; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:15px 14px; font-size:16px; line-height:1.8; margin-top:9px; font-weight:700; color:var(--ink)}
 .opt:active{transform:scale(.99)}
-.opt.picked-ok{border-color:var(--ok); background:rgba(47,191,113,.13)}
-.opt.picked-bad{border-color:var(--bad); background:rgba(255,80,64,.12)}
-.opt.dim{opacity:.55}
+.opt.picked-ok{border-color:var(--ok); background:rgba(47,191,113,.13); color:var(--ink)}
+.opt.picked-bad{border-color:var(--bad); background:rgba(255,80,64,.12); color:var(--ink)}
+.opt.dim{opacity:.65; color:var(--ink)}
 .opt .tag{float:left; font-size:12px; font-weight:800}
 .feedback{margin-top:14px}
 .stars-big{text-align:center; font-size:40px; color:var(--gold); letter-spacing:6px; margin:8px 0}
@@ -518,5 +518,6 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
 <script src="weekly.js?v=20261209a"></script>
 <script src="ops.js?v=20261205a"></script>
 <script src="career.js?v=20261130c"></script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

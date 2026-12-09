@@ -18,7 +18,7 @@
       '.sh-map{width:100%;height:auto;display:block;border-radius:12px}' +
       '.sh-bar{height:8px;border-radius:4px;background:#26262c;overflow:hidden;margin-top:8px}' +
       '.sh-fill{height:100%;border-radius:4px;transition:width .25s linear}' +
-      '.sh-teams{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}' +
+      '.sh-teams{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}' +
       '.sh-teams .btn{margin-top:0;padding:10px 4px}' +
       '.sh-inc{margin-top:8px}';
     document.head.appendChild(st);
@@ -43,7 +43,8 @@
   var TEAMS = [
     { k: 'med', icon: '🚑', name: 'فريق إسعاف',    desc: 'إصابات وحالات طبية' },
     { k: 'sup', icon: '🧰', name: 'فريق لوجستيات', desc: 'مياه وبطاطين وإمدادات إيواء' },
-    { k: 'psy', icon: '💛', name: 'فريق دعم نفسي', desc: 'تايه أو خايف أو منهارة' }
+    { k: 'psy', icon: '💛', name: 'فريق دعم نفسي', desc: 'خايف أو مصدوم أو محتاج دعم نفسي' },
+    { k: 'fam', icon: '👨‍👩‍👧', name: 'فريق الروابط الأسرية', desc: 'طفل تايه أو مفقود أو لمّ شمل أسرة' }
   ];
   var teamByKey = function (k) { for (var i = 0; i < TEAMS.length; i++) if (TEAMS[i].k === k) return TEAMS[i]; return TEAMS[0]; };
 
@@ -77,11 +78,14 @@
     { city: 'nuweiba',   type: 'sup', sev: 2, title: 'مخيمات شاطئ نويبع اتأثرت بالسيل: نقص خيام وبطاطين' },
     { city: 'abuzenima', type: 'sup', sev: 1, title: 'نقطة توزيع في أبو زنيمة محتاجة شاش ومطهرات ومياه' },
     { city: 'dahab',     type: 'sup', sev: 1, title: 'مركز إيواء صغير في دهب محتاج وجبات ومياه للأسر' },
-    { city: 'dahab',     type: 'psy', sev: 2, title: 'طفل تايه على كورنيش دهب بيعيّط وبيدوّر على أهله' },
-    { city: 'sharm',     type: 'psy', sev: 2, title: 'أم منهارة بعد حادث طريق في شرم بتدوّر على ابنها' },
+    { city: 'dahab',     type: 'fam', sev: 2, title: 'طفل تايه على كورنيش دهب بيعيّط وبيدوّر على أهله' },
+    { city: 'sharm',     type: 'fam', sev: 2, title: 'أم بتدوّر على ابنها اللي تاه بعد حادث طريق في شرم ومحتاجة لمّ شمل' },
     { city: 'nuweiba',   type: 'psy', sev: 1, title: 'أسرة مرعوبة بعد صوت السيل في وادي نويبع محتاجة طمأنة ودعم' },
     { city: 'eltor',     type: 'psy', sev: 1, title: 'متطوع جديد متوتر في أول مناوبة ليه بالطور' },
-    { city: 'taba',      type: 'psy', sev: 2, title: 'طفلة خايفة ومنهارة بعد ما تاهت عن أسرتها في طابا' }
+    { city: 'taba',      type: 'fam', sev: 2, title: 'طفلة تاهت عن أسرتها في طابا ومحتاجة لمّ شمل مع أهلها' },
+    { city: 'nuweiba',   type: 'fam', sev: 2, title: 'طفل مفقود في مخيم على شاطئ نويبع وأسرته بتدوّر عليه' },
+    { city: 'sharm',     type: 'psy', sev: 2, title: 'سيدة مصدومة وخايفة بعد حادث طريق في شرم محتاجة دعم نفسي وطمأنة' },
+    { city: 'abuzenima', type: 'psy', sev: 1, title: 'عامل منهار وحزين بعد وفاة زميله في موقع عمل بأبو زنيمة محتاج دعم نفسي' }
   ];
   var DECAY = { 1: 100 / 160, 2: 100 / 115, 3: 100 / 85 }; /* state points lost per game-second */
   var SHIFT_LEN = 600, MAX_ACTIVE = 4, MAX_SPAWN = 14;

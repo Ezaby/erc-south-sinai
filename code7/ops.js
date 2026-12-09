@@ -1,8 +1,8 @@
 /* CODE 7 — غرفة العمليات (نسخة مبسطة: بلاغ → اختار الفريق الصح) وشهادات إتمام المواسم */
 (function () {
   SCREENS.push('scr-ops');
-  const TM = [['med', '🚑', 'إسعاف', 'إصابات وحالات طبية'], ['sup', '📦', 'لوجستيات', 'مياه وأكل وبطاطين ونقص إمدادات'], ['psy', '💬', 'دعم نفسي', 'تايه أو خايف أو منهارة']];
-  const INC = {med: ['مصاب بنزيف عند مدخل السوق', 'حالة إغماء في الطابور', 'طفل وقع من الدراجة'], sup: ['مياه الشرب خلصت في مركز الإيواء', 'أسرة محتاجة بطاطين', 'نقص شاش ومطهرات'], psy: ['أم منهارة بتدوّر على ابنها', 'طفل تايه بيعيط', 'متطوع جديد متوتر']};
+  const TM = [['med', '🚑', 'إسعاف', 'إصابات وحالات طبية'], ['sup', '📦', 'لوجستيات', 'مياه وأكل وبطاطين ونقص إمدادات'], ['psy', '💬', 'دعم نفسي', 'خايف أو مصدوم أو محتاج دعم نفسي'], ['fam', '👨‍👩‍👧', 'فريق الروابط الأسرية', 'طفل تايه أو مفقود أو لمّ شمل أسرة']];
+  const INC = {med: ['مصاب بنزيف عند مدخل السوق', 'حالة إغماء في الطابور', 'طفل وقع من الدراجة'], sup: ['مياه الشرب خلصت في مركز الإيواء', 'أسرة محتاجة بطاطين', 'نقص شاش ومطهرات'], psy: ['متطوع جديد متوتر', 'سيدة خايفة ومصدومة بعد الحادث', 'رجل منهار وحزين على قريبه'], fam: ['أم بتدوّر على ابنها التايه', 'طفل تايه بيعيط', 'رجل مفقود وأسرته بتدوّر عليه']};
   const SEASONS = [['الشارة', 6], ['السيل', 6], ['ليلة على الدائري', 9], ['٣:٠٩', 8]];
   const body = () => el('opsBody');
   const bkey = () => 'code7-ops-' + (ME ? ME.userId : '');
@@ -14,20 +14,20 @@
     stop();
     body().innerHTML = `<div class="card"><h3>🎖 شهاداتك</h3>${SEASONS.map((s, i) => `<button class="btn btn-dark" data-c="${i}" ${done(i) ? '' : 'disabled style="opacity:.4"'}>شهادة الموسم ${AR(i + 1)}: ${s[0]} ${done(i) ? '' : '🔒'}</button>`).join('')}</div>
       <div class="card"><h3>🚨 وردية غرفة العمليات — إزاي تلعب؟</h3>
-      <p style="line-height:2">١- هيوصلك <b>بلاغ</b> 📋.. دوس عليه.<br>٢- فكّر: البلاغ ده شغلانة مين؟<br>٣- دوس على <b>الفريق الصح</b> من التلاتة اللي تحت.</p>
+      <p style="line-height:2">١- هيوصلك <b>بلاغ</b> 📋.. دوس عليه.<br>٢- فكّر: البلاغ ده شغلانة مين؟<br>٣- دوس على <b>الفريق الصح</b> من الأربعة اللي تحت.</p>
       <p style="line-height:2">${TM.map(t => `${t[1]} <b>${t[2]}</b>: ${t[3]}`).join('<br>')}</p>
-      <p>مثال: «طفل تايه بيعيط» 👈 ده شغل 💬 <b>الدعم النفسي</b>.<br>عندك ٦٠ ثانية.. كل بلاغ صح بـ١٠ نقاط، والغلط أو البلاغ اللي يضيع بينقّص من قلوب الثقة ❤️</p></div>
+      <p>مثال: «طفل تايه بيعيط» 👈 ده شغل 👨‍👩‍👧 <b>فريق الروابط الأسرية</b>.<br>عندك ٦٠ ثانية.. كل بلاغ صح بـ١٠ نقاط، والغلط أو البلاغ اللي يضيع بينقّص من قلوب الثقة ❤️</p></div>
       <button class="btn btn-red" id="oGo">🚨 ابدأ الوردية<small style="display:block;font-weight:400">أعلى نتيجة ليك: ${AR(best())}</small></button>`;
     // Samia's live-conditions update for the ops room (weather only, guarded)
     if (window.C7Weather) { try { const wx = document.createElement('div'); wx.style.marginTop = '14px'; body().appendChild(wx); C7Weather.renderBriefing(wx, {from: 'ops'}); } catch (e) {} }
     el('oGo').onclick = shift; body().querySelectorAll('[data-c]').forEach(b => b.onclick = () => cert(+b.dataset.c));
   }
   function shift() {
-    const S = {score: 0, trust: 3, busy: [0, 0, 0], inc: [], sel: null, t0: Date.now(), next: Date.now() + 900, id: 0, sur: false, msg: 'دوس على أي بلاغ 📋 عشان تبدأ'};
-    const spawn = () => { const k = Object.keys(INC)[Math.floor(Math.random() * 3)], a = INC[k]; S.inc.push({id: ++S.id, k, txt: a[Math.floor(Math.random() * a.length)], t0: Date.now(), ttl: 18000}); };
+    const S = {score: 0, trust: 3, busy: [0, 0, 0, 0], inc: [], sel: null, t0: Date.now(), next: Date.now() + 900, id: 0, sur: false, msg: 'دوس على أي بلاغ 📋 عشان تبدأ'};
+    const spawn = () => { const ks = Object.keys(INC), k = ks[Math.floor(Math.random() * ks.length)], a = INC[k]; S.inc.push({id: ++S.id, k, txt: a[Math.floor(Math.random() * a.length)], t0: Date.now(), ttl: 18000}); };
     body().innerHTML = `<div class="card"><div id="oHud" style="font-weight:800"></div><div id="oMsg" style="margin:8px 0;min-height:24px;font-weight:700"></div><div id="oInc"></div></div>
       <p style="text-align:center;margin:6px 0;font-weight:700">مين الفريق الصح للبلاغ اللي اخترته؟ 👇</p>
-      <div id="oTeams" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+      <div id="oTeams" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"></div>
       <p class="footer-note">${TM.map(t => `${t[1]} ${t[2]}: ${t[3]}`).join(' · ')}</p>`;
     const draw = () => {
       el('oInc').innerHTML = S.inc.length ? S.inc.map(c => `<button class="btn ${S.sel === c.id ? 'btn-red' : 'btn-dark'}" data-i="${c.id}" style="text-align:right">📋 ${c.txt}<div class="ib" style="height:5px;border-radius:3px;background:var(--red);margin-top:8px;width:100%"></div></button>`).join('') : '<p style="text-align:center;opacity:.7">استنى.. بلاغ جديد جاي 📞</p>';

@@ -1,10 +1,14 @@
 /* CODE 7 — in-scene TAP hotspots for decisions.
  *
  * Self-contained module (no dependencies). It renders pulsing gold markers
- * ON a decision's scene image; tapping a marker picks the option that marker
- * refers to, via the coordinator-supplied onPick(originalOptionIndex).
- * The regular text option buttons always remain as the fallback — this
- * module only ADDS tap targets, it never replaces or hides anything.
+ * with Arabic label chips ON a decision's scene image; tapping a marker is
+ * the choice, via the coordinator-supplied onPick(originalOptionIndex).
+ * «مشهد حي» (owner's Phase 2, 2026-12-09): hotspots are the DEFAULT for
+ * every episode decision (seasons 1-4) and for choice-type quick
+ * situations; the text option buttons are demoted to a fallback behind
+ * the «الاختيارات نصيًا» toggle (handled by the coordinator in app.js).
+ * On tap, the marker plays a ~1.4s scene reaction (glow + a caption at
+ * the bottom of the scene narrating the action) before onPick fires.
  *
  * TAP ONLY: there is deliberately no drag / swipe behaviour in this file.
  *
@@ -12,13 +16,16 @@
  *   C7Hotspots.attach({ container: el, epId: 's1e3', decIdx: 0,
  *                       onPick: function (i) { ... } });
  *   C7Hotspots.clearAll();
+ *   C7Hotspots.has(epId, decIdx);   // data exists for this decision?
  *
  * Coordinates are percentages (0-100) of the container / image area:
  * x, y = top-left corner of the region, w, h = its size. `i` is the
  * option's ORIGINAL index in the decision's options array. Markers look
  * identical for every option — correctness is never encoded visually.
- * Options with no genuine visual referent in their image are omitted on
- * purpose; their text button still works.
+ * EVERY option has a spot: options with no literal visual referent get
+ * an area/action chip on the most relevant zone, never an omission.
+ * Each spot also carries `label` (chip text) and `cap` (the reaction
+ * caption narrating the chosen action).
  */
 (function () {
   'use strict';
@@ -27,145 +34,2865 @@
   /* Hotspot data — placed by viewing each decision image.               */
   /* ------------------------------------------------------------------ */
   var HOTSPOTS = {
-    /* Scene mode: live stage image assets/scenes/s3e1-live.webp —
-       overturned fuel tanker on a bridge at sunset, leaking onto the road,
-       ERC responders on the left, queued traffic behind them. */
-    s3e1: {
-      /* d1: first question to ask before moving */
-      0: [
-        { i: 0, x: 20.5, y: 33, w: 14, h: 33 },   /* the responder team standing mid-road (casualty count / readiness) */
-        { i: 1, x: 1, y: 33, w: 22, h: 66 },      /* foreground responder on the radio to the operations room */
-        { i: 2, x: 41, y: 26, w: 36, h: 26 }      /* the overturned tanker body — cargo / hazard-plate check */
+    "s1e1": {
+      "0": [
+        {
+          "i": 0,
+          "x": 2,
+          "y": 55,
+          "w": 16,
+          "h": 40,
+          "label": "أهل المنطقة",
+          "cap": "بترد إننا مع الحكومة"
+        },
+        {
+          "i": 1,
+          "x": 58,
+          "y": 8,
+          "w": 34,
+          "h": 68,
+          "label": "شارة الهلال",
+          "cap": "بتوضح إننا مع أي محتاج بس"
+        },
+        {
+          "i": 2,
+          "x": 20,
+          "y": 0,
+          "w": 32,
+          "h": 90,
+          "label": "الرجل الغاضب",
+          "cap": "بتلتزم الصمت ومش بترد عليه"
+        }
       ],
-      /* d2: where the team vehicle stops — far / mid / near spots along the same road */
-      1: [
-        { i: 0, x: 0, y: 26, w: 17, h: 13 },      /* far end of the road, by the distant queued traffic */
-        { i: 1, x: 29, y: 42, w: 14, h: 18 },     /* mid-distance stretch of empty road before the tanker */
-        { i: 2, x: 30, y: 78, w: 22, h: 18 }      /* near foreground road, closest to the scene entrance */
+      "1": [
+        {
+          "i": 0,
+          "x": 77,
+          "y": 18,
+          "w": 20,
+          "h": 80,
+          "label": "المتطوع بالزي",
+          "cap": "بتوافق تقف بالزي للدعاية"
+        },
+        {
+          "i": 1,
+          "x": 50,
+          "y": 27,
+          "w": 20,
+          "h": 68,
+          "label": "شارة الهلال",
+          "cap": "بترفض بلطف وتشرح معنى الشارة"
+        },
+        {
+          "i": 2,
+          "x": 0,
+          "y": 65,
+          "w": 30,
+          "h": 35,
+          "label": "المطعم",
+          "cap": "بتوافق مقابل مبلغ للفريق"
+        }
       ],
-      /* d3: first report from the scene to the operations room */
-      2: [
-        { i: 0, x: 41, y: 26, w: 36, h: 26 },     /* the overturned, leaking tanker itself */
-        { i: 1, x: 69, y: 26, w: 20, h: 26 },     /* the tanker cab — shipping documents / driver side */
-        { i: 2, x: 0, y: 26, w: 17, h: 13 }       /* the queued traffic — the road-closure request */
+      "2": [
+        {
+          "i": 0,
+          "x": 38,
+          "y": 48,
+          "w": 18,
+          "h": 18,
+          "label": "فلوس الشكر",
+          "cap": "بتقبل الفلوس عشان ما تحرجوش"
+        },
+        {
+          "i": 1,
+          "x": 58,
+          "y": 5,
+          "w": 28,
+          "h": 85,
+          "label": "المتطوعة",
+          "cap": "بتشكره وترفض بهدوء"
+        },
+        {
+          "i": 2,
+          "x": 82,
+          "y": 28,
+          "w": 18,
+          "h": 62,
+          "label": "عربية الفريق",
+          "cap": "بتقبلها وتحطها في صندوق الفريق"
+        }
       ]
     },
-
-    /* s1e3 — road accident: wrecked car right, ambulance left, casualties
-       treated on the roadside. */
-    s1e3: {
-      /* d1: first thing to do (option 2, "let the locals act", has no
-         bystanders in the image — omitted) */
-      0: [
-        { i: 0, x: 49, y: 52, w: 15, h: 25 },     /* the seated injured man by the wreck */
-        { i: 1, x: 0, y: 26, w: 12, h: 34 }       /* the ambulance / vehicle stopped away from the wreck */
+    "s1e2": {
+      "0": [
+        {
+          "i": 0,
+          "x": 32,
+          "y": 55,
+          "w": 22,
+          "h": 45,
+          "label": "حاجز الطابور",
+          "cap": "بتسيبه يعدي من الحاجز"
+        },
+        {
+          "i": 1,
+          "x": 19,
+          "y": 22,
+          "w": 20,
+          "h": 68,
+          "label": "المتطوع",
+          "cap": "بتوضح بلطف إن الدور للكل"
+        },
+        {
+          "i": 2,
+          "x": 63,
+          "y": 30,
+          "w": 25,
+          "h": 60,
+          "label": "الناس في الطابور",
+          "cap": "بترفض بعصبية قدام الناس"
+        }
       ],
-      /* d2: conscious casualty, heavy bleeding from the thigh */
-      1: [
-        { i: 0, x: 29, y: 60, w: 13, h: 18 },     /* the bloodied wound below the gauze — checking the bleeding */
-        { i: 1, x: 22, y: 47, w: 16, h: 20 },     /* the responder's hands pressing the cloth on the thigh */
-        { i: 2, x: 62, y: 37, w: 24, h: 24 }      /* the casualty's head / mouth — giving him water */
+      "1": [
+        {
+          "i": 0,
+          "x": 0,
+          "y": 30,
+          "w": 22,
+          "h": 65,
+          "label": "الطابور",
+          "cap": "بتتمسك بالدور من غير استثناء"
+        },
+        {
+          "i": 1,
+          "x": 24,
+          "y": 20,
+          "w": 38,
+          "h": 80,
+          "label": "المسنة والحامل",
+          "cap": "بتقدم المسنة والحامل وتوضح السبب"
+        },
+        {
+          "i": 2,
+          "x": 63,
+          "y": 12,
+          "w": 27,
+          "h": 75,
+          "label": "المتطوع",
+          "cap": "بتوقف التوزيع وتروح تسأل"
+        }
       ],
-      /* d3: unconscious casualty, not breathing normally */
-      2: [
-        { i: 0, x: 55, y: 64, w: 32, h: 22 },     /* the casualty's body — moving him elsewhere */
-        { i: 1, x: 36, y: 57, w: 15, h: 22 },     /* his chest, under the responder's compression hands */
-        { i: 2, x: 0, y: 11, w: 17, h: 45 }       /* the ambulance on the left — waiting for it */
+      "2": [
+        {
+          "i": 0,
+          "x": 35,
+          "y": 70,
+          "w": 35,
+          "h": 30,
+          "label": "كراتين التوزيع",
+          "cap": "بتتجاهل السؤال وتكمل التوزيع"
+        },
+        {
+          "i": 1,
+          "x": 38,
+          "y": 22,
+          "w": 22,
+          "h": 58,
+          "label": "المتطوع",
+          "cap": "بتشرح إن المساعدة حسب الاحتياج للكل"
+        },
+        {
+          "i": 2,
+          "x": 23,
+          "y": 18,
+          "w": 20,
+          "h": 30,
+          "label": "عربية التوزيع",
+          "cap": "بتحوله يسأل المسؤول"
+        }
       ]
     },
-
-    /* s1e4 — burned child: burned forearm cooled under a tap, then a
-       bandaged child with the ambulance waiting. */
-    s1e4: {
-      /* d1: first aid for the burn (option 0, toothpaste / butter, has no
-         referent in the image — omitted) */
-      0: [
-        { i: 1, x: 56, y: 44, w: 20, h: 32 },     /* the tap, running water and hand under it at the sink */
-        { i: 2, x: 41, y: 54, w: 18, h: 19 }      /* the burned forearm skin — the blisters */
+    "s1e3": {
+      "0": [
+        {
+          "i": 0,
+          "x": 49,
+          "y": 52,
+          "w": 15,
+          "h": 25,
+          "label": "المصاب",
+          "cap": "بتجري على أقرب مصاب"
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 26,
+          "w": 12,
+          "h": 34,
+          "label": "عربية الإسعاف",
+          "cap": "بتوقف بعيد وتقيم الخطر بأمان"
+        },
+        {
+          "i": 2,
+          "x": 33,
+          "y": 38,
+          "w": 15,
+          "h": 30,
+          "label": "الفريق",
+          "cap": "بتطلب من الأهالي يتصرفوا وتستنى"
+        }
       ],
-      /* d2: clothes stuck to the burn, watch and ring on the child's hand
-         (option 2, leaving the watch / ring, has no watch or ring visible
-         in the image — omitted) */
-      1: [
-        { i: 0, x: 61, y: 51, w: 16, h: 22 },     /* the child's clothing / arm held by his mother — pulling clothes off */
-        { i: 1, x: 29, y: 54, w: 10, h: 19 }      /* the clean cloth held by the male responder */
+      "1": [
+        {
+          "i": 0,
+          "x": 29,
+          "y": 60,
+          "w": 13,
+          "h": 18,
+          "label": "جرح الفخذ",
+          "cap": "بترفع القماشة تتابع النزيف"
+        },
+        {
+          "i": 1,
+          "x": 22,
+          "y": 47,
+          "w": 16,
+          "h": 20,
+          "label": "إيدين الضغط",
+          "cap": "بتضغط بقوة وباستمرار بقماش نظيف"
+        },
+        {
+          "i": 2,
+          "x": 62,
+          "y": 37,
+          "w": 24,
+          "h": 24,
+          "label": "رأس المصاب",
+          "cap": "بتديه مياه وتريحه"
+        }
       ],
-      /* d3: burn larger than the child's palm, child crying hard */
-      2: [
-        { i: 0, x: 7, y: 17, w: 20, h: 50 },      /* the crying, bandaged child seated at home */
-        { i: 1, x: 74, y: 41, w: 26, h: 50 },     /* the ambulance waiting on the right — transfer to hospital */
-        { i: 2, x: 38, y: 81, w: 20, h: 19 }      /* the first-aid bag — ointment / kit */
+      "2": [
+        {
+          "i": 0,
+          "x": 55,
+          "y": 64,
+          "w": 32,
+          "h": 22,
+          "label": "جسم المصاب",
+          "cap": "بتنقل المصاب لمكان تاني الأول"
+        },
+        {
+          "i": 1,
+          "x": 36,
+          "y": 57,
+          "w": 15,
+          "h": 22,
+          "label": "صدر المصاب",
+          "cap": "بتبدأ ضغطات الصدر وتطلب الإسعاف"
+        },
+        {
+          "i": 2,
+          "x": 0,
+          "y": 11,
+          "w": 17,
+          "h": 45,
+          "label": "عربية الإسعاف",
+          "cap": "بتستنى الإسعاف من غير تدخل"
+        }
       ]
     },
-
-    /* s1e5 — marathon heat: distressed runners at a coastal aid station. */
-    s1e5: {
-      /* d1: confused runner, hot dry skin (option 2, leaving him to rest,
-         is an absence of action with no referent — omitted) */
-      0: [
-        { i: 0, x: 21, y: 32, w: 7, h: 17 },      /* the water bottle in the responder's hand — forcing water */
-        { i: 1, x: 31, y: 29, w: 19, h: 44 }      /* the distressed runner's body — shade, wetting and cooling */
+    "s1e4": {
+      "0": [
+        {
+          "i": 0,
+          "x": 82,
+          "y": 70,
+          "w": 18,
+          "h": 30,
+          "label": "أكل المطبخ",
+          "cap": "بتحط معجون أو زبدة على الحرق"
+        },
+        {
+          "i": 1,
+          "x": 56,
+          "y": 44,
+          "w": 20,
+          "h": 32,
+          "label": "مية الحنفية",
+          "cap": "بتبرد الحرق بمية جارية عشرين دقيقة"
+        },
+        {
+          "i": 2,
+          "x": 41,
+          "y": 54,
+          "w": 18,
+          "h": 19,
+          "label": "ذراع الطفل المحروق",
+          "cap": "بتفقع الفقاعات عشان تخف"
+        }
       ],
-      /* d2: second runner, very sweaty, dizzy but conscious
-         (option 2, coffee, has no referent in the image — omitted) */
-      1: [
-        { i: 0, x: 31, y: 25, w: 27, h: 57 },     /* the seated runner drinking in the shade of the tent */
-        { i: 1, x: 64, y: 37, w: 12, h: 26 }      /* the runner still running on the course in the background */
+      "1": [
+        {
+          "i": 0,
+          "x": 61,
+          "y": 51,
+          "w": 16,
+          "h": 22,
+          "label": "هدوم الطفل",
+          "cap": "بتشد الهدوم الملتصقة بسرعة"
+        },
+        {
+          "i": 1,
+          "x": 29,
+          "y": 54,
+          "w": 10,
+          "h": 19,
+          "label": "القماش النظيف",
+          "cap": "بتقص حوالين الملتصق وتغطي بنظيف"
+        },
+        {
+          "i": 2,
+          "x": 72,
+          "y": 55,
+          "w": 20,
+          "h": 25,
+          "label": "إيد الطفل",
+          "cap": "بتسيب الساعة والخاتم في إيده"
+        }
       ],
-      /* d3: conscious tourist refusing help over payment
-         (option 2, walking away silently, has no referent — omitted) */
-      2: [
-        { i: 0, x: 13, y: 24, w: 19, h: 48 },     /* the refusing tourist himself, hand raised — helping by force */
-        { i: 1, x: 57, y: 19, w: 29, h: 48 }      /* the responder speaking with him — introduce yourself, explain it is free, ask consent */
+      "2": [
+        {
+          "i": 0,
+          "x": 7,
+          "y": 17,
+          "w": 20,
+          "h": 50,
+          "label": "الطفل الباكي",
+          "cap": "بتكتفي بالتبريد وبيته أحسن"
+        },
+        {
+          "i": 1,
+          "x": 74,
+          "y": 41,
+          "w": 26,
+          "h": 50,
+          "label": "عربية الإسعاف",
+          "cap": "بتبرد الحرق وبعدين تنقله لمستشفى"
+        },
+        {
+          "i": 2,
+          "x": 38,
+          "y": 81,
+          "w": 20,
+          "h": 19,
+          "label": "عدة الإسعافات",
+          "cap": "بتحط مرهم وتمشي"
+        }
       ]
     },
-
-    /* s2e3 — triage: casualties on stretchers at a field point. */
-    s2e3: {
-      /* d1: first step of triage (option 2, starting with the loudest
-         screamer, has no screaming casualty in the image — omitted) */
-      0: [
-        { i: 0, x: 0, y: 41, w: 33, h: 36 },      /* the nearest casualty, in the foreground */
-        { i: 1, x: 28, y: 4, w: 19, h: 58 }       /* the triage responder herself — calling out to those who can walk */
+    "s1e5": {
+      "0": [
+        {
+          "i": 0,
+          "x": 21,
+          "y": 32,
+          "w": 7,
+          "h": 17,
+          "label": "زجاجة المية",
+          "cap": "بتديه مية يشربها بالقوة"
+        },
+        {
+          "i": 1,
+          "x": 31,
+          "y": 29,
+          "w": 19,
+          "h": 44,
+          "label": "العداء المتعب",
+          "cap": "بتنقله لظل وتبرد جسمه بسرعة"
+        },
+        {
+          "i": 2,
+          "x": 60,
+          "y": 55,
+          "w": 15,
+          "h": 30,
+          "label": "جانب الطريق",
+          "cap": "بتسيبه يرتاح ربع ساعة على جنب"
+        }
       ],
-      /* d2: one casualty, breathing ~36/min and conscious — all three
-         options classify THIS casualty, so the markers sit on three zones
-         of the same man on his stretcher: neck/chest, blanket torso,
-         stretcher end. */
-      1: [
-        { i: 0, x: 44, y: 57, w: 24, h: 22 },     /* his torso under the blanket */
-        { i: 1, x: 27, y: 49, w: 17, h: 20 },     /* his neck / chest, where the responder checks breathing and pulse */
-        { i: 2, x: 72, y: 62, w: 24, h: 30 }      /* the far end of his stretcher, legs under the blanket */
+      "1": [
+        {
+          "i": 0,
+          "x": 31,
+          "y": 25,
+          "w": 27,
+          "h": 57,
+          "label": "العداء القاعد",
+          "cap": "بتديله ظل وسوائل وتراقبه"
+        },
+        {
+          "i": 1,
+          "x": 64,
+          "y": 37,
+          "w": 12,
+          "h": 26,
+          "label": "العداء اللي بيجري",
+          "cap": "بتخليه يكمل السباق"
+        },
+        {
+          "i": 2,
+          "x": 0,
+          "y": 50,
+          "w": 20,
+          "h": 25,
+          "label": "طاولة المشروبات",
+          "cap": "بتديله قهوة بدل السوائل"
+        }
       ],
-      /* d3: casualty not breathing even after opening the airway */
-      2: [
-        { i: 0, x: 50, y: 24, w: 15, h: 42 },     /* the responder with the resuscitation bag — keep resuscitating */
-        { i: 1, x: 19, y: 59, w: 42, h: 27 },     /* the non-breathing casualty lying on the mat */
-        { i: 2, x: 77, y: 4, w: 23, h: 62 }       /* the ambulance and its crew on the right — waiting for a doctor */
+      "2": [
+        {
+          "i": 0,
+          "x": 13,
+          "y": 24,
+          "w": 19,
+          "h": 48,
+          "label": "السائح الرافض",
+          "cap": "بتحاول تساعده بالعافية"
+        },
+        {
+          "i": 1,
+          "x": 57,
+          "y": 19,
+          "w": 29,
+          "h": 48,
+          "label": "المتطوعة",
+          "cap": "بتعرف نفسها وتطلب موافقته بهدوء"
+        },
+        {
+          "i": 2,
+          "x": 0,
+          "y": 35,
+          "w": 15,
+          "h": 50,
+          "label": "طريق السباق",
+          "cap": "بتمشي من غير ما تقول حاجة"
+        }
       ]
     },
-
-    /* s4e4 — under the rubble: search pair listening / tapping, a man
-       trapped under a slab, then a tagged collection point. */
-    s4e4: {
-      /* d1: organising the light search in the rubble */
-      0: [
-        { i: 0, x: 4, y: 0, w: 32, h: 46 },       /* the listening rescuer, hand to her ear — call, silence, listen */
-        { i: 1, x: 54, y: 44, w: 36, h: 42 },     /* her partner working his sector at the cavity, tool in hand */
-        { i: 2, x: 64, y: 0, w: 36, h: 36 }       /* the heavy concrete blocks above the cavity — mass manual lifting */
+    "s1e6": {
+      "0": [
+        {
+          "i": 0,
+          "x": 0,
+          "y": 5,
+          "w": 28,
+          "h": 90,
+          "label": "كريم المصور",
+          "cap": "بتسيبه يصور عشان يعرف الناس"
+        },
+        {
+          "i": 1,
+          "x": 40,
+          "y": 25,
+          "w": 28,
+          "h": 70,
+          "label": "المتطوعة",
+          "cap": "بتطلب منه يوقف ويمسح الصور"
+        },
+        {
+          "i": 2,
+          "x": 27,
+          "y": 28,
+          "w": 14,
+          "h": 18,
+          "label": "موبايل كريم",
+          "cap": "بتصور انت كمان من زاوية أحسن"
+        }
       ],
-      /* d2: man trapped by the leg under a beam for over an hour, locals pulling */
-      1: [
-        { i: 0, x: 37, y: 39, w: 39, h: 27 },     /* the concrete slab over the trapped man — lifting it gradually */
-        { i: 1, x: 51, y: 59, w: 18, h: 27 },     /* the trapped man's head in the cavity — stay with him, reassure him */
-        { i: 2, x: 1, y: 4, w: 31, h: 58 }        /* the ERC responder stopping the locals, notebook in hand — record, call, medical-led release */
+      "1": [
+        {
+          "i": 0,
+          "x": 50,
+          "y": 72,
+          "w": 25,
+          "h": 12,
+          "label": "أوراق المتابعة",
+          "cap": "بتديله رقم تليفون السيدة"
+        },
+        {
+          "i": 1,
+          "x": 47,
+          "y": 25,
+          "w": 30,
+          "h": 55,
+          "label": "المتطوعة",
+          "cap": "بترفض وتحوله لفريق المتابعة الرسمي"
+        },
+        {
+          "i": 2,
+          "x": 10,
+          "y": 15,
+          "w": 28,
+          "h": 85,
+          "label": "الرجل السائل",
+          "cap": "بتديله نص الرقم بس"
+        }
       ],
-      /* d3: how triage runs at the collection point (option 2, priority
-         for children / elderly, has no child or elderly casualty visible
-         in the image — omitted) */
-      2: [
-        { i: 0, x: 57, y: 41, w: 24, h: 22 },     /* the stretcher casualty being checked in the middle — the visually severe case */
-        { i: 1, x: 37, y: 69, w: 17, h: 26 }      /* the yellow triage tag in the foreground responder's hand — START tagging */
+      "2": [
+        {
+          "i": 0,
+          "x": 40,
+          "y": 25,
+          "w": 22,
+          "h": 40,
+          "label": "منصة الفعالية",
+          "cap": "بتوافق تظهر بالزي عشان المسؤول"
+        },
+        {
+          "i": 1,
+          "x": 2,
+          "y": 15,
+          "w": 30,
+          "h": 85,
+          "label": "المتطوعة بالزي",
+          "cap": "بتعتذر بهدوء وتشرح الحياد والاستقلال"
+        },
+        {
+          "i": 2,
+          "x": 64,
+          "y": 18,
+          "w": 28,
+          "h": 65,
+          "label": "المتطوع",
+          "cap": "بتحضر الفعالية من غير الزي"
+        }
+      ]
+    },
+    "s2e1": {
+      "0": [
+        {
+          "i": 0,
+          "x": 14,
+          "y": 30,
+          "w": 22,
+          "h": 38,
+          "label": "هاتف الرجل",
+          "cap": "يعيد إرسال الرسالة للناس كما وصلته"
+        },
+        {
+          "i": 1,
+          "x": 44,
+          "y": 32,
+          "w": 20,
+          "h": 40,
+          "label": "هاتف المسعفة",
+          "cap": "تتحقق من المصدر الرسمي قبل أي نشر"
+        },
+        {
+          "i": 2,
+          "x": 74,
+          "y": 38,
+          "w": 24,
+          "h": 40,
+          "label": "بقية الناس",
+          "cap": "يتجاهل الرسالة ويترك الناس وشأنهم"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 2,
+          "y": 62,
+          "w": 96,
+          "h": 34,
+          "label": "كل المعدات",
+          "cap": "يحمل كل ما في المخزن دون فرز"
+        },
+        {
+          "i": 1,
+          "x": 24,
+          "y": 52,
+          "w": 30,
+          "h": 38,
+          "label": "حقيبة المهمة",
+          "cap": "يجهز المهم فقط من إسعافات ومياه وكشاف"
+        },
+        {
+          "i": 2,
+          "x": 48,
+          "y": 66,
+          "w": 18,
+          "h": 24,
+          "label": "حقيبة الإسعافات",
+          "cap": "يكتفي بحقيبة الإسعافات وحدها للمهمة"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 52,
+          "y": 52,
+          "w": 42,
+          "h": 36,
+          "label": "طريق الوادي",
+          "cap": "يكمل في الطريق المخطط عبر الوادي"
+        },
+        {
+          "i": 1,
+          "x": 24,
+          "y": 30,
+          "w": 20,
+          "h": 62,
+          "label": "عم سالم",
+          "cap": "يسمع لمعرفة عم سالم ويغير الطريق"
+        },
+        {
+          "i": 2,
+          "x": 2,
+          "y": 28,
+          "w": 22,
+          "h": 66,
+          "label": "فريق الهلال",
+          "cap": "ينتظر مع الفريق تأكيد الخريطة أولا"
+        }
+      ]
+    },
+    "s2e2": {
+      "0": [
+        {
+          "i": 0,
+          "x": 38,
+          "y": 38,
+          "w": 52,
+          "h": 34,
+          "label": "مياه السيل",
+          "cap": "تحاول العربية عبور المياه الجارية بسرعة"
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 28,
+          "w": 20,
+          "h": 58,
+          "label": "عربية الفريق",
+          "cap": "تقف العربية وتلف أو تنتظر الأمان"
+        },
+        {
+          "i": 2,
+          "x": 20,
+          "y": 40,
+          "w": 16,
+          "h": 44,
+          "label": "حافة المياه",
+          "cap": "ينزل ماشيا أمام العربية يقيس العمق"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 76,
+          "y": 36,
+          "w": 20,
+          "h": 40,
+          "label": "الست بالباب",
+          "cap": "يبدأ بأقرب شخص ينادي من الباب"
+        },
+        {
+          "i": 1,
+          "x": 46,
+          "y": 38,
+          "w": 20,
+          "h": 52,
+          "label": "مسعف المقدمة",
+          "cap": "يقيم سريعا ويبلغ غرفة العمليات بالصورة"
+        },
+        {
+          "i": 2,
+          "x": 2,
+          "y": 42,
+          "w": 20,
+          "h": 42,
+          "label": "قارب الفريق",
+          "cap": "ينتظر التعليمات واقفا عند القارب"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 0,
+          "y": 28,
+          "w": 14,
+          "h": 36,
+          "label": "مدخل المبنى",
+          "cap": "يدخل المبنى المتصدع بسرعة نحو الصوت"
+        },
+        {
+          "i": 1,
+          "x": 62,
+          "y": 32,
+          "w": 16,
+          "h": 52,
+          "label": "مسعف اللاسلكي",
+          "cap": "يحدد منطقة الخطر ويبلغ فريقا متخصصا"
+        },
+        {
+          "i": 2,
+          "x": 78,
+          "y": 36,
+          "w": 20,
+          "h": 50,
+          "label": "بقية المتطوعين",
+          "cap": "يطلب من المتطوعين الدخول بدلا منه"
+        }
+      ]
+    },
+    "s2e3": {
+      "0": [
+        {
+          "i": 0,
+          "x": 0,
+          "y": 41,
+          "w": 33,
+          "h": 36,
+          "label": "أقرب مصاب",
+          "cap": "يبدأ الفرز بأقرب مصاب أمامه"
+        },
+        {
+          "i": 1,
+          "x": 28,
+          "y": 4,
+          "w": 19,
+          "h": 58,
+          "label": "مسعفة الفرز",
+          "cap": "تنادي من يقدر يمشي للمنطقة الخضراء"
+        },
+        {
+          "i": 2,
+          "x": 62,
+          "y": 53,
+          "w": 27,
+          "h": 30,
+          "label": "مصابة بالخلف",
+          "cap": "يبدأ بأكثر مصاب يصرخ ويشتكي"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 44,
+          "y": 57,
+          "w": 24,
+          "h": 22,
+          "label": "جذع المصاب",
+          "cap": "يصنف المصاب أصفر ويؤجل علاجه"
+        },
+        {
+          "i": 1,
+          "x": 27,
+          "y": 49,
+          "w": 17,
+          "h": 20,
+          "label": "رقبة المصاب",
+          "cap": "يصنف المصاب أحمر لفورية حالته"
+        },
+        {
+          "i": 2,
+          "x": 72,
+          "y": 62,
+          "w": 24,
+          "h": 30,
+          "label": "طرف النقالة",
+          "cap": "يصنف المصاب أخضر ويتركه ينتظر"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 50,
+          "y": 24,
+          "w": 15,
+          "h": 42,
+          "label": "مسعفة الإنعاش",
+          "cap": "تواصل الإنعاش حتى تصل الإسعاف"
+        },
+        {
+          "i": 1,
+          "x": 19,
+          "y": 59,
+          "w": 42,
+          "h": 27,
+          "label": "المصاب الفاقد للتنفس",
+          "cap": "يترك المصاب وينتقل لمن بعده"
+        },
+        {
+          "i": 2,
+          "x": 77,
+          "y": 4,
+          "w": 23,
+          "h": 62,
+          "label": "عربية الإسعاف",
+          "cap": "ينتظر الطبيب عند عربية الإسعاف"
+        }
+      ]
+    },
+    "s2e4": {
+      "0": [
+        {
+          "i": 0,
+          "x": 18,
+          "y": 22,
+          "w": 24,
+          "h": 52,
+          "label": "كريم المندفع",
+          "cap": "يترك كريم يندفع نحو المياه وحده"
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 6,
+          "w": 18,
+          "h": 48,
+          "label": "زميل كريم",
+          "cap": "يمنع كريم ويطلب فريق إنقاذ متخصص"
+        },
+        {
+          "i": 2,
+          "x": 72,
+          "y": 48,
+          "w": 24,
+          "h": 30,
+          "label": "الرجل بالمياه",
+          "cap": "يدخل المياه مع كريم نحو الغريق"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 20,
+          "y": 20,
+          "w": 22,
+          "h": 48,
+          "label": "حامل الحبل",
+          "cap": "يربط الحبل حول وسطه وينزل المياه"
+        },
+        {
+          "i": 1,
+          "x": 58,
+          "y": 32,
+          "w": 20,
+          "h": 28,
+          "label": "طوق النجاة",
+          "cap": "يرمي الطوق والحبل من مكان آمن ثابت"
+        },
+        {
+          "i": 2,
+          "x": 70,
+          "y": 56,
+          "w": 24,
+          "h": 30,
+          "label": "الرجل بالمياه",
+          "cap": "ينتظر أن يسبح الغريق حتى الشاطئ"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 20,
+          "y": 52,
+          "w": 26,
+          "h": 30,
+          "label": "كريم بالمياه",
+          "cap": "يقفز في المياه وراء كريم فورا"
+        },
+        {
+          "i": 1,
+          "x": 62,
+          "y": 20,
+          "w": 20,
+          "h": 46,
+          "label": "رامي الحبل",
+          "cap": "يبلغ الفريق ويرمي حبلا من مكان آمن"
+        },
+        {
+          "i": 2,
+          "x": 86,
+          "y": 44,
+          "w": 14,
+          "h": 22,
+          "label": "عربية الفريق",
+          "cap": "يجري بحثا عن سيارة تنقلهم"
+        }
+      ]
+    },
+    "s2e5": {
+      "0": [
+        {
+          "i": 0,
+          "x": 10,
+          "y": 38,
+          "w": 26,
+          "h": 48,
+          "label": "الأم الصامتة",
+          "cap": "يسأل الأم أن تحكي كل ما حدث"
+        },
+        {
+          "i": 1,
+          "x": 34,
+          "y": 26,
+          "w": 24,
+          "h": 66,
+          "label": "المسعفة الجالسة",
+          "cap": "تقعد جنبها بهدوء وتعرض مياها وبطانية"
+        },
+        {
+          "i": 2,
+          "x": 38,
+          "y": 26,
+          "w": 16,
+          "h": 24,
+          "label": "وجه المسعفة",
+          "cap": "تقول لها مطمئنة إن كل شيء سيمر"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 31,
+          "y": 30,
+          "w": 16,
+          "h": 56,
+          "label": "الطفل الباكي",
+          "cap": "يقول للطفل لا تبك أنت رجل"
+        },
+        {
+          "i": 1,
+          "x": 38,
+          "y": 34,
+          "w": 26,
+          "h": 60,
+          "label": "المسعفة الراكعة",
+          "cap": "تنزل لمستوى عينيه وتكلمه بهدوء وتبقى جنبه"
+        },
+        {
+          "i": 2,
+          "x": 3,
+          "y": 7,
+          "w": 20,
+          "h": 60,
+          "label": "ست بالخلف",
+          "cap": "يقول للطفل إن أمه قادمة حالا"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 2,
+          "y": 14,
+          "w": 26,
+          "h": 80,
+          "label": "الرجل الغاضب",
+          "cap": "يزعق على الرجل الغاضب ليهدأ"
+        },
+        {
+          "i": 1,
+          "x": 56,
+          "y": 20,
+          "w": 24,
+          "h": 74,
+          "label": "المسعف الهادئ",
+          "cap": "يبقى هادئا يسمعه ويعترف بصعوبة موقفه"
+        },
+        {
+          "i": 2,
+          "x": 80,
+          "y": 38,
+          "w": 18,
+          "h": 48,
+          "label": "فريق التوزيع",
+          "cap": "يتجاهله ويكمل شغله مع الفريق"
+        }
+      ]
+    },
+    "s2e6": {
+      "0": [
+        {
+          "i": 0,
+          "x": 38,
+          "y": 28,
+          "w": 26,
+          "h": 30,
+          "label": "زحام الوافدين",
+          "cap": "يدخل الوافدين بسرعة دون أي تسجيل"
+        },
+        {
+          "i": 1,
+          "x": 4,
+          "y": 56,
+          "w": 24,
+          "h": 26,
+          "label": "أوراق التسجيل",
+          "cap": "يسجل الاسم والعمر والاحتياجات بسرية تامة"
+        },
+        {
+          "i": 2,
+          "x": 58,
+          "y": 38,
+          "w": 20,
+          "h": 44,
+          "label": "أسرة بالطاولة",
+          "cap": "يطلب من الأسرة أوراقا رسمية كاملة"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 82,
+          "y": 4,
+          "w": 18,
+          "h": 36,
+          "label": "أبواب الصالة",
+          "cap": "يرفض دخول أي زيادة عند الأبواب"
+        },
+        {
+          "i": 1,
+          "x": 50,
+          "y": 32,
+          "w": 18,
+          "h": 56,
+          "label": "حامل البطاطين",
+          "cap": "يبلغ العمليات ويبدأ بالفئات الأضعف فورا"
+        },
+        {
+          "i": 2,
+          "x": 2,
+          "y": 58,
+          "w": 28,
+          "h": 34,
+          "label": "أسر مكدسة",
+          "cap": "يكدس الجميع داخل الصالة ويسكت"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 48,
+          "y": 38,
+          "w": 24,
+          "h": 30,
+          "label": "خيام المخيم",
+          "cap": "يوافق على فصل الرجال عن الأسر بالخيام"
+        },
+        {
+          "i": 1,
+          "x": 76,
+          "y": 52,
+          "w": 22,
+          "h": 42,
+          "label": "أسرة مجتمعة",
+          "cap": "يبقي الأسرة معا ويراعي خصوصية النساء"
+        },
+        {
+          "i": 2,
+          "x": 54,
+          "y": 44,
+          "w": 18,
+          "h": 30,
+          "label": "ناس المخيم",
+          "cap": "يترك الناس يتصرفون وحدهم بالمخيم"
+        }
+      ]
+    },
+    "s3e2": {
+      "0": [
+        {
+          "i": 0,
+          "x": 8,
+          "y": 48,
+          "w": 60,
+          "h": 18,
+          "label": "شريط العزل",
+          "cap": "يمد الفريق شريط العزل خمسين مترًا في كل اتجاه"
+        },
+        {
+          "i": 1,
+          "x": 35,
+          "y": 58,
+          "w": 28,
+          "h": 34,
+          "label": "الطريق المفتوح",
+          "cap": "يضيق الفريق الطوق ويترك باقي الطريق مفتوحًا"
+        },
+        {
+          "i": 2,
+          "x": 78,
+          "y": 55,
+          "w": 22,
+          "h": 40,
+          "label": "الحي أسفل الطريق",
+          "cap": "يعزل الفريق ناحية الريح فقط ويترك العكسية مفتوحة"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 0,
+          "y": 22,
+          "w": 20,
+          "h": 72,
+          "label": "عربية واقفة",
+          "cap": "يطلب الفريق إطفاء المحرك وتحريك العربية للخارج"
+        },
+        {
+          "i": 1,
+          "x": 8,
+          "y": 20,
+          "w": 30,
+          "h": 25,
+          "label": "طابور العربيات",
+          "cap": "يترك الفريق محركات الطابور شغالة ويبعد المدخنين فقط"
+        },
+        {
+          "i": 2,
+          "x": 52,
+          "y": 14,
+          "w": 30,
+          "h": 80,
+          "label": "مسؤول الطوق",
+          "cap": "يعلن المسؤول إلغاء كل مصادر الاشتعال فورًا"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 55,
+          "y": 60,
+          "w": 40,
+          "h": 35,
+          "label": "بركة الوقود",
+          "cap": "يرش الفريق المياه على الوقود الجاري لتخفيفه"
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 70,
+          "w": 25,
+          "h": 28,
+          "label": "مسار التسرب",
+          "cap": "يحدد الفريق مسار التسرب ويبلغ قائد الموقع فورًا"
+        },
+        {
+          "i": 2,
+          "x": 40,
+          "y": 52,
+          "w": 25,
+          "h": 25,
+          "label": "فتحة الصرف",
+          "cap": "يحاول الفريق تغطية فتحة الصرف بمشمع"
+        }
+      ]
+    },
+    "s3e3a": {
+      "0": [
+        {
+          "i": 0,
+          "x": 30,
+          "y": 30,
+          "w": 35,
+          "h": 40,
+          "label": "الأهالي المغادرون",
+          "cap": "يوسع الفريق الطوق لمئتي متر ويبعد الأهالي"
+        },
+        {
+          "i": 1,
+          "x": 65,
+          "y": 32,
+          "w": 20,
+          "h": 55,
+          "label": "الجمهور والعربيات",
+          "cap": "يوسع الفريق العزل لثمانمئة متر في كل اتجاه"
+        },
+        {
+          "i": 2,
+          "x": 60,
+          "y": 0,
+          "w": 35,
+          "h": 28,
+          "label": "عمود الدخان",
+          "cap": "يثبت الفريق طوقًا أكبر في اتجاه الريح والحي"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 42,
+          "y": 52,
+          "w": 22,
+          "h": 25,
+          "label": "ذراع المصابة",
+          "cap": "يبرد الفريق الحرق ويثبت حالة المصابة مكانها"
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 15,
+          "w": 16,
+          "h": 22,
+          "label": "المنطقة الساخنة",
+          "cap": "يدخل الفريق المنطقة الساخنة لحمل مصابين مرة واحدة"
+        },
+        {
+          "i": 2,
+          "x": 58,
+          "y": 24,
+          "w": 30,
+          "h": 30,
+          "label": "المصابة",
+          "cap": "يسحب الفريق المصابة لنقطة آمنة ويبدأ إسعافها"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 85,
+          "y": 38,
+          "w": 15,
+          "h": 55,
+          "label": "مدخل الطوق",
+          "cap": "يطلب الفريق من الشرطة تأمين مداخل الطوق"
+        },
+        {
+          "i": 1,
+          "x": 2,
+          "y": 28,
+          "w": 30,
+          "h": 65,
+          "label": "أهالي الحي",
+          "cap": "ينشر الفريق بيانًا سريعًا يحذر الأهالي ويحدد التجمع"
+        },
+        {
+          "i": 2,
+          "x": 52,
+          "y": 10,
+          "w": 42,
+          "h": 88,
+          "label": "المتطوع الموجه",
+          "cap": "يقف المتطوعون على المداخل يمنعون الأهالي ويجيبونهم"
+        }
+      ]
+    },
+    "s3e3b": {
+      "0": [
+        {
+          "i": 0,
+          "x": 52,
+          "y": 42,
+          "w": 30,
+          "h": 25,
+          "label": "مسار الوقود",
+          "cap": "يبني الفريق سدودًا خلف مسار الوقود لمحاصرته"
+        },
+        {
+          "i": 1,
+          "x": 2,
+          "y": 22,
+          "w": 45,
+          "h": 76,
+          "label": "فريق الهلال",
+          "cap": "يثبت الفريق الطوق ويبلغ قائد الموقع بالمسار"
+        },
+        {
+          "i": 2,
+          "x": 70,
+          "y": 48,
+          "w": 28,
+          "h": 30,
+          "label": "الوقود الجاري",
+          "cap": "يحاول الفريق تغطية الوقود الجاري بمشمع مثقل"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 16,
+          "y": 28,
+          "w": 12,
+          "h": 30,
+          "label": "كشاف الإنارة",
+          "cap": "يجهز الفريق الإنارة والمياه ونقطة إسعاف خارج الطوق"
+        },
+        {
+          "i": 1,
+          "x": 42,
+          "y": 42,
+          "w": 30,
+          "h": 35,
+          "label": "منطقة الشغل",
+          "cap": "يدخل الفريق منطقة الشغل بالأدوات المعدنية المتاحة"
+        },
+        {
+          "i": 2,
+          "x": 0,
+          "y": 50,
+          "w": 15,
+          "h": 30,
+          "label": "معدات الدعم",
+          "cap": "يشغل الفريق مضخة كهربائية عادية بخرطوم طويل"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 20,
+          "y": 55,
+          "w": 30,
+          "h": 30,
+          "label": "طبقة الرغوة",
+          "cap": "يضغط الفريق بخرقة مبلولة على الشرخ بأيديهم"
+        },
+        {
+          "i": 1,
+          "x": 45,
+          "y": 60,
+          "w": 25,
+          "h": 25,
+          "label": "منطقة التسرب",
+          "cap": "يغطي الفريق منطقة التسرب بطبقة رمل سميكة"
+        },
+        {
+          "i": 2,
+          "x": 0,
+          "y": 82,
+          "w": 60,
+          "h": 18,
+          "label": "شريط الطوق",
+          "cap": "يبعد الفريق الجميع ويثبت الطوق ويبلغ بزيادة البخار"
+        }
+      ]
+    },
+    "s3e4a": {
+      "0": [
+        {
+          "i": 0,
+          "x": 60,
+          "y": 28,
+          "w": 25,
+          "h": 45,
+          "label": "المصابون الجالسون",
+          "cap": "ينقل الفريق الحالات الأقرب للإسعاف أولًا دون فرز"
+        },
+        {
+          "i": 1,
+          "x": 78,
+          "y": 12,
+          "w": 22,
+          "h": 80,
+          "label": "مصاب مسن",
+          "cap": "يقدم الفريق الأطفال وكبار السن في النقل"
+        },
+        {
+          "i": 2,
+          "x": 33,
+          "y": 28,
+          "w": 28,
+          "h": 70,
+          "label": "بطاقات الفرز",
+          "cap": "تفرز المسؤولة المصابين فورًا حسب خطورة الإصابة"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 35,
+          "y": 55,
+          "w": 28,
+          "h": 28,
+          "label": "ذراع المصاب",
+          "cap": "تحاول المسعفة نزع الملتصق بحذر وتبريد الحرق"
+        },
+        {
+          "i": 1,
+          "x": 6,
+          "y": 15,
+          "w": 32,
+          "h": 80,
+          "label": "المسعفة",
+          "cap": "تقص المسعفة حول الملتصق وتبرد دون تأخير النقل"
+        },
+        {
+          "i": 2,
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 45,
+          "label": "نقطة الإسعاف",
+          "cap": "يستمر تبريد الحرق طويلًا حتى يخف الألم تمامًا"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 56,
+          "y": 18,
+          "w": 35,
+          "h": 80,
+          "label": "مسؤولة التسجيل",
+          "cap": "تسمع المسؤولة الأم وتسجل بيانات ابنها وتوصلها بالمتابعة"
+        },
+        {
+          "i": 1,
+          "x": 18,
+          "y": 15,
+          "w": 32,
+          "h": 70,
+          "label": "الأم الباحثة",
+          "cap": "يطمئن الفريق الأم أن ابنها غالبًا سيكون بخير"
+        },
+        {
+          "i": 2,
+          "x": 53,
+          "y": 62,
+          "w": 22,
+          "h": 15,
+          "label": "لوحة التسجيل",
+          "cap": "يسجل الفريق بيانات الابن بسرعة ويعود لعمله"
+        }
+      ]
+    },
+    "s3e4b": {
+      "0": [
+        {
+          "i": 0,
+          "x": 0,
+          "y": 58,
+          "w": 26,
+          "h": 38,
+          "label": "عربية السائق",
+          "cap": "يساعد الفريق في دفع العربية مطفأة خارج البخار"
+        },
+        {
+          "i": 1,
+          "x": 2,
+          "y": 35,
+          "w": 15,
+          "h": 22,
+          "label": "السائق بالعربية",
+          "cap": "يسمح الفريق للسائق بتشغيل المحرك لثوان للخروج"
+        },
+        {
+          "i": 2,
+          "x": 26,
+          "y": 10,
+          "w": 25,
+          "h": 88,
+          "label": "المتطوع الموقف",
+          "cap": "يمنع المتطوع تشغيل المحرك ويوجه الإخلاء مشيًا"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 83,
+          "y": 38,
+          "w": 17,
+          "h": 60,
+          "label": "أسرة بالباب",
+          "cap": "يخلي الفريق الأسر من البيوت المنخفضة فورًا"
+        },
+        {
+          "i": 1,
+          "x": 12,
+          "y": 22,
+          "w": 14,
+          "h": 62,
+          "label": "ساكن بالباب",
+          "cap": "يطلب الفريق فتح الشبابيك وإطفاء البوتاجازات والانتظار"
+        },
+        {
+          "i": 2,
+          "x": 47,
+          "y": 50,
+          "w": 20,
+          "h": 42,
+          "label": "جهاز قياس الغاز",
+          "cap": "يقيس الفريق الغازات ويخلي أقوى البيوت رائحة فقط"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 80,
+          "y": 28,
+          "w": 20,
+          "h": 45,
+          "label": "وثائق الحمولة",
+          "cap": "يطلب الفريق معلومة الحمولة والوثائق أولًا"
+        },
+        {
+          "i": 1,
+          "x": 6,
+          "y": 22,
+          "w": 38,
+          "h": 78,
+          "label": "المتطوعة الجالسة",
+          "cap": "تجلس المتطوعة بجانبه بهدوء تطمئنه وتسمعه"
+        },
+        {
+          "i": 2,
+          "x": 47,
+          "y": 12,
+          "w": 42,
+          "h": 85,
+          "label": "سائق الناقلة",
+          "cap": "يطمئن الفريق السائق بكلمتين ويكلف متطوعًا بمرافقته"
+        }
+      ]
+    },
+    "s3e5a": {
+      "0": [
+        {
+          "i": 0,
+          "x": 37,
+          "y": 42,
+          "w": 33,
+          "h": 48,
+          "label": "نقطة التجميع والإسعاف",
+          "cap": "يقيم الفريق نقطة تجميع وإسعاف بره الطوق"
+        },
+        {
+          "i": 1,
+          "x": 58,
+          "y": 28,
+          "w": 20,
+          "h": 20,
+          "label": "غطاء الفوم",
+          "cap": "يحاول عبور غطاء الفوم على ألواح خشبية"
+        },
+        {
+          "i": 2,
+          "x": 76,
+          "y": 29,
+          "w": 18,
+          "h": 19,
+          "label": "خرطوم الإطفاء",
+          "cap": "يقرّب الخرطوم ويرفع ضغط الفوم"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 78,
+          "y": 48,
+          "w": 20,
+          "h": 40,
+          "label": "حد الطوق الحالي",
+          "cap": "ينسحب الفريق لحد الطوق ويراقب"
+        },
+        {
+          "i": 1,
+          "x": 38,
+          "y": 32,
+          "w": 30,
+          "h": 55,
+          "label": "الفريق ينسحب",
+          "cap": "ينسحب الكل فورًا ويُبلّغ قائد الموقع"
+        },
+        {
+          "i": 2,
+          "x": 27,
+          "y": 15,
+          "w": 13,
+          "h": 32,
+          "label": "كابينة الناقلة",
+          "cap": "يقرّب واحد بالمنظار لفحص صوت التنفيس"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 42,
+          "y": 22,
+          "w": 30,
+          "h": 18,
+          "label": "الطريق المقفول",
+          "cap": "يوافق على التعديل بعد تبريد الناقلة"
+        },
+        {
+          "i": 1,
+          "x": 84,
+          "y": 18,
+          "w": 14,
+          "h": 14,
+          "label": "الونش البعيد",
+          "cap": "يترك قرار التعديل للونش والحماية المدنية"
+        },
+        {
+          "i": 2,
+          "x": 54,
+          "y": 20,
+          "w": 26,
+          "h": 70,
+          "label": "المسؤول الضاغط",
+          "cap": "يرفض باحترام ويشترط التفريغ والتقييم المتخصص"
+        }
+      ]
+    },
+    "s3e5b": {
+      "0": [
+        {
+          "i": 0,
+          "x": 2,
+          "y": 5,
+          "w": 36,
+          "h": 55,
+          "label": "الونش",
+          "cap": "يسمح للونش بتعديل جزئي بطيء"
+        },
+        {
+          "i": 1,
+          "x": 62,
+          "y": 33,
+          "w": 24,
+          "h": 33,
+          "label": "ناقلة الوقود",
+          "cap": "يمنع أي تحريك قبل تفريغ الحمولة كاملة"
+        },
+        {
+          "i": 2,
+          "x": 84,
+          "y": 36,
+          "w": 14,
+          "h": 30,
+          "label": "صمامات الناقلة",
+          "cap": "يفرّغ جزءًا من الحمولة ثم يعدّل"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 2,
+          "y": 18,
+          "w": 24,
+          "h": 55,
+          "label": "فريق الهلال",
+          "cap": "يعتمد على الشم وملاحظة الفريق"
+        },
+        {
+          "i": 1,
+          "x": 38,
+          "y": 62,
+          "w": 30,
+          "h": 30,
+          "label": "بركة التسرب",
+          "cap": "يقيس الغازات عند الناقلة فقط ويفتح جزئيًا"
+        },
+        {
+          "i": 2,
+          "x": 57,
+          "y": 24,
+          "w": 20,
+          "h": 55,
+          "label": "فني المواد الخطرة",
+          "cap": "ينتظر قياسات الغازات وتصريح قائد الموقع"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 40,
+          "y": 55,
+          "w": 28,
+          "h": 30,
+          "label": "فتحة المصرف",
+          "cap": "يوثّق ويبلّغ الجهات البيئية والمائية فورًا"
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 25,
+          "w": 16,
+          "h": 25,
+          "label": "الطريق",
+          "cap": "يبلّغ غرفة عملياته فقط ويركّز على الفتح"
+        },
+        {
+          "i": 2,
+          "x": 11,
+          "y": 16,
+          "w": 22,
+          "h": 70,
+          "label": "التوثيق والتقرير",
+          "cap": "يوثّق داخليًا ويؤجّل إبلاغ الجهات البيئية"
+        }
+      ]
+    },
+    "s3e6": {
+      "0": [
+        {
+          "i": 0,
+          "x": 40,
+          "y": 20,
+          "w": 22,
+          "h": 35,
+          "label": "قائد القطاع",
+          "cap": "يبلّغ قائد الموقع بجاهزية قطاعه وملاحظاته"
+        },
+        {
+          "i": 1,
+          "x": 18,
+          "y": 28,
+          "w": 22,
+          "h": 30,
+          "label": "المرور الواقف",
+          "cap": "يفتح حارة واحدة تحت إشراف المرور"
+        },
+        {
+          "i": 2,
+          "x": 32,
+          "y": 70,
+          "w": 34,
+          "h": 26,
+          "label": "بقايا الوقود",
+          "cap": "يؤجّل الفتح للشروق ويكتفي بالتبريد والحطام"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 82,
+          "y": 30,
+          "w": 17,
+          "h": 45,
+          "label": "نقطة التجمع",
+          "cap": "يكلّفه بمهمة خفيفة عند نقطة التجمع"
+        },
+        {
+          "i": 1,
+          "x": 42,
+          "y": 18,
+          "w": 36,
+          "h": 72,
+          "label": "الزميل المرتعش",
+          "cap": "يقعده بره الخدمة ويربطه بدعم متخصص"
+        },
+        {
+          "i": 2,
+          "x": 0,
+          "y": 12,
+          "w": 16,
+          "h": 45,
+          "label": "فريق العمل",
+          "cap": "يطمّنه ويخلّيه يكمل تحت المراقبة"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 60,
+          "y": 62,
+          "w": 22,
+          "h": 30,
+          "label": "سجل الأرقام",
+          "cap": "يذكر أرقامًا تقريبية غير رسمية للصحفي"
+        },
+        {
+          "i": 1,
+          "x": 42,
+          "y": 8,
+          "w": 36,
+          "h": 50,
+          "label": "مسؤول الفريق",
+          "cap": "يحيل الصحفي لغرفة عمليات الفرع"
+        },
+        {
+          "i": 2,
+          "x": 4,
+          "y": 18,
+          "w": 34,
+          "h": 65,
+          "label": "الصحفية",
+          "cap": "يعتذر ويحيلها للبيانات الرسمية فقط"
+        }
+      ]
+    },
+    "s3e1": {
+      "0": [
+        {
+          "i": 0,
+          "x": 20.5,
+          "y": 33,
+          "w": 14,
+          "h": 33,
+          "label": "فريق الاستجابة",
+          "cap": "يسأل عن عدد المصابين وحالتهم أولًا"
+        },
+        {
+          "i": 1,
+          "x": 1,
+          "y": 33,
+          "w": 22,
+          "h": 66,
+          "label": "اللاسلكي",
+          "cap": "يسأل العمليات ويكتفي بكلام المتصل"
+        },
+        {
+          "i": 2,
+          "x": 41,
+          "y": 26,
+          "w": 36,
+          "h": 26,
+          "label": "ناقلة الوقود",
+          "cap": "يسأل عن الحمولة ويؤكدها من اللوحات والوثائق"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 0,
+          "y": 26,
+          "w": 17,
+          "h": 13,
+          "label": "بعيد عكس الريح",
+          "cap": "يقف بعيدًا عكس الريح ومن مكان مرتفع"
+        },
+        {
+          "i": 1,
+          "x": 29,
+          "y": 42,
+          "w": 14,
+          "h": 18,
+          "label": "على بُعد قريب",
+          "cap": "يقف على بُعد خمسة وعشرين مترًا"
+        },
+        {
+          "i": 2,
+          "x": 30,
+          "y": 78,
+          "w": 22,
+          "h": 18,
+          "label": "مدخل الطريق",
+          "cap": "يقف مع اتجاه الريح قرب المدخل"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 41,
+          "y": 26,
+          "w": 36,
+          "h": 26,
+          "label": "ناقلة الوقود",
+          "cap": "يبلّغ باختصار ويكمل التفاصيل لاحقًا"
+        },
+        {
+          "i": 1,
+          "x": 69,
+          "y": 26,
+          "w": 20,
+          "h": 26,
+          "label": "كابينة السائق",
+          "cap": "يبلّغ بلاغًا كاملًا من وثائق الشحن"
+        },
+        {
+          "i": 2,
+          "x": 0,
+          "y": 26,
+          "w": 17,
+          "h": 13,
+          "label": "المرور الواقف",
+          "cap": "يطلب الإسعاف والحماية ويؤجّل إغلاق الطريق"
+        }
+      ]
+    },
+    "s4e1": {
+      "0": [
+        {
+          "i": 0,
+          "x": 80,
+          "y": 2,
+          "w": 20,
+          "h": 55,
+          "label": "حلق الباب",
+          "cap": "يقف تحت حلق الباب ويغطي رأسه بيديه"
+        },
+        {
+          "i": 1,
+          "x": 16,
+          "y": 36,
+          "w": 48,
+          "h": 60,
+          "label": "تحت المكتب",
+          "cap": "ينبطح تحت المكتب ويغطي رأسه ويتمسك"
+        },
+        {
+          "i": 2,
+          "x": 66,
+          "y": 70,
+          "w": 32,
+          "h": 28,
+          "label": "طريق الخروج",
+          "cap": "يخرج مسرعًا نحو السلم بعد أول هدوء"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 82,
+          "y": 8,
+          "w": 18,
+          "h": 40,
+          "label": "المبنى المنهار",
+          "cap": "يتحرك فورًا لأقرب مبنى منهار وصل بلاغه"
+        },
+        {
+          "i": 1,
+          "x": 40,
+          "y": 28,
+          "w": 28,
+          "h": 45,
+          "label": "فرق فرعية",
+          "cap": "كل فريق فرعي يختار أقرب موقع ويتحرك"
+        },
+        {
+          "i": 2,
+          "x": 7,
+          "y": 22,
+          "w": 36,
+          "h": 62,
+          "label": "تعداد الفريق",
+          "cap": "يعدّ الفريق ويتأكد من سلامته في الساحة"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 5,
+          "y": 76,
+          "w": 55,
+          "h": 22,
+          "label": "خريطة التوزيع",
+          "cap": "يوزع الفرق حسب بلاغات غرفة العمليات"
+        },
+        {
+          "i": 1,
+          "x": 54,
+          "y": 22,
+          "w": 32,
+          "h": 55,
+          "label": "أهالي الشارع",
+          "cap": "يستجيب لبلاغات الأهالي في الشارع مباشرة"
+        },
+        {
+          "i": 2,
+          "x": 66,
+          "y": 0,
+          "w": 34,
+          "h": 24,
+          "label": "أكبر انهيار",
+          "cap": "يركّز أغلب الفريق على أكبر انهيار"
+        }
+      ]
+    },
+    "s4e2": {
+      "0": [
+        {
+          "i": 0,
+          "x": 10,
+          "y": 3,
+          "w": 22,
+          "h": 55,
+          "label": "مكبر الصوت",
+          "cap": "يوجّه بصوت هادئ وحازم ويخرجهم دفعات"
+        },
+        {
+          "i": 1,
+          "x": 55,
+          "y": 18,
+          "w": 32,
+          "h": 55,
+          "label": "الأطفال على السلم",
+          "cap": "يرفع صوته ويكرر: اقفوا مكانكم"
+        },
+        {
+          "i": 2,
+          "x": 78,
+          "y": 55,
+          "w": 22,
+          "h": 45,
+          "label": "ممر السلم",
+          "cap": "يدخل عكس الاتجاه ويعمل ممرًا بأجسامهم"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 34,
+          "y": 2,
+          "w": 20,
+          "h": 60,
+          "label": "بوابة الخروج",
+          "cap": "يسلّم كل طفل لأهله فور خروجه"
+        },
+        {
+          "i": 1,
+          "x": 3,
+          "y": 30,
+          "w": 38,
+          "h": 68,
+          "label": "سجل التسليم",
+          "cap": "يسجل الأطفال الخارجين في نقطة استعلام بعيدة"
+        },
+        {
+          "i": 2,
+          "x": 66,
+          "y": 25,
+          "w": 33,
+          "h": 70,
+          "label": "أولياء الأمور",
+          "cap": "ينتظر الأهالي عند نقطة استعلام جنب البوابة"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 36,
+          "y": 38,
+          "w": 24,
+          "h": 58,
+          "label": "الطفلة الباكية",
+          "cap": "يطمّنها ويأخذها إلى نقطة التجمع"
+        },
+        {
+          "i": 1,
+          "x": 60,
+          "y": 25,
+          "w": 30,
+          "h": 40,
+          "label": "نقطة التجمع",
+          "cap": "يسجل بيانات أخيها ويوصلها بفريق لمّ الشمل"
+        },
+        {
+          "i": 2,
+          "x": 16,
+          "y": 10,
+          "w": 30,
+          "h": 60,
+          "label": "المسعف الراكع",
+          "cap": "ينزل لمستوى نظرها ويسمعها بهدوء"
+        }
+      ]
+    },
+    "s4e3": {
+      "0": [
+        {
+          "i": 0,
+          "x": 28,
+          "y": 25,
+          "w": 20,
+          "h": 45,
+          "label": "مدخل المبنى",
+          "cap": "يدخل فريق صغير بهدوء ويبقى جنب المدخل"
+        },
+        {
+          "i": 1,
+          "x": 74,
+          "y": 0,
+          "w": 26,
+          "h": 45,
+          "label": "الشروخ القطرية",
+          "cap": "يقيّم الشروخ من بعيد ويقدّر عمقها"
+        },
+        {
+          "i": 2,
+          "x": 62,
+          "y": 28,
+          "w": 22,
+          "h": 35,
+          "label": "علامة التقييم",
+          "cap": "يعلّم المبنى بالتاريخ والساعة ويطوّقه"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 31,
+          "y": 8,
+          "w": 30,
+          "h": 70,
+          "label": "المسعف والدفتر",
+          "cap": "يمنع الدخول بهدوء ويسجل طلبات الأهالي"
+        },
+        {
+          "i": 1,
+          "x": 76,
+          "y": 0,
+          "w": 24,
+          "h": 75,
+          "label": "باب البيت",
+          "cap": "يرافق فردًا واحدًا يدخل بسرعة ويخرج"
+        },
+        {
+          "i": 2,
+          "x": 0,
+          "y": 8,
+          "w": 26,
+          "h": 70,
+          "label": "السكان المنتظرون",
+          "cap": "يسجل الطلبات ويتركهم ينتظرون جنب بيوتهم"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 52,
+          "y": 0,
+          "w": 38,
+          "h": 38,
+          "label": "مدخل المبنى المنهار",
+          "cap": "يدخل اثنان بخوذ ومصابيح واتصال لاسلكي"
+        },
+        {
+          "i": 1,
+          "x": 71,
+          "y": 22,
+          "w": 24,
+          "h": 60,
+          "label": "مسجّلة البلاغ",
+          "cap": "يسجل الصوت بدقة ويبلّغ فرق البحث فورًا"
+        },
+        {
+          "i": 2,
+          "x": 2,
+          "y": 15,
+          "w": 30,
+          "h": 70,
+          "label": "الفريق والجمهور",
+          "cap": "يبعد الفريق والجمهور عن المكان تمامًا"
+        }
+      ]
+    },
+    "s4e4": {
+      "0": [
+        {
+          "i": 0,
+          "x": 4,
+          "y": 0,
+          "w": 32,
+          "h": 46,
+          "label": "المنصتة",
+          "cap": "تنادي وتصمت وتنصت لرد المحاصَرين"
+        },
+        {
+          "i": 1,
+          "x": 54,
+          "y": 44,
+          "w": 36,
+          "h": 42,
+          "label": "زميل القطاع",
+          "cap": "يطرق وينتظر الرد وهو يفتش قطاعه"
+        },
+        {
+          "i": 2,
+          "x": 64,
+          "y": 0,
+          "w": 36,
+          "h": 36,
+          "label": "الكتل الخرسانية",
+          "cap": "يرفع المتطوعون الكتل المتوسطة بأيديهم جماعيًا"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 37,
+          "y": 39,
+          "w": 39,
+          "h": 27,
+          "label": "الكمرة",
+          "cap": "يرفع الكمرة تدريجيًا بالأخشاب والروافع بحذر"
+        },
+        {
+          "i": 1,
+          "x": 51,
+          "y": 59,
+          "w": 18,
+          "h": 27,
+          "label": "المحاصَر",
+          "cap": "يبقى جنبه يطمنه ويراقب نبضه وتنفسه"
+        },
+        {
+          "i": 2,
+          "x": 1,
+          "y": 4,
+          "w": 31,
+          "h": 58,
+          "label": "المسعف المنظّم",
+          "cap": "يوقف شد الأهالي ويسجل ويطلب الطاقم الطبي"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 57,
+          "y": 41,
+          "w": 24,
+          "h": 22,
+          "label": "المصاب على النقالة",
+          "cap": "يبدأ بالحالات الأوضح خطرًا بصريًا أولًا"
+        },
+        {
+          "i": 1,
+          "x": 37,
+          "y": 69,
+          "w": 17,
+          "h": 26,
+          "label": "بطاقة الفرز الصفراء",
+          "cap": "يفرز بـSTART ويعلّق البطاقة حسب الأولوية"
+        },
+        {
+          "i": 2,
+          "x": 15,
+          "y": 72,
+          "w": 30,
+          "h": 27,
+          "label": "المصابة الأكبر سنًا",
+          "cap": "يقدّم الأطفال والمسنين في العلاج والنقل"
+        }
+      ]
+    },
+    "s4e5": {
+      "0": [
+        {
+          "i": 0,
+          "x": 55,
+          "y": 0,
+          "w": 40,
+          "h": 32,
+          "label": "ركام البرج",
+          "cap": "يصعد أطراف الركام الآمنة وينصت وينادي"
+        },
+        {
+          "i": 1,
+          "x": 2,
+          "y": 5,
+          "w": 30,
+          "h": 80,
+          "label": "فريق الدعم",
+          "cap": "يمسك الطوق الخارجي ويدعم الأسر ويسجل"
+        },
+        {
+          "i": 2,
+          "x": 48,
+          "y": 32,
+          "w": 28,
+          "h": 30,
+          "label": "سفح الركام",
+          "cap": "يقف فريق الإسعاف فوق الركام جاهزًا للاستلام"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 62,
+          "y": 28,
+          "w": 27,
+          "h": 60,
+          "label": "الأب",
+          "cap": "يسمع الأب للآخر ويسجل معلومته بدقة"
+        },
+        {
+          "i": 1,
+          "x": 28,
+          "y": 58,
+          "w": 35,
+          "h": 30,
+          "label": "دفتر البلاغات",
+          "cap": "يسجل المعلومة ويوصلها في نهاية الوردية"
+        },
+        {
+          "i": 2,
+          "x": 8,
+          "y": 15,
+          "w": 30,
+          "h": 60,
+          "label": "فريق التسجيل",
+          "cap": "يقيّم المعلومة بنفسه قبل ما يوصلها"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 2,
+          "y": 60,
+          "w": 40,
+          "h": 35,
+          "label": "طاولة التوزيع",
+          "cap": "يترك كل جهة توزع بطريقتها المعتادة"
+        },
+        {
+          "i": 1,
+          "x": 24,
+          "y": 8,
+          "w": 30,
+          "h": 55,
+          "label": "متطوعو التوزيع",
+          "cap": "يوقف أي توزيع حتى يمر بنقطة التنسيق"
+        },
+        {
+          "i": 2,
+          "x": 50,
+          "y": 28,
+          "w": 35,
+          "h": 65,
+          "label": "الأسر المستلمة",
+          "cap": "ينسّق توزيعًا منظمًا يحفظ كرامة الأسر"
+        }
+      ]
+    },
+    "s4e6": {
+      "0": [
+        {
+          "i": 0,
+          "x": 0,
+          "y": 0,
+          "w": 28,
+          "h": 60,
+          "label": "واجهة المبنى",
+          "cap": "يرجع يكمل الشغل في نفس المبنى بعد التابع"
+        },
+        {
+          "i": 1,
+          "x": 42,
+          "y": 35,
+          "w": 25,
+          "h": 65,
+          "label": "فريق الجولة",
+          "cap": "يكمل الشغل بسرعة مضاعفة قبل أي تابع"
+        },
+        {
+          "i": 2,
+          "x": 68,
+          "y": 40,
+          "w": 32,
+          "h": 55,
+          "label": "الميدان المفتوح",
+          "cap": "يبتعد عن الواجهات ويعيد تصنيف المبنى"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 36,
+          "y": 14,
+          "w": 33,
+          "h": 38,
+          "label": "مكبر الصوت",
+          "cap": "ينفي الشائعة بثقة في المكبر مرارًا"
+        },
+        {
+          "i": 1,
+          "x": 13,
+          "y": 0,
+          "w": 33,
+          "h": 75,
+          "label": "المتحدثة الرسمية",
+          "cap": "تعلن معلومة رسمية واحدة قصيرة ومتكررة"
+        },
+        {
+          "i": 2,
+          "x": 62,
+          "y": 55,
+          "w": 38,
+          "h": 45,
+          "label": "الجمهور القلق",
+          "cap": "كل متطوع يشرح للناس بطريقته الخاصة"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 55,
+          "y": 18,
+          "w": 40,
+          "h": 55,
+          "label": "الأسرة النائمة",
+          "cap": "يحترم قرارهم ويأمّن مكان نومهم قدر الإمكان"
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 5,
+          "w": 32,
+          "h": 80,
+          "label": "المتطوعة",
+          "cap": "تحاول إقناعهم بالذهاب إلى الإيواء"
+        },
+        {
+          "i": 2,
+          "x": 33,
+          "y": 40,
+          "w": 28,
+          "h": 28,
+          "label": "البطاطين",
+          "cap": "تسلّم البطاطين والإضاءة لهم في مكانهم"
+        }
+      ]
+    },
+    "s4e7": {
+      "0": [
+        {
+          "i": 0,
+          "x": 30,
+          "y": 66,
+          "w": 48,
+          "h": 30,
+          "label": "سجل الأسر",
+          "cap": "يسجل كل أسرة بالكامل قبل أي توزيع"
+        },
+        {
+          "i": 1,
+          "x": 12,
+          "y": 0,
+          "w": 35,
+          "h": 35,
+          "label": "الخيام",
+          "cap": "يوزع الخيام والبطاطين أولًا ويسجل غدًا"
+        },
+        {
+          "i": 2,
+          "x": 40,
+          "y": 15,
+          "w": 35,
+          "h": 60,
+          "label": "الأسرة الواصلة",
+          "cap": "يسجل الاسم والعدد فقط ويبدأ التوزيع"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 18,
+          "y": 5,
+          "w": 28,
+          "h": 55,
+          "label": "صف الخيام",
+          "cap": "يوزع الخيام بالتساوي على أول الواصلين"
+        },
+        {
+          "i": 1,
+          "x": 80,
+          "y": 0,
+          "w": 20,
+          "h": 70,
+          "label": "الخيمة الكبيرة",
+          "cap": "يبدأ بالأسر الأكبر عددًا وباقيهم للقاعات"
+        },
+        {
+          "i": 2,
+          "x": 35,
+          "y": 45,
+          "w": 40,
+          "h": 25,
+          "label": "شريط القياس",
+          "cap": "يقيس المساحة: لا تقل عن ٣.٥ متر للفرد"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 56,
+          "y": 35,
+          "w": 30,
+          "h": 45,
+          "label": "قدور الطبخ",
+          "cap": "يسخّن الوجبات حتى الغليان ويوزعها سخنة"
+        },
+        {
+          "i": 1,
+          "x": 28,
+          "y": 38,
+          "w": 20,
+          "h": 25,
+          "label": "علبة الطعام",
+          "cap": "يفحص الطعام ويمنع توزيع الفاسد منه"
+        },
+        {
+          "i": 2,
+          "x": 82,
+          "y": 42,
+          "w": 18,
+          "h": 40,
+          "label": "طاولة التقديم",
+          "cap": "يوزع الوجبات على البالغين فقط دون الأطفال"
+        }
+      ]
+    },
+    "s4e8": {
+      "0": [
+        {
+          "i": 0,
+          "x": 40,
+          "y": 60,
+          "w": 52,
+          "h": 32,
+          "label": "سجل الحصر",
+          "cap": "يسجل كل صنف وصلاحيته وجهته المانحة"
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 58,
+          "w": 36,
+          "h": 40,
+          "label": "كراتين الأدوية",
+          "cap": "يحصر الأعداد الإجمالية بسرعة ويبدأ التوزيع"
+        },
+        {
+          "i": 2,
+          "x": 4,
+          "y": 0,
+          "w": 34,
+          "h": 36,
+          "label": "أرفف المخزن",
+          "cap": "كل جهة مانحة توزع موادها بنفسها"
+        }
+      ],
+      "1": [
+        {
+          "i": 0,
+          "x": 56,
+          "y": 35,
+          "w": 30,
+          "h": 35,
+          "label": "بطاقة المستفيد",
+          "cap": "يسلّمه المساعدة الإضافية الآن أمام الناس"
+        },
+        {
+          "i": 1,
+          "x": 18,
+          "y": 55,
+          "w": 42,
+          "h": 40,
+          "label": "سجل الإيواء",
+          "cap": "يتحقق من السجل بهدوء ويصحح البيانات"
+        },
+        {
+          "i": 2,
+          "x": 48,
+          "y": 5,
+          "w": 35,
+          "h": 45,
+          "label": "طابور الانتظار",
+          "cap": "يوقف صرفه ويعلّق اسمه في قائمة المراجعة"
+        }
+      ],
+      "2": [
+        {
+          "i": 0,
+          "x": 48,
+          "y": 48,
+          "w": 18,
+          "h": 30,
+          "label": "ميكروفون الصحفي",
+          "cap": "يصرّح بأقرب رقم سمعه من مصادره"
+        },
+        {
+          "i": 1,
+          "x": 38,
+          "y": 8,
+          "w": 24,
+          "h": 45,
+          "label": "مبنى نقطة الإيواء",
+          "cap": "يحيله لمسؤول الإيواء وآخر أرقام المستشفيات"
+        },
+        {
+          "i": 2,
+          "x": 62,
+          "y": 8,
+          "w": 35,
+          "h": 85,
+          "label": "المتحدثة",
+          "cap": "تحيله للبيانات الرسمية وترفض إعلان الأرقام"
+        }
+      ]
+    },
+    "sim-1": {
+      "0": [
+        {
+          "i": 0,
+          "x": 42,
+          "y": 48,
+          "w": 38,
+          "h": 38,
+          "label": "بطانية المصاب",
+          "cap": "تغطّي المصاب بالبطانية وتطمّنه بهدوء"
+        },
+        {
+          "i": 1,
+          "x": 0,
+          "y": 28,
+          "w": 13,
+          "h": 22,
+          "label": "زجاجة المية",
+          "cap": "تقدّم للمصاب مية وسكر ليشرب"
+        },
+        {
+          "i": 2,
+          "x": 78,
+          "y": 24,
+          "w": 21,
+          "h": 30,
+          "label": "راس المصاب",
+          "cap": "تقعّد المصاب وتحاول تحرّكه من مكانه"
+        },
+        {
+          "i": 3,
+          "x": 12,
+          "y": 78,
+          "w": 22,
+          "h": 18,
+          "label": "مكانك جنبه",
+          "cap": "تسيب المصاب لوحده وتنتظر استقراره"
+        }
+      ]
+    },
+    "sim-2": {
+      "0": [
+        {
+          "i": 0,
+          "x": 52,
+          "y": 50,
+          "w": 16,
+          "h": 20,
+          "label": "الجرح والقماشة",
+          "cap": "تضغط بقماشة نظيفة على الجرح بثبات"
+        },
+        {
+          "i": 1,
+          "x": 45,
+          "y": 38,
+          "w": 20,
+          "h": 16,
+          "label": "إيدك على القماشة",
+          "cap": "ترفع القماشة كل شوية تطمّن على النزيف"
+        },
+        {
+          "i": 2,
+          "x": 38,
+          "y": 72,
+          "w": 18,
+          "h": 18,
+          "label": "دراعه المصاب",
+          "cap": "تحط معجون أسنان على الجرح مباشرة"
+        },
+        {
+          "i": 3,
+          "x": 69,
+          "y": 62,
+          "w": 14,
+          "h": 28,
+          "label": "مكان النزيف",
+          "cap": "تغسل الجرح وتسيبه ينزف من غير ضغط"
+        }
+      ]
+    },
+    "sim-3": {
+      "0": [
+        {
+          "i": 0,
+          "x": 76,
+          "y": 32,
+          "w": 22,
+          "h": 48,
+          "label": "حنفية المية",
+          "cap": "تبرّد الحرق تحت مية جارية عادية"
+        },
+        {
+          "i": 1,
+          "x": 54,
+          "y": 76,
+          "w": 16,
+          "h": 18,
+          "label": "إيد الطفلة",
+          "cap": "تحط تلج مباشرة على مكان الحرق"
+        },
+        {
+          "i": 2,
+          "x": 44,
+          "y": 68,
+          "w": 14,
+          "h": 16,
+          "label": "مكان الحرق",
+          "cap": "تفقع فقاعات الحرق على إيد الطفلة"
+        },
+        {
+          "i": 3,
+          "x": 36,
+          "y": 28,
+          "w": 14,
+          "h": 24,
+          "label": "برطمانات المطبخ",
+          "cap": "تدهن الحرق بزبدة من المطبخ"
+        }
+      ]
+    },
+    "sim-5": {
+      "0": [
+        {
+          "i": 0,
+          "x": 14,
+          "y": 34,
+          "w": 30,
+          "h": 42,
+          "label": "مكانك جنبها",
+          "cap": "تقعد جنب الناجية بهدوء وتطمّنها وتسمعها"
+        },
+        {
+          "i": 1,
+          "x": 20,
+          "y": 10,
+          "w": 22,
+          "h": 22,
+          "label": "كلامك ليها",
+          "cap": "تقول لها اهدي مفيش حاجة وتمشي"
+        },
+        {
+          "i": 2,
+          "x": 58,
+          "y": 18,
+          "w": 24,
+          "h": 26,
+          "label": "وش الناجية",
+          "cap": "تلحّ عليها تحكي كل اللي حصل"
+        },
+        {
+          "i": 3,
+          "x": 0,
+          "y": 30,
+          "w": 12,
+          "h": 30,
+          "label": "آخر القاعة",
+          "cap": "تسيب الناجية لوحدها بعيد عنك"
+        }
+      ]
+    },
+    "sim-6": {
+      "0": [
+        {
+          "i": 0,
+          "x": 33,
+          "y": 68,
+          "w": 38,
+          "h": 26,
+          "label": "أكواب اللعبة",
+          "cap": "تشرك الطفلة في لعبة بسيطة وتكلّمها بهدوء"
+        },
+        {
+          "i": 1,
+          "x": 26,
+          "y": 4,
+          "w": 24,
+          "h": 24,
+          "label": "وشك وكلامك",
+          "cap": "تقول للطفلة مفيش حاجة تخوّف خالص"
+        },
+        {
+          "i": 2,
+          "x": 82,
+          "y": 20,
+          "w": 17,
+          "h": 34,
+          "label": "أهلها ورا",
+          "cap": "تبعد الطفلة عن أهلها مؤقتًا لوحدها"
+        },
+        {
+          "i": 3,
+          "x": 62,
+          "y": 16,
+          "w": 24,
+          "h": 26,
+          "label": "وش الطفلة",
+          "cap": "تتجاهل عياط الطفلة وتسيبها تعيّط"
+        }
+      ]
+    },
+    "sim-8": {
+      "0": [
+        {
+          "i": 0,
+          "x": 23,
+          "y": 40,
+          "w": 28,
+          "h": 26,
+          "label": "كشوف الحصر",
+          "cap": "تحصر الأسر في كشوف وتوثّق التوزيع"
+        },
+        {
+          "i": 1,
+          "x": 56,
+          "y": 30,
+          "w": 20,
+          "h": 38,
+          "label": "أول الواصلين",
+          "cap": "توزّع البطاطين على أول ناس وصلت"
+        },
+        {
+          "i": 2,
+          "x": 76,
+          "y": 28,
+          "w": 22,
+          "h": 36,
+          "label": "ناس في الطابور",
+          "cap": "تقدّم معارفك في التوزيع قبل غيرهم"
+        },
+        {
+          "i": 3,
+          "x": 0,
+          "y": 2,
+          "w": 16,
+          "h": 36,
+          "label": "رصّة البطاطين",
+          "cap": "توقف التوزيع لحد ما الكمية تكمل"
+        }
+      ]
+    },
+    "sim-9": {
+      "0": [
+        {
+          "i": 0,
+          "x": 57,
+          "y": 30,
+          "w": 16,
+          "h": 18,
+          "label": "العلبة في إيدها",
+          "cap": "تفحص تاريخ الصلاحية وتخرّج الأقرب انتهاءً"
+        },
+        {
+          "i": 1,
+          "x": 84,
+          "y": 6,
+          "w": 15,
+          "h": 28,
+          "label": "علب الرف العلوي",
+          "cap": "تخرّج أحدث علب وصلت المخزن الأول"
+        },
+        {
+          "i": 2,
+          "x": 88,
+          "y": 58,
+          "w": 12,
+          "h": 36,
+          "label": "العلب القريبة",
+          "cap": "تصرف أول علبة تقع في إيدك"
+        },
+        {
+          "i": 3,
+          "x": 70,
+          "y": 66,
+          "w": 18,
+          "h": 28,
+          "label": "علب الرف السفلي",
+          "cap": "تختار علب عشوائي من غير ترتيب"
+        }
       ]
     }
   };
@@ -176,10 +2903,14 @@
   var STYLE_ID = 'c7-hotspots-style';
   var attached = [];   /* every marker element this module has rendered */
   var hitTimers = [];  /* pending .hit flash timers, cleared on clearAll */
+  var generation = 0;  /* incremented by clearAll(); cancels a pending pick */
+  var captionEl = null; /* live .c7-cap element, removed by clearAll() */
+  var pickTimer = null; /* pending delayed onPick timer, cleared on clearAll */
 
   var CSS = [
     '.c7-hot{position:absolute;background:transparent;border:0;padding:0;margin:0;',
-    'cursor:pointer;z-index:20;-webkit-tap-highlight-color:transparent;}',
+    'cursor:pointer;z-index:20;-webkit-tap-highlight-color:transparent;',
+    'min-width:44px;min-height:44px;}',
     '.c7-hot:focus{outline:none;}',
     '.c7-hot:focus-visible{outline:2px solid rgba(255,90,80,.9);outline-offset:2px;}',
     '.c7-hot .c7-ring{position:absolute;left:50%;top:50%;width:30px;height:30px;',
@@ -192,9 +2923,25 @@
     'transform:translate(-50%,-50%);}',
     '@keyframes c7HotPulse{0%,100%{opacity:.85;transform:translate(-50%,-50%) scale(1);}',
     '50%{opacity:1;transform:translate(-50%,-50%) scale(1.14);}}',
+    '#playBody button{pointer-events:auto;}', /* scene mode: playBody itself is tap-through (set in attach), its buttons stay live */
     '.c7-hot.hit{background:rgba(255,210,90,.22);border-radius:12px;}',
     '.c7-hot.hit .c7-ring{border-style:solid;border-color:rgba(255,230,150,1);',
     'animation:none;transform:translate(-50%,-50%) scale(1.18);}',
+    '.c7-hot .c7-chip{position:absolute;left:50%;bottom:calc(50% + 19px);',
+    'transform:translateX(-50%);background:rgba(10,10,12,.78);',
+    'border:1px solid rgba(255,210,90,.9);color:rgba(255,210,90,1);',
+    'font-size:11.5px;font-weight:700;line-height:1.5;padding:2px 8px;',
+    'border-radius:999px;pointer-events:none;white-space:nowrap;',
+    'font-family:inherit;}',
+    '.c7-hot.reacting{background:rgba(255,210,90,.28);border-radius:12px;',
+    'box-shadow:0 0 26px rgba(255,190,60,.9),inset 0 0 18px rgba(255,190,60,.45);}',
+    '.c7-hot.reacting .c7-ring{border-style:solid;border-color:rgba(255,230,150,1);',
+    'box-shadow:0 0 22px rgba(255,190,60,.95),inset 0 0 10px rgba(255,190,60,.5);',
+    'animation:none;transform:translate(-50%,-50%) scale(1.18);}',
+    '.c7-cap{position:absolute;left:8px;right:8px;bottom:8px;z-index:30;',
+    'background:rgba(10,10,12,.82);color:#fff;font-size:13.5px;line-height:1.7;',
+    'font-weight:700;padding:8px 12px;border-radius:10px;text-align:right;',
+    'pointer-events:none;font-family:inherit;}',
     '@media (prefers-reduced-motion: reduce){.c7-hot .c7-ring{animation:none;}}'
   ].join('');
 
@@ -209,8 +2956,23 @@
     } catch (e) { /* styling is best-effort; markers still work unstyled */ }
   }
 
+  var peLocked = false;   /* scene mode: #playBody tap-through currently held by us */
+
   function clearAll() {
+    generation++;
     try {
+      if (peLocked) {
+        var pb0 = document.getElementById('playBody');
+        if (pb0) { pb0.style.pointerEvents = ''; }
+        peLocked = false;
+      }
+      if (pickTimer) { try { clearTimeout(pickTimer); } catch (e) { /* ignore */ } pickTimer = null; }
+      if (captionEl) {
+        try {
+          if (captionEl.parentNode) { captionEl.parentNode.removeChild(captionEl); }
+        } catch (e) { /* ignore */ }
+        captionEl = null;
+      }
       var i;
       for (i = 0; i < hitTimers.length; i++) {
         try { clearTimeout(hitTimers[i]); } catch (e) { /* ignore */ }
@@ -233,8 +2995,31 @@
       var container = opts.container;
       var onPick = (typeof opts.onPick === 'function') ? opts.onPick : null;
 
+      /* Markers and the reaction caption are absolutely positioned in % of
+         the container — the scene figures are position:static, which would
+         resolve those % against a far ancestor and misplace everything.
+         Making the container the positioning context changes no layout. */
+      try {
+        if (window.getComputedStyle(container).position === 'static') {
+          container.style.position = 'relative';
+        }
+      } catch (e) { /* best-effort */ }
+
       /* One decision on screen at a time: drop any markers from before. */
       clearAll();
+
+      /* Scene mode (#sceneStage): the stage is a full-screen backdrop and
+         #playBody (prompt/feedback cards) paints ABOVE it, swallowing every
+         tap aimed at a marker. Make playBody tap-through while hotspots
+         are up — its buttons stay live via the stylesheet rule above —
+         and let clearAll() restore it. (Applied AFTER the clearAll above,
+         which would otherwise restore it immediately.) */
+      try {
+        if (container.id === 'sceneStage') {
+          var pb = document.getElementById('playBody');
+          if (pb) { pb.style.pointerEvents = 'none'; peLocked = true; }
+        }
+      } catch (e) { /* best-effort */ }
 
       var byEp = HOTSPOTS[opts.epId];
       if (!byEp) { return; }
@@ -249,7 +3034,7 @@
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'c7-hot';
-          btn.setAttribute('aria-label', 'اختيار من المشهد');
+          btn.setAttribute('aria-label', h.label ? String(h.label) : 'اختيار من المشهد');
           btn.style.left = h.x + '%';
           btn.style.top = h.y + '%';
           btn.style.width = h.w + '%';
@@ -260,15 +3045,46 @@
           ring.setAttribute('aria-hidden', 'true');
           btn.appendChild(ring);
 
+          if (h.label) {
+            try {
+              var chip = document.createElement('span');
+              chip.className = 'c7-chip';
+              chip.setAttribute('aria-hidden', 'true');
+              chip.textContent = String(h.label);
+              btn.appendChild(chip);
+            } catch (e) { /* chip is decorative; marker still works without it */ }
+          }
+
           btn.addEventListener('click', function () {
             try {
               if (btn.getAttribute('data-hit') === '1') { return; }
               btn.setAttribute('data-hit', '1');
               btn.classList.add('hit');
+              btn.classList.add('reacting');
+              /* lock every marker so the reaction plays out undisturbed */
+              try {
+                attached.forEach(function (m) { try { m.style.pointerEvents = 'none'; } catch (e) { /* ignore */ } });
+              } catch (e) { /* ignore */ }
               hitTimers.push(setTimeout(function () {
                 try { btn.classList.remove('hit'); } catch (e) { /* ignore */ }
               }, 450));
-              if (onPick) { onPick(h.i); }
+              if (h.cap) {
+                try {
+                  var cap = document.createElement('div');
+                  cap.className = 'c7-cap';
+                  cap.textContent = String(h.cap);
+                  container.appendChild(cap);
+                  captionEl = cap;
+                } catch (e) { /* caption is best-effort */ }
+              }
+              if (onPick) {
+                var gen = generation;
+                pickTimer = setTimeout(function () {
+                  pickTimer = null;
+                  if (gen !== generation) { return; }
+                  try { onPick(h.i); } catch (e) { /* never throw */ }
+                }, 1400);
+              }
             } catch (e) { /* never throw */ }
           });
 
@@ -279,10 +3095,20 @@
     } catch (e) { /* never throw */ }
   }
 
+  function has(epId, decIdx) {
+    try {
+      var byEp = HOTSPOTS[epId];
+      if (!byEp) { return false; }
+      var list = byEp[decIdx];
+      return !!(list && list.length);
+    } catch (e) { return false; }
+  }
+
   try {
     window.C7Hotspots = {
       attach: attach,
       clearAll: clearAll,
+      has: has,
       data: HOTSPOTS
     };
   } catch (e) { /* nothing sensible to do; stay silent */ }
