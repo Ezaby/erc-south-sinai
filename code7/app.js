@@ -1914,10 +1914,14 @@ async function loadBoard(tab) {
   rows = rows.slice(0, 10);
   if (!rows.length) { body.innerHTML = '<p style="line-height:1.9">لسه مفيش نتائج في اللوحة دي — كن أول اسم يظهر هنا 🏆</p>'; return; }
   const medals = ['🥇', '🥈', '🥉'];
-  body.innerHTML = `<table class="lb">${rows.map((r, i) => `<tr>
+  const myPhoto = (window.C7Profile && ME) ? window.C7Profile.photo() : null;
+  body.innerHTML = `<table class="lb">${rows.map((r, i) => {
+    const mine = !!ME && r.display_name === ME.name && +r.total_points === totalPoints();
+    return `<tr${mine ? ' class="me"' : ''}>
     <td style="width:38px">${medals[i] || AR(i + 1)}</td>
-    <td>${esc(maskName(r))} <span class="badge ${r.player_type === 'volunteer' ? 'vol' : ''}">${r.player_type === 'volunteer' ? 'متطوع' : 'زائر'}</span></td>
-    <td style="text-align:left; direction:ltr; font-weight:800">${AR(r.total_points)}</td></tr>`).join('')}</table>
+    <td>${mine && myPhoto ? `<img class="lb-av" src="${myPhoto}" alt="">` : ''}${esc(maskName(r))} <span class="badge ${r.player_type === 'volunteer' ? 'vol' : ''}">${r.player_type === 'volunteer' ? 'متطوع' : 'زائر'}</span></td>
+    <td style="text-align:left; direction:ltr; font-weight:800">${AR(r.total_points)}</td></tr>`;
+  }).join('')}</table>
     <p style="color:var(--muted); font-size:12.5px; line-height:1.9">اللوحة بتعرض الاسم وعدد النقاط بس، من غير أي بيانات خاصة.</p>`;
 }
 
@@ -1943,7 +1947,9 @@ async function drawCard() {
   const cv = el('cardCanvas'), ctx = cv.getContext('2d');
   const W = 1080, H = 1350;
   try { await document.fonts.ready; } catch (e) {}
-  const [logo, han, ez] = await Promise.all([loadImg('assets/logo.png'), loadImg('assets/haneen-full.webp'), loadImg('assets/ez.webp')]);
+  const prof = window.C7Profile || null;
+  const photoSrc = prof ? prof.photo() : null;
+  const [logo, han, ez, me3] = await Promise.all([loadImg('assets/logo.png'), loadImg('assets/haneen-full.webp'), loadImg('assets/ez.webp'), photoSrc ? loadImg(photoSrc) : Promise.resolve(null)]);
   // background: black with a deep red glow
   ctx.fillStyle = '#0a0a0c'; ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W / 2, 300, 60, W / 2, 300, 760);
@@ -1963,14 +1969,14 @@ async function drawCard() {
   if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(W / 2, 218, 100, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(logo, W / 2 - 100, 118, 200, 200); ctx.restore(); }
   // slogan
   ctx.fillStyle = '#ff2b3f'; ctx.font = '800 41px Almarai, sans-serif';
-  ctx.fillText('كل ثانية بتفرق… وكل قرار صح معناه نبضة بتكمل', W / 2, 402);
+  ctx.fillText('كل ثانية بتفرق… وكل قرار صح معناه نبضة بتكمل', W / 2, 392);
   // divider
   ctx.strokeStyle = 'rgba(232,17,45,.7)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(W / 2 - 190, 448); ctx.lineTo(W / 2 + 190, 448); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W / 2 - 190, 434); ctx.lineTo(W / 2 + 190, 434); ctx.stroke();
   ctx.fillStyle = '#e8112d'; ctx.font = '30px Almarai, sans-serif';
-  ctx.fillText('◆', W / 2, 460);
-  // portraits row — Haneen (right) and Ez (left) flanking, player block centered below
-  const PW = 300, PH = 300, PY = 478;
+  ctx.fillText('◆', W / 2, 446);
+  // portraits row — Haneen (right) and Ez (left) flanking, player photo centered between them
+  const PW = 300, PH = 264, PY = 458;
   const portrait = (img, x, label) => {
     if (!img) return;
     ctx.save();
@@ -1993,38 +1999,78 @@ async function drawCard() {
   };
   portrait(han, 630, 'القائدة حنين');
   portrait(ez, 150, 'Ez');
+  // player photo — gold-ringed circle in the gap between the two portraits (v10 pro card)
+  if (me3) {
+    const cx = W / 2, cy = PY + PH / 2, r = 84;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r + 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#0a0a0c'; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#d9a441'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    const sc2 = Math.max((r * 2) / me3.width, (r * 2) / me3.height);
+    ctx.drawImage(me3, cx - me3.width * sc2 / 2, cy - me3.height * sc2 / 2, me3.width * sc2, me3.height * sc2);
+    ctx.restore();
+  }
   // player block (centered, below the portraits)
-  ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.font = '700 32px Almarai, sans-serif';
-  ctx.fillText(ME.type === 'volunteer' ? 'متطوع الهلال الأحمر' : 'زائر', W / 2, 836);
-  ctx.fillStyle = '#ffffff'; ctx.font = '800 60px Almarai, sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.font = '700 30px Almarai, sans-serif';
+  ctx.fillText(ME.type === 'volunteer' ? 'متطوع الهلال الأحمر' : 'زائر', W / 2, 776);
+  ctx.fillStyle = '#ffffff'; ctx.font = '800 58px Almarai, sans-serif';
   const nm = ME.name || '';
-  ctx.fillText(nm.length > 18 ? nm.slice(0, 18) + '…' : nm, W / 2, 904);
+  ctx.fillText(nm.length > 18 ? nm.slice(0, 18) + '…' : nm, W / 2, 842);
+  // chosen-title pill (gold) — from profile.js when available
+  const titleTxt = 'اللقب: «' + (prof ? prof.title() : rankFor(totalPoints())) + '»';
+  ctx.font = '800 32px Almarai, sans-serif';
+  const tw = ctx.measureText(titleTxt).width + 56;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(W / 2 - tw / 2, 866, tw, 54, 27); else ctx.rect(W / 2 - tw / 2, 866, tw, 54);
+  ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#e8c877'; ctx.fillText(titleTxt, W / 2, 904);
   // rank pill
   const rankTxt = 'الرتبة: ' + rankFor(totalPoints());
   ctx.font = '800 34px Almarai, sans-serif';
   const rw = ctx.measureText(rankTxt).width + 60;
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(W / 2 - rw / 2, 932, rw, 60, 30); else ctx.rect(W / 2 - rw / 2, 932, rw, 60);
+  if (ctx.roundRect) ctx.roundRect(W / 2 - rw / 2, 938, rw, 58, 29); else ctx.rect(W / 2 - rw / 2, 938, rw, 58);
   ctx.strokeStyle = '#ff2b3f'; ctx.lineWidth = 2.5; ctx.stroke();
-  ctx.fillStyle = '#ff2b3f'; ctx.fillText(rankTxt, W / 2, 976);
+  ctx.fillStyle = '#ff2b3f'; ctx.fillText(rankTxt, W / 2, 979);
   // points — number with its label on the same line
-  ctx.fillStyle = '#ffffff'; ctx.font = '800 104px Almarai, sans-serif';
+  ctx.fillStyle = '#ffffff'; ctx.font = '800 100px Almarai, sans-serif';
   const pts = AR(totalPoints());
   const numW = ctx.measureText(pts).width;
-  ctx.fillText(pts, W / 2 - 36, 1102);
+  ctx.fillText(pts, W / 2 - 36, 1096);
   ctx.fillStyle = '#ff2b3f'; ctx.font = '700 34px Almarai, sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('نقطة', W / 2 - 36 + numW / 2 + 16, 1102);
+  ctx.fillText('نقطة', W / 2 - 36 + numW / 2 + 16, 1096);
   ctx.textAlign = 'center';
   // stars line — single elegant row
   const st = totalStars(), max = allEpisodes().length * 3;
-  ctx.fillStyle = '#ffffff'; ctx.font = '700 36px Almarai, sans-serif';
-  ctx.fillText('حاصل على ' + AR(st) + ' نجمة من ' + AR(max), W / 2, 1174);
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 35px Almarai, sans-serif';
+  ctx.fillText('حاصل على ' + AR(st) + ' نجمة من ' + AR(max), W / 2, 1152);
+  // top-3 badges row (v10): gold chips, or an invitation line when none yet
+  const topB = prof ? prof.topBadges(3) : [];
+  if (topB.length) {
+    ctx.font = '700 29px Almarai, sans-serif';
+    const labels = topB.map(b => b.icon + ' ' + b.name);
+    const widths = labels.map(t => ctx.measureText(t).width + 44);
+    const gap = 14, totalW = widths.reduce((a, b) => a + b, 0) + gap * (labels.length - 1);
+    let bx = W / 2 - totalW / 2;
+    labels.forEach((t, i) => {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, 1180, widths[i], 52, 26); else ctx.rect(bx, 1180, widths[i], 52);
+      ctx.fillStyle = 'rgba(217,164,65,.13)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(217,164,65,.75)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#e8c877'; ctx.fillText(t, bx + widths[i] / 2, 1217);
+      bx += widths[i] + gap;
+    });
+  } else {
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '700 28px Almarai, sans-serif';
+    ctx.fillText('أوسمتك جاية — العب واجمعها 🏅', W / 2, 1217);
+  }
   // footer
   ctx.strokeStyle = 'rgba(232,17,45,.5)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(W / 2 - 300, 1220); ctx.lineTo(W / 2 + 300, 1220); ctx.stroke();
-  ctx.fillStyle = '#ffffff'; ctx.font = '700 34px Almarai, sans-serif';
-  ctx.fillText('الهلال الأحمر المصري — فرع جنوب سيناء', W / 2, 1274);
+  ctx.beginPath(); ctx.moveTo(W / 2 - 300, 1244); ctx.lineTo(W / 2 + 300, 1244); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 33px Almarai, sans-serif';
+  ctx.fillText('الهلال الأحمر المصري — فرع جنوب سيناء', W / 2, 1284);
 }
 
 /* =============== boot =============== */

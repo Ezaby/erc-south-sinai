@@ -180,7 +180,8 @@
   function freshSession() {
     return { mode: 'local', code: null, myRole: null, isHost: false, net: null,
       roster: {}, phase: 0, decisions: {}, bar: 65, teamScore: 0, history: [],
-      flags: {}, started: false, phaseLocked: false, awarded: false, connNote: '' };
+      flags: {}, started: false, phaseLocked: false, awarded: false, connNote: '',
+      dropNote: '', droppedEver: {}, startConfirm: false, lastReveal: null };
   }
   function cleanupSession() {
     clearTimers();
@@ -192,6 +193,7 @@
   function makeSupaNet(code, name, role, isHost, cb) {
     var handlers = {};
     var channel = null, destroyed = false, settled = false;
+    var curRole = role, curReady = false;
     var net = {
       mode: 'live',
       send: function (event, payload) {
@@ -199,7 +201,12 @@
       },
       on: function (event, fn) { handlers[event] = fn; },
       retrack: function (newRole) {
-        try { if (channel) channel.track({ name: name, role: newRole, host: !!isHost, joined: Date.now() }); } catch (e) {}
+        curRole = newRole;
+        try { if (channel) channel.track({ name: name, role: newRole, host: !!isHost, ready: curReady, joined: Date.now() }); } catch (e) {}
+      },
+      setReady: function (v) {
+        curReady = !!v;
+        try { if (channel) channel.track({ name: name, role: curRole, host: !!isHost, ready: curReady, joined: Date.now() }); } catch (e) {}
       },
       roster: function () {
         var out = {};
@@ -207,7 +214,7 @@
           var state = channel ? channel.presenceState() : {};
           Object.keys(state).forEach(function (k) {
             (state[k] || []).forEach(function (p) {
-              if (p && p.role && ROLES[p.role] && !out[p.role]) out[p.role] = { name: p.name || 'متطوع', bot: false, host: !!p.host };
+              if (p && p.role && ROLES[p.role] && !out[p.role]) out[p.role] = { name: p.name || 'متطوع', bot: false, host: !!p.host, ready: !!p.ready };
             });
           });
         } catch (e) {}
@@ -235,7 +242,7 @@
         if (destroyed) return;
         if (status === 'SUBSCRIBED' && !settled) {
           settled = true; clearTimeout(to);
-          try { channel.track({ name: name, role: role, host: !!isHost, joined: Date.now() }); } catch (e) {}
+          try { channel.track({ name: name, role: role, host: !!isHost, ready: false, joined: Date.now() }); } catch (e) {}
           cb.onReady && cb.onReady();
         } else if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && !settled) {
           clearTimeout(to); fail(status);
@@ -254,6 +261,7 @@
       on: function (event, fn) { handlers[event] = fn; },
       emitLocal: function (event, payload) { try { if (handlers[event]) handlers[event](payload || {}); } catch (e) {} },
       retrack: function () {},
+      setReady: function () {},
       roster: function () { return {}; },
       destroy: function () {}
     };
@@ -272,7 +280,8 @@
       var p = S.roster[r];
       if (!p) return '<span class="coop-chip">' + ROLES[r].icon + ' ' + ROLES[r].label + ': فاضي</span>';
       var cls = 'coop-chip' + (r === S.myRole ? ' me' : '') + (p.bot ? ' bot' : '');
-      return '<span class="' + cls + '">' + ROLES[r].icon + ' ' + escHtml(p.name) + (p.bot ? ' 🤖' : '') + (r === S.myRole ? ' (أنت)' : '') + '</span>';
+      var readyMark = (p.ready || p.bot) ? ' ✅' : '';
+      return '<span class="' + cls + '">' + ROLES[r].icon + ' ' + escHtml(p.name) + readyMark + (p.bot ? ' 🤖' : '') + (r === S.myRole ? ' (أنت)' : '') + '</span>';
     }).join('');
   }
   function barHTML() {
@@ -351,7 +360,7 @@
       return;
     }
     S.mode = 'live'; S.code = code;
-    S.roster = {}; S.roster[role] = { name: myName(), bot: false, host: S.isHost };
+    S.roster = {}; S.roster[role] = { name: myName(), bot: false, host: S.isHost, ready: false };
     connectingScreen();
     var netRef = makeSupaNet(code, myName(), role, S.isHost, {
       onReady: function () { if (S) { wireNetEvents(); roomScreen(); } },
@@ -365,7 +374,8 @@
         roomScreen();
       },
       onRoster: function (r) {
-        if (!S || S.mode !== 'live' || S.started) return;
+        if (!S || S.mode !== 'live') return;
+        if (S.started) { handleRosterDuringGame(r); return; }
         mergeLiveRoster(r);
         var rs = $('cpRoster'); if (rs) rs.innerHTML = rosterChips();
         var st = $('cpStart'); if (st) updateStartBtn(st);
@@ -386,24 +396,92 @@
   function fillBotRoster() {
     S.roster = {};
     ROLE_ORDER.forEach(function (r) {
-      if (r === S.myRole) S.roster[r] = { name: myName(), bot: false, host: S.isHost };
-      else S.roster[r] = { name: BOT_NAMES[r], bot: true, host: false };
+      if (r === S.myRole) S.roster[r] = { name: myName(), bot: false, host: S.isHost, ready: false };
+      else S.roster[r] = { name: BOT_NAMES[r], bot: true, host: false, ready: true };
     });
   }
   function mergeLiveRoster(live) {
+    /* the local player's own ready flag must survive merges (own entry is rebuilt from myName()) */
+    var myPrevReady = (S.roster[S.myRole] && !S.roster[S.myRole].bot) ? !!S.roster[S.myRole].ready : false;
     ROLE_ORDER.forEach(function (r) {
-      if (live[r]) S.roster[r] = { name: live[r].name, bot: false, host: !!live[r].host };
+      if (live[r]) S.roster[r] = { name: live[r].name, bot: false, host: !!live[r].host, ready: !!live[r].ready };
     });
     /* roles with no human present become bot-filled (labelled) */
-    ROLE_ORDER.forEach(function (r) { if (!S.roster[r]) S.roster[r] = { name: BOT_NAMES[r], bot: true, host: false }; });
-    if (!S.roster[S.myRole] || S.roster[S.myRole].bot) S.roster[S.myRole] = { name: myName(), bot: false, host: S.isHost };
+    ROLE_ORDER.forEach(function (r) { if (!S.roster[r]) S.roster[r] = { name: BOT_NAMES[r], bot: true, host: false, ready: true }; });
+    if (!S.roster[S.myRole] || S.roster[S.myRole].bot) S.roster[S.myRole] = { name: myName(), bot: false, host: S.isHost, ready: myPrevReady };
+    else if (myPrevReady) S.roster[S.myRole].ready = true;
   }
   function filledHumanRoles() {
     return ROLE_ORDER.filter(function (r) { return S.roster[r] && !S.roster[r].bot; }).length;
   }
+  function readyHumans() {
+    return ROLE_ORDER.filter(function (r) { return S.roster[r] && !S.roster[r].bot && S.roster[r].ready; }).length;
+  }
   function updateStartBtn(btn) {
+    if (!S) return;
+    if (readyHumans() >= filledHumanRoles()) S.startConfirm = false;
+    if (S.startConfirm) { btn.textContent = '⚠️ فيه لاعبين مش جاهزين — دوس تاني للبدء على أي حال'; return; }
     var n = filledHumanRoles();
-    btn.textContent = n >= 2 ? '🚀 ابدأ الحادث (' + ar(n) + ' أدوار بشرية)' : '🚀 ابدأ الحادث على أي حال (الباقي 🤖 بوتات)';
+    var rn = readyHumans();
+    btn.textContent = n >= 2 ? '🚀 ابدأ الحادث (' + ar(rn) + '/' + ar(n) + ' جاهزين)' : '🚀 ابدأ الحادث على أي حال (الباقي 🤖 بوتات)';
+  }
+
+  /* ================= drop / resume during a live game ================= */
+  function dropNoteInner() {
+    if (!S || !S.dropNote) return '';
+    return '<div class="card" style="border-color:var(--gold);margin-top:12px"><p style="line-height:1.9;margin:0;font-weight:800">' + escHtml(S.dropNote) + '</p></div>';
+  }
+  function scheduleBotDecision(r, idx, requireDropped) {
+    later(function () {
+      if (!S || S.phase !== idx || S.phaseLocked) return;
+      if (requireDropped && (!S.roster[r] || !S.roster[r].dropped)) return; /* resumed meanwhile — the human plays their own role */
+      var opts = phaseOptionsFor(r, idx);
+      if (opts === null) return;
+      submitDecision(r, botChoice(opts), { fromBot: true });
+    }, 2000 + Math.floor(Math.random() * 3000));
+  }
+  function scheduleDroppedDecision(r) {
+    if (!S || S.mode !== 'live' || !S.started || S.phaseLocked || S.ended) return;
+    if (S.decisions[r] !== undefined) return;
+    if (phaseOptionsFor(r, S.phase) === null) return;
+    scheduleBotDecision(r, S.phase, true);
+  }
+  function refreshDropUI() {
+    if (!S) return;
+    /* on the reveal screen, a host drop/resume changes who may advance — re-render it whole */
+    if (S.phaseLocked && S.lastReveal && !S.ended) {
+      var lr = S.lastReveal;
+      renderReveal(lr.ph, lr.phaseScore, lr.raw, lr.capped, lr.delta);
+      return;
+    }
+    var dn = $('cpDropNote'); if (dn) dn.innerHTML = dropNoteInner();
+    var w = $('cpWait'); if (w) w.innerHTML = waitHTML();
+  }
+  function handleRosterDuringGame(live) {
+    if (!S || !S.started) return;
+    var changed = false;
+    ROLE_ORDER.forEach(function (r) {
+      var cur = S.roster[r];
+      var lv = live[r];
+      if (cur && !cur.bot) {
+        /* a human who was present is now absent from presence = dropped.
+           (own role is never self-marked: a transient presence flicker must not bot-drive the local player) */
+        if (!lv && r !== S.myRole) {
+          S.roster[r] = { name: cur.name, bot: true, dropped: true, host: !!cur.host, ready: !!cur.ready };
+          S.droppedEver[r] = true;
+          S.dropNote = '⚠️ ' + cur.name + ' (' + ROLES[r].label + ') خرج من الغرفة — دوره هيتلعب تلقائيًا لحد ما يرجع';
+          changed = true;
+          scheduleDroppedDecision(r);
+        }
+      } else if (cur && cur.dropped) {
+        if (lv) {
+          S.roster[r] = { name: lv.name, bot: false, dropped: false, host: !!lv.host, ready: !!lv.ready };
+          S.dropNote = '✅ ' + lv.name + ' رجع للغرفة وكمل دوره';
+          changed = true;
+        }
+      }
+    });
+    if (changed) refreshDropUI();
   }
 
   function roomScreen() {
@@ -411,15 +489,42 @@
     var isLive = S.mode === 'live';
     var codeLine = isLive ? '<p style="line-height:1.9">كود الغرفة: <b style="letter-spacing:3px" dir="ltr">' + escHtml(S.code) + '</b> — زمايلك يدخلوا بيه ويختاروا أدوارهم.</p>' : '';
     var startArea = '';
-    if (isLive && !S.isHost) startArea = '<p style="line-height:1.9;font-weight:800">⏳ في انتظار المضيف يبدأ الحادث… (الأدوار الناقصة هتتملي 🤖 بوتات)</p>';
+    if (isLive && !S.isHost) startArea = '<p style="line-height:1.9;font-weight:800">⏳ في انتظار المضيف يبدأ الحادث… شوف مين جاهز ✅ من الشارات فوق (الأدوار الناقصة هتتملي 🤖 بوتات)</p>';
     else startArea = '<button class="btn btn-red" id="cpStart"></button>' +
       '<p style="line-height:1.9;color:var(--muted);font-size:13.5px">تقدر تبدأ من دورين بشريين على الأقل، أو تبدأ على أي حال — أي دور فاضي هيلعبه بوت 🤖 وهيبان كده في النتائج.</p>';
+    var myReady = !!(S.roster[S.myRole] && S.roster[S.myRole].ready);
     b.innerHTML = statusLine() +
       '<div class="card"><h3>🚪 غرفة الانتظار</h3>' + codeLine +
-      '<div id="cpRoster">' + rosterChips() + '</div>' + startArea +
+      '<div id="cpRoster">' + rosterChips() + '</div>' +
+      '<button class="btn btn-dark" id="cpReady">' + (myReady ? '↩️ إلغاء الجاهزية' : '✅ أنا جاهز') + '</button>' +
+      startArea +
       '<button class="btn btn-ghost" id="cpLeave">سيب الغرفة</button></div>';
+    var rd = $('cpReady');
+    if (rd) rd.onclick = function () {
+      click();
+      if (!S) return;
+      if (!S.roster[S.myRole]) S.roster[S.myRole] = { name: myName(), bot: false, host: S.isHost };
+      var v = !S.roster[S.myRole].ready;
+      S.roster[S.myRole].ready = v;
+      try { if (S.net && S.net.setReady) S.net.setReady(v); } catch (e) {}
+      rd.textContent = v ? '↩️ إلغاء الجاهزية' : '✅ أنا جاهز';
+      var rs = $('cpRoster'); if (rs) rs.innerHTML = rosterChips();
+      var st2 = $('cpStart'); if (st2) updateStartBtn(st2);
+    };
     var st = $('cpStart');
-    if (st) { updateStartBtn(st); st.onclick = function () { click(); startGame(true); }; }
+    if (st) {
+      updateStartBtn(st);
+      st.onclick = function () {
+        click();
+        if (!S) return;
+        /* live room with humans not ready: first click arms a confirm, second click starts anyway */
+        if (S.mode === 'live' && readyHumans() < filledHumanRoles() && !S.startConfirm) {
+          S.startConfirm = true; updateStartBtn(st); return;
+        }
+        S.startConfirm = false;
+        startGame(true);
+      };
+    }
     $('cpLeave').onclick = function () { click(); lobby(); };
   }
 
@@ -443,6 +548,7 @@
     if (S.mode === 'live' && iAmInitiator && !S.isHost) return;
     S.phase = 0; S.decisions = {}; S.bar = 65; S.teamScore = 0; S.history = [];
     S.flags = {}; S.started = true; S.ended = false; S.phaseLocked = false; S.awarded = false;
+    S.dropNote = ''; S.droppedEver = {}; S.startConfirm = false; S.lastReveal = null;
     if (S.mode === 'live' && iAmInitiator) { try { S.net.send('game-start', {}); } catch (e) {} }
     startPhase(0);
   }
@@ -471,14 +577,28 @@
     if (idx === 1 && S.flags.singleTeam) {
       later(function () { receiveDecision('fieldB', -1, { auto: true, unavailable: true }); }, 900);
     }
-    /* bots decide for bot-filled roles (local mode, or live host drives the bots) */
+    /* bots decide for bot-filled roles (local mode, or live host drives the bots).
+       In live mode EVERY client also drives dropped roles; receiveDecision dedupes by
+       role and submitDecision's broadcast is ignored once a decision exists, so the
+       first decision wins and multi-driving is safe. `scheduled` prevents the host
+       (who already drives dropped roles via botRoles) from double-scheduling. */
+    var scheduled = {};
     if (iDriveBots()) {
       botRoles().forEach(function (r) {
         if (phaseOptionsFor(r, idx) === null) return;
-        later(function () {
-          if (!S || S.phase !== idx || S.phaseLocked) return;
-          submitDecision(r, botChoice(phaseOptionsFor(r, idx)), { fromBot: true });
-        }, 2000 + Math.floor(Math.random() * 3000));
+        scheduled[r] = true;
+        /* dropped roles re-check their dropped flag at fire time, so a player who
+           resumes inside the delay window still plays their own role */
+        scheduleBotDecision(r, idx, !!(S.roster[r] && S.roster[r].dropped));
+      });
+    }
+    if (S.mode === 'live') {
+      ROLE_ORDER.forEach(function (r) {
+        if (scheduled[r]) return;
+        if (!S.roster[r] || !S.roster[r].dropped) return;
+        if (phaseOptionsFor(r, idx) === null) return;
+        scheduled[r] = true;
+        scheduleBotDecision(r, idx, true);
       });
     }
     startPhaseCountdown(idx);
@@ -521,6 +641,7 @@
         mine.map(function (o, i) { return '<button class="opt" data-cp="' + i + '">' + escHtml(o.t) + '</button>'; }).join('') + '</div>';
     }
     b.innerHTML = statusLine() +
+      '<div id="cpDropNote">' + dropNoteInner() + '</div>' +
       '<div class="card"><h3>🚨 حادث ميكروباص على طريق شرم–دهب</h3><p style="font-weight:800;margin:0 0 6px">' + ph.title + '</p>' +
       '<p style="line-height:1.9;margin:0">' + ph.scene + '</p></div>' +
       (S.phaseBanners || '') + barHTML() +
@@ -592,10 +713,16 @@
 
   function renderReveal(ph, phaseScore, raw, capped, delta) {
     var b = body(); if (!b || !S) return;
+    S.lastReveal = { ph: ph, phaseScore: phaseScore, raw: raw, capped: capped, delta: delta };
     var fb = phaseScore >= 24 ? ph.fb.good : phaseScore >= 13 ? ph.fb.mid : ph.fb.bad;
     var isLast = S.phase >= PHASES.length - 1;
-    var canAdvance = (S.mode === 'local' || S.isHost);
+    /* host-drop fallback: if no present human carries the host flag, anyone may advance —
+       the phase-advance broadcast dedupes (receivers only advance when phaseLocked and
+       nextPhase matches), so multiple clickers cannot double-advance. */
+    var hostDropped = !ROLE_ORDER.some(function (r) { var p = S.roster[r]; return p && p.host && !p.bot && !p.dropped; });
+    var canAdvance = (S.mode === 'local' || S.isHost || hostDropped);
     b.innerHTML = statusLine() +
+      '<div id="cpDropNote">' + dropNoteInner() + '</div>' +
       '<div class="card"><h3>' + ph.title + ' — كشف القرارات</h3>' +
       ROLE_ORDER.map(function (r) {
         var d = S.decisions[r];
@@ -660,7 +787,8 @@
       '<p style="font-size:19px;font-weight:800">نتيجة الفريق: ' + ar(S.teamScore) + ' / ' + ar(90) + ' نقطة</p>' +
       ROLE_ORDER.map(function (r) {
         var p = S.roster[r] || { name: BOT_NAMES[r], bot: true };
-        return '<div class="coop-wait">' + ROLES[r].icon + ' <b>' + ROLES[r].label + '</b> (' + escHtml(p.name) + (p.bot ? ' 🤖' : '') + (r === S.myRole ? ' — أنت' : '') + '): ' + ar(totals[r]) + ' نقطة — ' + contribNote(r) + '</div>';
+        var dropMark = (S.droppedEver && S.droppedEver[r]) ? ' (خرج أثناء اللعب — اتكمل تلقائيًا)' : '';
+        return '<div class="coop-wait">' + ROLES[r].icon + ' <b>' + ROLES[r].label + '</b> (' + escHtml(p.name) + (p.bot ? ' 🤖 بوت' : '') + (r === S.myRole ? ' — أنت' : '') + '): ' + ar(totals[r]) + ' نقطة — ' + contribNote(r) + dropMark + '</div>';
       }).join('') +
       '<div id="cpAwardNote" style="line-height:1.9;font-weight:800;margin-top:8px">بنحسب حصتك من نتيجة الفريق…</div></div>' +
       '<div class="card"><h3>📋 ملخص المراحل</h3>' + recap + '</div>' +

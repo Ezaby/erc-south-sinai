@@ -346,6 +346,52 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
 #scr-play.scene-on .card{background:rgba(17,17,22,.92); backdrop-filter:blur(3px)}
 #scr-play.scene-on .meter{background:rgba(10,10,14,.55); border-radius:8px; padding:3px 6px}
 #scr-play.scene-on .vitals{background:rgba(10,10,14,.85)}
+
+/* ===== v10 pro: profile (photo / titles / badges) ===== */
+.medallion.has-photo{padding:0; overflow:hidden; background:#101013}
+.medallion img{width:100%; height:100%; object-fit:cover; display:block; border-radius:50%}
+.pf-head-row{display:flex; gap:14px; align-items:center}
+.pf-avatar{border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid rgba(217,164,65,.65); box-shadow:0 8px 20px rgba(0,0,0,.45); background:#101013; color:#fff; font-weight:800}
+.pf-avatar img{width:100%; height:100%; object-fit:cover; display:block}
+.pf-id{flex:1; min-width:0}
+.pf-name{font-size:22px; font-weight:800; line-height:1.35}
+.pf-title-line{color:var(--gold); font-weight:800; font-size:14.5px; margin-top:2px}
+.pf-sub{color:var(--muted); font-size:13px; margin-top:3px; line-height:1.7}
+.pf-photo-btns{display:flex; gap:8px; margin-top:13px; flex-wrap:wrap}
+.pf-photo-btns .btn{flex:1; min-width:130px}
+.pf-note{color:var(--muted); font-size:12px; line-height:1.8; margin:10px 0 0}
+.pf-titles{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.pf-title-chip{text-align:right; background:#121215; border:1.5px solid var(--line); border-radius:13px; padding:10px 12px; font-size:15px; font-weight:800; color:var(--ink); transition:transform .06s ease, border-color .15s}
+.pf-title-chip:active{transform:scale(.98)}
+.pf-title-chip small{display:block; font-weight:400; color:var(--muted); font-size:11.5px; margin-top:3px; line-height:1.6}
+.pf-title-chip.on{border-color:var(--gold); background:rgba(217,164,65,.13); color:var(--gold)}
+.pf-title-chip.on small{color:#d8b96a}
+.pf-title-chip.locked{opacity:.45}
+.pf-badges{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.pf-badge{background:#121215; border:1px solid var(--line); border-radius:14px; padding:11px 8px 9px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:3px}
+.pf-badge .pf-bi{font-size:26px; line-height:1.25}
+.pf-badge b{font-size:13px; line-height:1.5}
+.pf-badge small{color:var(--muted); font-size:10.5px; line-height:1.55}
+.pf-badge.locked{opacity:.48}
+.pf-badge.locked .pf-bi{filter:grayscale(.85)}
+.pf-toast{position:fixed; bottom:118px; left:50%; transform:translateX(-50%); width:min(92vw,470px); z-index:80; background:linear-gradient(160deg,#2b2110,#17130a); border:1.5px solid var(--gold); color:#ffe9b0; border-radius:16px; padding:13px 16px; font-size:15.5px; line-height:1.8; box-shadow:0 16px 34px rgba(0,0,0,.55); text-align:center; animation:fade .25s ease}
+.lb-av{width:26px; height:26px; border-radius:50%; object-fit:cover; vertical-align:-8px; margin-inline-end:7px; border:1.5px solid var(--gold)}
+table.lb tr.me td{background:rgba(232,17,45,.07)}
+
+/* ===== v10 pro polish: weekly / shift / home / training finish ===== */
+.feat{border-color:#41414c}
+.feat-chip{backdrop-filter:blur(5px); box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.feat-body{padding:15px 16px}
+#weeklyBody .q-count{display:inline-block; background:rgba(232,17,45,.14); border:1px solid rgba(232,17,45,.4); color:#ffb3ba; border-radius:99px; padding:4px 12px; font-weight:800; font-size:12.5px}
+#weeklyBody .card{box-shadow:0 6px 20px rgba(0,0,0,.32)}
+.sh-map{border:1px solid #2b3f4d; box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.sh-teams .btn{border-radius:14px; min-height:64px}
+.sh-inc{border-radius:14px !important; box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#scr-shift .card, #scr-weekly .card{border-color:#33333d}
+.menu-grid button{box-shadow:0 4px 14px rgba(0,0,0,.26)}
+.menu-grid button .mi{box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 4px 10px rgba(0,0,0,.3)}
+canvas#cardCanvas{box-shadow:0 18px 40px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion: reduce){ .pf-toast{animation:none !important} }
 </style>
 </head>
 <body>
@@ -690,7 +736,7 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
   </section>
 
 </div>
-<script src="app.js?v=20261209a"></script>
+<script src="app.js?v=20261209b"></script>
 <script src="fx.js?v=20261209a"></script>
 <script src="intro.js?v=20261209a"></script>
 <script src="hotspots.js?v=20261209a"></script>
@@ -699,10 +745,11 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
 <script src="living.js?v=20261209a"></script>
 <script src="weather.js?v=20261209a"></script>
 <script src="shift.js?v=20261209a"></script>
-<script src="coop.js?v=20261209a"></script>
+<script src="coop.js?v=20261209b"></script>
 <script src="weekly.js?v=20261209a"></script>
-<script src="ops.js?v=20261205a"></script>
+<script src="ops.js?v=20261209b"></script>
 <script src="career.js?v=20261130c"></script>
+<script src="profile.js?v=20261209b"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
