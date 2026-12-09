@@ -26,6 +26,10 @@ function maskName(r) { return String(r.masked_name || r.display_name || 'لاع�
 const FREE_DAILY_CAP = 40;
 const OWNER_NO = 426; // Mohamed (site owner): full test access — no season locks, no daily caps
 function isOwner() { return !!(ME && ME.type === 'volunteer' && +ME.membership === OWNER_NO); }
+const LEADER_NO = 573; // ق. حنين المنجي — قائدة المهمة: the game's mission leader (Mohamed, 2026-12-09)
+const LEADER_NAME = 'ق. حنين المنجي';
+const LEADER_TITLE = 'قائدة المهمة';
+function isLeader() { return !!(ME && ME.type === 'volunteer' && +ME.membership === LEADER_NO); }
 function careerRating(correct, total, minMeter, hint) { return Math.max(0, Math.min(10, Math.round(correct / total * 6 + minMeter / 100 * 3 + (hint ? 0 : 1)))); }
 function careerTitle(r) { return r >= 9 ? 'قائد ميداني' : r >= 7 ? 'مسعف واعد' : r >= 5 ? 'متطوع ملتزم' : 'محتاج تدريب تاني'; }
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -286,6 +290,12 @@ function setBubble(container, line, img) {
   const mine = HANEEN_LINES.has(line.id);
   container.innerHTML = bubbleHTML(mine ? img : 'volunteer.webp', mine ? 'القائدة حنين' : 'متطوعة الهلال الأحمر');
   return typewrite(container.querySelector('.txt'), line.text, line.id);
+}
+/* Home stage card only: the leader is identified in full — «ق. حنين المنجي — قائدة المهمة».
+   In-scene bubbles keep the short «القائدة حنين» (Mohamed, 2026-12-09). */
+function leaderWhoFull(container) {
+  const w = container && container.querySelector('.who');
+  if (w && w.textContent === 'القائدة حنين') w.textContent = LEADER_NAME + ' — ' + LEADER_TITLE;
 }
 function lineById(id) { return DATA.lines[id] || {id, text: ''}; }
 
@@ -634,6 +644,7 @@ function renderHome() {
   const wrap = document.createElement('div');
   el('homeBubble').appendChild(wrap);
   setBubble(wrap, line, 'haneen-welcome.webp');
+  leaderWhoFull(wrap);
   // WS4: spaced-retrieval card — only when something is due today or overdue
   const rSlot = el('reviewSlot');
   if (rSlot) {
@@ -700,7 +711,7 @@ function wireHome() {
     SETTINGS.difficulty = b.dataset.diff; saveSettings(); snd('click');
     document.querySelectorAll('#diffRow button').forEach(x => x.classList.toggle('on', x === b));
     const id = SETTINGS.difficulty === 'calm' ? 'H-010' : SETTINGS.difficulty === 'pressure' ? 'H-011' : 'H-012';
-    const wrap = el('homeBubble'); wrap.innerHTML = ''; setBubble(wrap, lineById(id), 'haneen-focus.webp');
+    const wrap = el('homeBubble'); wrap.innerHTML = ''; setBubble(wrap, lineById(id), 'haneen-focus.webp'); leaderWhoFull(wrap);
   });
   el('btnFree').onclick = () => { snd('click'); openFree(); };
   el('btnSim').onclick = () => { snd('click'); openSim(); };
@@ -2035,7 +2046,10 @@ async function loadBoard(tab) {
   const medals = ['🥇', '🥈', '🥉'];
   const myPhoto = (window.C7Profile && ME) ? window.C7Profile.photo() : null;
   const isMine = r => !!ME && r.display_name === ME.name && +r.total_points === totalPoints();
-  const nameCell = (r, mine) => `${mine && myPhoto ? `<img class="lb-av" src="${myPhoto}" alt="">` : ''}${esc(maskName(r))} <span class="badge ${r.player_type === 'volunteer' ? 'vol' : ''}">${r.player_type === 'volunteer' ? 'متطوع' : 'زائر'}</span>`;
+  // the leader's own entry (membership 573 signed in) carries her title; the public
+  // view exposes no membership numbers, so her row is matched by name+points like isMine
+  const isLeaderRow = r => isLeader() && maskName(r) === String(ME.name || '').trim() && +r.total_points === totalPoints();
+  const nameCell = (r, mine) => `${mine && myPhoto ? `<img class="lb-av" src="${myPhoto}" alt="">` : ''}${esc(maskName(r))} <span class="badge ${r.player_type === 'volunteer' ? 'vol' : ''}">${r.player_type === 'volunteer' ? 'متطوع' : 'زائر'}</span>${isLeaderRow(r) ? ` <span class="badge leader">🎖 ${LEADER_TITLE}</span>` : ''}`;
   // podium for the top 3, ranked rows for the rest (v11 immersion)
   const top = rows.slice(0, 3), rest = rows.slice(3);
   const podOrder = [top[1], top[0], top[2]].filter(Boolean); // 2nd, 1st, 3rd — winner in the middle
@@ -2136,7 +2150,7 @@ async function drawCard() {
     ctx.fillStyle = '#ffffff'; ctx.font = '800 30px Almarai, sans-serif';
     ctx.fillText(label, x + PW / 2, PY + PH - 16);
   };
-  portrait(han, 630, 'القائدة حنين');
+  portrait(han, 630, 'ق. حنين المنجي');
   portrait(ez, 150, 'Ez');
   // player photo — gold-ringed circle in the gap between the two portraits (v10 pro card)
   if (me3) {

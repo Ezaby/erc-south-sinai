@@ -25,6 +25,10 @@
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function lsJSON(k, dflt) { try { var v = JSON.parse(lsGet(k) || 'null'); return (v && typeof v === 'object') ? v : dflt; } catch (e) { return dflt; } }
 
+  /* ---------- mission leader recognition (membership 573 — mirrors app.js isOwner precedent) ---------- */
+  var LEADER_NO = 573, LEADER_NAME = 'ق. حنين المنجي', LEADER_TITLE = 'قائدة المهمة';
+  function isLeaderUser() { try { return (typeof ME !== 'undefined' && ME && ME.type === 'volunteer' && +ME.membership === LEADER_NO); } catch (e) { return false; } }
+
   /* ---------- photo ---------- */
   var photoKey = function () { return 'code7-photo-' + uid(); };
   function getPhoto() { var u = uid(); if (!u) return null; var v = lsGet(photoKey()); return (v && v.indexOf('data:image/') === 0) ? v : null; }
@@ -160,11 +164,11 @@
       av.innerHTML = '<img src="' + photo + '" alt="">';
       av.classList.add('has-photo');
     }
-    /* hero meta line gains the chosen title */
+    /* hero meta line gains the chosen title — the leader's meta carries her mission title */
     var meta = $('pcMeta');
     if (meta && typeof ME !== 'undefined' && ME) {
       var base = (ME.type === 'volunteer' ? 'متطوع — الهلال الأحمر' : 'زائر');
-      meta.textContent = base + ' · اللقب: «' + currentTitle().name + '»';
+      meta.textContent = isLeaderUser() ? base + ' · 🎖 ' + LEADER_TITLE : base + ' · اللقب: «' + currentTitle().name + '»';
     }
     renderPanel();
     checkBadges();
@@ -184,13 +188,15 @@
     if (!slot || !uid()) return;
     var photo = getPhoto();
     var title = currentTitle();
+    var leader = isLeaderUser();
     var states = badgeStates();
     var unCount = states.filter(function (b) { return b.unlocked; }).length;
     slot.innerHTML =
       '<div class="card pf-head">' +
         '<div class="pf-head-row">' + avatarHTML(84) +
           '<div class="pf-id"><div class="pf-name">' + escH((typeof ME !== 'undefined' && ME && ME.name) || 'لاعب') + '</div>' +
-          '<div class="pf-title-line">اللقب: «' + escH(title.name) + '»</div>' +
+          (leader ? '<div class="pf-leader-badge">🎖 ' + LEADER_NAME + ' — ' + LEADER_TITLE + '</div>' : '') +
+          '<div class="pf-title-line">اللقب: «' + escH(leader ? LEADER_TITLE : title.name) + '»</div>' +
           '<div class="pf-sub">' + escH((typeof rankFor === 'function') ? rankFor(points()) : '') + ' · ' + ar(points()) + ' نقطة · ⭐ ' + ar(stars()) + '</div></div>' +
         '</div>' +
         '<div class="pf-photo-btns">' +
@@ -241,7 +247,8 @@
   /* ---------- public API (used by the result card + leaderboard) ---------- */
   window.C7Profile = {
     photo: getPhoto,
-    title: function () { return currentTitle().name; },
+    title: function () { return isLeaderUser() ? LEADER_TITLE : currentTitle().name; },
+    leader: isLeaderUser,
     badges: badgeStates,
     topBadges: topBadges,
     apply: applyProfileUI
