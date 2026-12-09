@@ -1,8 +1,14 @@
 /* CODE 7 — in-scene TAP hotspots for decisions.
  *
  * Self-contained module (no dependencies). It renders pulsing gold markers
- * with Arabic label chips ON a decision's scene image; tapping a marker is
- * the choice, via the coordinator-supplied onPick(originalOptionIndex).
+ * with Arabic label chips ON a decision's scene image. Choosing is a
+ * TWO-TAP interaction (owner's rule, 2026-12-09 round 2): the FIRST tap on
+ * a marker only selects it and shows a preview bar at the scene bottom —
+ * «الإجراء: <the exact action that option performs>» — because a chip that
+ * names only the target does not tell the player what will happen; the
+ * SECOND tap on the SAME marker confirms and executes the choice via the
+ * coordinator-supplied onPick(originalOptionIndex). Tapping a different
+ * marker moves the preview; tapping the scene elsewhere clears it.
  * «مشهد حي» (owner's Phase 2, 2026-12-09): hotspots are the DEFAULT for
  * every episode decision (seasons 1-4) and for choice-type quick
  * situations; the text option buttons are demoted to a fallback behind
@@ -14,6 +20,7 @@
  *
  * Usage:
  *   C7Hotspots.attach({ container: el, epId: 's1e3', decIdx: 0,
+ *                       actions: ['…', '…'],   // option text by ORIGINAL index
  *                       onPick: function (i) { ... } });
  *   C7Hotspots.clearAll();
  *   C7Hotspots.has(epId, decIdx);   // data exists for this decision?
@@ -216,28 +223,28 @@
       "0": [
         {
           "i": 0,
-          "x": 49,
+          "x": 70,
           "y": 52,
-          "w": 15,
-          "h": 25,
+          "w": 20,
+          "h": 28,
           "label": "المصاب",
           "cap": "بتجري على أقرب مصاب"
         },
         {
           "i": 1,
           "x": 0,
-          "y": 26,
-          "w": 12,
-          "h": 34,
-          "label": "عربية الإسعاف",
+          "y": 20,
+          "w": 14,
+          "h": 45,
+          "label": "عربية الفريق",
           "cap": "بتوقف بعيد وتقيم الخطر بأمان"
         },
         {
           "i": 2,
-          "x": 33,
-          "y": 38,
-          "w": 15,
-          "h": 30,
+          "x": 20,
+          "y": 32,
+          "w": 28,
+          "h": 40,
           "label": "الفريق",
           "cap": "بتطلب من الأهالي يتصرفوا وتستنى"
         }
@@ -245,28 +252,28 @@
       "1": [
         {
           "i": 0,
-          "x": 29,
-          "y": 60,
-          "w": 13,
-          "h": 18,
+          "x": 33,
+          "y": 62,
+          "w": 16,
+          "h": 22,
           "label": "جرح الفخذ",
           "cap": "بترفع القماشة تتابع النزيف"
         },
         {
           "i": 1,
-          "x": 22,
-          "y": 47,
-          "w": 16,
+          "x": 37,
+          "y": 55,
+          "w": 15,
           "h": 20,
           "label": "إيدين الضغط",
           "cap": "بتضغط بقوة وباستمرار بقماش نظيف"
         },
         {
           "i": 2,
-          "x": 62,
-          "y": 37,
-          "w": 24,
-          "h": 24,
+          "x": 76,
+          "y": 50,
+          "w": 18,
+          "h": 22,
           "label": "رأس المصاب",
           "cap": "بتديه مياه وتريحه"
         }
@@ -274,19 +281,19 @@
       "2": [
         {
           "i": 0,
-          "x": 55,
-          "y": 64,
-          "w": 32,
-          "h": 22,
+          "x": 45,
+          "y": 72,
+          "w": 35,
+          "h": 24,
           "label": "جسم المصاب",
           "cap": "بتنقل المصاب لمكان تاني الأول"
         },
         {
           "i": 1,
-          "x": 36,
-          "y": 57,
-          "w": 15,
-          "h": 22,
+          "x": 27,
+          "y": 72,
+          "w": 16,
+          "h": 20,
           "label": "صدر المصاب",
           "cap": "بتبدأ ضغطات الصدر وتطلب الإسعاف"
         },
@@ -296,7 +303,7 @@
           "y": 11,
           "w": 17,
           "h": 45,
-          "label": "عربية الإسعاف",
+          "label": "عربية الفريق",
           "cap": "بتستنى الإسعاف من غير تدخل"
         }
       ]
@@ -364,19 +371,19 @@
         {
           "i": 0,
           "x": 7,
-          "y": 17,
+          "y": 30,
           "w": 20,
-          "h": 50,
+          "h": 60,
           "label": "الطفل الباكي",
           "cap": "بتكتفي بالتبريد وبيته أحسن"
         },
         {
           "i": 1,
-          "x": 74,
-          "y": 41,
-          "w": 26,
-          "h": 50,
-          "label": "عربية الإسعاف",
+          "x": 56,
+          "y": 36,
+          "w": 40,
+          "h": 38,
+          "label": "عربية الفريق",
           "cap": "بتبرد الحرق وبعدين تنقله لمستشفى"
         },
         {
@@ -394,27 +401,27 @@
       "0": [
         {
           "i": 0,
-          "x": 21,
-          "y": 32,
-          "w": 7,
-          "h": 17,
+          "x": 28,
+          "y": 40,
+          "w": 8,
+          "h": 15,
           "label": "زجاجة المية",
           "cap": "بتديه مية يشربها بالقوة"
         },
         {
           "i": 1,
-          "x": 31,
-          "y": 29,
-          "w": 19,
-          "h": 44,
+          "x": 33,
+          "y": 22,
+          "w": 18,
+          "h": 50,
           "label": "العداء المتعب",
           "cap": "بتنقله لظل وتبرد جسمه بسرعة"
         },
         {
           "i": 2,
-          "x": 60,
-          "y": 55,
-          "w": 15,
+          "x": 58,
+          "y": 50,
+          "w": 20,
           "h": 30,
           "label": "جانب الطريق",
           "cap": "بتسيبه يرتاح ربع ساعة على جنب"
@@ -461,19 +468,19 @@
         },
         {
           "i": 1,
-          "x": 57,
-          "y": 19,
-          "w": 29,
-          "h": 48,
+          "x": 36,
+          "y": 20,
+          "w": 28,
+          "h": 55,
           "label": "المتطوعة",
           "cap": "بتعرف نفسها وتطلب موافقته بهدوء"
         },
         {
           "i": 2,
           "x": 0,
-          "y": 35,
-          "w": 15,
-          "h": 50,
+          "y": 30,
+          "w": 10,
+          "h": 55,
           "label": "طريق السباق",
           "cap": "بتمشي من غير ما تقول حاجة"
         }
@@ -492,19 +499,19 @@
         },
         {
           "i": 1,
-          "x": 40,
-          "y": 25,
-          "w": 28,
-          "h": 70,
+          "x": 28,
+          "y": 28,
+          "w": 22,
+          "h": 65,
           "label": "المتطوعة",
           "cap": "بتطلب منه يوقف ويمسح الصور"
         },
         {
           "i": 2,
-          "x": 27,
-          "y": 28,
-          "w": 14,
-          "h": 18,
+          "x": 22,
+          "y": 10,
+          "w": 10,
+          "h": 14,
           "label": "موبايل كريم",
           "cap": "بتصور انت كمان من زاوية أحسن"
         }
@@ -572,28 +579,28 @@
       "0": [
         {
           "i": 0,
-          "x": 14,
-          "y": 30,
-          "w": 22,
-          "h": 38,
+          "x": 12,
+          "y": 35,
+          "w": 18,
+          "h": 45,
           "label": "هاتف الرجل",
           "cap": "يعيد إرسال الرسالة للناس كما وصلته"
         },
         {
           "i": 1,
-          "x": 44,
-          "y": 32,
-          "w": 20,
-          "h": 40,
+          "x": 40,
+          "y": 33,
+          "w": 22,
+          "h": 45,
           "label": "هاتف المسعفة",
           "cap": "تتحقق من المصدر الرسمي قبل أي نشر"
         },
         {
           "i": 2,
-          "x": 74,
+          "x": 66,
           "y": 38,
-          "w": 24,
-          "h": 40,
+          "w": 30,
+          "h": 45,
           "label": "بقية الناس",
           "cap": "يتجاهل الرسالة ويترك الناس وشأنهم"
         }
@@ -808,30 +815,30 @@
       "2": [
         {
           "i": 0,
-          "x": 50,
-          "y": 24,
-          "w": 15,
-          "h": 42,
+          "x": 36,
+          "y": 33,
+          "w": 17,
+          "h": 50,
           "label": "مسعفة الإنعاش",
           "cap": "تواصل الإنعاش حتى تصل الإسعاف"
         },
         {
           "i": 1,
-          "x": 19,
-          "y": 59,
-          "w": 42,
-          "h": 27,
+          "x": 20,
+          "y": 66,
+          "w": 45,
+          "h": 30,
           "label": "المصاب الفاقد للتنفس",
           "cap": "يترك المصاب وينتقل لمن بعده"
         },
         {
           "i": 2,
-          "x": 77,
-          "y": 4,
-          "w": 23,
-          "h": 62,
-          "label": "عربية الإسعاف",
-          "cap": "ينتظر الطبيب عند عربية الإسعاف"
+          "x": 58,
+          "y": 36,
+          "w": 40,
+          "h": 45,
+          "label": "عربية الفريق",
+          "cap": "ينتظر الطبيب عند عربية الفريق"
         }
       ]
     },
@@ -868,9 +875,9 @@
       "1": [
         {
           "i": 0,
-          "x": 20,
-          "y": 20,
-          "w": 22,
+          "x": 13,
+          "y": 33,
+          "w": 24,
           "h": 48,
           "label": "حامل الحبل",
           "cap": "يربط الحبل حول وسطه وينزل المياه"
@@ -878,18 +885,18 @@
         {
           "i": 1,
           "x": 58,
-          "y": 32,
-          "w": 20,
-          "h": 28,
+          "y": 50,
+          "w": 14,
+          "h": 22,
           "label": "طوق النجاة",
           "cap": "يرمي الطوق والحبل من مكان آمن ثابت"
         },
         {
           "i": 2,
-          "x": 70,
-          "y": 56,
-          "w": 24,
-          "h": 30,
+          "x": 71,
+          "y": 55,
+          "w": 16,
+          "h": 28,
           "label": "الرجل بالمياه",
           "cap": "ينتظر أن يسبح الغريق حتى الشاطئ"
         }
@@ -2906,6 +2913,9 @@
   var generation = 0;  /* incremented by clearAll(); cancels a pending pick */
   var captionEl = null; /* live .c7-cap element, removed by clearAll() */
   var pickTimer = null; /* pending delayed onPick timer, cleared on clearAll */
+  var pendingBtn = null; /* two-tap: marker selected by the first tap */
+  var previewEl = null; /* live .c7-prev action-preview bar */
+  var executing = false; /* two-tap: a confirmed pick's reaction is playing */
 
   var CSS = [
     '.c7-hot{position:absolute;background:transparent;border:0;padding:0;margin:0;',
@@ -2942,6 +2952,26 @@
     'background:rgba(10,10,12,.82);color:#fff;font-size:13.5px;line-height:1.7;',
     'font-weight:700;padding:8px 12px;border-radius:10px;text-align:right;',
     'pointer-events:none;font-family:inherit;}',
+    /* two-tap: the pending (selected, not yet confirmed) marker — steady
+       glow, pulse stopped, chip expanded so it reads as "armed" */
+    '.c7-hot.sel{background:rgba(255,210,90,.16);border-radius:12px;',
+    'box-shadow:0 0 18px rgba(255,190,60,.55);}',
+    '.c7-hot.sel .c7-ring{border-style:solid;border-color:rgba(255,230,150,1);',
+    'animation:none;transform:translate(-50%,-50%) scale(1.22);',
+    'box-shadow:0 0 16px rgba(255,190,60,.8),inset 0 0 8px rgba(255,190,60,.4);}',
+    '.c7-hot.sel .c7-chip{background:rgba(255,210,90,.96);color:#191204;',
+    'font-size:13px;padding:4px 12px;border-color:rgba(255,230,150,1);}',
+    /* two-tap: the action preview bar (scene bottom, like .c7-cap but
+       gold-framed and two-line: the action, then the confirm hint) */
+    '.c7-prev{position:absolute;left:8px;right:8px;bottom:8px;z-index:31;',
+    'background:rgba(10,10,12,.88);border:1.5px solid rgba(255,210,90,.95);',
+    'color:#fff;padding:8px 12px;border-radius:10px;text-align:right;',
+    'pointer-events:none;font-family:inherit;}',
+    '.c7-prev .c7-prev-act{display:block;font-size:14px;line-height:1.7;',
+    'font-weight:800;}',
+    '.c7-prev .c7-prev-act b{color:rgba(255,210,90,1);}',
+    '.c7-prev .c7-prev-hint{display:block;font-size:11.5px;line-height:1.6;',
+    'color:rgba(255,230,170,.92);font-weight:700;margin-top:2px;}',
     '@media (prefers-reduced-motion: reduce){.c7-hot .c7-ring{animation:none;}}'
   ].join('');
 
@@ -2973,6 +3003,8 @@
         } catch (e) { /* ignore */ }
         captionEl = null;
       }
+      clearPending();
+      executing = false;
       var i;
       for (i = 0; i < hitTimers.length; i++) {
         try { clearTimeout(hitTimers[i]); } catch (e) { /* ignore */ }
@@ -2989,11 +3021,71 @@
     } catch (e) { /* never throw */ }
   }
 
+  /* Two-tap helpers -------------------------------------------------- */
+
+  /* Drop the pending selection (if any): un-arm the marker, remove the
+     preview bar. Safe to call at any time. */
+  function clearPending() {
+    try {
+      if (pendingBtn) {
+        try { pendingBtn.classList.remove('sel'); } catch (e) { /* ignore */ }
+        pendingBtn = null;
+      }
+      if (previewEl) {
+        try {
+          if (previewEl.parentNode) { previewEl.parentNode.removeChild(previewEl); }
+        } catch (e) { /* ignore */ }
+        previewEl = null;
+      }
+    } catch (e) { /* never throw */ }
+  }
+
+  /* Show the action preview for a first tap: «الإجراء: …» + confirm hint,
+     in a bar at the scene bottom (same slot as the reaction caption —
+     the two never coexist). Rendered synchronously in the tap handler so
+     the decision timer never waits on it. */
+  function showPreview(container, actionText) {
+    try {
+      if (previewEl && previewEl.parentNode) {
+        previewEl.parentNode.removeChild(previewEl);
+      }
+      var bar = document.createElement('div');
+      bar.className = 'c7-prev';
+      var act = document.createElement('span');
+      act.className = 'c7-prev-act';
+      var b = document.createElement('b');
+      b.textContent = 'الإجراء: ';
+      act.appendChild(b);
+      act.appendChild(document.createTextNode(String(actionText)));
+      var hint = document.createElement('span');
+      hint.className = 'c7-prev-hint';
+      hint.textContent = 'دوس تاني على نفس النقطة للتأكيد';
+      bar.appendChild(act);
+      bar.appendChild(hint);
+      container.appendChild(bar);
+      previewEl = bar;
+    } catch (e) { /* preview is best-effort; selection state still set */ }
+  }
+
   function attach(opts) {
     try {
       if (!opts || !opts.container) { return; }
       var container = opts.container;
       var onPick = (typeof opts.onPick === 'function') ? opts.onPick : null;
+      /* Action text per ORIGINAL option index, for the two-tap preview.
+         Accepts an array or a function(i); falls back to the spot's own
+         `act` field, then its label. */
+      var actionFor = function (h) {
+        try {
+          if (opts.actions) {
+            var a = (typeof opts.actions === 'function')
+              ? opts.actions(h.i) : opts.actions[h.i];
+            if (a) { return String(a); }
+          }
+        } catch (e) { /* fall through */ }
+        if (h.act) { return String(h.act); }
+        return h.label ? String(h.label) : 'تنفيذ الإجراء';
+      };
 
       /* Markers and the reaction caption are absolutely positioned in % of
          the container — the scene figures are position:static, which would
@@ -3018,6 +3110,25 @@
         if (container.id === 'sceneStage') {
           var pb = document.getElementById('playBody');
           if (pb) { pb.style.pointerEvents = 'none'; peLocked = true; }
+        }
+      } catch (e) { /* best-effort */ }
+
+      /* Two-tap: a tap on the scene OUTSIDE any marker clears the pending
+         selection. Bound once per container (sceneStage persists across
+         decisions); the handler only ever clears module state, so a stale
+         binding is harmless. Marker taps are recognised via .c7-hot and
+         left to the marker's own handler. */
+      try {
+        if (!container.__c7ClearBound) {
+          container.__c7ClearBound = true;
+          container.addEventListener('click', function (ev) {
+            try {
+              if (executing) { return; }
+              var t = ev.target;
+              if (t && t.closest && t.closest('.c7-hot')) { return; }
+              clearPending();
+            } catch (e) { /* never throw */ }
+          });
         }
       } catch (e) { /* best-effort */ }
 
@@ -3057,7 +3168,20 @@
 
           btn.addEventListener('click', function () {
             try {
-              if (btn.getAttribute('data-hit') === '1') { return; }
+              if (executing) { return; }
+              if (pendingBtn !== btn) {
+                /* FIRST tap (or a switch from another marker): select this
+                   spot and preview its exact action — nothing executes. */
+                clearPending();
+                pendingBtn = btn;
+                btn.classList.add('sel');
+                showPreview(container, actionFor(h));
+                return;
+              }
+              /* SECOND tap on the SAME marker: confirm and execute through
+                 the original reaction + onPick path. */
+              executing = true;
+              clearPending();
               btn.setAttribute('data-hit', '1');
               btn.classList.add('hit');
               btn.classList.add('reacting');

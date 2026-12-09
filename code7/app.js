@@ -799,8 +799,8 @@ function renderDecision() {
     if (window.C7Hotspots) {
       try {
         const pick = i => { const bb = optBtns[i]; if (bb && !bb.disabled) chooseOption(i, bb, optsWrap); };
-        if (EP.sceneMode) C7Hotspots.attach({container: el('sceneStage'), epId: ep.id, decIdx: EP.idx, onPick: pick});
-        else if (decFig) C7Hotspots.attach({container: decFig, epId: ep.id, decIdx: EP.idx, onPick: pick});
+        if (EP.sceneMode) C7Hotspots.attach({container: el('sceneStage'), epId: ep.id, decIdx: EP.idx, actions: d.options, onPick: pick});
+        else if (decFig) C7Hotspots.attach({container: decFig, epId: ep.id, decIdx: EP.idx, actions: d.options, onPick: pick});
       } catch (e) {}
     }
     // «مشهد حي»: when in-scene hotspots exist, they are primary — demote the
@@ -1608,7 +1608,7 @@ function renderSimChoices(s, wrap, fb) {
     if (s.type === 'c' && s.img && window.C7Hotspots && C7Hotspots.has('sim-' + s.id, 0)) {
       const fig = wrap.parentElement ? wrap.parentElement.querySelector('.sim-fig') : null;
       if (fig) {
-        C7Hotspots.attach({container: fig, epId: 'sim-' + s.id, decIdx: 0, onPick: i => {
+        C7Hotspots.attach({container: fig, epId: 'sim-' + s.id, decIdx: 0, actions: s.options, onPick: i => {
           const target = s.options[i];
           const b = [...wrap.children].find(x => x.textContent === target);
           if (b) b.click();

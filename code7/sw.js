@@ -4,7 +4,7 @@
    Cross-origin requests (Supabase, CDNs, fonts API) are never intercepted.
    Bump SW_VERSION on every deploy that changes cached files. */
 'use strict';
-const SW_VERSION = 'code7-v4-20261209-fix';
+const SW_VERSION = 'code7-v5-20261209-fix2';
 const SHELL = [
   './',
   'index.html',
