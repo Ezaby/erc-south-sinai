@@ -626,6 +626,22 @@
   #map.leaflet-container.tiles-plain{background:#e8dfc8;background-image:radial-gradient(rgba(120,100,60,.16) 1px, transparent 1.4px);background-size:26px 26px}
   .legend .road-sample{display:inline-block;width:26px;border-top:3px solid #5b7a8c;vertical-align:middle;margin-inline-end:6px}
   .legend .seg-sample{display:inline-block;width:26px;border-top:4px dashed #c8102e;vertical-align:middle;margin-inline-end:6px}
+  .legend .closed-sample{display:inline-block;width:26px;border-top:5px solid #c8102e;vertical-align:middle;margin-inline-end:6px}
+  .legend .hazard-sample{display:inline-block;width:26px;border-top:5px dashed #e07b00;vertical-align:middle;margin-inline-end:6px}
+  .road-alert{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fdecec;border:2px solid #c8102e;color:#7a0c1e;font-weight:700;font-size:.98rem;line-height:1.7}
+  .road-alert .rs-when{display:block;font-weight:600;font-size:.85rem;color:#8a4a52}
+  .rs-badge{width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #c8102e;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+  .rs-badge.rs-hazard{border-color:#e07b00}
+  .rs-row{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .rs-row .rs-name{font-weight:800;margin-bottom:8px}
+  .rs-cur{font-size:.85rem;font-weight:800;padding:2px 12px;border-radius:999px;color:#fff}
+  .rs-cur.open{background:#1e7d46}.rs-cur.hazard{background:#e07b00}.rs-cur.closed{background:#c8102e}
+  .rs-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .rs-btn{padding:7px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+  .rs-btn.sel-open{background:#1e7d46;color:#fff;border-color:#1e7d46}
+  .rs-btn.sel-hazard{background:#e07b00;color:#fff;border-color:#e07b00}
+  .rs-btn.sel-closed{background:#c8102e;color:#fff;border-color:#c8102e}
+  .rs-note{flex:1;min-width:170px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:.95rem}
   .samia-card{flex-direction:column;align-items:stretch}
   .samia-card .sm-head{display:flex;gap:12px;align-items:center}
   .samia-card .sm-head-txt{flex:1;min-width:0}
@@ -1475,6 +1491,7 @@
       <a href="tel:15322">خط الهلال <b dir="ltr">15322</b></a>
       <a href="tel:+201008904836">فرع جنوب سيناء <b dir="ltr">01008904836</b></a>
     </div>
+    <div class="road-alert" id="roadAlert" role="alert" hidden></div>
     <div class="map-layout">
     <div class="map-box">
       <div id="map" aria-label="خريطة تفاعلية لجنوب سيناء"></div>
@@ -1547,6 +1564,8 @@
       <span><span class="dot" style="background:#ad1457"></span>تركز بشري</span>
       <span><span class="road-sample"></span>طريق رئيسي بين المدن (هندسة OpenStreetMap)</span>
       <span><span class="seg-sample"></span>قطاع طريق موثّق خطر السيول عليه — دوس عليه لتشوف الأحداث المؤرخة</span>
+      <span><span class="closed-sample"></span>⛔ طريق مقفول الآن</span>
+      <span><span class="hazard-sample"></span>⚠️ خطر الآن — تنبيه حي</span>
     </div>
     <p class="map-page-note">بعض المنشآت موسومة في بطاقتها بـ«موقع تقريبي» لأن موقعها لم يُثبَّت بعد بزيارة ميدانية بنظام GPS.</p>
   </section>
@@ -1904,6 +1923,12 @@
                 <tbody id="membersBody"><tr><td colspan="4" class="acct-loading">بنحمّل الأعضاء…</td></tr></tbody>
               </table>
             </div>
+          </div>
+
+          <div class="admin-block" id="roadStatusBlock">
+            <h3>🚧 حالة الطرق الحية — وقت الحدث</h3>
+            <p class="ab-sub">علّم أي طريق أو قطاع «مقفول» أو «خطر» مع ملحوظة قصيرة، والحالة هتظهر على خريطة الطوارئ لكل الزوار (وبتتحدث عندهم كل دقيقة). اختيار «مفتوح» وحفظه بيشيل التنبيه من الخريطة.</p>
+            <div id="roadStatusList"><p class="acct-loading">بنحمّل حالة الطرق…</p></div>
           </div>
         </div>
       </div>
@@ -3113,6 +3138,121 @@ document.getElementById("memoryForm").addEventListener("submit", function(ev){
   });
 })();
 </script>
+<script>
+/* ================= LIVE ROAD STATUS — «حالة الطرق الحية وقت الحدث» =================
+   The owner/admin marks a road unit closed/hazard in Supabase (road_status,
+   see road-status.sql); every visitor's map renders it, refreshed every
+   minute while the map is open. Public read = plain REST fetch with the
+   same published anon key the accounts script uses. ANY failure (offline,
+   table missing, bad response) leaves the map exactly as it was: no
+   banner, no error — by design. */
+(function(){
+  var SB_URL = "https://cbzpfwivbkjhxuzxnhqc.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNienBmd2l2YmtqaHh1enhuaHFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNzczNDQsImV4cCI6MjExMDc1MzM0NH0.-3PD1kPWcBB_qrW31NrVb_on1llii8AWhyV8GWSWi-4";
+  var ROAD_NAMES = {
+    suez: "الطريق الساحلي — خليج السويس (رأس سدر · أبو زنيمة · أبو رديس · الطور)",
+    aqaba: "الطريق الساحلي — خليج العقبة (شرم الشيخ · دهب · نويبع · طابا)",
+    feiran: "طريق وادي فيران — أبو رديس ↔ سانت كاترين",
+    watir: "طريق وادي وطير — نويبع ↔ سانت كاترين",
+    cathdahab: "طريق سانت كاترين ↔ دهب",
+    torcath: "طريق الطور ↔ سانت كاترين"
+  };
+  var SEG_IDS = ["seg-feiran", "seg-watir", "seg-watir-mouth", "seg-sharm-dahab", "seg-rassudr"];
+  var UNITS = [];
+  (window.ERC_ROADS || []).forEach(function(r){
+    UNITS.push({id: r.n, name: ROAD_NAMES[r.n] || r.n, pts: r.pts, kind: "road"});
+  });
+  (window.ERC_FLOOD_SEGS || []).forEach(function(s, i){
+    UNITS.push({id: SEG_IDS[i] || ("seg-" + i), name: s.title, pts: s.pts, kind: "seg"});
+  });
+  window.ERC_ROAD_UNITS = UNITS; /* shared with the admin panel (accounts script) */
+  var BY_ID = {};
+  UNITS.forEach(function(u){ BY_ID[u.id] = u; });
+
+  function escX(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function fmtTime(iso){
+    try{
+      return new Date(iso).toLocaleString("ar-EG", {day:"numeric", month:"long", hour:"numeric", minute:"2-digit"});
+    }catch(e){ return ""; }
+  }
+  var layer = null;
+  function popupHtml(u, row){
+    var h = "<div class='map-pop'><b>" + escX(u.name) + "</b><br>"
+      + (row.status === "closed" ? "⛔ <b>الطريق مقفول الآن</b>" : "⚠️ <b>خطر على الطريق الآن</b>");
+    if(row.note) h += "<br><span class='mp-use'>" + escX(row.note) + "</span>";
+    if(row.updated_at) h += "<br><span class='mp-src'>آخر تحديث: " + escX(fmtTime(row.updated_at)) + "</span>";
+    if(row.updated_by) h += "<br><span class='mp-src'>علّمها: " + escX(row.updated_by) + "</span>";
+    return h + "</div>";
+  }
+  function renderBanner(active){
+    var b = document.getElementById("roadAlert");
+    if(!b) return;
+    if(!active.length){ b.hidden = true; b.innerHTML = ""; return; }
+    var latest = "";
+    active.forEach(function(a){ if(a.row.updated_at && a.row.updated_at > latest) latest = a.row.updated_at; });
+    b.innerHTML = "⚠️ <b>تنبيه طرق الآن:</b> " + active.map(function(a){
+      return escX(a.u.name) + (a.row.status === "closed" ? " — مقفول ⛔" : " — خطر ⚠️");
+    }).join(" · ") + (latest ? "<span class='rs-when'>آخر تحديث: " + escX(fmtTime(latest)) + "</span>" : "");
+    b.hidden = false;
+  }
+  function render(rows){
+    var map = window.__map;
+    if(!map || typeof L === "undefined") return;
+    if(!layer) layer = L.layerGroup().addTo(map);
+    layer.clearLayers();
+    var active = [];
+    rows.forEach(function(row){
+      if(!row || row.status === "open") return;
+      var u = BY_ID[row.unit_id];
+      if(!u) return;
+      active.push({u: u, row: row});
+      if(row.status === "closed"){
+        L.polyline(u.pts, {color:"#7a0c1e", weight:11, opacity:.5}).addTo(layer);
+        L.polyline(u.pts, {color:"#c8102e", weight:7, opacity:1}).addTo(layer);
+      } else {
+        L.polyline(u.pts, {color:"#e07b00", weight:8, opacity:.95, dashArray:"16 10"}).addTo(layer);
+      }
+      var mid = u.pts[Math.floor(u.pts.length / 2)];
+      var icon = L.divIcon({className:"", iconSize:[30,30], iconAnchor:[15,15], popupAnchor:[0,-14],
+        html:"<div class='rs-badge rs-" + row.status + "'>" + (row.status === "closed" ? "⛔" : "⚠️") + "</div>"});
+      L.marker(mid, {icon: icon}).bindPopup(popupHtml(u, row)).addTo(layer);
+    });
+    renderBanner(active);
+  }
+  function fetchStatus(){
+    if(typeof fetch === "undefined") return;
+    fetch(SB_URL + "/rest/v1/road_status?select=unit_id,status,note,updated_by,updated_at", {
+      headers: {apikey: SB_KEY, Authorization: "Bearer " + SB_KEY}
+    }).then(function(r){
+      if(!r.ok) throw new Error("bad");
+      return r.json();
+    }).then(function(rows){
+      if(Array.isArray(rows)) render(rows);
+    }).catch(function(){ /* silent by design — the map behaves exactly as before */ });
+  }
+  var started = false;
+  function start(){
+    if(started) return;
+    started = true;
+    fetchStatus();
+    setInterval(function(){
+      var pg = document.getElementById("page-map");
+      if(pg && !pg.hidden) fetchStatus();
+    }, 60000);
+  }
+  var wait = setInterval(function(){
+    if(window.__map && typeof L !== "undefined"){ clearInterval(wait); start(); }
+  }, 500);
+  document.addEventListener("click", function(ev){
+    var a = ev.target && ev.target.closest ? ev.target.closest("[data-nav='map']") : null;
+    if(a && started) setTimeout(fetchStatus, 300);
+  });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ================= ACCOUNTS — Phase 1 (Supabase) ================= */
@@ -3294,7 +3434,7 @@ document.getElementById("memoryForm").addEventListener("submit", function(ev){
     if(p.role === "owner" || p.role === "admin"){
       el("acctAdmin").hidden = false;
       if(p.role === "owner"){ el("membersSub").textContent = "كل اللي عملوا حسابات وربطوا عضوياتهم. بصفتك مالك الموقع، تقدر تعدّل دور أي عضو من القائمة اللي جنب اسمه."; }
-      loadRegistry(); loadMembers();
+      loadRegistry(); loadMembers(); loadRoadStatus();
     } else {
       el("acctAdmin").hidden = true;
     }
@@ -3404,6 +3544,73 @@ document.getElementById("memoryForm").addEventListener("submit", function(ev){
       loadMembers();
     });
   });
+
+  /* ---------- Admin: live road status (وقت الحدث) ---------- */
+  var RS_LABELS = {open:"مفتوح", hazard:"خطر", closed:"مقفول"};
+  var rsState = {};  /* unit_id -> saved row */
+  var rsPick = {};   /* unit_id -> picked (unsaved) status */
+  function loadRoadStatus(){
+    var box = el("roadStatusList");
+    if(!box) return;
+    var units = window.ERC_ROAD_UNITS || [];
+    if(!units.length){ box.innerHTML = "<p class='acct-loading'>تعذّرت قراءة قائمة الطرق من الخريطة.</p>"; return; }
+    sb.from("road_status").select("*").then(function(res){
+      rsState = {};
+      if(!res.error && res.data) res.data.forEach(function(r){ rsState[r.unit_id] = r; });
+      box.innerHTML = units.map(function(u){
+        var row = rsState[u.id];
+        var cur = row ? row.status : "open";
+        var pick = rsPick[u.id] || cur;
+        var btns = ["open", "hazard", "closed"].map(function(s){
+          return "<button type='button' class='rs-btn" + (pick === s ? " sel-" + s : "") + "' data-rs-unit='" + esc(u.id) + "' data-rs-status='" + s + "'>" + RS_LABELS[s] + "</button>";
+        }).join("");
+        var meta = (row && row.updated_at)
+          ? "<div class='ab-sub' style='margin:8px 0 0'>آخر تحديث: " + esc(new Date(row.updated_at).toLocaleString("ar-EG")) + (row.updated_by ? " — بواسطة " + esc(row.updated_by) : "") + "</div>"
+          : "";
+        return "<div class='rs-row'><div class='rs-name'>" + esc(u.name) + " <span class='rs-cur " + cur + "'>" + RS_LABELS[cur] + "</span></div>"
+          + "<div class='rs-btns'>" + btns
+          + "<input type='text' class='rs-note' id='rsNote-" + esc(u.id) + "' placeholder='ملحوظة قصيرة (اختياري) — مثال: سيول عند الكيلو ٢٠' value='" + esc(row && row.note ? row.note : "") + "'>"
+          + "<button type='button' class='btn btn-red' style='padding:8px 20px' data-rs-save='" + esc(u.id) + "'>حفظ</button></div>"
+          + meta + "</div>";
+      }).join("");
+      if(res.error){
+        box.innerHTML = "<p class='acct-loading'>تعذّر تحميل حالة الطرق — لو الجدول لسه ما اتعملش في قاعدة البيانات، شغّل ملف road-status.sql الأول.</p>" + box.innerHTML;
+      }
+    });
+  }
+  var rsListEl = el("roadStatusList");
+  if(rsListEl){
+    rsListEl.addEventListener("click", function(ev){
+      var pickBtn = ev.target.closest("[data-rs-unit]");
+      if(pickBtn){
+        var st = pickBtn.getAttribute("data-rs-status");
+        rsPick[pickBtn.getAttribute("data-rs-unit")] = st;
+        var rowEl = pickBtn.closest(".rs-row");
+        if(rowEl) rowEl.querySelectorAll(".rs-btn").forEach(function(b){ b.classList.remove("sel-open", "sel-hazard", "sel-closed"); });
+        pickBtn.classList.add("sel-" + st);
+        return;
+      }
+      var saveBtn = ev.target.closest("[data-rs-save]");
+      if(!saveBtn) return;
+      var unit = saveBtn.getAttribute("data-rs-save");
+      var status = rsPick[unit] || (rsState[unit] ? rsState[unit].status : "open");
+      var noteEl = el("rsNote-" + unit);
+      var row = {
+        unit_id: unit,
+        status: status,
+        note: (noteEl && noteEl.value.trim()) || null,
+        updated_by: currentProfile ? (currentProfile.full_name || null) : null,
+        updated_at: new Date().toISOString()
+      };
+      saveBtn.disabled = true; saveBtn.textContent = "بنحفظ…";
+      sb.from("road_status").upsert(row, {onConflict: "unit_id"}).then(function(res){
+        saveBtn.disabled = false; saveBtn.textContent = "حفظ";
+        if(res.error){ showMsg("err", "مقدرناش نحفظ حالة الطريق — جرّب تاني."); return; }
+        showMsg("ok", "اتحفظت حالة الطريق — هتظهر على الخريطة لكل الزوار خلال دقيقة بالكتير.");
+        loadRoadStatus();
+      });
+    });
+  }
 
   /* ---------- Session restore on load ---------- */
   sb.auth.getSession().then(function(res){
