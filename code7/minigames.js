@@ -114,7 +114,15 @@
           return '<button class="btn" data-cat="' + k + '" style="background:' + CATS[k].color + ';color:#fff">' + CATS[k].label + '</button>';
         }).join('') +
         '</div><div id="gFb"></div></div>';
-      b.querySelectorAll('[data-cat]').forEach(function (btn) { btn.onclick = function () { answer(btn.getAttribute('data-cat')); }; });
+      var caseIdx = i;
+      b.querySelectorAll('[data-cat]').forEach(function (btn) {
+        btn.onclick = function () { answer(btn.getAttribute('data-cat')); };
+        // two-tap (Mohamed 2026-12-09): the casualty on screen is the selected
+        // one — first tap on a category previews the classification, second commits
+        if (window.C7TT) C7TT.arm(btn, { key: 'tri:' + caseIdx + ':' + btn.getAttribute('data-cat'),
+          label: 'تصنيف المصاب', action: CATS[btn.getAttribute('data-cat')].label,
+          valid: function () { return !locked; } });
+      });
       startCaseTimer();
     }
 
@@ -135,6 +143,7 @@
 
     function answer(picked) {
       if (locked) return; locked = true; stopTimer();
+      if (window.C7TT) C7TT.clear(); // timeout path: drop any two-tap preview
       var c = run[i];
       var right = picked === c.cat;
       var bonus = 0;
@@ -227,6 +236,10 @@
     sh(q.s.map(function (x, k) { return { x: x, k: k }; })).forEach(function (o) {
       var btn = document.createElement('button');
       btn.className = 'btn btn-dark'; btn.textContent = o.x;
+      // two-tap: every tap here commits (places the step or scores an error
+      // + −5s), so the chip tap itself is gated — first tap previews the step
+      if (window.C7TT) C7TT.arm(btn, { key: 'seq:' + idx + ':' + o.k, label: 'الخطوة الجاية', action: o.x,
+        valid: function () { return !finished; } });
       btn.onclick = function () {
         if (finished) return;
         if (o.k !== next) {
@@ -265,6 +278,7 @@
 
     function timeUp() {
       if (finished) return; finished = true; stopTimer();
+      if (window.C7TT) C7TT.clear();
       var out = document.getElementById('gSOut'); if (!out) return;
       out.innerHTML = '<p style="font-weight:800;line-height:1.9;margin-top:12px">⏱ خلص الوقت! كمّلت ' + AR(next) + ' من ' + AR(q.s.length) + ' خطوات — غلطات: ' + AR(errors) + '. جرّب تاني وخلّيك أسرع.</p>' +
         '<button class="btn btn-red" id="gSRetry">جرّب تاني</button><button class="btn btn-dark" id="gSBack2">رجوع للمواقف</button>';

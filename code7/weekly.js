@@ -230,17 +230,56 @@
     b.appendChild(head);
     var bar = document.createElement('div'); bar.id = 'weeklyState'; bar.innerHTML = stateBarHTML(RUN.state);
     b.appendChild(bar);
+    // scenify (2026-12-09): every weekly decision gets its own scene image
+    var fig = null;
+    try { if (typeof sceneFig === 'function') fig = sceneFig(b, 'assets/scenes/weekly-dragon-d' + (RUN.i + 1) + '.webp'); } catch (e) {}
+    if (!fig) { sceneFigInto(b, 'weekly-dragon-d' + (RUN.i + 1)); fig = b.querySelector('.scene-fig'); }
     var q = document.createElement('div'); q.className = 'dec-prompt'; q.textContent = d.prompt;
     b.appendChild(q);
     var wrap = document.createElement('div'); b.appendChild(wrap);
     var fb = document.createElement('div'); fb.className = 'feedback'; b.appendChild(fb);
     var opts = sh(d.options.map(function (t, i) { return { t: t, ok: i === d.correct }; }));
-    opts.forEach(function (o) {
+    opts.forEach(function (o, oi) {
       var btn = document.createElement('button');
       btn.className = 'opt'; btn.textContent = o.t;
       btn.onclick = function () { judge(o.ok, btn, wrap, fb, opts); };
+      // two-tap (Mohamed 2026-12-09): first tap previews, second confirms
+      if (window.C7TT) C7TT.arm(btn, { key: 'wk:' + RUN.i + ':' + oi, action: o.t,
+        valid: function () { return !!RUN && !RUN.locked && !btn.disabled; } });
       wrap.appendChild(btn);
     });
+    // scenify (2026-12-09): weekly decisions play in-scene; the text buttons
+    // stay as the «الاختيارات نصيًا» fallback. Rendered options are shuffled,
+    // so the authored spots (keyed by original option index) are remapped.
+    try {
+      if (fig && window.C7Hotspots && C7Hotspots.has('weekly-dragon', RUN.i)) {
+        var authored = C7Hotspots.data['weekly-dragon'][RUN.i];
+        var spots = [];
+        opts.forEach(function (o, ri) {
+          var oi = d.options.indexOf(o.t);
+          for (var k = 0; k < authored.length; k++) if (authored[k].i === oi) {
+            spots.push({ i: ri, x: authored[k].x, y: authored[k].y, w: authored[k].w, h: authored[k].h, label: authored[k].label, cap: authored[k].cap });
+          }
+        });
+        if (spots.length === opts.length) {
+          C7Hotspots.attach({ container: fig, spots: spots, actions: opts.map(function (o) { return o.t; }), onPick: function (ri) {
+            var btn = wrap.children[ri];
+            if (btn && !btn.disabled) btn.click();
+          }});
+          wrap.style.display = 'none';
+          var tog = document.createElement('button');
+          tog.className = 'btn btn-ghost small';
+          tog.textContent = '✋ الاختيارات نصيًا';
+          tog.style.marginTop = '10px';
+          tog.onclick = function () {
+            var showOpts = wrap.style.display === 'none';
+            wrap.style.display = showOpts ? '' : 'none';
+            tog.textContent = showOpts ? 'إخفاء الاختيارات النصية' : '✋ الاختيارات نصيًا';
+          };
+          fig.after(tog);
+        }
+      }
+    } catch (e) { /* text buttons remain the fallback */ }
   }
 
   function judge(ok, btn, wrap, fb, opts) {

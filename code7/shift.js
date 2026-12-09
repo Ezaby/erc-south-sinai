@@ -1,5 +1,5 @@
 /* CODE 7 — وضع المناوبة (SHIFT MODE): مناوبة ١٠ دقائق في الزمن الحقيقي.
-   غرفة عمليات على خريطة جنوب سيناء التخطيطية: بلاغات بتظهر في مدن مختلفة،
+   غرفة عمليات على خريطة عمليات جنوب سيناء الحقيقية المواضع: بلاغات بتظهر في مدن مختلفة،
    وكل حالة ليها «حالة مصاب» بتنقص مع الوقت. دورك تبعت الفريق الصح من مقر الطور،
    يوصل في زمن سفر، يعالج، ويرجع. الفريق الغلط بيروح ويرجع على الفاضي.
    Module: shift.js — self-contained. Screen: scr-shift, body: shiftBody, button: btnShift.
@@ -20,7 +20,14 @@
       '.sh-fill{height:100%;border-radius:4px;transition:width .25s linear}' +
       '.sh-teams{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}' +
       '.sh-teams .btn{margin-top:0;padding:10px 4px}' +
-      '.sh-inc{margin-top:8px}';
+      '.sh-inc{margin-top:8px}' +
+      /* v11 immersion: living ops map */
+      '@keyframes shDash{to{stroke-dashoffset:-26}}' +
+      '.sh-route{stroke-dasharray:7 6;animation:shDash 1.1s linear infinite}' +
+      '.sh-route-faint{stroke-dasharray:3 6;opacity:.5}' +
+      '.sh-settled{pointer-events:none}' +
+      '.sh-tdot{pointer-events:none}' +
+      '.sh-basedot{pointer-events:none}';
     document.head.appendChild(st);
   } catch (e) {}
 
@@ -48,17 +55,20 @@
   ];
   var teamByKey = function (k) { for (var i = 0; i < TEAMS.length; i++) if (TEAMS[i].k === k) return TEAMS[i]; return TEAMS[0]; };
 
-  /* city: x/y on the schematic map (viewBox 0 0 400 470), travel = one-way seconds from El Tor HQ (gameplay-scaled) */
+  /* city: x/y on the operations map (viewBox 0 0 460 540). Positions are the REAL
+     relative positions: real lat/lon scaled (x = (lon-32.05)*150, y = (30.10-lat)*180),
+     so the map reads as South Sinai itself, not a diagram.
+     travel = one-way seconds from El Tor HQ (gameplay-scaled, unchanged). */
   var CITIES = {
-    rassudr:   { name: 'رأس سدر',     x: 86,  y: 66,  travel: 70 },
-    abuzenima: { name: 'أبو زنيمة',   x: 104, y: 138, travel: 50 },
-    aburudeis: { name: 'أبو رديس',    x: 118, y: 208, travel: 35 },
-    eltor:     { name: 'الطور',       x: 152, y: 300, travel: 10 },
-    catherine: { name: 'سانت كاترين', x: 218, y: 232, travel: 55 },
-    sharm:     { name: 'شرم الشيخ',   x: 222, y: 424, travel: 45 },
-    dahab:     { name: 'دهب',         x: 302, y: 268, travel: 75 },
-    nuweiba:   { name: 'نويبع',       x: 330, y: 168, travel: 95 },
-    taba:      { name: 'طابا',        x: 348, y: 92,  travel: 110 }
+    rassudr:   { name: 'رأس سدر',     x: 90,  y: 92,  travel: 70 },
+    abuzenima: { name: 'أبو زنيمة',   x: 159, y: 166, travel: 50 },
+    aburudeis: { name: 'أبو رديس',    x: 171, y: 216, travel: 35 },
+    eltor:     { name: 'الطور',       x: 236, y: 335, travel: 10 },
+    catherine: { name: 'سانت كاترين', x: 285, y: 277, travel: 55 },
+    sharm:     { name: 'شرم الشيخ',   x: 342, y: 392, travel: 45 },
+    dahab:     { name: 'دهب',         x: 371, y: 286, travel: 75 },
+    nuweiba:   { name: 'نويبع',       x: 392, y: 191, travel: 95 },
+    taba:      { name: 'طابا',        x: 428, y: 110, travel: 110 }
   };
 
   /* incident pool: city, needed team type, title, severity 1..3 (decay speed) */
@@ -101,30 +111,71 @@
     }
   } catch (e) {}
 
-  /* ---------- schematic map (built once per game) ---------- */
+  /* ---------- operations map of South Sinai (built once per game) ----------
+     Real coastline drawn from the peninsula's actual geography: Gulf of Suez on
+     the west, Gulf of Aqaba on the east, Ras Muhammad at the tip, the Catherine
+     highlands in the interior, and the real road web suggested between cities.
+     Pure inline SVG (offline PWA — no tile servers), CSS-animated only. */
   var SVGNS = 'http://www.w3.org/2000/svg';
   function mapSVG() {
-    var pins = '', routes = '';
+    var pins = '';
     Object.keys(CITIES).forEach(function (k) {
       var c = CITIES[k];
-      if (k !== 'eltor') routes += '<line x1="152" y1="300" x2="' + c.x + '" y2="' + c.y + '" stroke="#3d3d47" stroke-width="1" stroke-dasharray="3 4" opacity=".55"/>';
       var hq = k === 'eltor';
       pins += '<g>' +
-        '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (hq ? 9 : 6) + '" fill="' + (hq ? '#e8112d' : '#26262c') + '" stroke="' + (hq ? '#d9a441' : '#8a8a95') + '" stroke-width="' + (hq ? 2.5 : 1.5) + '"/>' +
+        '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (hq ? 9.5 : 6) + '" fill="' + (hq ? '#e8112d' : '#26262c') + '" stroke="' + (hq ? '#d9a441' : '#8a8a95') + '" stroke-width="' + (hq ? 2.5 : 1.5) + '"/>' +
         (hq ? '<text x="' + c.x + '" y="' + (c.y + 4) + '" text-anchor="middle" font-size="10" fill="#fff">⭐</text>' : '') +
-        '<text x="' + c.x + '" y="' + (c.y - (hq ? 15 : 12)) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f4f4f5" style="paint-order:stroke" stroke="#0b0b0d" stroke-width="3">' + c.name + (hq ? ' — المقر' : '') + '</text>' +
+        '<text x="' + c.x + '" y="' + (c.y - (hq ? 17 : 12)) + '" text-anchor="middle" font-size="' + (hq ? 13 : 12.5) + '" font-weight="' + (hq ? 800 : 700) + '" fill="#f4f4f5" style="paint-order:stroke" stroke="#0b0b0d" stroke-width="3">' + c.name + (hq ? ' — المقر' : '') + '</text>' +
         '</g>';
     });
-    return '<svg class="sh-map" id="shSvg" viewBox="0 0 400 470" role="img" aria-label="خريطة جنوب سيناء التخطيطية">' +
-      '<rect x="0" y="0" width="400" height="470" fill="#0c1a24"/>' +
-      '<text x="30" y="270" font-size="12" fill="#5f8296" transform="rotate(-90 30 270)" text-anchor="middle">خليج السويس</text>' +
-      '<text x="386" y="215" font-size="12" fill="#5f8296" transform="rotate(90 386 215)" text-anchor="middle">خليج العقبة</text>' +
-      '<polygon points="60,40 170,16 300,24 356,58 368,98 346,166 326,232 308,296 268,376 228,446 204,428 168,360 140,308 118,238 100,172 74,112 52,64" fill="#1b1b21" stroke="#45454f" stroke-width="1.5"/>' +
-      '<path d="M196 258 L218 224 L240 258 Z M228 262 L246 234 L262 262 Z" fill="#26262e" stroke="#3d3d47" stroke-width="1"/>' +
-      routes + pins +
+    return '<svg class="sh-map" id="shSvg" viewBox="0 0 460 540" role="img" aria-label="خريطة عمليات جنوب سيناء">' +
+      '<defs>' +
+      '<linearGradient id="shWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2c40"/><stop offset=".55" stop-color="#0a2233"/><stop offset="1" stop-color="#071826"/></linearGradient>' +
+      '<linearGradient id="shLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262229"/><stop offset=".6" stop-color="#1e1c22"/><stop offset="1" stop-color="#191920"/></linearGradient>' +
+      '</defs>' +
+      '<rect x="0" y="0" width="460" height="540" fill="url(#shWater)"/>' +
+      /* far shores: mainland Egypt across the Suez gulf + the Aqaba far shore */
+      '<path d="M0,40 C20,130 14,260 24,380 C29,448 22,500 27,540 L0,540 Z" fill="#123043" opacity=".55"/>' +
+      '<path d="M460,0 L460,150 C450,105 441,55 447,0 Z" fill="#123043" opacity=".5"/>' +
+      /* the peninsula coastline */
+      '<path d="M88,88 C108,108 128,132 148,158 C156,178 162,196 171,216 C182,248 200,292 222,322 C228,330 232,333 236,335 C258,362 292,398 329,425 C334,410 338,400 342,392 C350,352 362,318 371,286 C378,248 386,218 392,191 C400,158 414,132 428,110 C380,76 300,60 214,56 C160,53 116,62 88,88 Z" fill="url(#shLand)" stroke="#55525e" stroke-width="1.6"/>' +
+      /* Catherine highlands */
+      '<g fill="#2b2733" stroke="#454052" stroke-width="1"><path d="M258,300 L283,252 L306,300 Z"/><path d="M292,304 L313,264 L332,304 Z" opacity=".85"/><path d="M240,306 L258,272 L274,306 Z" opacity=".7"/></g>' +
+      /* day-progress sky tint (fill updated live by syncMapFx) */
+      '<rect id="shSky" x="0" y="0" width="460" height="540" fill="rgb(255,176,92)" opacity=".13" pointer-events="none"/>' +
+      /* road web */
+      '<g fill="none" stroke="#5c5340" stroke-width="1.7" opacity=".75" stroke-linecap="round">' +
+      '<path d="M90,94 C118,118 142,146 157,164 C164,188 168,200 170,214 C184,254 204,298 234,333"/>' +
+      '<path d="M236,335 C268,348 302,368 342,392"/>' +
+      '<path d="M236,335 C252,312 268,292 285,277"/>' +
+      '<path d="M285,277 C318,272 348,278 371,286"/>' +
+      '<path d="M342,392 C356,350 366,318 371,286 C380,240 388,214 392,191 C402,156 416,130 428,110"/>' +
+      '<path d="M285,277 C322,246 360,216 392,191"/>' +
+      '<path d="M90,92 C170,82 262,94 332,103 C372,108 404,110 428,110" stroke-dasharray="2 5" opacity=".6"/>' +
+      '</g>' +
+      '<text x="42" y="300" font-size="12.5" fill="#6d97ad" transform="rotate(-90 42 300)" text-anchor="middle" letter-spacing="2">خليج السويس</text>' +
+      '<text x="441" y="268" font-size="12.5" fill="#6d97ad" transform="rotate(84 441 268)" text-anchor="middle" letter-spacing="2">خليج العقبة</text>' +
+      '<g id="shRoute"></g>' +
+      pins +
+      '<g id="shBase"></g>' +
+      '<g id="shSettled"></g>' +
       '<g id="shMarkers"></g>' +
-      '</svg>' +
-      '<p class="footer-note" style="text-align:center">خريطة تخطيطية تقريبية لجنوب سيناء — ليست خريطة ملاحية</p>';
+      '<g id="shDots"></g>' +
+      '<text x="452" y="532" text-anchor="end" font-size="9" fill="#7d7d88">خريطة عمليات تقريبية</text>' +
+      '</svg>';
+  }
+
+  /* severity colour for live markers: 3 critical / 2 serious / 1 simple */
+  function sevColor(inc) { return inc.sev >= 3 ? '#ff5040' : inc.sev === 2 ? '#ffb020' : '#35c26e'; }
+
+  /* dispatch route path HQ -> city (gentle bow, follows no road exactly but reads as a route) */
+  function routePath(cityKey) {
+    var hq = CITIES.eltor, c = CITIES[cityKey];
+    var dx = c.x - hq.x, dy = c.y - hq.y, len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 8) return null;
+    var mx = (hq.x + c.x) / 2, my = (hq.y + c.y) / 2;
+    var nx = -dy / len, ny = dx / len, off = len * 0.14;
+    return 'M' + hq.x + ',' + hq.y + ' Q' + (mx + nx * off).toFixed(1) + ',' + (my + ny * off).toFixed(1) + ' ' + c.x + ',' + c.y;
   }
 
   /* ---------- menu ---------- */
@@ -148,6 +199,10 @@
   /* ---------- game ---------- */
   var S = null;      /* shift state */
   var markers = {};  /* incident id -> SVG <g> */
+  var settledMarks = {}; /* settled entry id -> SVG <g> (calm fade-out markers) */
+  var teamDots = {};     /* team key -> moving SVG <g> on its route */
+  var baseDots = {};     /* team key -> HQ base-availability SVG <g> */
+  var routeSig = '', skyBucket = -1;
   var lastSig = '';  /* DOM structure signature */
 
   function spawnInterval() {
@@ -177,10 +232,11 @@
       timeLeft: SHIFT_LEN, elapsed: 0, score: 0,
       saved: 0, partial: 0, lost: 0, open: 0,
       incs: [], teams: TEAMS.map(function (t) { return { k: t.k, state: 'idle', remain: 0, incId: null, city: null, travel: 0 }; }),
+      settled: [], setSeq: 0,
       sel: null, seq: 0, spawned: 0, deck: sh(POOL),
       nextSpawn: fast ? 0 : 5, msg: 'المناوبة بدأت.. استنى أول بلاغ 📞 وخلّي عينك على الخريطة', lastTick: Date.now()
     };
-    markers = {}; lastSig = '';
+    markers = {}; settledMarks = {}; teamDots = {}; baseDots = {}; routeSig = ''; skyBucket = -1; lastSig = '';
     var b = body(); if (!b) return;
     b.innerHTML =
       '<div class="card" style="margin-top:0"><div id="shHud" style="font-weight:800;font-size:17px"></div>' +
@@ -231,6 +287,7 @@
 
   function resolveLost(inc, why) {
     S.lost++;
+    S.settled.push({ id: ++S.setSeq, city: inc.city, kind: 'lost', at: S.elapsed });
     S.msg = '💔 فقدنا الحالة في ' + CITIES[inc.city].name + ': «' + inc.title + '»' + (why || '');
     play('flatline');
     S.teams.forEach(function (tm) {
@@ -246,6 +303,7 @@
     var pts = 0, txt = '';
     if (inc.state > 50) { S.saved++; pts = 30; txt = '✅ تم الإنقاذ'; play('success'); }
     else { S.partial++; pts = 15; txt = '🟡 حالة مستقرة بصعوبة'; play('correct'); }
+    S.settled.push({ id: ++S.setSeq, city: inc.city, kind: inc.state > 50 ? 'saved' : 'partial', at: S.elapsed });
     pts += inc.bonus || 0;
     S.score += pts;
     S.msg = txt + ' في ' + CITIES[inc.city].name + ': «' + inc.title + '» — +' + AR(pts) + ' نقطة' + (inc.bonus ? ' (منها بونص سرعة +' + AR(inc.bonus) + ')' : '');
@@ -339,7 +397,29 @@
     tw.innerHTML = TEAMS.map(function (t, i) {
       return '<button class="btn btn-dark" data-team="' + i + '">' + t.icon + '<small style="display:block;font-size:14px;font-weight:800">' + t.name + '</small><small class="sh-tstat" style="display:block;font-weight:400"></small></button>';
     }).join('');
-    tw.querySelectorAll('[data-team]').forEach(function (btn) { btn.onclick = function () { dispatch(+btn.getAttribute('data-team')); }; });
+    tw.querySelectorAll('[data-team]').forEach(function (btn) {
+      btn.onclick = function () { dispatch(+btn.getAttribute('data-team')); };
+      // two-tap (Mohamed 2026-12-09): selecting an incident stays single-tap
+      // (it only opens it); the DISPATCH is the decision — first tap on a team
+      // previews the assignment, second tap sends the team. Armed only while
+      // the tap would really dispatch (incident selected, team free, incident
+      // unassigned); otherwise the tap passes through to dispatch()'s hints.
+      if (window.C7TT) {
+        var ti = +btn.getAttribute('data-team');
+        var live = function () {
+          if (!S || S.sel == null) return null;
+          var inc = S.incs.find(function (x) { return x.id === S.sel; });
+          if (!inc || inc.assigned || S.teams[ti].state !== 'idle') return null;
+          return inc;
+        };
+        C7TT.arm(btn, {
+          key: 'shift:' + ti + ':' + S.sel,
+          action: function () { var inc = live(); return teamByKey(S.teams[ti].k).name + ' هيروح لبلاغ: ' + (inc ? inc.title : ''); },
+          when: function () { return !!live(); },
+          valid: function () { return !!live(); }
+        });
+      }
+    });
     if (!S.incs.length) {
       iw.innerHTML = '<div class="card"><p style="text-align:center;opacity:.75;margin:0">مفيش بلاغات مفتوحة دلوقتي.. استنى اللي جاي 📞</p></div>';
     } else {
@@ -370,12 +450,13 @@
         g = document.createElementNS(SVGNS, 'g');
         g.setAttribute('data-inc', inc.id);
         g.setAttribute('style', 'cursor:pointer');
+        var col = sevColor(inc);
         var pulse = document.createElementNS(SVGNS, 'circle');
         pulse.setAttribute('cx', c.x); pulse.setAttribute('cy', c.y); pulse.setAttribute('r', 9);
-        pulse.setAttribute('fill', '#e8112d'); pulse.setAttribute('class', 'sh-pulse');
+        pulse.setAttribute('fill', col); pulse.setAttribute('class', 'sh-pulse');
         var core = document.createElementNS(SVGNS, 'circle');
         core.setAttribute('cx', c.x); core.setAttribute('cy', c.y); core.setAttribute('r', 8.5);
-        core.setAttribute('fill', '#e8112d'); core.setAttribute('stroke', '#fff'); core.setAttribute('stroke-width', '1.2');
+        core.setAttribute('fill', col); core.setAttribute('stroke', '#fff'); core.setAttribute('stroke-width', '1.2');
         core.setAttribute('class', 'sh-core');
         var tx = document.createElementNS(SVGNS, 'text');
         tx.setAttribute('x', c.x); tx.setAttribute('y', c.y + 4); tx.setAttribute('text-anchor', 'middle');
@@ -390,6 +471,141 @@
     Object.keys(markers).forEach(function (id) {
       if (!alive[id]) { try { markers[id].remove(); } catch (e) {} delete markers[id]; }
     });
+  }
+
+  /* ---------- living-map effects: routes, moving teams, base state, settled markers, sky ----------
+     Runs every draw: cheap attribute writes only; the route layer rebuilds
+     only when its signature changes. */
+  var routePaths = {}; /* city key -> <path> currently in #shRoute */
+  var SKY_STOPS = [[0, '255,176,92', .13], [.3, '150,190,255', .04], [.62, '255,150,80', .05], [.85, '255,110,60', .12], [1, '16,26,64', .26]];
+  var BASE_OFF = { med: [-22, 21], sup: [0, 27], psy: [22, 21], fam: [0, 43] };
+
+  function skyFor(p) {
+    for (var i = 1; i < SKY_STOPS.length; i++) {
+      if (p <= SKY_STOPS[i][0]) {
+        var a = SKY_STOPS[i - 1], b = SKY_STOPS[i], t = (p - a[0]) / (b[0] - a[0]);
+        var ca = a[1].split(',').map(Number), cb = b[1].split(',').map(Number);
+        var rgb = ca.map(function (v, j) { return Math.round(v + (cb[j] - v) * t); }).join(',');
+        return { fill: 'rgb(' + rgb + ')', op: (a[2] + (b[2] - a[2]) * t).toFixed(3) };
+      }
+    }
+    var last = SKY_STOPS[SKY_STOPS.length - 1];
+    return { fill: 'rgb(' + last[1] + ')', op: last[2] };
+  }
+
+  function syncMapFx() {
+    if (!S) return;
+    var svg = document.getElementById('shSvg'); if (!svg) return;
+    var hq = CITIES.eltor;
+
+    /* sky tint by shift progress */
+    var bucket = Math.round((S.elapsed / SHIFT_LEN) * 40);
+    if (bucket !== skyBucket) {
+      skyBucket = bucket;
+      var sky = document.getElementById('shSky');
+      if (sky) { var sf = skyFor(Math.min(1, S.elapsed / SHIFT_LEN)); sky.setAttribute('fill', sf.fill); sky.setAttribute('opacity', sf.op); }
+    }
+
+    /* routes: faint for every moving team + a strong gold one for the selected incident */
+    var selInc = S.sel != null ? S.incs.find(function (x) { return x.id === S.sel; }) : null;
+    var rsig = (selInc ? selInc.city : '-') + '|' + S.teams.map(function (t) { return t.state === 'idle' ? '.' : t.k + '@' + t.city; }).join(',');
+    if (rsig !== routeSig) {
+      routeSig = rsig; routePaths = {};
+      var rl = document.getElementById('shRoute');
+      if (rl) {
+        rl.innerHTML = '';
+        var mk = function (city, strong) {
+          if (routePaths[city]) { if (strong) routePaths[city].setAttribute('stroke', '#d9a441'), routePaths[city].setAttribute('stroke-width', '2.4'), routePaths[city].setAttribute('class', 'sh-route'); return; }
+          var d = routePath(city); if (!d) return;
+          var p = document.createElementNS(SVGNS, 'path');
+          p.setAttribute('d', d); p.setAttribute('fill', 'none');
+          if (strong) { p.setAttribute('stroke', '#d9a441'); p.setAttribute('stroke-width', '2.4'); p.setAttribute('class', 'sh-route'); }
+          else { p.setAttribute('stroke', '#c8c8d2'); p.setAttribute('stroke-width', '1.6'); p.setAttribute('class', 'sh-route sh-route-faint'); }
+          rl.appendChild(p); routePaths[city] = p;
+        };
+        S.teams.forEach(function (tm) { if (tm.state !== 'idle' && tm.city) mk(tm.city, false); });
+        if (selInc) mk(selInc.city, true);
+      }
+    }
+
+    /* moving team dots along their routes */
+    var dl = document.getElementById('shDots');
+    if (dl) {
+      S.teams.forEach(function (tm) {
+        var g = teamDots[tm.k];
+        if (tm.state === 'idle' || !tm.city) { if (g) { try { g.remove(); } catch (e) {} delete teamDots[tm.k]; } return; }
+        if (!g) {
+          g = document.createElementNS(SVGNS, 'g'); g.setAttribute('class', 'sh-tdot');
+          var cc = document.createElementNS(SVGNS, 'circle');
+          cc.setAttribute('r', 8.5); cc.setAttribute('fill', '#f4f4f5'); cc.setAttribute('stroke', '#0b0b0d'); cc.setAttribute('stroke-width', '1.4');
+          var tt = document.createElementNS(SVGNS, 'text');
+          tt.setAttribute('text-anchor', 'middle'); tt.setAttribute('y', 3.5); tt.setAttribute('font-size', '9.5');
+          tt.textContent = teamByKey(tm.k).icon;
+          g.appendChild(cc); g.appendChild(tt); dl.appendChild(g); teamDots[tm.k] = g;
+        }
+        var prog = tm.state === 'treat' ? 1 : tm.state === 'back' ? (tm.travel ? tm.remain / tm.travel : 0) : (tm.travel ? 1 - tm.remain / tm.travel : 0);
+        prog = Math.max(0, Math.min(1, prog));
+        var pt = null, path = routePaths[tm.city];
+        if (path && path.getTotalLength) { try { pt = path.getPointAtLength(path.getTotalLength() * prog); } catch (e) {} }
+        if (!pt) { var c = CITIES[tm.city]; pt = { x: hq.x + (c.x - hq.x) * prog, y: hq.y + (c.y - hq.y) * prog }; }
+        g.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ',' + pt.y.toFixed(1) + ')');
+      });
+    }
+
+    /* team base-availability dots around HQ */
+    var bl = document.getElementById('shBase');
+    if (bl) {
+      TEAMS.forEach(function (t) {
+        var tm = S.teams.find(function (x) { return x.k === t.k; });
+        var g = baseDots[t.k];
+        if (!g) {
+          g = document.createElementNS(SVGNS, 'g'); g.setAttribute('class', 'sh-basedot');
+          var cc = document.createElementNS(SVGNS, 'circle');
+          cc.setAttribute('cx', hq.x + BASE_OFF[t.k][0]); cc.setAttribute('cy', hq.y + BASE_OFF[t.k][1]); cc.setAttribute('r', 8);
+          cc.setAttribute('class', 'sh-base-ring');
+          var tt = document.createElementNS(SVGNS, 'text');
+          tt.setAttribute('x', hq.x + BASE_OFF[t.k][0]); tt.setAttribute('y', hq.y + BASE_OFF[t.k][1] + 3); tt.setAttribute('text-anchor', 'middle'); tt.setAttribute('font-size', '8.5');
+          tt.textContent = t.icon;
+          g.appendChild(cc); g.appendChild(tt); bl.appendChild(g); baseDots[t.k] = g;
+        }
+        var ring = g.querySelector('.sh-base-ring'), idle = tm && tm.state === 'idle';
+        if (ring) {
+          ring.setAttribute('fill', idle ? '#12351f' : '#26262c');
+          ring.setAttribute('stroke', idle ? '#2fbf71' : '#8a8a95');
+          ring.setAttribute('stroke-width', idle ? '1.8' : '1.3');
+          ring.setAttribute('stroke-dasharray', idle ? 'none' : '3 2');
+        }
+        g.setAttribute('opacity', idle ? '1' : '.6');
+      });
+    }
+
+    /* settled markers: resolved incidents rest calmly, then fade away */
+    var sl = document.getElementById('shSettled');
+    if (sl) {
+      var aliveS = {};
+      S.settled = S.settled.filter(function (en) { return S.elapsed - en.at <= 6.5; });
+      S.settled.forEach(function (en) {
+        aliveS[en.id] = 1;
+        var c = CITIES[en.city], g = settledMarks[en.id];
+        if (!g) {
+          g = document.createElementNS(SVGNS, 'g'); g.setAttribute('class', 'sh-settled');
+          var cc = document.createElementNS(SVGNS, 'circle');
+          cc.setAttribute('cx', c.x + 14); cc.setAttribute('cy', c.y + 12); cc.setAttribute('r', 7);
+          cc.setAttribute('fill', '#141419'); cc.setAttribute('stroke-width', '1.6');
+          cc.setAttribute('stroke', en.kind === 'saved' ? '#2fbf71' : en.kind === 'partial' ? '#d9a441' : '#8a8a95');
+          var tt = document.createElementNS(SVGNS, 'text');
+          tt.setAttribute('x', c.x + 14); tt.setAttribute('y', c.y + 15.5); tt.setAttribute('text-anchor', 'middle'); tt.setAttribute('font-size', '9.5');
+          tt.setAttribute('fill', en.kind === 'saved' ? '#2fbf71' : en.kind === 'partial' ? '#d9a441' : '#a3a3ad');
+          tt.textContent = en.kind === 'lost' ? '✕' : '✓';
+          g.appendChild(cc); g.appendChild(tt); sl.appendChild(g); settledMarks[en.id] = g;
+        }
+        var age = S.elapsed - en.at;
+        g.setAttribute('opacity', age <= 4 ? '.92' : Math.max(0, .92 * (1 - (age - 4) / 2)).toFixed(2));
+      });
+      Object.keys(settledMarks).forEach(function (id) {
+        if (!aliveS[id]) { try { settledMarks[id].remove(); } catch (e) {} delete settledMarks[id]; }
+      });
+    }
   }
 
   function sig() {
@@ -423,6 +639,7 @@
       var s = btn.querySelector('.sh-tstat'); if (s) s.textContent = teamStatus(tm);
     });
     syncMarkers();
+    syncMapFx();
   }
 
   /* ---------- end ---------- */

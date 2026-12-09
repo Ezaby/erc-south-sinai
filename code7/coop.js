@@ -627,6 +627,7 @@
 
   function renderPhase() {
     var b = body(); if (!b || !S) return;
+    if (window.C7Hotspots) C7Hotspots.clearAll(); // drop any previous phase's scene markers
     var ph = PHASES[S.phase];
     var mine = phaseOptionsFor(S.myRole, S.phase);
     var myBlock;
@@ -651,7 +652,54 @@
     if (mine !== null && S.decisions[S.myRole] === undefined) {
       b.querySelectorAll('[data-cp]').forEach(function (btn) {
         btn.onclick = function () { click(); submitDecision(S.myRole, +btn.getAttribute('data-cp'), {}); };
+        // two-tap (Mohamed 2026-12-09): a co-op phase decision is broadcast to
+        // the whole team and cannot be undone — first tap previews the choice,
+        // second tap submits it through the existing path. Only the local
+        // player's own buttons are gated; bot/auto decisions are untouched.
+        if (window.C7TT) {
+          var ci = +btn.getAttribute('data-cp');
+          C7TT.arm(btn, { key: 'coop:' + S.phase + ':' + S.myRole + ':' + ci, action: btn.textContent,
+            valid: function () { return !!S && S.decisions[S.myRole] === undefined && !S.phaseLocked; } });
+        }
       });
+      // scenify (2026-12-09): the role's decision plays in-scene — a scene
+      // image from this role's vantage in this phase + two-tap hotspots.
+      // The broadcast path is untouched: a confirmed hotspot calls the same
+      // submitDecision() the buttons call. Text stays behind the toggle.
+      try {
+        if (window.C7Hotspots && C7Hotspots.has('coop-p' + S.phase + '-' + S.myRole, 0)) {
+          var card = null;
+          b.querySelectorAll('[data-cp]').forEach(function (x) { if (!card) card = x.parentElement; });
+          var imgSrc = (S.phase === 1 && S.myRole === 'fieldA')
+            ? 'assets/scenes/bank-15.webp'
+            : 'assets/scenes/coop-p' + S.phase + '-' + S.myRole + '.webp';
+          var fig = document.createElement('div'); fig.className = 'scene-fig';
+          var im = document.createElement('img'); im.alt = ''; im.src = imgSrc;
+          fig.appendChild(im);
+          if (card && card.parentElement) card.parentElement.insertBefore(fig, card);
+          var phaseAtAttach = S.phase, roleAtAttach = S.myRole;
+          C7Hotspots.attach({ container: fig, epId: 'coop-p' + S.phase + '-' + S.myRole, decIdx: 0,
+            actions: mine.map(function (o) { return o.t; }),
+            onPick: function (i) {
+              if (!S || S.phase !== phaseAtAttach || S.myRole !== roleAtAttach) return;
+              if (S.phaseLocked || S.decisions[S.myRole] !== undefined) return;
+              click(); submitDecision(S.myRole, i, {});
+            }});
+          var cpBtns = b.querySelectorAll('[data-cp]');
+          cpBtns.forEach(function (x) { x.style.display = 'none'; });
+          var tog = document.createElement('button');
+          tog.className = 'btn btn-ghost small';
+          tog.textContent = '✋ الاختيارات نصيًا';
+          tog.style.marginTop = '10px';
+          tog.onclick = function () {
+            click();
+            var showOpts = cpBtns[0] && cpBtns[0].style.display === 'none';
+            cpBtns.forEach(function (x) { x.style.display = showOpts ? '' : 'none'; });
+            tog.textContent = showOpts ? 'إخفاء الاختيارات النصية' : '✋ الاختيارات نصيًا';
+          };
+          fig.after(tog);
+        }
+      } catch (e) { /* text buttons remain the fallback */ }
     }
   }
 

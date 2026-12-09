@@ -62,7 +62,31 @@
       <div data-st="${i}" style="font-weight:700;font-size:.85em;margin-top:6px;text-align:center">جاهز ✅</div>
       <div style="height:6px;border-radius:3px;background:rgba(127,127,127,.25);margin-top:4px"><div data-en="${i}" style="height:6px;border-radius:3px;background:#2e9e5b;width:100%"></div></div>
       <button class="btn" data-r="${i}" style="display:none;margin:6px 0 0;font-size:.85em;padding:6px">راحة ☕</button></div>`).join('');
-    el('oTeams').querySelectorAll('[data-t]').forEach(b => b.onclick = () => team(+b.dataset.t));
+    el('oTeams').querySelectorAll('[data-t]').forEach(b => {
+      b.onclick = () => team(+b.dataset.t);
+      // two-tap (Mohamed 2026-12-09): opening an incident stays single-tap;
+      // the ASSIGNMENT is the decision — first tap on a team previews it,
+      // second tap sends the team. The buttons live for the whole shift, so
+      // the key follows the currently selected incident. Armed only while the
+      // tap would really assign (incident selected, team free/fresh); other
+      // taps pass through to team()'s guidance messages.
+      if (window.C7TT) {
+        const i = +b.dataset.t;
+        const live = () => {
+          if (S.sel == null) return null;
+          const c = S.inc.find(x => x.id === S.sel); if (!c) return null;
+          const now = Date.now();
+          if (now < S.busy[i] || now < S.rest[i] || S.energy[i] < 25) return null;
+          return c;
+        };
+        C7TT.arm(b, {
+          key: () => 'ops:' + i + ':' + S.sel,
+          action: () => { const c = live(); return TM[i][1] + ' ' + TM[i][2] + ' هيروح لبلاغ: ' + (c ? c.txt : ''); },
+          when: () => !!live(),
+          valid: () => !!live()
+        });
+      }
+    });
     el('oTeams').querySelectorAll('[data-r]').forEach(b => b.onclick = () => rest(+b.dataset.r));
     function rest(i) {
       const now = Date.now();

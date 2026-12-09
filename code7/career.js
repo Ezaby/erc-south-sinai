@@ -62,12 +62,18 @@
     card.style.borderColor = 'var(--gold,#c9a44e)';
     card.innerHTML = `<h3 style="margin-top:0">⚡ حدث مسيرة: ${esc(ev.t)}</h3><p style="line-height:2; margin:6px 0">${esc(ev.x)}</p>` +
       ev.c.map((c, i) => `<button class="btn ${i === 0 ? 'btn-red' : 'btn-dark'}" data-ev="${i}">${esc(c.l)}<small style="display:block;font-weight:400">${fxText(c.fx)}</small></button>`).join('');
-    card.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => {
+    card.querySelectorAll('[data-ev]').forEach(b => {
+      // two-tap: a career-event choice applies permanent skill effects —
+      // first tap previews the choice and its effects, second confirms
+      if (window.C7TT) { const c0 = ev.c[+b.dataset.ev]; C7TT.arm(b, {key: 'ev:' + s.pending + ':' + b.dataset.ev,
+        action: c0.l + ' (' + fxText(c0.fx) + ')', valid: () => s.pending != null && document.contains(b)}); }
+      b.onclick = () => {
       const c = ev.c[+b.dataset.ev];
       Object.entries(c.fx).forEach(([k, v]) => { s.xp[k] = Math.max(0, (s.xp[k] || 0) + v); });
       s.evDone++; s.pending = null; save(s);
       card.innerHTML = `<h3 style="margin-top:0">⚡ ${esc(ev.t)}</h3><p style="line-height:2; margin:6px 0">${esc(c.n)}</p><p style="font-weight:800">${fxText(c.fx)}</p>`;
       snd('success');
+      };
     });
     host.appendChild(card);
   }
@@ -153,11 +159,14 @@
       </div>
       <div id="careerEvent"></div>
       <div class="card"><h3 style="margin-top:0">ألقاب المواسم</h3>
+        <div class="cr-steps">
         ${DATA.seasons.map((ss, si) => {
           const doneS = seasonDone(si + 1); const a = seasonAvg(s, si);
           const n = ss.episodes.filter(e => P.episodes[e.id]).length;
-          return `<p style="line-height:2; margin:6px 0">الموسم ${AR(ss.num)} «${esc(ss.title)}»: ${doneS ? (seasonTitle(a) || '') + (a != null ? ` — متوسط ${AR(a)}` : '') : `لسه (${AR(n)} / ${AR(ss.episodes.length)} حلقات)`}</p>`;
+          const st = doneS ? 'done' : n > 0 ? 'prog' : 'todo';
+          return `<div class="cr-node ${st}"><span class="cr-dot">${doneS ? '🏆' : AR(ss.num)}</span><div class="cr-body"><b>الموسم ${AR(ss.num)} «${esc(ss.title)}»</b><span>${doneS ? (a != null ? `متوسط ${AR(a)}` : '') : `لسه (${AR(n)} / ${AR(ss.episodes.length)} حلقات)`}</span>${doneS && seasonTitle(a) ? `<span class="cr-title-chip">${seasonTitle(a)}</span>` : ''}</div></div>`;
         }).join('')}
+        </div>
       </div>
       <button class="btn btn-red" id="crCard">📸 اعمل بطاقة مسيرتي للمشاركة</button>
       <div class="card"><h3 style="margin-top:0">🏆 لوحة المسيرة</h3><div id="careerBoard">جارٍ التحميل…</div></div>`;

@@ -641,7 +641,8 @@ function renderHome() {
     const due = dueReviewItems();
     if (due.length) {
       const rc = document.createElement('div'); rc.className = 'card review-due-card';
-      rc.innerHTML = `<h3>🔁 مراجعة ما فات</h3><p style="line-height:1.9; margin:4px 0 0">عندك ${AR(due.length)} ${due.length === 1 ? 'قرار' : 'قرارات'} محتاجة مراجعة النهاردة — المراجعة السريعة دي اللي بتثبّت المعلومة.</p>`;
+      const rdDots = `<div class="rd-dots">${due.slice(0, 10).map(() => '<i></i>').join('')}${due.length > 10 ? `<i class="more">+${AR(due.length - 10)}</i>` : ''}</div>`;
+      rc.innerHTML = `<h3>🔁 مراجعة ما فات</h3><p style="line-height:1.9; margin:4px 0 0">عندك ${AR(due.length)} ${due.length === 1 ? 'قرار' : 'قرارات'} محتاجة مراجعة النهاردة — المراجعة السريعة دي اللي بتثبّت المعلومة.</p>${rdDots}`;
       const rb = document.createElement('button'); rb.className = 'btn btn-gold'; rb.textContent = 'ابدأ المراجعة';
       rb.onclick = () => { snd('click'); startReview(); };
       rc.appendChild(rb);
@@ -876,6 +877,10 @@ function renderDecision() {
       const b = document.createElement('button');
       b.className = 'opt'; b.textContent = o.t;
       b.onclick = () => chooseOption(o.i, b, optsWrap);
+      // two-tap (Mohamed 2026-12-09): the text fallback follows the same rule
+      // as the scene hotspots — first tap previews the action, second confirms
+      if (window.C7TT) C7TT.arm(b, {key: 'ep:' + ep.id + ':' + EP.idx + ':' + o.i, action: o.t,
+        valid: () => EP && EP.ep === ep && !b.disabled});
       optsWrap.appendChild(b);
       optBtns[o.i] = b;
     });
@@ -943,6 +948,7 @@ function renderDecision() {
 function chooseOption(chosen, btn, optsWrap) {
   EP.pendingChosen = chosen;
   if (window.C7Hotspots) C7Hotspots.clearAll();
+  if (window.C7TT) C7TT.clear(); // drop any text-option two-tap preview (incl. timeout path)
   stopEpTimer();
   const d = EP.ep.decisions[EP.idx];
   const timedOut = chosen === -1;
@@ -1165,7 +1171,12 @@ async function finishEpisode(failed) {
   // WS4: structured debrief «الخلاصة» — every decision, what happened, and why
   if (EP.log && EP.log.length) {
     const dc2 = document.createElement('div'); dc2.className = 'card debrief-card';
-    dc2.innerHTML = '<h3>📝 الخلاصة — راجع قراراتك</h3>' + EP.log.map(en => {
+    // decision path strip: the run as a journey of nodes, not a list (v11 immersion)
+    const dbNodes = '<div class="db-nodes">' + EP.log.map((en, ni) =>
+      (ni ? `<span class="db-link${en.correct ? ' ok' : ''}"></span>` : '') +
+      `<span class="db-node ${en.timedOut ? 'to' : en.correct ? 'ok' : 'bad'}">${en.timedOut ? '⏱' : en.correct ? '✓' : '✗'}</span>`).join('') + '</div>' +
+      '<p class="db-cap">مسار قراراتك في الحلقة دي — كل عقدة هي قرار اتاخد، ومراجعته بالتفصيل تحت.</p>';
+    dc2.innerHTML = '<h3>📝 الخلاصة — راجع قراراتك</h3>' + dbNodes + EP.log.map(en => {
       const dd = findDecision(en.epId, en.decN) || EP.ep.decisions[en.decN - 1];
       if (!dd) return '';
       const fbTxt = en.correct ? (dd.okLine && dd.okLine.text) : (dd.badLine && dd.badLine.text);
@@ -1481,9 +1492,11 @@ function renderFreeQ() {
   if (s.type === 'o') return renderOrdering(s, wrap, fb);
   const options = s.type === 'p' ? DATA.bank.principles.slice() : shuffle(s.options.map((t, i) => ({t, ok: i === 0})));
   const rendered = s.type === 'p' ? options.map(t => ({t, ok: t === s.k})) : options;
-  rendered.forEach(o => {
+  rendered.forEach((o, ri) => {
     const b = document.createElement('button');
     b.className = 'opt'; b.textContent = o.t;
+    if (window.C7TT) C7TT.arm(b, {key: 'bank:' + FREE.idx + ':' + s.id + ':' + ri, action: o.t,
+      valid: () => FREE && FREE.qs[FREE.idx] === s && !b.disabled});
     b.onclick = () => {
       [...wrap.children].forEach(x => { x.disabled = true; if (x !== b) x.classList.add('dim'); });
       b.classList.add(o.ok ? 'picked-ok' : 'picked-bad');
@@ -1493,6 +1506,42 @@ function renderFreeQ() {
     };
     wrap.appendChild(b);
   });
+  // scenify (2026-12-09): bank decisions play in-scene on the situation
+  // image; the text buttons stay as the «الاختيارات نصيًا» fallback. The
+  // rendered options are shuffled, so the authored spots (keyed by original
+  // option index) are remapped to rendered positions here.
+  try {
+    if (window.C7Hotspots && C7Hotspots.has('bank-' + s.id, 0)) {
+      const authored = C7Hotspots.data['bank-' + s.id][0];
+      const spots = [];
+      rendered.forEach((o, ri) => {
+        const oi = s.type === 'p' ? DATA.bank.principles.indexOf(o.t) : s.options.indexOf(o.t);
+        const a = authored.find(sp => sp.i === oi);
+        if (a) spots.push({i: ri, x: a.x, y: a.y, w: a.w, h: a.h, label: a.label, cap: a.cap});
+      });
+      if (spots.length === rendered.length) {
+        C7Hotspots.attach({container: bfig, spots, actions: rendered.map(o => o.t), onPick: i => {
+          const btn = [...wrap.children][i];
+          if (btn && !btn.disabled) btn.click();
+        }});
+        wrap.style.display = 'none';
+        const tog = document.createElement('button');
+        tog.className = 'btn btn-ghost small';
+        tog.textContent = '✋ الاختيارات نصيًا';
+        tog.style.marginTop = '10px';
+        tog.onclick = () => {
+          snd('click');
+          const showOpts = wrap.style.display === 'none';
+          wrap.style.display = showOpts ? '' : 'none';
+          tog.textContent = showOpts ? 'إخفاء الاختيارات النصية' : '✋ الاختيارات نصيًا';
+        };
+        bfig.after(tog);
+        const hint = document.createElement('p'); hint.className = 'q-count';
+        hint.textContent = 'دوس على العنصر المناسب في المشهد — أول دوسة معاينة، والتانية تأكيد.';
+        tog.after(hint);
+      }
+    }
+  } catch (e) { /* text buttons remain the fallback */ }
 }
 function renderOrdering(s, wrap, fb) {
   const placed = [];
@@ -1502,6 +1551,10 @@ function renderOrdering(s, wrap, fb) {
   shuffle(s.options.map((t, i) => ({t, i}))).forEach(o => {
     const b = document.createElement('button');
     b.className = 'opt'; b.textContent = o.t;
+    // two-tap: every tap here commits (places the step or scores an error),
+    // so the chip tap itself is gated — first tap previews the next step
+    if (window.C7TT) C7TT.arm(b, {key: 'bord:' + FREE.idx + ':' + s.id + ':' + o.i, label: 'الخطوة الجاية', action: o.t,
+      valid: () => FREE && FREE.qs[FREE.idx] === s});
     b.onclick = () => {
       if (o.i === placed.length) {
         placed.push(o.t); b.remove();
@@ -1680,9 +1733,11 @@ function renderSimChoices(s, wrap, fb) {
   const raw = s.type === 'p' ? [s.k, ...shuffle(DATA.sim.principles.filter(x => x !== s.k)).slice(0, 3)] : s.options;
   const opts = shuffle(raw.map((t, i) => ({t, ok: s.type === 'p' ? t === s.k : i === 0})));
   SIM.opts = opts;
-  opts.forEach(o => {
+  opts.forEach((o, oi) => {
     const b = document.createElement('button');
     b.className = 'opt'; b.textContent = o.t;
+    if (window.C7TT) C7TT.arm(b, {key: 'sim:' + SIM.i + ':' + s.id + ':' + oi, action: o.t,
+      valid: () => SIM && SIM.cur === s && !SIM.done && !b.disabled});
     b.onclick = () => simJudge(o.ok, fb, b);
     wrap.appendChild(b);
   });
@@ -1712,6 +1767,38 @@ function renderSimChoices(s, wrap, fb) {
         wrap.parentElement.insertBefore(tog, wrap);
       }
     }
+    // scenify (2026-12-09): principle sims (type p) also play in-scene. Their
+    // rendered options are a shuffled subset of the 7 principles, so spots
+    // are built at render time from the per-principle zone table.
+    if (s.type === 'p' && s.img && window.C7Hotspots && C7Hotspots.simPZones) {
+      const zones = C7Hotspots.simPZones['sim-' + s.id];
+      const fig = wrap.parentElement ? wrap.parentElement.querySelector('.sim-fig') : null;
+      if (zones && fig) {
+        const spots = [];
+        opts.forEach((o, ri) => {
+          const z = zones[o.t];
+          if (z) spots.push({i: ri, x: z.x, y: z.y, w: z.w, h: z.h, label: o.t, cap: 'بتختار مبدأ ' + o.t});
+        });
+        if (spots.length === opts.length) {
+          C7Hotspots.attach({container: fig, spots, actions: opts.map(o => o.t), onPick: i => {
+            const b = [...wrap.children][i];
+            if (b) b.click();
+          }});
+          wrap.style.display = 'none';
+          const tog = document.createElement('button');
+          tog.className = 'btn btn-ghost small';
+          tog.textContent = '✋ الاختيارات نصيًا';
+          tog.style.marginTop = '10px';
+          tog.onclick = () => {
+            snd('click');
+            const showOpts = wrap.style.display === 'none';
+            wrap.style.display = showOpts ? '' : 'none';
+            tog.textContent = showOpts ? 'إخفاء الاختيارات النصية' : '✋ الاختيارات نصيًا';
+          };
+          wrap.parentElement.insertBefore(tog, wrap);
+        }
+      }
+    }
   } catch (e) {}
 }
 function renderSimOrdering(s, wrap, fb) {
@@ -1738,6 +1825,10 @@ function renderSimOrdering(s, wrap, fb) {
   };
   const cf = document.createElement('button');
   cf.className = 'btn btn-red'; cf.textContent = 'تأكيد الترتيب'; cf.disabled = true;
+  // two-tap: placing chips is reversible composition (tap a placed chip to
+  // remove it) — the COMMIT here is the confirm button, so the gate sits on it
+  if (window.C7TT) C7TT.arm(cf, {key: 'simord:' + SIM.i + ':' + s.id, action: 'تأكيد الترتيب الحالي والحكم عليه',
+    valid: () => SIM && SIM.cur === s && !SIM.done && !cf.disabled});
   cf.onclick = () => simJudge(SIM.placed.every((x, n) => x.i === n), fb, cf);
   wrap.appendChild(cf);
   SIM.confirmBtn = cf;
@@ -1746,6 +1837,7 @@ function renderSimOrdering(s, wrap, fb) {
 function simJudge(ok, fb, elBtn) {
   if (!SIM || SIM.done) return;
   SIM.done = true; stopSimTimer();
+  if (window.C7TT) C7TT.clear(); // timeout path: drop any two-tap preview
   const s = SIM.cur, late = ok === null;
   const isOk = ok === true;
   const frac = Math.max(0, SIM.left) / SIM.tot;
@@ -1835,7 +1927,7 @@ function renderReviewQ() {
   const head = document.createElement('p'); head.className = 'q-count';
   head.textContent = `مراجعة ما فات — قرار ${AR(REVIEW.idx + 1)} من ${AR(REVIEW.items.length)} · من حلقة «${it.epObj.title}»`;
   body.appendChild(head);
-  sceneFig(body, `assets/scenes/${it.ep}-d${it.dec}.webp`);
+  const rfig = sceneFig(body, `assets/scenes/${it.ep}-d${it.dec}.webp`);
   const q = document.createElement('div'); q.className = 'dec-prompt'; q.textContent = it.decObj.prompt;
   body.appendChild(q);
   const wrap = document.createElement('div'); body.appendChild(wrap);
@@ -1843,9 +1935,36 @@ function renderReviewQ() {
   shuffle(it.decObj.options.map((t, i) => ({t, i}))).forEach(o => {
     const b = document.createElement('button');
     b.className = 'opt'; b.textContent = o.t;
+    if (window.C7TT) C7TT.arm(b, {key: 'rev:' + REVIEW.idx + ':' + it.key + ':' + o.i, action: o.t,
+      valid: () => REVIEW && REVIEW.items[REVIEW.idx] === it && !b.disabled});
     b.onclick = () => answerReview(o.i, b, wrap, fb);
     wrap.appendChild(b);
   });
+  // scenify (2026-12-09): a review question replays an episode decision, so
+  // it gets that decision's own scene hotspots; text stays behind the toggle.
+  try {
+    const decIdx = it.dec - 1;
+    if (window.C7Hotspots && C7Hotspots.has(it.ep, decIdx)) {
+      const acts = [];
+      it.decObj.options.forEach((t, i) => { acts[i] = t; });
+      C7Hotspots.attach({container: rfig, epId: it.ep, decIdx, actions: acts, onPick: i => {
+        const btn = [...wrap.children].find(x => x.textContent === acts[i]);
+        if (btn && !btn.disabled) btn.click();
+      }});
+      wrap.style.display = 'none';
+      const tog = document.createElement('button');
+      tog.className = 'btn btn-ghost small';
+      tog.textContent = '✋ الاختيارات نصيًا';
+      tog.style.marginTop = '10px';
+      tog.onclick = () => {
+        snd('click');
+        const showOpts = wrap.style.display === 'none';
+        wrap.style.display = showOpts ? '' : 'none';
+        tog.textContent = showOpts ? 'إخفاء الاختيارات النصية' : '✋ الاختيارات نصيًا';
+      };
+      rfig.after(tog);
+    }
+  } catch (e) { /* text buttons remain the fallback */ }
 }
 function answerReview(chosen, btn, wrap, fb) {
   const it = REVIEW.items[REVIEW.idx];
@@ -1912,29 +2031,49 @@ async function loadBoard(tab) {
   } catch (e) {}
   if (tab !== 'all') rows = rows.filter(r => r.player_type === tab);
   rows = rows.slice(0, 10);
-  if (!rows.length) { body.innerHTML = '<p style="line-height:1.9">لسه مفيش نتائج في اللوحة دي — كن أول اسم يظهر هنا 🏆</p>'; return; }
+  if (!rows.length) { body.innerHTML = '<div class="empty-ill"><div class="ei">🏆</div><p>لسه مفيش نتائج في اللوحة دي — كن أول اسم يظهر هنا 🏆</p></div>'; return; }
   const medals = ['🥇', '🥈', '🥉'];
   const myPhoto = (window.C7Profile && ME) ? window.C7Profile.photo() : null;
-  body.innerHTML = `<table class="lb">${rows.map((r, i) => {
-    const mine = !!ME && r.display_name === ME.name && +r.total_points === totalPoints();
-    return `<tr${mine ? ' class="me"' : ''}>
-    <td style="width:38px">${medals[i] || AR(i + 1)}</td>
-    <td>${mine && myPhoto ? `<img class="lb-av" src="${myPhoto}" alt="">` : ''}${esc(maskName(r))} <span class="badge ${r.player_type === 'volunteer' ? 'vol' : ''}">${r.player_type === 'volunteer' ? 'متطوع' : 'زائر'}</span></td>
-    <td style="text-align:left; direction:ltr; font-weight:800">${AR(r.total_points)}</td></tr>`;
-  }).join('')}</table>
-    <p style="color:var(--muted); font-size:12.5px; line-height:1.9">اللوحة بتعرض الاسم وعدد النقاط بس، من غير أي بيانات خاصة.</p>`;
+  const isMine = r => !!ME && r.display_name === ME.name && +r.total_points === totalPoints();
+  const nameCell = (r, mine) => `${mine && myPhoto ? `<img class="lb-av" src="${myPhoto}" alt="">` : ''}${esc(maskName(r))} <span class="badge ${r.player_type === 'volunteer' ? 'vol' : ''}">${r.player_type === 'volunteer' ? 'متطوع' : 'زائر'}</span>`;
+  // podium for the top 3, ranked rows for the rest (v11 immersion)
+  const top = rows.slice(0, 3), rest = rows.slice(3);
+  const podOrder = [top[1], top[0], top[2]].filter(Boolean); // 2nd, 1st, 3rd — winner in the middle
+  const podCls = r => r === top[0] ? 'p1' : r === top[1] ? 'p2' : 'p3';
+  body.innerHTML =
+    `<div class="podium">${podOrder.map(r => `<div class="pod ${podCls(r)}${isMine(r) ? ' me' : ''}"><div class="pm">${medals[rows.indexOf(r)]}</div><div class="pn">${nameCell(r, isMine(r))}</div><div class="pp">${AR(r.total_points)} نقطة</div><div class="pbase"></div></div>`).join('')}</div>` +
+    (rest.length ? `<div class="lb-rows">${rest.map((r, j) => {
+      const mine = isMine(r);
+      return `<div class="lb-row${mine ? ' me' : ''}"><span class="rk">${AR(j + 4)}</span><span class="nm">${nameCell(r, mine)}</span><span class="pts">${AR(r.total_points)}</span></div>`;
+    }).join('')}</div>` : '') +
+    `<p style="color:var(--muted); font-size:12.5px; line-height:1.9">اللوحة بتعرض الاسم وعدد النقاط بس، من غير أي بيانات خاصة.</p>`;
 }
 
 /* =============== library =============== */
 function renderLibrary() {
   const body = el('libraryBody'); body.innerHTML = '';
   const cards = [];
-  DATA.seasons.forEach(s => s.episodes.forEach(ep => { if (ep.card && epDone(ep.id)) cards.push({ep, s}); }));
+  let totalCards = 0;
+  DATA.seasons.forEach(s => s.episodes.forEach(ep => { if (ep.card) { totalCards++; if (epDone(ep.id)) cards.push({ep, s}); } }));
   if (!cards.length) {
-    body.innerHTML = '<div class="card"><p style="line-height:1.9">لسه ما فتحتش بطاقات. بطاقات المعرفة بتتفتح لما تخلص حلقات معينة في القصة — أول بطاقة مستنياك في الحلقة الأولى من الموسم الأول 📖</p></div>';
+    body.innerHTML = '<div class="card"><div class="empty-ill"><div class="ei">📚</div><p>لسه ما فتحتش بطاقات. بطاقات المعرفة بتتفتح لما تخلص حلقات معينة في القصة — أول بطاقة مستنياك في الحلقة الأولى من الموسم الأول 📖</p></div></div>';
     return;
   }
+  // collection header: progress ring + count (v11 immersion)
+  const pct = totalCards ? Math.round(cards.length / totalCards * 100) : 0;
+  const head = document.createElement('div'); head.className = 'card'; head.style.marginTop = '0';
+  head.innerHTML = `<div class="lib-head"><div class="lib-ring" style="--p:${pct}"><i>📚</i></div><div class="lt"><b>مجموعتك: ${AR(cards.length)} من ${AR(totalCards)} بطاقة</b><span>كل بطاقة فتحتها هي معلومة أنقذت بيها حد — كمّل الرحلة واجمع الباقي.</span></div></div>`;
+  body.appendChild(head);
+  // cards grouped under their season (v11 immersion)
+  let lastSeason = null;
   cards.forEach(({ep, s}) => {
+    if (s !== lastSeason) {
+      lastSeason = s;
+      const n = cards.filter(c => c.s === s).length;
+      const sh = document.createElement('div'); sh.className = 'lib-season';
+      sh.innerHTML = `الموسم ${AR(s.num)} «${esc(s.title)}»<span class="cnt">${AR(n)} ${n === 1 ? 'بطاقة' : 'بطاقات'}</span>`;
+      body.appendChild(sh);
+    }
     const kc = document.createElement('div'); kc.className = 'know-card';
     kc.innerHTML = `<h4>📖 ${esc(ep.card.title)}</h4><p style="font-size:12px; color:#c9a44e; margin:0 0 6px">من «${ep.title}» — الموسم ${AR(s.num)}</p><ul>${ep.card.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
     body.appendChild(kc);

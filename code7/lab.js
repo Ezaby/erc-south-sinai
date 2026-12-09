@@ -65,7 +65,9 @@
       const ok = bpm >= 100 && bpm <= 120, pts = ok ? 15 : (bpm >= 90 && bpm <= 130 ? 8 : 3);
       const L = LS(); if (ok) L.cpr = (L.cpr || 0) + 1; save(L);
       const g = await award(pts);
-      el('cOut').innerHTML = `${AR(bpm)} ضغطة/دقيقة — ${ok ? '✅ إيقاع ممتاز' : bpm < 100 ? '🐢 بطيء، زوّد شوية' : '🐇 سريع، هدّي'}<br>${note(g)}<br><button class="btn btn-dark" id="cAgain">جرّب تاني</button><button class="btn btn-dark" id="cBack">رجوع</button>`;
+      const pct = Math.max(0, Math.min(100, (bpm - 60) / 100 * 100));
+      const gauge = `<div class="bpm-gauge"><div class="bpm-zone"></div><div class="bpm-mark" style="left:${pct}%"></div></div><div class="bpm-lbls"><span>60</span><span>100</span><span>120</span><span>160</span></div>`;
+      el('cOut').innerHTML = `${AR(bpm)} ضغطة/دقيقة — ${ok ? '✅ إيقاع ممتاز' : bpm < 100 ? '🐢 بطيء، زوّد شوية' : '🐇 سريع، هدّي'}${gauge}<br>${note(g)}<br><button class="btn btn-dark" id="cAgain">جرّب تاني</button><button class="btn btn-dark" id="cBack">رجوع</button>`;
       el('cAgain').onclick = cpr; el('cBack').onclick = menu;
     };
   }
@@ -79,6 +81,9 @@
     body().innerHTML = `<div class="card"><h3>${q.t}</h3><p>رتّب الخطوات بالترتيب الصح بالضغط عليها.</p><div id="sBox"></div><p id="sOut" style="font-weight:800"></p></div>`;
     sh(q.s.map((x, k) => ({x, k}))).forEach(o => {
       const b = document.createElement('button'); b.className = 'btn btn-dark'; b.textContent = o.x;
+      // two-tap: every tap here commits (locks the step in or scores an error)
+      if (window.C7TT) C7TT.arm(b, {key: 'labseq:' + i + ':' + o.k, label: 'الخطوة الجاية', action: o.x,
+        valid: () => next < q.s.length && !b.disabled});
       b.onclick = async () => {
         if (o.k !== next) { bad++; b.style.borderColor = 'var(--bad)'; setTimeout(() => b.style.borderColor = '', 400); return; }
         b.disabled = true; b.style.borderColor = 'var(--ok)'; b.textContent = AR(++next) + '. ' + o.x;
@@ -99,10 +104,17 @@
       const ans = v => { const right = v === q[1]; if (right) ok++; el('mT').disabled = el('mF').disabled = true;
         el('mW').innerHTML = (right ? '✅ ' : '❌ ') + q[2] + '<br><button class="btn btn-dark" id="mN">التالي</button>'; el('mN').onclick = () => { i++; draw(); }; };
       el('mT').onclick = () => ans(1); el('mF').onclick = () => ans(0);
+      // two-tap: حقيقة/أسطورة is a scored answer — first tap previews it
+      if (window.C7TT) {
+        const qi = i;
+        C7TT.arm(el('mT'), {key: 'myth:' + qi + ':1', action: 'الإجابة: حقيقة ✅', valid: () => { const t = el('mT'); return t && !t.disabled; }});
+        C7TT.arm(el('mF'), {key: 'myth:' + qi + ':0', action: 'الإجابة: أسطورة ❌', valid: () => { const t = el('mT'); return t && !t.disabled; }});
+      }
     };
     async function end() {
       const L = LS(); L.myth = Math.max(L.myth || 0, ok); save(L); const g = await award(ok);
-      body().innerHTML = `<div class="card"><h3>نتيجتك: ${AR(ok)} / ${AR(qs.length)}</h3><p>${note(g)}</p><button class="btn btn-red" id="mA">لعب تاني</button><button class="btn btn-dark" id="mB">رجوع</button></div>`;
+      const mStars = ok / qs.length >= 0.8 ? 3 : ok / qs.length >= 0.5 ? 2 : ok > 0 ? 1 : 0;
+      body().innerHTML = `<div class="card"><div style="text-align:center; font-size:54px; font-weight:800; color:var(--gold); line-height:1.15">${AR(ok)}<span style="font-size:24px; color:var(--muted)"> / ${AR(qs.length)}</span></div><div class="stars-big">${'★'.repeat(mStars)}${'☆'.repeat(3 - mStars)}</div><h3 style="text-align:center">نتيجتك: ${AR(ok)} / ${AR(qs.length)}</h3><p style="text-align:center">${note(g)}</p><button class="btn btn-red" id="mA">لعب تاني</button><button class="btn btn-dark" id="mB">رجوع</button></div>`;
       el('mA').onclick = myth; el('mB').onclick = menu;
     }
     draw();
