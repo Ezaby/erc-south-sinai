@@ -610,6 +610,29 @@
   .map-pop .mp-use{color:#444}
   .map-pop .mp-src{display:block;margin-top:4px;font-size:.78rem;color:#888}
   .map-pop .mp-low{display:block;margin-top:4px;color:#b8860b;font-size:.8rem;font-weight:700}
+  /* ---------- map fix (2026-12-09): layers live ON the map — one compact control, loading state, tile fallback ---------- */
+  .lyr-open-btn{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 16px;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:var(--shadow);font-family:inherit}
+  .lyr-open-btn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .lyr-sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;margin:0 0 12px;box-shadow:var(--shadow)}
+  .lyr-sheet[hidden]{display:none}
+  .lyr-sheet .lyr-sheet-note{margin:0 0 8px;font-size:.82rem;color:var(--ink-3)}
+  .lyr-sheet .lyr-chip{margin:0 0 6px 6px}
+  .map-load{position:absolute;inset:0;z-index:640;display:none;align-items:center;justify-content:center;gap:10px;background:rgba(13,27,38,.58);color:#fff;font-weight:800;font-size:1rem;pointer-events:none;text-align:center;padding:0 16px}
+  .map-load.show{display:flex}
+  .map-load .spin{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:mapspin 0.9s linear infinite}
+  @keyframes mapspin{to{transform:rotate(360deg)}}
+  .map-note{position:absolute;bottom:10px;inset-inline-start:10px;z-index:640;display:none;background:rgba(24,20,8,.88);color:#ffe9a8;border:1px solid rgba(255,233,168,.4);border-radius:8px;padding:5px 10px;font-size:.8rem;font-weight:700;max-width:78%}
+  .map-note.show{display:block}
+  #map.leaflet-container.tiles-plain{background:#e8dfc8;background-image:radial-gradient(rgba(120,100,60,.16) 1px, transparent 1.4px);background-size:26px 26px}
+  .legend .road-sample{display:inline-block;width:26px;border-top:3px solid #5b7a8c;vertical-align:middle;margin-inline-end:6px}
+  .legend .seg-sample{display:inline-block;width:26px;border-top:4px dashed #c8102e;vertical-align:middle;margin-inline-end:6px}
+  .samia-card{flex-direction:column;align-items:stretch}
+  .samia-card .sm-head{display:flex;gap:12px;align-items:center}
+  .samia-card .sm-head-txt{flex:1;min-width:0}
+  .samia-card .sm-line{margin:2px 0 0;font-size:.88rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .samia-card .sm-toggle{flex:none;margin-top:0;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);padding:6px 12px;font-size:.82rem}
+  .samia-card .sm-body{display:none}
+  .samia-card.open .sm-body{display:block}
   /* bottom tab bar (mobile) */
   .tabbar{display:none}
   @media (max-width:900px){
@@ -1436,9 +1459,13 @@
     <div class="wrap">
   <section id="map-section">
     <div class="sec-head"><h2>خريطة الطوارئ — جنوب سيناء</h2><span class="tag">فريق الطوارئ وطبقات المنشآت الموثّقة بالمصادر</span></div>
-    <p class="sec-sub">دوس على أي دبوس لتشوف بطاقته، وفعّل أو عطّل طبقات الخريطة من الأزرار اللي فوقها: فريق الطوارئ في الطور بأرقام تليفوناتهم، ومنشآت موثّقة بمصادرها في مدن المحافظة (طبية، إسعاف، شرطة، هلال، خطر سيول، طرق، إيواء، رصد، تركز بشري). المنشآت الموثّقة من غير إحداثي منشور هتلاقيها في «الدليل» جنب الخريطة — مش مرسومة تخمينًا. دبابيس الفريق المتقاربة بتتجمع في شارة بعددها — كبّر الخريطة عشان تفتحها، ودوس زرار «موقعي» عشان تشوف مكانك بالنسبة لأقرب نقطة.</p>
-    <div class="lyr-bar" id="lyrBar" role="group" aria-label="طبقات الخريطة">
+    <p class="sec-sub">كل العلامات والخطوط على الخريطة نفسها: دبابيس المنشآت الموثّقة بمصادرها، وخطوط الطرق الرئيسية بين مدن المحافظة، وقطاعات الطرق الموثّق خطر السيول عليها بخط أحمر متقطع. دوس على أي علامة أو خط لتشوف بطاقته ومصدره، ومفتاح الخريطة تحتها بيشرح العلامات والألوان. المنشآت الموثّقة من غير إحداثي منشور هتلاقيها في «الدليل» جنب الخريطة — مش مرسومة تخمينًا.</p>
+    <div class="lyr-bar" id="lyrBar" role="group" aria-label="أدوات الخريطة">
       <button type="button" class="disaster-btn" id="disasterBtn" aria-pressed="false">🚨 وضع «وقت الكارثة»</button>
+      <button type="button" class="lyr-open-btn" id="lyrOpenBtn" aria-expanded="false" aria-controls="lyrSheet">🗂️ الطبقات</button>
+    </div>
+    <div class="lyr-sheet" id="lyrSheet" hidden>
+      <p class="lyr-sheet-note">كل الطبقات ظاهرة على الخريطة افتراضيًا — من هنا بس لو عايز تخفي فئة أو ترجعها.</p>
     </div>
     <div class="map-strip" id="mapStrip" role="note" aria-label="أرقام الطوارئ — وضع وقت الكارثة">
       <span class="cb-label">🚨 في الطوارئ اتصل:</span>
@@ -1455,6 +1482,8 @@
         <button id="btnStreets" class="on">شوارع</button>
         <button id="btnSat">قمر صناعي</button>
       </div>
+      <div class="map-load" id="mapLoad" role="status"><span class="spin" aria-hidden="true"></span> جارٍ تحميل الخريطة…</div>
+      <div class="map-note" id="mapNote" role="note">تعذّر تحميل خلفية الخريطة — النقاط والخطوط شغّالة</div>
       <div class="map-fallback" id="mapFallback">
         <p style="margin:0 0 10px"><b>الخريطة الحية لم تُحمّل هنا</b> — دي خريطة ثابتة بديلة بمواقع المدن الرئيسية في المحافظة.</p>
         <svg viewBox="0 0 600 430" role="img" aria-label="خريطة ثابتة بديلة لجنوب سيناء">
@@ -1475,9 +1504,15 @@
     </div>
       <aside class="map-side">
         <div class="samia-card" id="mapSamiaCard">
-          <img src="samia-talk.webp" alt="سامية — مذيعة الطقس والإنذار المبكر بالفرع" loading="lazy">
-          <div>
-            <h3>سامية</h3>
+          <div class="sm-head">
+            <img src="samia-talk.webp" alt="سامية — مذيعة الطقس والإنذار المبكر بالفرع" loading="lazy">
+            <div class="sm-head-txt">
+              <h3>سامية</h3>
+              <p class="sm-line" id="mapSamiaLine">جارٍ تحميل نشرة الطقس…</p>
+            </div>
+            <button type="button" class="sm-toggle" id="mapSamiaToggle" aria-expanded="false">التفاصيل ▾</button>
+          </div>
+          <div class="sm-body">
             <p class="sm-role">نشرة الطقس وخطر السيول — من بيانات Open-Meteo الحية</p>
             <p class="sm-txt" id="mapSamiaText" aria-live="polite">جارٍ تحميل نشرة الطقس…</p>
             <p class="sm-flood" id="mapSamiaFlood"></p>
@@ -1501,7 +1536,17 @@
       <span><span class="dot" style="background:#c8102e"></span>فريق الطوارئ — بأرقام التليفونات</span>
       <span><span class="dot" style="background:#5b7a8c"></span>🌙 المتطوعون — مواقع فقط، من غير أرقام</span>
       <span><span class="dot" style="background:#1e7d46"></span>منشآت طبية</span>
-      <span><span class="dot" style="background:#1d6fb8"></span>نقاط خطر السيول</span>
+      <span><span class="dot" style="background:#e07b00"></span>إسعاف وعمليات</span>
+      <span><span class="dot" style="background:#3a5a80"></span>شرطة وحماية مدنية</span>
+      <span><span class="dot" style="background:#c8102e"></span>🌙 منشآت الهلال الأحمر (⭐ = المقر الرئيسي)</span>
+      <span>🌊 نقاط خطر السيول</span>
+      <span><span class="dot" style="background:#8d6e00"></span>طرق ومنافذ</span>
+      <span><span class="dot" style="background:#6a1b9a"></span>تجمع وإيواء</span>
+      <span><span class="dot" style="background:#00838f"></span>شريان الحياة</span>
+      <span><span class="dot" style="background:#0277bd"></span>طقس ورصد</span>
+      <span><span class="dot" style="background:#ad1457"></span>تركز بشري</span>
+      <span><span class="road-sample"></span>طريق رئيسي بين المدن (هندسة OpenStreetMap)</span>
+      <span><span class="seg-sample"></span>قطاع طريق موثّق خطر السيول عليه — دوس عليه لتشوف الأحداث المؤرخة</span>
     </div>
     <p class="map-page-note">بعض المنشآت موسومة في بطاقتها بـ«موقع تقريبي» لأن موقعها لم يُثبَّت بعد بزيارة ميدانية بنظام GPS.</p>
   </section>
@@ -2053,11 +2098,20 @@ function wadiPopup(w){
 var mapInited = false, leafletMap = null;
 function initEmergencyMap(){
   if(mapInited){
-    if(leafletMap){ setTimeout(function(){ leafletMap.invalidateSize(); }, 60); }
+    if(leafletMap){
+      setTimeout(function(){ leafletMap.invalidateSize(); }, 60);
+      /* coming back to the tab: if tiles never arrived, re-arm the loading state + watchdog */
+      if(window.__mapTiles && !window.__mapTiles.plain && window.__mapTiles.loads === 0){
+        var ld0 = document.getElementById("mapLoad"); if(ld0) ld0.classList.add("show");
+        if(window.__mapTiles.arm) window.__mapTiles.arm();
+      }
+    }
     return;
   }
   mapInited = true;
   var fallback = function(){
+    /* catastrophic only: Leaflet itself failed to load — static SVG overview.
+       Tile failures NEVER reach this path any more (see tile state machine below). */
     var m = document.getElementById("map"); if(m) m.style.display = "none";
     var ls = document.querySelector(".layer-switch"); if(ls) ls.style.display = "none";
     var fb = document.getElementById("mapFallback"); if(fb) fb.classList.add("show");
@@ -2068,17 +2122,55 @@ function initEmergencyMap(){
     leafletMap = map; window.__map = map;
     var streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap contributors"});
     var sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom:18, attribution:"Esri, Maxar, Earthstar Geographics"});
+
+    /* ----- tile reliability state machine (fix 2026-12-09) -----
+       streets fail/hang -> auto-try satellite -> still failing -> plain styled
+       background with the pins/lines still rendered + a small note.
+       The map itself is NEVER hidden because of tiles. */
+    var TS = { base:"streets", loads:0, errs:0, plain:false, wd:null };
+    window.__mapTiles = TS;
+    var loadEl = document.getElementById("mapLoad");
+    var noteEl = document.getElementById("mapNote");
+    function showLoad(on){ if(loadEl) loadEl.classList.toggle("show", !!on); }
+    function setPlain(on){
+      TS.plain = on;
+      var c = map.getContainer(); if(c) c.classList.toggle("tiles-plain", !!on);
+      if(noteEl) noteEl.classList.toggle("show", !!on);
+      if(on) showLoad(false);
+    }
+    function arm(){
+      clearTimeout(TS.wd);
+      TS.wd = setTimeout(function(){ if(TS.loads === 0 && !TS.plain) escalate(); }, 12000);
+    }
+    TS.arm = arm;
+    function escalate(){
+      if(TS.base === "streets") switchBase("sat");
+      else setPlain(true);
+    }
+    function switchBase(which){
+      TS.base = which; TS.loads = 0; TS.errs = 0;
+      setPlain(false);
+      if(which === "sat"){ map.removeLayer(streets); sat.addTo(map); }
+      else { map.removeLayer(sat); streets.addTo(map); }
+      var bs = document.getElementById("btnStreets"), ba = document.getElementById("btnSat");
+      if(bs) bs.classList.toggle("on", which === "streets");
+      if(ba) ba.classList.toggle("on", which === "sat");
+      showLoad(true); arm();
+    }
+    function onTileLoad(){
+      TS.loads++;
+      if(TS.loads === 1){ showLoad(false); clearTimeout(TS.wd); }
+    }
+    function onTileErr(){
+      TS.errs++;
+      if(TS.loads === 0 && TS.errs >= 6 && !TS.plain) escalate();
+    }
+    streets.on("tileload", onTileLoad); streets.on("tileerror", onTileErr);
+    sat.on("tileload", onTileLoad); sat.on("tileerror", onTileErr);
     streets.addTo(map);
-    var tileErr = 0;
-    streets.on("tileerror", function(){ tileErr++; if(tileErr > 6){ fallback(); } });
-    document.getElementById("btnStreets").addEventListener("click", function(){
-      map.removeLayer(sat); streets.addTo(map);
-      this.classList.add("on"); document.getElementById("btnSat").classList.remove("on");
-    });
-    document.getElementById("btnSat").addEventListener("click", function(){
-      map.removeLayer(streets); sat.addTo(map);
-      this.classList.add("on"); document.getElementById("btnStreets").classList.remove("on");
-    });
+    showLoad(true); arm();
+    document.getElementById("btnStreets").addEventListener("click", function(){ switchBase("streets"); });
+    document.getElementById("btnSat").addEventListener("click", function(){ switchBase("sat"); });
     if(L.control && L.control.locate){
       L.control.locate({
         position:"topleft", flyTo:true, keepCurrentZoomLevel:false,
@@ -2120,6 +2212,13 @@ window.initEmergencyMap = initEmergencyMap;
 <script src="map-layers-data.js"></script>
 <script src="volunteers-data.js"></script>
 <script>
+/* Road lines: geometry © OpenStreetMap contributors (ODbL), extracted 2026-12-09 via the OSM API
+   and simplified (Douglas-Peucker ~100-200 m). Flood segments are sub-paths of the SAME road
+   geometry, coloured where the branch research documents dated flood events on that road. */
+window.ERC_ROADS = [{"n": "suez", "pts": [[30.09157, 32.57082], [30.08111, 32.59204], [30.03737, 32.59661], [30.00722, 32.6108], [29.9596, 32.61166], [29.944, 32.58979], [29.8649, 32.65813], [29.80858, 32.67971], [29.68833, 32.71117], [29.59978, 32.71026], [29.50013, 32.82808], [29.46886, 32.84188], [29.46532, 32.86631], [29.45112, 32.8784], [29.35146, 32.9396], [29.30384, 32.95461], [29.28342, 32.97619], [29.1961, 33.02437], [29.146, 33.10085], [29.06632, 33.09421], [28.98836, 33.19852], [28.91824, 33.19713], [28.87402, 33.1839], [28.76619, 33.23428], [28.69938, 33.22096], [28.68788, 33.27943], [28.7052, 33.31101], [28.70582, 33.33177], [28.63633, 33.40115], [28.49104, 33.51736], [28.36564, 33.567], [28.31745, 33.59648], [28.269, 33.60934], [28.22857, 33.66102], [28.16676, 33.70191], [28.10779, 33.71671], [27.98051, 33.8322], [27.93768, 33.93576], [27.86185, 34.03972], [27.82726, 34.10334], [27.85771, 34.15714], [27.82412, 34.21718], [27.83183, 34.22671], [27.8617, 34.22887], [27.88225, 34.30033]]}, {"n": "aqaba", "pts": [[27.88225, 34.30033], [27.91132, 34.28856], [27.97661, 34.34281], [28.03045, 34.27547], [28.18431, 34.31506], [28.21057, 34.29886], [28.22796, 34.31005], [28.25973, 34.29158], [28.34054, 34.33105], [28.35411, 34.35562], [28.39874, 34.3831], [28.51544, 34.41329], [28.52304, 34.47223], [28.48683, 34.50062], [28.52864, 34.46745], [28.57038, 34.46952], [28.60628, 34.45939], [28.6846, 34.46415], [28.69501, 34.47181], [28.7581, 34.46749], [28.80424, 34.48299], [28.89078, 34.54635], [28.88399, 34.577], [28.91519, 34.58486], [28.96659, 34.62044], [28.97096, 34.64468], [29.01067, 34.64289], [29.02861, 34.65724], [29.05385, 34.65849], [29.0972, 34.67971], [29.14551, 34.67943], [29.17044, 34.69357], [29.18935, 34.72315], [29.22048, 34.74069], [29.25363, 34.72757], [29.31185, 34.74158], [29.37678, 34.79194], [29.39256, 34.78857], [29.42932, 34.81526], [29.42115, 34.82446], [29.4344, 34.82702], [29.4325, 34.83758], [29.48341, 34.87001], [29.49087, 34.90276]]}, {"n": "feiran", "pts": [[28.91055, 33.19393], [28.87259, 33.18415], [28.7964, 33.2147], [28.76775, 33.23379], [28.75935, 33.23537], [28.70566, 33.21944], [28.69617, 33.22514], [28.6906, 33.25094], [28.6953, 33.25541], [28.69184, 33.27728], [28.70651, 33.30716], [28.70955, 33.32891], [28.75743, 33.35399], [28.75646, 33.37909], [28.76082, 33.39202], [28.77978, 33.41035], [28.79441, 33.44217], [28.79655, 33.46388], [28.79555, 33.48769], [28.76868, 33.53735], [28.76612, 33.54931], [28.75718, 33.55], [28.75363, 33.56001], [28.73132, 33.56554], [28.71831, 33.57645], [28.72449, 33.59573], [28.71764, 33.59932], [28.72137, 33.6074], [28.71056, 33.61289], [28.71222, 33.61963], [28.70317, 33.627], [28.70624, 33.64243], [28.70022, 33.64491], [28.69843, 33.6558], [28.70764, 33.65771], [28.70911, 33.66244], [28.70044, 33.67314], [28.69908, 33.68758], [28.69047, 33.69818], [28.69241, 33.71247], [28.68883, 33.71844], [28.70905, 33.74969], [28.71018, 33.7702], [28.72633, 33.7953], [28.72643, 33.84218], [28.73201, 33.85943], [28.7267, 33.87106], [28.71611, 33.88074], [28.71456, 33.89531], [28.69724, 33.91068], [28.69368, 33.9219], [28.69758, 33.93476], [28.69216, 33.9396], [28.69771, 33.95014], [28.6941, 33.9564], [28.70129, 33.97237], [28.69546, 33.9809], [28.68108, 33.98119], [28.66877, 33.98978], [28.60017, 33.99522], [28.58437, 33.98748], [28.56623, 33.95806]]}, {"n": "watir", "pts": [[28.97055, 34.64438], [28.96691, 34.63228], [28.9692, 34.62518], [28.96659, 34.62044], [28.92601, 34.5952], [28.91519, 34.58486], [28.88399, 34.577], [28.8911, 34.54679], [28.87192, 34.53483], [28.84341, 34.50618], [28.8378, 34.50415], [28.84657, 34.48852], [28.85369, 34.48766], [28.86854, 34.47478], [28.86782, 34.44754], [28.86355, 34.43981], [28.86686, 34.42893], [28.86556, 34.41826], [28.8735, 34.40963], [28.87277, 34.37634], [28.86164, 34.35484], [28.82627, 34.33223], [28.78414, 34.26888], [28.78691, 34.25927], [28.8196, 34.21327], [28.82488, 34.19794], [28.82489, 34.18892], [28.81712, 34.17327], [28.80178, 34.16246], [28.79075, 34.14722], [28.775, 34.13343], [28.78061, 34.11553], [28.77983, 34.10715], [28.78429, 34.10051], [28.77656, 34.08997], [28.77525, 34.07575], [28.76578, 34.06643], [28.7631, 34.05684], [28.74423, 34.04235], [28.72298, 34.05752], [28.71681, 34.05824], [28.67703, 34.02267], [28.66859, 34.02271], [28.6605, 34.01397], [28.6532, 34.01148], [28.63697, 33.99358], [28.62978, 33.99533], [28.61562, 33.99272], [28.60035, 33.99525], [28.58493, 33.98793], [28.5663, 33.9626], [28.56623, 33.95806]]}, {"n": "cathdahab", "pts": [[28.56623, 33.95806], [28.58493, 33.98793], [28.60017, 33.99522], [28.62876, 33.99518], [28.62872, 34.00294], [28.61125, 34.02572], [28.61281, 34.03798], [28.60796, 34.04635], [28.61175, 34.05898], [28.6277, 34.06396], [28.63233, 34.07339], [28.63892, 34.10077], [28.62993, 34.12697], [28.63524, 34.13424], [28.63523, 34.14418], [28.64156, 34.14346], [28.64542, 34.15703], [28.63909, 34.16786], [28.63964, 34.17596], [28.62135, 34.19129], [28.61321, 34.21803], [28.6234, 34.24446], [28.66498, 34.30369], [28.65943, 34.31505], [28.6678, 34.3152], [28.66265, 34.32334], [28.66418, 34.33413], [28.6561, 34.33673], [28.65061, 34.34559], [28.66415, 34.35178], [28.64949, 34.37695], [28.64221, 34.37695], [28.64207, 34.3859], [28.63623, 34.38598], [28.63488, 34.39493], [28.62949, 34.39498], [28.62097, 34.41061], [28.61729, 34.40938], [28.60873, 34.42085], [28.59991, 34.4204], [28.59237, 34.4347], [28.58905, 34.45374], [28.58278, 34.45467], [28.5807, 34.46632], [28.57017, 34.46953], [28.5424, 34.46458], [28.52864, 34.46745], [28.5102, 34.47805], [28.49745, 34.49934], [28.48683, 34.50062], [28.48483, 34.49659]]}, {"n": "torcath", "pts": [[28.25178, 33.629], [28.27425, 33.60637], [28.31745, 33.59648], [28.36564, 33.567], [28.49231, 33.51652], [28.52778, 33.4899], [28.55776, 33.46059], [28.63633, 33.40115], [28.65133, 33.37832], [28.69664, 33.34551], [28.70954, 33.32636], [28.70623, 33.30696], [28.70976, 33.3292], [28.75651, 33.35282], [28.75646, 33.37909], [28.76113, 33.39283], [28.7793, 33.40949], [28.79441, 33.44217], [28.79605, 33.48511], [28.76868, 33.53735], [28.76603, 33.54941], [28.75718, 33.55], [28.75363, 33.56001], [28.73132, 33.56554], [28.71838, 33.57633], [28.72455, 33.5949], [28.71764, 33.59932], [28.72141, 33.60731], [28.71056, 33.61289], [28.71222, 33.61963], [28.70297, 33.62771], [28.70624, 33.64243], [28.70022, 33.64491], [28.69843, 33.6558], [28.70764, 33.65771], [28.70911, 33.66244], [28.70035, 33.67333], [28.69903, 33.68769], [28.69072, 33.69727], [28.69241, 33.71247], [28.68866, 33.7178], [28.70905, 33.74969], [28.71018, 33.7702], [28.72626, 33.79508], [28.72643, 33.84218], [28.73205, 33.85878], [28.7267, 33.87106], [28.71611, 33.88074], [28.71456, 33.89531], [28.69724, 33.91068], [28.69362, 33.92209], [28.69758, 33.93476], [28.69216, 33.9396], [28.69771, 33.95014], [28.6941, 33.9564], [28.70063, 33.97558], [28.69525, 33.98099], [28.68097, 33.98123], [28.66895, 33.98974], [28.60035, 33.99525], [28.58437, 33.98748], [28.56623, 33.95806]]}];
+window.ERC_FLOOD_SEGS = [{"title": "قطاع طريق وادي فيران — أبو رديس ↔ سانت كاترين", "html": "19–20 فبراير 2022: أغلقت السيول الطريق وغطّت الرمال والصخور أجزاءه، وأُعيد فتحه بالمعدات الثقيلة صباح 20 فبراير. 13 مارس 2020 (عاصفة التنين): سيول متوسطة سارت في مجرى الوادي. 25–26 مارس 2026: وصول سيول الشيخ عواد إلى سدي سيلاف (1) و(2) — مؤشر خطر مباشر على محور فيران–كاترين.<span class='mp-src'><a href='https://www.alwafd.news/print.aspx?id=4163335' target='_blank' rel='noopener'>مصدر 2022</a> · <a href='https://business.ahram.org.eg/News/50004.aspx' target='_blank' rel='noopener'>مصدر 2026</a></span>", "pts": [[28.78425, 33.51035], [28.76868, 33.53735], [28.76603, 33.54941], [28.75718, 33.55], [28.75363, 33.56001], [28.74966, 33.55979], [28.73942, 33.5653], [28.73132, 33.56554], [28.71825, 33.57658], [28.71952, 33.58724], [28.72394, 33.59233], [28.72449, 33.59573], [28.71764, 33.59932], [28.72137, 33.6074], [28.71056, 33.61289], [28.71222, 33.61963], [28.70625, 33.62201], [28.70317, 33.627], [28.70624, 33.64243], [28.70437, 33.64538], [28.70022, 33.64491], [28.69843, 33.6558], [28.70279, 33.65934], [28.70764, 33.65771], [28.70911, 33.66244], [28.70044, 33.67314], [28.69908, 33.68758], [28.69047, 33.69818], [28.69241, 33.71247], [28.68869, 33.71798], [28.69705, 33.73263]]}, {"title": "قطاع طريق وادي وطير — نويبع ↔ سانت كاترين", "html": "أكتوبر 2015: دمّرت سيول وادي وطير 30 كم من الطريق. 8 مايو 2014: قطعت السيول الطريق الأوسط بوادي وطير. حوض وطير هو الأعلى خطورة في المحافظة: 9 سيول موثقة بين 1979 و2010، دمّر بعضها أجزاء كاملة من الطرق.<span class='mp-src'><a href='https://gate.ahram.org.eg/News/762628.aspx' target='_blank' rel='noopener'>مصدر 2015</a> · <a href='http://mdpi.com/2073-4441/14/15/2434/html' target='_blank' rel='noopener'>دراسة حوض وطير</a></span>", "pts": [[28.85784, 34.51998], [28.84129, 34.5044], [28.83778, 34.50397], [28.84657, 34.48852], [28.85369, 34.48766], [28.86854, 34.47478], [28.86782, 34.44754], [28.86355, 34.43981], [28.86686, 34.42893], [28.86556, 34.41826], [28.8735, 34.40963], [28.87265, 34.37586], [28.86139, 34.35461], [28.82627, 34.33223], [28.80043, 34.29658], [28.7841, 34.26872], [28.78691, 34.25927], [28.8196, 34.21327], [28.82494, 34.19764], [28.82456, 34.18734], [28.81712, 34.17327], [28.80178, 34.16246], [28.79075, 34.14722], [28.775, 34.13343], [28.78061, 34.11553], [28.77983, 34.10715], [28.78427, 34.10027], [28.77656, 34.08997], [28.77525, 34.07575], [28.76578, 34.06643], [28.7631, 34.05684], [28.7426, 34.042], [28.72323, 34.05737], [28.71681, 34.05824], [28.67703, 34.02267], [28.66654, 34.02066]]}, {"title": "قطاع مدخل وادي وطير × طريق نويبع–طابا", "html": "27 أكتوبر 2026: جرف سيل وادي وطير خلاطة أسمنت بثلاثة أشخاص (وفاة وإصابة ومفقود) وأُغلقت الطرق المتأثرة لإزالة الطمي والصخور. 8 مايو 2014: قطعت السيول طريق نويبع–طابا وحاصرت فنادق طابا وقطعت الكهرباء والاتصالات.<span class='mp-src'><a href='https://gulfnews.com/amp/story/world%2Fmena%2Fone-man-dead-another-missing-as-flash-floods' target='_blank' rel='noopener'>مصدر 2026</a> · <a href='http://reliefweb.int/report/egypt/sinai-wants-private-sector-flood-aid' target='_blank' rel='noopener'>مصدر 2014</a></span>", "pts": [[28.97055, 34.64438], [28.97915, 34.64765], [29.00184, 34.64195], [29.01067, 34.64289], [29.02917, 34.65747], [29.03918, 34.65935], [29.05385, 34.65849], [29.06767, 34.66792], [29.07894, 34.67046], [29.09049, 34.67635]]}, {"title": "قطاع طريق شرم الشيخ–دهب (كم 16–35 من دهب)", "html": "29 أكتوبر 2023: أغلقت هيئة الطرق والكباري الطريق في الاتجاهين من كم 16 حتى كم 35 من دهب الساعة 16:15 بسبب السيول، وفُتح الساعة 22:00 بتحويلات مرورية. قطاع إغلاق متكرر الخطر يقطع الربط البري الوحيد بين المدينتين.<span class='mp-src'><a href='https://gate.ahram.org.eg/News/4601723.aspx' target='_blank' rel='noopener'>المصدر</a></span>", "pts": [[28.48923, 34.40069], [28.44309, 34.39875], [28.42228, 34.39018], [28.41419, 34.38905], [28.39922, 34.38333], [28.38693, 34.37501], [28.3746, 34.37006], [28.35411, 34.35562], [28.35332, 34.35216], [28.34974, 34.34846], [28.34778, 34.33908], [28.34125, 34.33157]]}, {"title": "قطاع الطريق الساحلي رأس سدر–أبو زنيمة", "html": "2 ديسمبر 2026: أُغلق الطريق الساحلي احترازيًا بعد سيل خفيف بأبو زنيمة سار في مجراه الطبيعي على جانبي الطريق، مع بقاء الطريق الدولي مفتوحًا. مارس 2026: جريان سطحي بواديي الطيبة والكيلو 9 بأبو زنيمة. قطاع غلق احترازي متكرر على ساحل خليج السويس.<span class='mp-src'><a href='https://www.elbalad.news/7202769' target='_blank' rel='noopener'>المصدر</a></span>", "pts": [[29.59445, 32.71627], [29.50013, 32.82808], [29.46886, 32.84188], [29.46682, 32.84687], [29.46532, 32.86631], [29.451, 32.87849], [29.40023, 32.91085], [29.38268, 32.91829], [29.35146, 32.9396], [29.33455, 32.94737], [29.30384, 32.95461], [29.29517, 32.96186], [29.28342, 32.97619], [29.27137, 32.97687], [29.26784, 32.98306], [29.25558, 32.98769], [29.24162, 33.00196], [29.21859, 33.01753], [29.20289, 33.01991], [29.1961, 33.02437], [29.18619, 33.03389], [29.17602, 33.04932], [29.1623, 33.07634], [29.15902, 33.09013], [29.15258, 33.09333], [29.14614, 33.10077], [29.1362, 33.10458], [29.12896, 33.09727], [29.11553, 33.09233], [29.10287, 33.09843], [29.08848, 33.10114], [29.08488, 33.09962], [29.08156, 33.09497], [29.07424, 33.09768], [29.06869, 33.09283], [29.05974, 33.10181], [29.05169, 33.11931], [29.03806, 33.12734]]}];
+</script>
+<script>
 /* ================= EMERGENCY MAP — RESEARCH LAYERS + DIRECTORY + SAMIA PANEL (2026-12-09) =================
    Data: window.ERC_MAP_DATA (map-layers-data.js) — 157 sourced entries from the branch research.
    Pins only for entries with sourced coordinates; the rest live in the directory panel. */
@@ -2128,17 +2227,20 @@ window.initEmergencyMap = initEmergencyMap;
   function escX(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   var DATA = window.ERC_MAP_DATA || {pins:[], dir:[]};
 
+  /* design override (Mohamed, 2026-12-09): the layers live ON THE MAP — every
+     category is ON by default; the sheet behind «🗂️ الطبقات» is only an optional
+     hide/show control, never a wall of chips over the map. */
   var LAYERS = [
     {k:"med",   label:"🏥 المنشآت الطبية",         color:"#1e7d46", on:true},
-    {k:"amb",   label:"🚑 الإسعاف وغرف العمليات",   color:"#e07b00", on:false},
-    {k:"pol",   label:"🚓 الشرطة والحماية المدنية",  color:"#3a5a80", on:false},
+    {k:"amb",   label:"🚑 الإسعاف وغرف العمليات",   color:"#e07b00", on:true},
+    {k:"pol",   label:"🚓 الشرطة والحماية المدنية",  color:"#3a5a80", on:true},
     {k:"erc",   label:"🌙 منشآت الهلال الأحمر",     color:"#c8102e", on:true},
     {k:"flood", label:"🌊 خطر السيول",              color:"#1d6fb8", on:true},
-    {k:"road",  label:"🛣️ الطرق والمنافذ",          color:"#8d6e00", on:false},
-    {k:"asm",   label:"🏠 التجمع والإيواء",          color:"#6a1b9a", on:false},
-    {k:"life",  label:"⛽ شريان الحياة",             color:"#00838f", on:false},
-    {k:"wx",    label:"🌦️ الطقس والرصد",            color:"#0277bd", on:false},
-    {k:"ppl",   label:"👥 التركز البشري",            color:"#ad1457", on:false}
+    {k:"road",  label:"🛣️ الطرق والمنافذ",          color:"#8d6e00", on:true},
+    {k:"asm",   label:"🏠 التجمع والإيواء",          color:"#6a1b9a", on:true},
+    {k:"life",  label:"⛽ شريان الحياة",             color:"#00838f", on:true},
+    {k:"wx",    label:"🌦️ الطقس والرصد",            color:"#0277bd", on:true},
+    {k:"ppl",   label:"👥 التركز البشري",            color:"#ad1457", on:true}
   ];
   var LBY = {};
   LAYERS.forEach(function(l){ LBY[l.k] = l; });
@@ -2146,9 +2248,17 @@ window.initEmergencyMap = initEmergencyMap;
   DATA.pins.forEach(function(e){ pinCount[e.g] = (pinCount[e.g]||0)+1; });
   DATA.dir.forEach(function(e){ dirCount[e.g] = (dirCount[e.g]||0)+1; });
 
-  /* ---------- layer chips ---------- */
-  var bar = document.getElementById("lyrBar");
+  /* ---------- layer toggles (inside the collapsible «🗂️ الطبقات» sheet) ---------- */
+  var bar = document.getElementById("lyrSheet");
   var chipEls = {};
+  var lyrOpenBtn = document.getElementById("lyrOpenBtn");
+  if(lyrOpenBtn && bar){
+    lyrOpenBtn.addEventListener("click", function(){
+      var open = bar.hidden;
+      bar.hidden = !open;
+      lyrOpenBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
   function buildChips(){
     if(!bar) return;
     var team = document.createElement("button");
@@ -2259,6 +2369,28 @@ window.initEmergencyMap = initEmergencyMap;
     if(volOn) volGroup.addTo(leafletMap);
     if(teamOn) impTeamGroup.addTo(leafletMap);
     LAYERS.forEach(function(l){ if(l.on && (pinCount[l.k]||0) > 0) groups[l.k].addTo(leafletMap); });
+    buildRoads();
+  }
+  /* ---------- road lines ON the map (design override, 2026-12-09) ----------
+     Geometry: OpenStreetMap contributors (ODbL) — the actual mapped road
+     geometry, simplified for the page. Flood segments are SUB-PATHS of those
+     same road lines: the road is drawn coloured where the research documents
+     dated flood closures/damage on it. No wadi course is drawn anywhere. */
+  var roadGroup = null, segGroup = null;
+  function buildRoads(){
+    if(roadGroup || typeof L === "undefined" || !leafletMap) return;
+    roadGroup = L.layerGroup(); segGroup = L.layerGroup();
+    (window.ERC_ROADS || []).forEach(function(r){
+      L.polyline(r.pts, {color:"#5b7a8c", weight:3, opacity:.85}).addTo(roadGroup);
+    });
+    (window.ERC_FLOOD_SEGS || []).forEach(function(s){
+      L.polyline(s.pts, {color:"#e07b00", weight:7, opacity:.45}).addTo(segGroup);
+      L.polyline(s.pts, {color:"#c8102e", weight:3, opacity:.95, dashArray:"10 8"})
+        .bindPopup("<div class='map-pop'><b>" + s.title + "</b><br><span class='mp-use'>" + s.html + "</span></div>")
+        .addTo(segGroup);
+    });
+    if(LBY.road.on) roadGroup.addTo(leafletMap);
+    if(LBY.flood.on) segGroup.addTo(leafletMap);
   }
   function setLayer(k, on){
     var l = LBY[k]; if(!l) return;
@@ -2266,6 +2398,8 @@ window.initEmergencyMap = initEmergencyMap;
     if(!leafletMap || !groups[k]) return;
     if((pinCount[k]||0) === 0) return;
     if(on) groups[k].addTo(leafletMap); else leafletMap.removeLayer(groups[k]);
+    if(k === "road" && roadGroup){ if(on) roadGroup.addTo(leafletMap); else leafletMap.removeLayer(roadGroup); }
+    if(k === "flood" && segGroup){ if(on) segGroup.addTo(leafletMap); else leafletMap.removeLayer(segGroup); }
   }
   function toggleLayer(k){
     if((pinCount[k]||0) === 0){
@@ -2403,8 +2537,19 @@ window.initEmergencyMap = initEmergencyMap;
   }
   var RANK = {alert:5, rain:4, wind:3, heat:2, cold:1, calm:0};
   var smText = document.getElementById("mapSamiaText");
+  var smLine = document.getElementById("mapSamiaLine");
   var smFlood = document.getElementById("mapSamiaFlood");
   var smBtn = document.getElementById("mapSamiaBtn");
+  /* compact collapsible strip: avatar + one line + expand (fix 2026-12-09) */
+  var smCard = document.getElementById("mapSamiaCard");
+  var smToggle = document.getElementById("mapSamiaToggle");
+  if(smToggle && smCard){
+    smToggle.addEventListener("click", function(){
+      var open = smCard.classList.toggle("open");
+      smToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      smToggle.textContent = open ? "إخفاء ▴" : "التفاصيل ▾";
+    });
+  }
   var panelState = "calm", panelLoc = null, wxReady = false;
 
   function buildBriefing(data){
@@ -2421,6 +2566,7 @@ window.initEmergencyMap = initEmergencyMap;
     if(best && best.p >= 20) txt += " أعلى فرصة مطر النهاردة على " + best.city + " (" + best.p + "٪ — " + wxText(best.code) + ").";
     else txt += " فرص المطر النهاردة ضعيفة على مدن المحافظة.";
     if(smText) smText.innerHTML = txt;
+    if(smLine) smLine.textContent = "الطور الآن: " + numX(cur.temperature_2m) + "° " + wxText(cur.weather_code) + "، رياح " + numX(cur.wind_speed_10m) + " كم/س";
 
     var worst = "calm"; panelLoc = tor;
     data.forEach(function(loc){
@@ -2498,6 +2644,7 @@ window.initEmergencyMap = initEmergencyMap;
     if(tries >= 24){
       clearInterval(wxTimer);
       if(smText) smText.textContent = "تعذّر تحميل نشرة الطقس الآن — الخريطة والدليل شغالين عادي، والنشرة هتظهر لما البيانات توصل.";
+      if(smLine) smLine.textContent = "تعذّر تحميل نشرة الطقس الآن";
     }
   }, 2500);
 
@@ -2513,6 +2660,18 @@ window.initEmergencyMap = initEmergencyMap;
     };
   }
   if(leafletMap) buildLayers();
+  /* ROOT-CAUSE FIX (2026-12-09) for «الخريطة مقفولة»: the page router runs
+     showPage('map') at parse time, BEFORE initEmergencyMap exists (its script
+     block sits later in the document), so on a cold load at #map the guarded
+     router call silently skipped init and nothing ever retried — the visitor
+     got the empty dark .map-box. If the map page is already the visible page
+     by the time this script runs, initialize now; also re-check on load. */
+  function bootMapIfVisible(){
+    var pg = document.getElementById("page-map");
+    if(pg && !pg.hidden && typeof window.initEmergencyMap === "function") window.initEmergencyMap();
+  }
+  bootMapIfVisible();
+  window.addEventListener("load", bootMapIfVisible);
 })();
 </script>
 
