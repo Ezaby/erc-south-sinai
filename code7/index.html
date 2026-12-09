@@ -478,8 +478,8 @@ canvas#cardCanvas{box-shadow:0 18px 40px rgba(0,0,0,.5)}
       <p class="sub">الهلال الأحمر المصري — فرع جنوب سيناء</p>
     </div>
     <div class="haneen-row">
-      <div class="haneen-fig"><img src="assets/haneen-full.webp" alt="ق. حنين المنجي"><video id="introVid" playsinline preload="auto"></video><span>ق. حنين المنجي</span></div>
-      <div class="bubble"><div class="txt" id="introTxt">دوس «ابدأ» تحت… ق. حنين المنجي، قائدة المهمة، هتعرّفك باللعبة بصوتها 🔊</div></div>
+      <div class="haneen-fig"><img src="assets/haneen-full.webp" alt="القائدة حنين"><video id="introVid" playsinline preload="auto"></video><span data-leader-full>القائدة حنين</span></div>
+      <div class="bubble"><div class="txt" id="introTxt">دوس «ابدأ» تحت… القائدة حنين هتعرّفك باللعبة بصوتها 🔊</div></div>
     </div>
     <button class="btn btn-red" id="btnStartIntro" style="margin-top:14px">▶ ابدأ — اسمع القائدة حنين</button>
     <div id="authMain">
@@ -556,6 +556,20 @@ canvas#cardCanvas{box-shadow:0 18px 40px rgba(0,0,0,.5)}
       </div>
       <button class="btn btn-ghost" data-back>رجوع</button>
     </div>
+  </section>
+
+  <!-- ======= LEADER WELCOME — membership 573 ONLY, shown by enterGame() when isLeader() ======= -->
+  <section id="scr-leader" class="screen hidden">
+    <div class="hero">
+      <img class="logo" src="assets/logo.png" alt="CODE 7">
+      <p class="slogan">كل ثانية بتفرق… وكل قرار صح معناه نبضة بتكمل</p>
+      <p class="sub">الهلال الأحمر المصري — فرع جنوب سيناء</p>
+    </div>
+    <div class="haneen-row">
+      <div class="haneen-fig"><img src="assets/haneen-full.webp" alt="ق. حنين المنجي"><span>ق. حنين المنجي</span></div>
+      <div class="bubble"><div class="who">ق. حنين المنجي — قائدة المهمة</div><div class="txt">أهلًا بيكي يا قائدة المهمة 🌙 اللعبة دي معمولة على إيدك وبصوتك، والمتطوعين اللي جواها جنودك — كل قرار صح هنا وراه قائدة عارفة قيمة الثانية. النهارده اللعبة بتستقبلك إنتِ: مكانك في أول الصف، والمهمة دي بتاعتك.</div></div>
+    </div>
+    <button class="btn btn-red" id="btnLeaderGo" style="margin-top:14px">▶ ابدئي اللعب</button>
   </section>
 
   <!-- ======= HOME (v8 shell: tabbed lobby) ======= -->

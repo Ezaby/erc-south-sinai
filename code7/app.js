@@ -291,16 +291,29 @@ function setBubble(container, line, img) {
   container.innerHTML = bubbleHTML(mine ? img : 'volunteer.webp', mine ? 'القائدة حنين' : 'متطوعة الهلال الأحمر');
   return typewrite(container.querySelector('.txt'), line.text, line.id);
 }
-/* Home stage card only: the leader is identified in full — «ق. حنين المنجي — قائدة المهمة».
-   In-scene bubbles keep the short «القائدة حنين» (Mohamed, 2026-12-09). */
+/* PRIVACY (Mohamed, 2026-12-09): the full identification «ق. حنين المنجي — قائدة
+   المهمة» is shown ONLY inside the leader's own signed-in session (membership
+   573). Everyone else — guests, other members, the pre-login welcome stage —
+   sees the short «القائدة حنين». The swap therefore happens only after login,
+   gated on isLeader(); the static markup and all default renders stay short. */
 function leaderWhoFull(container) {
+  if (!isLeader()) return;
   const w = container && container.querySelector('.who');
   if (w && w.textContent === 'القائدة حنين') w.textContent = LEADER_NAME + ' — ' + LEADER_TITLE;
+}
+/* Same swap for the welcome/auth stage figure, in case the auth screen is
+   shown again inside her own session (e.g. the claim form after login). */
+function applyLeaderWelcome() {
+  if (!isLeader()) return;
+  const cap = document.querySelector('.haneen-fig [data-leader-full]');
+  if (cap) cap.textContent = LEADER_NAME;
+  const img = document.querySelector('.haneen-fig img');
+  if (img) img.alt = LEADER_NAME;
 }
 function lineById(id) { return DATA.lines[id] || {id, text: ''}; }
 
 /* =============== screens =============== */
-const SCREENS = ['scr-auth', 'scr-home', 'scr-play', 'scr-free', 'scr-sim', 'scr-board', 'scr-card', 'scr-library', 'scr-review'];
+const SCREENS = ['scr-auth', 'scr-leader', 'scr-home', 'scr-play', 'scr-free', 'scr-sim', 'scr-board', 'scr-card', 'scr-library', 'scr-review'];
 function show(id) {
   if (id !== 'scr-play') sceneOff(); // leaving the player always tears the living scene down
   SCREENS.forEach(s => el(s).classList.toggle('hidden', s !== id));
@@ -449,18 +462,41 @@ function dueReviewItems() {
 
 /* =============== auth =============== */
 function msg(node, text, ok) { node.textContent = text || ''; node.className = 'msg ' + (ok ? 'ok' : 'err'); }
+/* Auth-flow safety net (2026-12-09): supabase-js sets NO request timeout, so on
+   a weak connection a stalled call left the signup/claim buttons disabled
+   forever with zero feedback («بيغيب ومبيردش»). Every auth-flow call now races
+   a 20s timeout, and every handler restores its button in a finally block. */
+function withTimeout(p, ms) {
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('c7-timeout')), ms || 20000))]);
+}
+/* check_membership returns a SETOF row, so supabase-js hands back an ARRAY.
+   The website parses it exactly this way; the game used to read `.ok` /
+   `.full_name` straight off the array, so its not-found guard NEVER fired
+   and a number missing from the registry sailed through signup. */
+function membershipRow(res) {
+  if (!res || res.error || !res.data) return null;
+  const row = Array.isArray(res.data) ? res.data[0] : res.data;
+  return row || null;
+}
 function visitorEmail(phone) { return 'v' + String(phone).replace(/\D/g, '') + '@' + VISITOR_DOMAIN; }
 
 async function enterGame() {
   loadLearning();
   await syncUp();
+  applyLeaderWelcome();
   renderHome();
-  show('scr-home');
+  /* Special welcome page (Mohamed, 2026-12-09): ONLY the leader's own session
+     (membership 573) lands on scr-leader first. Once per browser session —
+     the flag keeps tab switches / re-renders from re-triggering it, and it is
+     cleared on logout so her next login welcomes her again. */
+  let welcomed = false;
+  try { welcomed = !!sessionStorage.getItem('c7-leader-welcomed'); } catch (e) {}
+  if (isLeader() && !welcomed) show('scr-leader'); else show('scr-home');
 }
 async function makeVolunteerRow(user, profile) {
   let name = (profile && (profile.full_name || profile.name)) || '';
   if (!name && profile && profile.membership_no) {
-    try { const r = await sb.rpc('check_membership', {p_no: String(profile.membership_no)}); if (r.data && r.data.full_name) name = r.data.full_name; } catch (e) {}
+    try { const r = await sb.rpc('check_membership', {p_no: String(profile.membership_no)}); const row = membershipRow(r); if (row && row.full_name) name = row.full_name; } catch (e) {}
   }
   ME = {userId: user.id, type: 'volunteer', name: name || 'متطوع الهلال', phone: (profile && profile.phone) || null, membership: (profile && profile.membership_no) || null};
   const had = await loadProgress(user.id);
@@ -512,8 +548,9 @@ function wireAuth() {
     const email = el('vEmail').value.trim(), pass = el('vPass').value;
     if (!email || !pass) return msg(el('volMsg'), 'اكتب البريد وكلمة السر.');
     el('btnVolLogin').disabled = true;
-    const r = await sb.auth.signInWithPassword({email, password: pass});
+    const r = await withTimeout(sb.auth.signInWithPassword({email, password: pass})).catch(() => null);
     el('btnVolLogin').disabled = false;
+    if (!r) return msg(el('volMsg'), 'الدخول ما كملش — الاتصال ضعيف أو بطيء، حاول تاني.');
     if (r.error) return msg(el('volMsg'), 'الدخول ما تمش: تأكد من البريد وكلمة السر.');
     routeAfterLogin(r.data.user);
   };
@@ -544,28 +581,53 @@ function wireAuth() {
     const email = el('sEmail').value.trim(), pass = el('sPass').value,
           no = el('sMemberNo').value.trim(), phone = el('sPhone').value.trim();
     if (!email || pass.length < 6 || !no || !phone) return msg(el('signupMsg'), 'كمّل كل الخانات، وكلمة السر ٦ أحرف على الأقل.');
-    el('btnVolSignup').disabled = true;
-    const chk = await sb.rpc('check_membership', {p_no: no}).catch(() => null);
-    if (chk && chk.data && chk.data.ok === false) { el('btnVolSignup').disabled = false; return msg(el('signupMsg'), 'رقم العضوية ده مش نشط أو مش موجود. راجع إدارة الفرع.'); }
-    const r = await sb.auth.signUp({email, password: pass});
-    if (r.error) { el('btnVolSignup').disabled = false; return msg(el('signupMsg'), 'الحساب ما اتعملش: ' + (r.error.message.includes('already') ? 'البريد ده مسجل قبل كده، جرّب الدخول.' : 'حصلت مشكلة، جرّب تاني.')); }
-    const cl = await sb.rpc('claim_membership', {p_no: no, p_phone: phone}).catch(() => null);
-    el('btnVolSignup').disabled = false;
-    if (cl && cl.error) return msg(el('signupMsg'), 'الحساب اتعمل بس ربط العضوية فشل. ادخل وسنربطه من جوه.');
-    const user = r.data.user || (await sb.auth.getUser()).data.user;
-    if (user) routeAfterLogin(user); else msg(el('signupMsg'), 'الحساب اتعمل. ادخل دلوقتي من زر دخول المتطوعين.', true);
+    const btn = el('btnVolSignup'); btn.disabled = true;
+    msg(el('signupMsg'), 'بنتحقق من رقم العضوية…', true);
+    try {
+      const chk = await withTimeout(sb.rpc('check_membership', {p_no: no})).catch(() => null);
+      if (!chk) return msg(el('signupMsg'), 'ما قدرناش نتحقق من الرقم — الاتصال ضعيف أو بطيء، حاول تاني.');
+      if (chk.error) return msg(el('signupMsg'), 'حصلت مشكلة وإحنا بنتحقق من الرقم — حاول تاني بعد شوية.');
+      const row = membershipRow(chk);
+      if (!row || !row.found) return msg(el('signupMsg'), 'رقم العضوية ده مش موجود في سجل عضويات الفرع. اتأكد إنك كاتبه صح، ولو متأكد إنه صح تواصل مع إدارة الفرع عشان يضيفوه للسجل.');
+      if (!row.is_active) return msg(el('signupMsg'), 'رقم العضوية ده موجود في السجل، لكن عضويته مش مفعّلة حاليًا. تواصل مع إدارة الفرع لتفعيلها وبعدين ارجع كمّل تسجيلك.');
+      if (row.claimed) return msg(el('signupMsg'), 'رقم العضوية ده مرتبط بحساب تاني بالفعل. لو ده حسابك سجّل دخولك، ولو مش حسابك تواصل مع إدارة الفرع.');
+      msg(el('signupMsg'), 'العضوية تمام — بنعمل حسابك…', true);
+      const r = await withTimeout(sb.auth.signUp({email, password: pass})).catch(() => null);
+      if (!r) return msg(el('signupMsg'), 'إنشاء الحساب ما كملش — الاتصال ضعيف أو بطيء، حاول تاني.');
+      if (r.error) return msg(el('signupMsg'), 'الحساب ما اتعملش: ' + (r.error.message.includes('already') ? 'البريد ده مسجل قبل كده، جرّب الدخول.' : 'حصلت مشكلة، جرّب تاني.'));
+      /* claim_membership answers a plain boolean: true = linked. Anything else
+         (false / null / error) is a FAILED claim — the old code only checked
+         .error, so a false answer was silently treated as success. */
+      const cl = await withTimeout(sb.rpc('claim_membership', {p_no: no, p_phone: phone})).catch(() => null);
+      if (!cl || cl.error || cl.data !== true) return msg(el('signupMsg'), 'الحساب اتعمل بس ربط العضوية ما كمّلش. ادخل وسنربطه من جوه.');
+      const user = r.data.user || (await sb.auth.getUser()).data.user;
+      if (user) routeAfterLogin(user); else msg(el('signupMsg'), 'الحساب اتعمل. ادخل دلوقتي من زر دخول المتطوعين.', true);
+    } catch (e) {
+      msg(el('signupMsg'), 'حصلت مشكلة غير متوقعة — حاول تاني، ولو اتكررت بلّغ إدارة الفرع.');
+    } finally { btn.disabled = false; }
   };
   el('btnVolClaim').onclick = async () => {
     const no = el('cMemberNo').value.trim(), phone = el('cPhone').value.trim();
     if (!no || !phone) return msg(el('claimMsg'), 'اكتب رقم العضوية والتليفون.');
-    el('btnVolClaim').disabled = true;
-    const cl = await sb.rpc('claim_membership', {p_no: no, p_phone: phone}).catch(() => null);
-    el('btnVolClaim').disabled = false;
-    if (!cl || cl.error) return msg(el('claimMsg'), 'الربط ما تمش: تأكد إن الرقم نشط وإن محدش ربطه قبلك.');
-    const user = (await sb.auth.getUser()).data.user;
-    let profile = null;
-    try { const r = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle(); profile = r.data; } catch (e) {}
-    makeVolunteerRow(user, profile || {membership_no: no, phone});
+    const btn = el('btnVolClaim'); btn.disabled = true;
+    msg(el('claimMsg'), 'بنربط عضويتك…', true);
+    try {
+      const chk = await withTimeout(sb.rpc('check_membership', {p_no: no})).catch(() => null);
+      if (!chk) return msg(el('claimMsg'), 'ما قدرناش نتحقق من الرقم — الاتصال ضعيف أو بطيء، حاول تاني.');
+      if (chk.error) return msg(el('claimMsg'), 'حصلت مشكلة وإحنا بنتحقق من الرقم — حاول تاني بعد شوية.');
+      const row = membershipRow(chk);
+      if (!row || !row.found) return msg(el('claimMsg'), 'رقم العضوية ده مش موجود في سجل عضويات الفرع. اتأكد إنك كاتبه صح، ولو متأكد إنه صح تواصل مع إدارة الفرع عشان يضيفوه للسجل.');
+      if (!row.is_active) return msg(el('claimMsg'), 'رقم العضوية ده موجود في السجل، لكن عضويته مش مفعّلة حاليًا. تواصل مع إدارة الفرع لتفعيلها وبعدين ارجع كمّل الربط.');
+      const cl = await withTimeout(sb.rpc('claim_membership', {p_no: no, p_phone: phone})).catch(() => null);
+      if (!cl || cl.error || cl.data !== true) return msg(el('claimMsg'), 'الربط ما تمش: الرقم ممكن يكون مرتبط بحساب تاني بالفعل. لو ده رقمك راجع إدارة الفرع.');
+      const user = (await sb.auth.getUser()).data.user;
+      if (!user) return msg(el('claimMsg'), 'جلستك انتهت — سجّل دخولك تاني وكمّل الربط.');
+      let profile = null;
+      try { const r = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle(); profile = r.data; } catch (e) {}
+      makeVolunteerRow(user, profile || {membership_no: no, phone});
+    } catch (e) {
+      msg(el('claimMsg'), 'حصلت مشكلة غير متوقعة — حاول تاني، ولو اتكررت بلّغ إدارة الفرع.');
+    } finally { btn.disabled = false; }
   };
 
   el('tabVisNew').onclick = () => { el('tabVisNew').classList.add('on'); el('tabVisOld').classList.remove('on'); el('visNew').classList.remove('hidden'); el('visOld').classList.add('hidden'); };
@@ -595,7 +657,9 @@ function wireAuth() {
     if (!had) { ME.name = 'زائر'; P = defaultProgress(); }
     await enterGame();
   };
-  el('btnLogout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  el('btnLogout').onclick = async () => { try { sessionStorage.removeItem('c7-leader-welcomed'); } catch (e) {} await sb.auth.signOut(); location.reload(); };
+  const lg = el('btnLeaderGo');
+  if (lg) lg.onclick = () => { snd('click'); try { sessionStorage.setItem('c7-leader-welcomed', '1'); } catch (e) {} show('scr-home'); };
 }
 
 /* =============== home =============== */
@@ -2150,7 +2214,7 @@ async function drawCard() {
     ctx.fillStyle = '#ffffff'; ctx.font = '800 30px Almarai, sans-serif';
     ctx.fillText(label, x + PW / 2, PY + PH - 16);
   };
-  portrait(han, 630, 'ق. حنين المنجي');
+  portrait(han, 630, 'القائدة حنين');
   portrait(ez, 150, 'Ez');
   // player photo — gold-ringed circle in the gap between the two portraits (v10 pro card)
   if (me3) {
