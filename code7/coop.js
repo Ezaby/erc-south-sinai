@@ -601,7 +601,39 @@
         scheduleBotDecision(r, idx, true);
       });
     }
-    startPhaseCountdown(idx);
+    startPhaseCountdownWhenReady(idx);
+  }
+
+  /* co-op timer gate (2026-12-09): the 45s round timer must not start before
+     the player can actually see the scene. On a weak connection the scene
+     image can still be loading when the phase renders, and the old code
+     started the countdown immediately — the timer could expire before any
+     decision was possible. Hold the countdown until this round's scene
+     image is ready (loaded, or already cached-complete), and never hold
+     longer than a bounded wait: a broken/slow image starts the timer
+     anyway after 8s so the round can never freeze. While held the timer
+     number shows a loading mark and the fill stays full. Bots, sync and
+     the two-tap path are untouched: this only delays the local countdown's
+     start; once started it behaves exactly as before. */
+  var COOP_TIMER_IMAGE_WAIT_MS = 8000;
+  function startPhaseCountdownWhenReady(idx) {
+    var n = $('cpTnum'), f = $('cpTfill');
+    if (n) n.textContent = '…';
+    if (f) f.style.width = '100%';
+    var im = null;
+    try { var b = body(); im = b ? b.querySelector('.scene-fig img') : null; } catch (e) { im = null; }
+    if (!im) { startPhaseCountdown(idx); return; } /* no scene image for this role/phase: nothing to wait for */
+    if (im.complete && im.naturalWidth > 0) { startPhaseCountdown(idx); return; } /* cached / already loaded */
+    var started = false;
+    function go(reason) {
+      if (started) return; started = true;
+      if (!S || S.phase !== idx || S.phaseLocked) return; /* phase moved on while we waited */
+      if (reason === 'fallback') { try { console.warn('[coop] scene image not ready after ' + COOP_TIMER_IMAGE_WAIT_MS + 'ms — starting round timer anyway'); } catch (e) {} }
+      startPhaseCountdown(idx);
+    }
+    im.addEventListener('load', function () { go('load'); });
+    im.addEventListener('error', function () { go('error'); });
+    later(function () { go('fallback'); }, COOP_TIMER_IMAGE_WAIT_MS);
   }
 
   function startPhaseCountdown(idx) {
