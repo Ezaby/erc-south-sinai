@@ -566,6 +566,50 @@
   .emergency-strip b{font-family:"Cairo",sans-serif;color:var(--red-deep)}
   /* map page: map only, full width */
   .map-page-note{font-size:.88rem;color:var(--ink-3);margin-top:10px}
+  /* ---------- emergency map: research layers + directory + samia (2026-12-09) ---------- */
+  .lyr-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+  .lyr-chip{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:600;font-size:.88rem;cursor:pointer;box-shadow:var(--shadow);font-family:inherit}
+  .lyr-chip .cnt{font-size:.74rem;background:var(--surface-2);border-radius:999px;padding:0 7px;margin-inline-start:5px;color:var(--ink-2)}
+  .lyr-chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .lyr-chip.on .cnt{background:rgba(127,127,127,.35);color:inherit}
+  .lyr-chip:disabled{opacity:.75;cursor:default}
+  .disaster-btn{background:var(--red);color:#fff;border:1px solid var(--red);border-radius:999px;padding:5px 16px;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:var(--shadow);font-family:inherit}
+  .disaster-btn.on{background:var(--red-darker);outline:3px solid var(--red-soft)}
+  .map-strip{display:none;background:var(--red);color:#ffe3e8;border-radius:10px;padding:8px 14px;margin:0 0 12px;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:.92rem}
+  .map-strip.show{display:flex}
+  @media (prefers-color-scheme: dark){.map-strip{background:#4d0813}}
+  .map-strip .cb-label{font-weight:800;color:#fff}
+  .map-strip a{color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
+  .map-strip a b{font-weight:800}
+  .map-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .samia-card{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;box-shadow:var(--shadow);align-items:flex-start}
+  .samia-card img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid var(--red);flex:none;background:var(--surface-2)}
+  .samia-card h3{margin:0 0 2px;font-size:1rem}
+  .samia-card .sm-role{margin:0;color:var(--ink-3);font-size:.8rem}
+  .samia-card .sm-txt{margin:6px 0 0;font-size:.92rem;color:var(--ink)}
+  .samia-card .sm-flood{margin:6px 0 0;font-size:.88rem;background:var(--red-soft);border:1px solid var(--line);border-radius:var(--r-md);padding:7px 10px;color:var(--ink)}
+  .samia-card .sm-flood:empty{display:none}
+  .samia-card .sm-flood a{color:var(--red);font-weight:700}
+  .samia-card button{margin-top:8px;background:var(--red);color:#fff;border:none;border-radius:999px;padding:7px 16px;font-family:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
+  .samia-card button:active{transform:scale(.97)}
+  .dir-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;box-shadow:var(--shadow)}
+  .dir-panel h3{margin:0 0 4px;font-size:1rem}
+  .dir-panel .dir-sub{margin:0 0 6px;color:var(--ink-2);font-size:.85rem}
+  .dir-panel .dir-count{margin:0 0 10px;color:var(--ink-3);font-size:.8rem}
+  .dir-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .dir-tools input,.dir-tools select{flex:1;min-width:120px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:.9rem}
+  .dir-list{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto}
+  .dir-item{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface)}
+  .dir-item .di-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:.93rem}
+  .dir-item .di-badge{font-size:.72rem;font-weight:700;padding:1px 9px;border-radius:999px;color:#fff}
+  .dir-item p{margin:3px 0 0;color:var(--ink-2);font-size:.85rem}
+  .dir-item .di-meta{margin-top:4px;font-size:.8rem;color:var(--ink-3)}
+  .dir-item a{color:var(--red);font-weight:600;text-decoration:none}
+  .dir-empty{color:var(--ink-3);font-size:.9rem;text-align:center;padding:12px 0}
+  .map-pop{font-size:.9rem;line-height:1.7;min-width:200px}
+  .map-pop .mp-use{color:#444}
+  .map-pop .mp-src{display:block;margin-top:4px;font-size:.78rem;color:#888}
+  .map-pop .mp-low{display:block;margin-top:4px;color:#b8860b;font-size:.8rem;font-weight:700}
   /* bottom tab bar (mobile) */
   .tabbar{display:none}
   @media (max-width:900px){
@@ -1390,8 +1434,20 @@
   <div class="page" id="page-map" hidden>
     <div class="wrap">
   <section id="map-section">
-    <div class="sec-head"><h2>خريطة الطوارئ — جنوب سيناء</h2><span class="tag">فريق الطوارئ والمنشآت الطبية الموثّقة</span></div>
-    <p class="sec-sub">دوس على أي دبوس لتشوف بطاقته: فريق الطوارئ في الطور بأرقام تليفوناتهم، والمستشفيات والمنشآت الطبية الموثّقة في مدن المحافظة. دبابيس الفريق المتقاربة بتتجمع في شارة بعددها — كبّر الخريطة عشان تفتحها، ودوس زرار «موقعي» عشان تشوف مكانك بالنسبة لأقرب نقطة.</p>
+    <div class="sec-head"><h2>خريطة الطوارئ — جنوب سيناء</h2><span class="tag">فريق الطوارئ وطبقات المنشآت الموثّقة بالمصادر</span></div>
+    <p class="sec-sub">دوس على أي دبوس لتشوف بطاقته، وفعّل أو عطّل طبقات الخريطة من الأزرار اللي فوقها: فريق الطوارئ في الطور بأرقام تليفوناتهم، ومنشآت موثّقة بمصادرها في مدن المحافظة (طبية، إسعاف، شرطة، هلال، خطر سيول، طرق، إيواء، رصد، تركز بشري). المنشآت الموثّقة من غير إحداثي منشور هتلاقيها في «الدليل» جنب الخريطة — مش مرسومة تخمينًا. دبابيس الفريق المتقاربة بتتجمع في شارة بعددها — كبّر الخريطة عشان تفتحها، ودوس زرار «موقعي» عشان تشوف مكانك بالنسبة لأقرب نقطة.</p>
+    <div class="lyr-bar" id="lyrBar" role="group" aria-label="طبقات الخريطة">
+      <button type="button" class="disaster-btn" id="disasterBtn" aria-pressed="false">🚨 وضع «وقت الكارثة»</button>
+    </div>
+    <div class="map-strip" id="mapStrip" role="note" aria-label="أرقام الطوارئ — وضع وقت الكارثة">
+      <span class="cb-label">🚨 في الطوارئ اتصل:</span>
+      <a href="tel:123">إسعاف <b dir="ltr">123</b></a>
+      <a href="tel:122">نجدة <b dir="ltr">122</b></a>
+      <a href="tel:180">مطافئ <b dir="ltr">180</b></a>
+      <a href="tel:15322">خط الهلال <b dir="ltr">15322</b></a>
+      <a href="tel:+201008904836">فرع جنوب سيناء <b dir="ltr">01008904836</b></a>
+    </div>
+    <div class="map-layout">
     <div class="map-box">
       <div id="map" aria-label="خريطة تفاعلية لجنوب سيناء"></div>
       <div class="layer-switch" role="group" aria-label="نوع الخريطة">
@@ -1415,6 +1471,36 @@
           <text x="520" y="162" fill="#d8e6ef" font-size="12">نويبع</text>
         </svg>
       </div>
+    </div>
+      <aside class="map-side">
+        <div class="samia-card" id="mapSamiaCard">
+          <img src="samia-talk.webp" alt="سامية — مذيعة الطقس والإنذار المبكر بالفرع" loading="lazy">
+          <div>
+            <h3>سامية</h3>
+            <p class="sm-role">نشرة الطقس وخطر السيول — من بيانات Open-Meteo الحية</p>
+            <p class="sm-txt" id="mapSamiaText" aria-live="polite">جارٍ تحميل نشرة الطقس…</p>
+            <p class="sm-flood" id="mapSamiaFlood"></p>
+            <button type="button" id="mapSamiaBtn">🔊 اسمع نشرة سامية</button>
+          </div>
+        </div>
+        <div class="dir-panel" id="dirPanel">
+          <h3>📋 دليل المنشآت والأرقام الموثّقة</h3>
+          <p class="dir-sub">منشآت وأرقام موثّقة بالمصادر لكن من غير إحداثي منشور — عشان كده مش مرسومة على الخريطة تخمينًا. ابحث بالاسم أو رقم التليفون، أو صفِّ بالمدينة والفئة.</p>
+          <p class="dir-count" id="dirCount"></p>
+          <div class="dir-tools">
+            <input type="search" id="dirQ" placeholder="ابحث… مثال: إسعاف دهب، بنك دم، غرفة عمليات" aria-label="بحث في الدليل">
+            <select id="dirCity" aria-label="تصفية بالمدينة"><option value="">كل المدن</option></select>
+            <select id="dirCat" aria-label="تصفية بالفئة"><option value="">كل الفئات</option></select>
+          </div>
+          <div class="dir-list" id="dirList"></div>
+        </div>
+      </aside>
+    </div>
+    <div class="legend" aria-label="مفتاح الخريطة">
+      <span><span class="dot" style="background:#c8102e"></span>فريق الطوارئ — بأرقام التليفونات</span>
+      <span><span class="dot" style="background:#5b7a8c"></span>🌙 المتطوعون — مواقع فقط، من غير أرقام</span>
+      <span><span class="dot" style="background:#1e7d46"></span>منشآت طبية</span>
+      <span><span class="dot" style="background:#1d6fb8"></span>نقاط خطر السيول</span>
     </div>
     <p class="map-page-note">بعض المنشآت موسومة في بطاقتها بـ«موقع تقريبي» لأن موقعها لم يُثبَّت بعد بزيارة ميدانية بنظام GPS.</p>
   </section>
@@ -2015,6 +2101,7 @@ function initEmergencyMap(){
       bounds.push([p.lat, p.lng]);
     });
     if(teamCluster !== map) map.addLayer(teamCluster);
+    window.__teamLayer = (teamCluster !== map) ? teamCluster : null; /* toggle hook for the layers bar */
     MEDICAL_PINS.forEach(function(m){
       L.marker([m.lat, m.lng], {icon: pinIcon(m.closed ? "#6b6b6b" : "#1e7d46")}).addTo(map).bindPopup(medicalPopup(m));
       bounds.push([m.lat, m.lng]);
@@ -2029,6 +2116,405 @@ function initEmergencyMap(){
 }
 window.initEmergencyMap = initEmergencyMap;
 </script>
+<script src="map-layers-data.js"></script>
+<script src="volunteers-data.js"></script>
+<script>
+/* ================= EMERGENCY MAP — RESEARCH LAYERS + DIRECTORY + SAMIA PANEL (2026-12-09) =================
+   Data: window.ERC_MAP_DATA (map-layers-data.js) — 157 sourced entries from the branch research.
+   Pins only for entries with sourced coordinates; the rest live in the directory panel. */
+(function(){
+  "use strict";
+  function escX(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  var DATA = window.ERC_MAP_DATA || {pins:[], dir:[]};
+
+  var LAYERS = [
+    {k:"med",   label:"🏥 المنشآت الطبية",         color:"#1e7d46", on:true},
+    {k:"amb",   label:"🚑 الإسعاف وغرف العمليات",   color:"#e07b00", on:false},
+    {k:"pol",   label:"🚓 الشرطة والحماية المدنية",  color:"#3a5a80", on:false},
+    {k:"erc",   label:"🌙 منشآت الهلال الأحمر",     color:"#c8102e", on:true},
+    {k:"flood", label:"🌊 خطر السيول",              color:"#1d6fb8", on:true},
+    {k:"road",  label:"🛣️ الطرق والمنافذ",          color:"#8d6e00", on:false},
+    {k:"asm",   label:"🏠 التجمع والإيواء",          color:"#6a1b9a", on:false},
+    {k:"life",  label:"⛽ شريان الحياة",             color:"#00838f", on:false},
+    {k:"wx",    label:"🌦️ الطقس والرصد",            color:"#0277bd", on:false},
+    {k:"ppl",   label:"👥 التركز البشري",            color:"#ad1457", on:false}
+  ];
+  var LBY = {};
+  LAYERS.forEach(function(l){ LBY[l.k] = l; });
+  var pinCount = {}, dirCount = {};
+  DATA.pins.forEach(function(e){ pinCount[e.g] = (pinCount[e.g]||0)+1; });
+  DATA.dir.forEach(function(e){ dirCount[e.g] = (dirCount[e.g]||0)+1; });
+
+  /* ---------- layer chips ---------- */
+  var bar = document.getElementById("lyrBar");
+  var chipEls = {};
+  function buildChips(){
+    if(!bar) return;
+    var team = document.createElement("button");
+    team.type = "button"; team.className = "lyr-chip on"; team.id = "chipTeam";
+    team.setAttribute("aria-pressed", "true");
+    team.title = "إظهار / إخفاء دبابيس فريق الطوارئ";
+    team.innerHTML = "⛑️ فريق الطوارئ<span class='cnt'>بأرقام التليفونات</span>";
+    team.addEventListener("click", function(){ toggleTeam(); });
+    bar.appendChild(team);
+    var vol = document.createElement("button");
+    vol.type = "button"; vol.className = "lyr-chip" + (volOn ? " on" : ""); vol.id = "chipVol";
+    vol.setAttribute("aria-pressed", volOn ? "true" : "false");
+    vol.title = volCount ? "إظهار / إخفاء مواقع المتطوعين (من غير أرقام تليفونات)" : "طبقة المتطوعين — بانتظار ملف البيانات من الفرع";
+    vol.innerHTML = "🌙 المتطوعون<span class='cnt'>" + (volCount ? (volCount + " موقع") : "بانتظار البيانات") + "</span>";
+    vol.addEventListener("click", function(){ toggleVolunteers(); });
+    bar.appendChild(vol);
+    LAYERS.forEach(function(l){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "lyr-chip" + (l.on ? " on" : "");
+      b.setAttribute("aria-pressed", l.on ? "true" : "false");
+      var n = pinCount[l.k] || 0;
+      b.innerHTML = escX(l.label) + "<span class='cnt'>" + (n ? (n + " نقطة") : "في الدليل") + "</span>";
+      b.addEventListener("click", function(){ toggleLayer(l.k); });
+      bar.appendChild(b);
+      chipEls[l.k] = b;
+    });
+  }
+  function syncChip(k){
+    var b = chipEls[k]; if(!b) return;
+    var l = LBY[k];
+    b.classList.toggle("on", !!l.on);
+    b.setAttribute("aria-pressed", l.on ? "true" : "false");
+  }
+
+  /* ---------- volunteers import layer (Mohamed's file is the ONLY source) ---------- */
+  var VOLS = window.ERC_VOLUNTEERS || [];
+  var volCount = 0;
+  VOLS.forEach(function(v){ if(v && v.class !== "team") volCount++; });
+  var teamOn = true;
+  var volOn = volCount > 0;
+  var volGroup = null, impTeamGroup = null;
+  function volIcon(){ return badgeIcon("🌙", "#5b7a8c"); }
+  function volPopup(v){
+    /* privacy rule: a volunteer's phone is NEVER rendered, even if the row carries one */
+    return "<div class='map-pop'><b>" + escX(v.name) + "</b><br>" + escX(v.city || "")
+      + "<br><span class='mp-use'>متطوع بالفرع — موقع فقط، من غير بيانات اتصال.</span></div>";
+  }
+  function impTeamPopup(v){
+    var h = "<div class='map-pop'><b>" + escX(v.name) + "</b><br>فريق الطوارئ — " + escX(v.city || "");
+    if(v.phone){
+      var digits = String(v.phone).replace(/[^\d+]/g, "");
+      h += "<br>📞 <a href='tel:" + escX(digits) + "'><span dir='ltr'>" + escX(v.phone) + "</span></a>";
+    }
+    h += "<br>" + dirLink(v.lat, v.lon) + "</div>";
+    return h;
+  }
+  function toggleTeam(){
+    teamOn = !teamOn;
+    var b = document.getElementById("chipTeam");
+    if(b){ b.classList.toggle("on", teamOn); b.setAttribute("aria-pressed", teamOn ? "true" : "false"); }
+    if(!leafletMap) return;
+    if(window.__teamLayer){ if(teamOn) window.__teamLayer.addTo(leafletMap); else leafletMap.removeLayer(window.__teamLayer); }
+    if(impTeamGroup){ if(teamOn) impTeamGroup.addTo(leafletMap); else leafletMap.removeLayer(impTeamGroup); }
+  }
+  function toggleVolunteers(){
+    volOn = !volOn;
+    var b = document.getElementById("chipVol");
+    if(b){ b.classList.toggle("on", volOn); b.setAttribute("aria-pressed", volOn ? "true" : "false"); }
+    if(!leafletMap || !volGroup) return;
+    if(volOn) volGroup.addTo(leafletMap); else leafletMap.removeLayer(volGroup);
+  }
+
+  /* ---------- Leaflet layer groups ---------- */
+  var groups = {}, layersBuilt = false;
+  function badgeIcon(emoji, bg){
+    return L.divIcon({className:"", iconSize:[26,26], iconAnchor:[13,13], popupAnchor:[0,-12],
+      html:"<div style='width:26px;height:26px;border-radius:50%;background:"+bg+";border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1'>"+emoji+"</div>"});
+  }
+  function resPopup(e){
+    var h = "<div class='map-pop'><b>"+escX(e.n)+"</b><br>"+escX(e.c)+" — "+escX(LBY[e.g].label);
+    if(e.t) h += "<br>📞 <span dir='ltr'>"+escX(e.t)+"</span>";
+    h += "<br><span class='mp-use'>"+escX(e.u)+"</span>";
+    if(e.cf === "low") h += "<span class='mp-low'>⚠️ ثقة التوثيق منخفضة — تحقق ميدانيًا قبل الاعتماد عليها</span>";
+    if(e.cs) h += "<span class='mp-src'>مصدر الإحداثي: "+escX(e.cs)+"</span>";
+    h += "<span class='mp-src'><a href='"+escX(e.s)+"' target='_blank' rel='noopener'>مصدر المعلومة</a></span>";
+    h += "<br>" + dirLink(e.lat, e.lon) + "</div>";
+    return h;
+  }
+  function buildLayers(){
+    if(layersBuilt) return;
+    if(typeof L === "undefined" || !leafletMap) return;
+    layersBuilt = true;
+    LAYERS.forEach(function(l){ groups[l.k] = L.layerGroup(); });
+    DATA.pins.forEach(function(e){
+      var g = groups[e.g]; if(!g) return;
+      var icon;
+      if(e.hq) icon = badgeIcon("⭐", "#c8102e");
+      else if(e.g === "flood") icon = badgeIcon("🌊", LBY.flood.color);
+      else icon = pinIcon(LBY[e.g].color);
+      L.marker([e.lat, e.lon], {icon: icon}).bindPopup(resPopup(e)).addTo(g);
+    });
+    volGroup = L.layerGroup(); impTeamGroup = L.layerGroup();
+    VOLS.forEach(function(v){
+      if(!v || typeof v.lat !== "number" || typeof v.lon !== "number") return;
+      if(v.class === "team") L.marker([v.lat, v.lon], {icon: pinIcon("#c8102e")}).bindPopup(impTeamPopup(v)).addTo(impTeamGroup);
+      else L.marker([v.lat, v.lon], {icon: volIcon()}).bindPopup(volPopup(v)).addTo(volGroup);
+    });
+    if(volOn) volGroup.addTo(leafletMap);
+    if(teamOn) impTeamGroup.addTo(leafletMap);
+    LAYERS.forEach(function(l){ if(l.on && (pinCount[l.k]||0) > 0) groups[l.k].addTo(leafletMap); });
+  }
+  function setLayer(k, on){
+    var l = LBY[k]; if(!l) return;
+    l.on = on; syncChip(k);
+    if(!leafletMap || !groups[k]) return;
+    if((pinCount[k]||0) === 0) return;
+    if(on) groups[k].addTo(leafletMap); else leafletMap.removeLayer(groups[k]);
+  }
+  function toggleLayer(k){
+    if((pinCount[k]||0) === 0){
+      /* no sourced coordinates in this layer: its content lives in the directory */
+      var sel = document.getElementById("dirCat");
+      if(sel){ sel.value = k; renderDir(); }
+      var p = document.getElementById("dirPanel");
+      if(p) p.scrollIntoView({behavior:"smooth", block:"start"});
+      LBY[k].on = !LBY[k].on; syncChip(k);
+      return;
+    }
+    setLayer(k, !LBY[k].on);
+  }
+
+  /* ---------- disaster mode ---------- */
+  var disasterBtn = document.getElementById("disasterBtn");
+  var strip = document.getElementById("mapStrip");
+  var disaster = false;
+  if(disasterBtn){
+    disasterBtn.addEventListener("click", function(){
+      disaster = !disaster;
+      disasterBtn.classList.toggle("on", disaster);
+      disasterBtn.setAttribute("aria-pressed", disaster ? "true" : "false");
+      if(strip) strip.classList.toggle("show", disaster);
+      if(disaster){
+        ["med","amb","flood","asm"].forEach(function(k){
+          if((pinCount[k]||0) === 0){ LBY[k].on = true; syncChip(k); }
+          else setLayer(k, true);
+        });
+      }
+    });
+  }
+
+  /* ---------- directory (entries without published coordinates) ---------- */
+  var dirList = document.getElementById("dirList");
+  var dirQ = document.getElementById("dirQ");
+  var dirCity = document.getElementById("dirCity");
+  var dirCat = document.getElementById("dirCat");
+  var dirCountEl = document.getElementById("dirCount");
+  function normAr(s){
+    return String(s||"").replace(/[ً-ٰٟ]/g,"").replace(/[إأآا]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase();
+  }
+  function telLink(t){
+    var s = String(t||"").trim();
+    if(/^\+?[\d][\d\s\/()-]*$/.test(s) && s.replace(/\D/g,"").length >= 3){
+      var digits = s.replace(/[^\d+]/g,"");
+      return "<a href='tel:"+escX(digits)+"'><span dir='ltr'>"+escX(s)+"</span></a>";
+    }
+    return "<span dir='ltr'>"+escX(s)+"</span>";
+  }
+  function buildDirFilters(){
+    if(dirCity){
+      var cities = {};
+      DATA.dir.forEach(function(e){ cities[e.c] = 1; });
+      Object.keys(cities).sort().forEach(function(c){
+        var o = document.createElement("option"); o.value = c; o.textContent = c; dirCity.appendChild(o);
+      });
+    }
+    if(dirCat){
+      LAYERS.forEach(function(l){
+        if(!dirCount[l.k]) return;
+        var o = document.createElement("option"); o.value = l.k; o.textContent = l.label; dirCat.appendChild(o);
+      });
+    }
+  }
+  function renderDir(){
+    if(!dirList) return;
+    var q = normAr(dirQ ? dirQ.value : "");
+    var city = dirCity ? dirCity.value : "";
+    var cat = dirCat ? dirCat.value : "";
+    var shown = 0, html = "";
+    LAYERS.forEach(function(l){
+      DATA.dir.forEach(function(e){
+        if(e.g !== l.k) return;
+        if(city && e.c !== city) return;
+        if(cat && e.g !== cat) return;
+        if(q && normAr(e.n + " " + e.c + " " + l.label + " " + (e.t||"")).indexOf(q) < 0) return;
+        shown++;
+        html += "<div class='dir-item'><div class='di-top'><span class='di-badge' style='background:"+l.color+"'>"+escX(l.label)+"</span>"+escX(e.n)+"</div>"
+          + "<p><b>"+escX(e.c)+"</b> — "+escX(e.u)+"</p>"
+          + "<div class='di-meta'>"
+          + (e.t ? "📞 " + telLink(e.t) + " · " : "")
+          + "<a href='"+escX(e.s)+"' target='_blank' rel='noopener'>المصدر</a>"
+          + (e.cf === "low" ? " · ⚠️ ثقة منخفضة" : "")
+          + "</div></div>";
+      });
+    });
+    dirList.innerHTML = html || "<div class='dir-empty'>لا نتائج مطابقة — جرّب كلمة تانية أو صفِّ الفلاتر.</div>";
+    if(dirCountEl) dirCountEl.textContent = "بيُعرض " + shown + " من " + DATA.dir.length + " عنصرًا موثقًا بلا إحداثي منشور";
+  }
+  if(dirQ) dirQ.addEventListener("input", renderDir);
+  if(dirCity) dirCity.addEventListener("change", renderDir);
+  if(dirCat) dirCat.addEventListener("change", renderDir);
+
+  /* ---------- Samia map panel (text-first, tap-to-listen, never blocks the map) ---------- */
+  var WXC = ["الطور","شرم الشيخ","دهب","نويبع","سانت كاترين","أبو رديس","رأس سدر","طابا"];
+  function wxText(code){
+    if(code === 0) return "صافي";
+    if(code === 1 || code === 2) return "غائم جزئيًا";
+    if(code === 3) return "غائم";
+    if(code === 45 || code === 48) return "ضباب";
+    if(code >= 51 && code <= 55) return "رذاذ";
+    if(code === 56 || code === 57) return "رذاذ متجمد";
+    if(code === 61) return "مطر خفيف";
+    if(code === 63) return "مطر متوسط";
+    if(code === 65) return "مطر غزير";
+    if(code === 66 || code === 67) return "مطر متجمد";
+    if(code >= 71 && code <= 77) return "ثلوج";
+    if(code >= 80 && code <= 82) return "زخات مطر";
+    if(code === 85 || code === 86) return "زخات ثلج";
+    if(code === 95) return "عاصفة رعدية";
+    if(code === 96 || code === 99) return "عاصفة رعدية مع بَرَد";
+    return "—";
+  }
+  function numX(v){ return (v === null || v === undefined || isNaN(v)) ? "—" : Math.round(v); }
+  /* same thresholds as the weather tab's samiaState */
+  function stateOf(loc, d){
+    var daily = (loc && loc.daily) || {};
+    var code = (daily.weather_code || [])[d];
+    var prob = (daily.precipitation_probability_max || [])[d];
+    var sum  = (daily.precipitation_sum || [])[d];
+    var tmax = (daily.temperature_2m_max || [])[d];
+    var tmin = (daily.temperature_2m_min || [])[d];
+    var wind = (daily.wind_speed_10m_max || [])[d];
+    var isStorm = (code === 95 || code === 96 || code === 99);
+    var isRain = (typeof code === "number" && ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)));
+    var isSnow = (code === 71 || code === 73 || code === 75 || code === 77 || code === 85 || code === 86);
+    if(isSnow) return "cold";
+    if(isStorm || (typeof sum === "number" && sum >= 15) || (isRain && typeof sum === "number" && sum >= 10)) return "alert";
+    if(isRain || (typeof prob === "number" && prob >= 40) || (typeof sum === "number" && sum >= 1)) return "rain";
+    if(typeof tmax === "number" && tmax >= 38) return "heat";
+    if(typeof wind === "number" && wind >= 40) return "wind";
+    if((typeof tmin === "number" && tmin <= 10) || (typeof tmax === "number" && tmax <= 20)) return "cold";
+    return "calm";
+  }
+  var RANK = {alert:5, rain:4, wind:3, heat:2, cold:1, calm:0};
+  var smText = document.getElementById("mapSamiaText");
+  var smFlood = document.getElementById("mapSamiaFlood");
+  var smBtn = document.getElementById("mapSamiaBtn");
+  var panelState = "calm", panelLoc = null, wxReady = false;
+
+  function buildBriefing(data){
+    if(!data || !data[0]) return;
+    wxReady = true;
+    var tor = data[0], cur = tor.current || {};
+    var txt = "الطور الآن: <b>" + numX(cur.temperature_2m) + "°</b> " + wxText(cur.weather_code)
+      + "، رياح <b>" + numX(cur.wind_speed_10m) + "</b> كم/س.";
+    var best = null;
+    data.forEach(function(loc, i){
+      var p = ((loc.daily || {}).precipitation_probability_max || [])[0];
+      if(typeof p === "number" && (!best || p > best.p)) best = {p:p, city:WXC[i], code:((loc.daily || {}).weather_code || [])[0]};
+    });
+    if(best && best.p >= 20) txt += " أعلى فرصة مطر النهاردة على " + best.city + " (" + best.p + "٪ — " + wxText(best.code) + ").";
+    else txt += " فرص المطر النهاردة ضعيفة على مدن المحافظة.";
+    if(smText) smText.innerHTML = txt;
+
+    var worst = "calm"; panelLoc = tor;
+    data.forEach(function(loc){
+      var st = stateOf(loc, 0);
+      if(RANK[st] > RANK[worst]){ worst = st; panelLoc = loc; }
+    });
+    panelState = worst;
+
+    var alertCities = [];
+    data.forEach(function(loc, i){
+      for(var d = 0; d < 2; d++){ if(stateOf(loc, d) === "alert"){ alertCities.push(WXC[i]); break; } }
+    });
+    if(smFlood){
+      if(alertCities.length){
+        smFlood.innerHTML = "⚠️ <b>تنبيه طقس (توقعات Open-Meteo):</b> مطر قوي متوقع على " + alertCities.slice(0,2).join(" و")
+          + " — ابعدوا عن مجاري الأودية والطرق المنخفضة، وتابعوا التحذيرات الرسمية من هيئة الأرصاد الجوية. "
+          + "<a href='#' id='smFloodLink'>فعّلوا طبقة 🌊 خطر السيول</a> لتشوفوا النقاط الموثقة.";
+        var lk = document.getElementById("smFloodLink");
+        if(lk) lk.addEventListener("click", function(ev){ ev.preventDefault(); setLayer("flood", true); var m = document.getElementById("map"); if(m) m.scrollIntoView({behavior:"smooth"}); });
+      } else {
+        smFlood.innerHTML = "لا تنبيهات رسمية حاليًا. نقاط خطر السيول الموثقة مؤرخة في طبقة 🌊 — راجعوها قبل أي تحرك في الوديان.";
+      }
+    }
+  }
+
+  var SM_CLIPS = { map:"voice/samia-map.mp3", mild:"voice/samia-mild.mp3", hot:"voice/samia-hot.mp3", veryhot:"voice/samia-veryhot.mp3", cold:"voice/samia-cold.mp3", wind:"voice/samia-wind.mp3", rain:"voice/samia-rain.mp3", flood:"voice/samia-flood.mp3" };
+  var smAudio = null, smIntroDone = false, smPlaying = false;
+  function smPickClip(){
+    var daily = (panelLoc && panelLoc.daily) || {};
+    var tmax = (daily.temperature_2m_max || [])[0];
+    var sum = (daily.precipitation_sum || [])[0];
+    var prob = (daily.precipitation_probability_max || [])[0];
+    if(panelState === "alert") return ((typeof sum === "number" && sum >= 15) || (typeof prob === "number" && prob >= 80)) ? "flood" : "rain";
+    if(panelState === "rain") return "rain";
+    if(panelState === "heat") return (typeof tmax === "number" && tmax >= 40) ? "veryhot" : "hot";
+    if(panelState === "wind") return "wind";
+    if(panelState === "cold") return "cold";
+    return (typeof tmax === "number" && tmax <= 20) ? "cold" : "mild";
+  }
+  function smStop(){
+    if(smAudio){ try{ smAudio.pause(); }catch(e){} smAudio = null; }
+    smPlaying = false;
+    if(smBtn) smBtn.textContent = "🔊 اسمع نشرة سامية";
+  }
+  function smPlay(src, next){
+    smAudio = new Audio(src);
+    smAudio.onended = function(){ smAudio = null; if(next) next(); else smStop(); };
+    smAudio.onerror = function(){ smStop(); };
+    var pr = smAudio.play();
+    if(pr && pr.catch) pr.catch(function(){ smStop(); });
+  }
+  if(smBtn){
+    smBtn.addEventListener("click", function(){
+      if(smPlaying){ smStop(); return; }
+      if(window.__svStop) window.__svStop();
+      smPlaying = true;
+      smBtn.textContent = "⏹️ إيقاف";
+      var clip = SM_CLIPS[smPickClip()];
+      if(!smIntroDone){
+        smIntroDone = true;
+        smPlay(SM_CLIPS.map, function(){ if(smPlaying) smPlay(clip, null); });
+      } else {
+        smPlay(clip, null);
+      }
+    });
+  }
+
+  window.__ercWxReady = function(){ if(window.__ercWx) buildBriefing(window.__ercWx); };
+  if(window.__ercWx) buildBriefing(window.__ercWx);
+  var tries = 0;
+  var wxTimer = setInterval(function(){
+    tries++;
+    if(wxReady){ clearInterval(wxTimer); return; }
+    if(window.__ercWx){ buildBriefing(window.__ercWx); clearInterval(wxTimer); return; }
+    if(tries >= 24){
+      clearInterval(wxTimer);
+      if(smText) smText.textContent = "تعذّر تحميل نشرة الطقس الآن — الخريطة والدليل شغالين عادي، والنشرة هتظهر لما البيانات توصل.";
+    }
+  }, 2500);
+
+  /* ---------- boot ---------- */
+  buildChips();
+  buildDirFilters();
+  renderDir();
+  var origInit = window.initEmergencyMap;
+  if(typeof origInit === "function"){
+    window.initEmergencyMap = function(){
+      origInit();
+      buildLayers();
+    };
+  }
+  if(leafletMap) buildLayers();
+})();
+</script>
+
 <script>
 /* ================= ARCHIVE DATA =================
    layer: page = منشور صفحة | ext = توثيق خارجي | self = توثيق ذاتي من قنوات الفرع */
@@ -3132,6 +3618,8 @@ document.getElementById("memoryForm").addEventListener("submit", function(ev){
       renderStrip();
       renderCards();
       updateSamia(0, 0);
+      window.__ercWx = WX_DATA; /* shared with the emergency-map Samia panel */
+      if(window.__ercWxReady) window.__ercWxReady();
     }).catch(function(){
       setState("error");
       var tx = document.getElementById("wxStripText");
