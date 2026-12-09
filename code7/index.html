@@ -56,14 +56,15 @@ input,select{font-family:inherit}
 .bubble .next-hint{color:var(--muted); font-size:12px; margin-top:6px}
 .btn{display:block; width:100%; border:none; border-radius:14px; padding:15px 16px; font-size:17px; font-weight:800; margin-top:10px; transition:transform .06s ease, opacity .2s}
 .btn:active{transform:scale(.985)}
-.btn-red{background:var(--red); color:#fff}
+.btn-red{background:linear-gradient(180deg,#f21c35,var(--red) 60%,var(--red-dark)); color:#fff; box-shadow:0 6px 18px rgba(232,17,45,.25)}
 .btn-dark{background:#26262c; color:#fff; border:1px solid var(--line)}
 .btn-ghost{background:var(--card); color:var(--ink); border:1.5px solid var(--line)}
 .btn-gold{background:var(--gold); color:#231a04}
 .btn[disabled]{opacity:.45; pointer-events:none}
 .btn.small{padding:11px 14px; font-size:15px; width:auto; display:inline-block; margin-top:0}
-.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-top:14px}
-.card h3{margin:0 0 8px; font-size:17px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-top:14px; box-shadow:0 4px 16px rgba(0,0,0,.28)}
+.card h3{margin:0 0 8px; font-size:17px; display:flex; align-items:center; gap:8px}
+.card h3::before{content:""; width:4px; height:17px; border-radius:99px; background:var(--red); flex:none}
 .field{margin-top:10px}
 .field label{display:block; font-size:13px; font-weight:700; color:var(--muted); margin-bottom:5px}
 .field input{width:100%; border:1.5px solid var(--line); border-radius:12px; padding:13px 12px; font-size:16px; background:#101013; color:var(--ink)}
@@ -77,38 +78,95 @@ input,select{font-family:inherit}
 .linkish{background:none; border:none; color:var(--red-hi); font-weight:700; font-size:14px; padding:6px}
 
 /* ---------- home / journey ---------- */
-.topbar{display:flex; align-items:center; justify-content:space-between; gap:10px; background:#0b0b0d; color:#fff; margin:-18px -16px 0; padding:20px 16px 14px; border-radius:0 0 20px 20px; border-bottom:2px solid var(--red); box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(180deg,#15151a,#0b0b0d); color:#fff; margin:-18px -16px 0; padding:20px 16px 14px; border-radius:0 0 20px 20px; border-bottom:2px solid var(--red); box-shadow:0 10px 24px rgba(0,0,0,.5)}
 .topbar .brand{display:flex; align-items:center; gap:9px; font-weight:800; font-size:19px}
-.topbar .brand img{width:44px; height:44px; object-fit:contain; background:#000; border-radius:50%; padding:3px}
-.icon-btn{background:var(--card); border:1.5px solid var(--line); border-radius:12px; width:42px; height:42px; font-size:19px; display:inline-flex; align-items:center; justify-content:center}
-.player-card{display:flex; gap:12px; align-items:center}
-.player-card .avatar{width:56px; height:56px; border-radius:50%; background:linear-gradient(145deg,var(--red),var(--red-dark)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; flex:none}
-.player-card .nm{font-weight:800; font-size:18px}
+.topbar .brand img{width:44px; height:44px; object-fit:contain; background:#000; border-radius:50%; padding:3px; box-shadow:0 0 0 2px var(--red), 0 4px 10px rgba(0,0,0,.5)}
+.icon-btn{background:var(--card); border:1.5px solid var(--line); border-radius:12px; width:42px; height:42px; font-size:19px; display:inline-flex; align-items:center; justify-content:center; color:var(--ink); transition:transform .06s ease, border-color .2s}
+.icon-btn:active{transform:scale(.94); border-color:var(--red)}
+/* player header: medallion + stat chips + rank progress */
+.player-card{background:linear-gradient(165deg,#1c1c22,#121215 70%); border:1px solid #34343d; box-shadow:0 8px 22px rgba(0,0,0,.35); padding:16px}
+.pc-top{display:flex; gap:13px; align-items:center}
+.medallion-wrap{position:relative; flex:none; width:64px; height:64px}
+.medallion{width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:27px; font-weight:800; color:#fff; background:linear-gradient(145deg,#5b5b66,#33333a); box-shadow:0 0 0 3px #0e0e11, 0 0 0 5px #6b6b76, 0 8px 18px rgba(0,0,0,.5)}
+.medallion.r1{background:linear-gradient(145deg,#c07f3e,#7c4f22); box-shadow:0 0 0 3px #0e0e11, 0 0 0 5px #a06a30, 0 8px 18px rgba(0,0,0,.5)}
+.medallion.r2{background:linear-gradient(145deg,#d6d9e0,#8f939e); color:#23242a; box-shadow:0 0 0 3px #0e0e11, 0 0 0 5px #b9bdc7, 0 8px 18px rgba(0,0,0,.5)}
+.medallion.r3{background:linear-gradient(145deg,#f0d06a,#b8860b); color:#2a2002; box-shadow:0 0 0 3px #0e0e11, 0 0 0 5px var(--gold), 0 8px 20px rgba(217,164,65,.35)}
+.medallion-badge{position:absolute; bottom:-3px; inset-inline-start:-3px; min-width:24px; height:24px; padding:0 5px; border-radius:99px; background:#0e0e11; border:1.5px solid var(--gold); color:var(--gold); font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; letter-spacing:1px}
+.pc-id{flex:1; min-width:0}
+.player-card .nm{font-weight:800; font-size:19px}
 .player-card .meta{color:var(--muted); font-size:13px; margin-top:2px}
-.stat-row{display:flex; gap:8px; margin-top:12px}
-.stat{flex:1; background:#121215; border:1px solid var(--line); border-radius:12px; padding:9px 6px; text-align:center}
-.stat b{display:block; font-size:18px}
-.stat span{font-size:11.5px; color:var(--muted)}
-.diff-row{display:flex; gap:8px}
-.diff-row button{flex:1; border:1.5px solid var(--line); background:var(--card); border-radius:12px; padding:11px 4px; font-weight:800; font-size:15px; color:var(--ink)}
-.diff-row button.on{border-color:var(--red); color:var(--red-hi); background:rgba(232,17,45,.14)}
-.diff-row small{display:block; font-weight:400; color:var(--muted); font-size:11.5px; margin-top:2px}
-.season-title{display:flex; align-items:center; gap:8px; margin:20px 2px 4px; font-size:18px; font-weight:800; border-right:4px solid var(--red); padding-right:9px}
-.season-title .lock-note{font-size:12px; color:var(--muted); font-weight:400}
-.ep{display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 14px; margin-top:9px; width:100%; text-align:right}
-.ep .n{width:40px; height:40px; border-radius:12px; background:#26262c; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:17px; flex:none}
-.ep.cur{border-color:var(--red); box-shadow:0 3px 14px rgba(232,17,45,.25)}
-.ep.cur .n{background:var(--red); color:#fff}
-.ep.done .n{background:var(--ok); color:#fff}
+.rank-chip{display:inline-block; margin-top:7px; font-size:12px; font-weight:800; color:#ffb3ba; background:rgba(232,17,45,.14); border:1px solid rgba(232,17,45,.45); border-radius:99px; padding:3px 11px}
+.stat-row{display:flex; gap:8px; margin-top:14px}
+.stat{flex:1; display:flex; flex-direction:column; align-items:center; background:#101013; border:1px solid var(--line); border-radius:13px; padding:8px 4px 7px; text-align:center}
+.stat .si{font-size:15px; line-height:1.2}
+.stat b{font-size:17px; line-height:1.35}
+.stat .lbl{font-size:11px; color:var(--muted)}
+.rank-progress{margin-top:13px}
+.rp-head{font-size:12px; color:var(--muted); font-weight:700; margin-bottom:6px}
+.rp-track{height:8px; background:#101013; border:1px solid var(--line); border-radius:99px; overflow:hidden}
+.rp-fill{height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--red-dark),var(--red) 60%,var(--gold)); transition:width .6s ease}
+/* leader (Haneen) greeting card — home only */
+#homeBubble .haneen-row{margin:14px 0 0; align-items:stretch; gap:0; background:linear-gradient(165deg,#221216,#131316 65%); border:1px solid #402228; border-radius:20px; padding:12px; box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#homeBubble .haneen-row img{width:102px; height:136px; border-radius:14px; border:2px solid rgba(232,17,45,.5); box-shadow:0 6px 16px rgba(0,0,0,.45)}
+#homeBubble .bubble{background:transparent; border:none; box-shadow:none; min-height:0; padding:4px 12px 4px 2px; border-radius:0}
+#homeBubble .bubble .who{display:inline-block; background:var(--red); color:#fff; font-size:12px; font-weight:800; border-radius:99px; padding:3px 12px; margin-bottom:7px}
+#homeBubble .bubble .txt{min-height:0; font-size:16.5px}
+#homeBubble .bubble .next-hint{margin-top:8px}
+/* difficulty: segmented control */
+.diff-row{display:flex; gap:5px; background:#0e0e11; border:1px solid var(--line); border-radius:15px; padding:5px; margin-top:2px}
+.diff-row button{flex:1; border:1.5px solid transparent; background:transparent; border-radius:11px; padding:10px 4px; font-weight:800; font-size:15px; color:var(--muted); transition:background .15s ease, color .15s ease}
+.diff-row button::before{font-size:14px; margin-inline-end:4px}
+.diff-row button[data-diff="calm"]::before{content:"🌙"}
+.diff-row button[data-diff="pressure"]::before{content:"⏱️"}
+.diff-row button[data-diff="nightmare"]::before{content:"🔥"}
+.diff-row button.on{background:linear-gradient(180deg,var(--red-hi),var(--red)); color:#fff; box-shadow:0 4px 14px rgba(232,17,45,.35)}
+.diff-row small{display:block; font-weight:400; color:var(--muted); font-size:11px; margin-top:3px; line-height:1.5}
+.diff-row button.on small{color:rgba(255,255,255,.88)}
+/* season banners */
+.season-banner{position:relative; border-radius:18px; overflow:hidden; margin:22px 0 2px; border:1px solid #34343d; min-height:106px; display:flex; align-items:flex-end; background:linear-gradient(150deg,#3a0a14,#141416)}
+.season-banner img.art{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.5}
+.season-banner .sb-shade{position:absolute; inset:0; background:linear-gradient(to left, rgba(7,7,10,.92) 25%, rgba(7,7,10,.45) 62%, rgba(7,7,10,.12))}
+.season-banner .sb-body{position:relative; padding:13px 15px; width:100%}
+.sb-title{font-size:19px; font-weight:800; text-shadow:0 2px 10px rgba(0,0,0,.65)}
+.sb-meta{color:#dcdce1; font-size:12.5px; margin-top:3px; font-weight:700}
+.sb-bar{height:6px; background:rgba(255,255,255,.16); border-radius:99px; margin-top:9px; overflow:hidden; max-width:300px}
+.sb-bar i{display:block; height:100%; background:linear-gradient(90deg,var(--red),var(--gold)); border-radius:99px}
+.sb-lock{display:inline-block; margin-top:7px; font-size:11.5px; font-weight:800; color:#e8c877; background:rgba(0,0,0,.5); border:1px solid rgba(217,164,65,.5); border-radius:99px; padding:2px 10px}
+.season-banner.locked img.art{filter:grayscale(.85); opacity:.3}
+/* episode cards */
+.ep{display:flex; align-items:center; gap:11px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px 12px; margin-top:9px; width:100%; text-align:right; color:var(--ink); box-shadow:0 2px 10px rgba(0,0,0,.25); transition:transform .06s ease}
+.ep:active{transform:scale(.99)}
+.ep .thumb{width:76px; height:57px; border-radius:11px; overflow:hidden; flex:none; background:linear-gradient(150deg,#3a0a14,#17171b); border:1px solid #2e2e35}
+.ep .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+.ep .t{flex:1; min-width:0}
+.ep .t b{font-size:15.5px; line-height:1.55; display:block}
+.ep .t span{display:block; color:var(--muted); font-size:12px; margin-top:2px}
+.ep .ep-end{display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex:none}
+.ep .stars{font-size:13px; letter-spacing:1px; line-height:1}
+.ep .stars .on{color:var(--gold)}
+.ep .stars .off{color:#484852}
+.st-ic{display:inline-flex; align-items:center; justify-content:center; font-weight:800}
+.st-ic.num{width:26px; height:26px; border-radius:9px; background:#26262c; font-size:13.5px}
+.st-ic.done{width:26px; height:26px; border-radius:50%; background:var(--ok); color:#fff; font-size:14px}
+.st-ic.lock{font-size:14px; opacity:.8}
+.st-ic.next{background:var(--red); color:#fff; font-size:12px; border-radius:99px; padding:4px 11px; box-shadow:0 3px 10px rgba(232,17,45,.4)}
+.ep.cur{border-color:var(--red); background:linear-gradient(160deg, rgba(232,17,45,.13), var(--card) 60%); box-shadow:0 5px 18px rgba(232,17,45,.22)}
 .ep.locked{opacity:.55}
-.ep .t{flex:1}
-.ep .t b{font-size:16px}
-.ep .t span{display:block; color:var(--muted); font-size:12.5px; margin-top:1px}
-.ep .stars{color:var(--gold); font-size:15px; letter-spacing:1px; flex:none}
-.menu-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:14px}
-.menu-grid button{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:15px 10px; font-size:15.5px; font-weight:800}
-.menu-grid button small{display:block; font-weight:400; color:var(--muted); font-size:12px; margin-top:3px}
+/* modes menu */
+.sec-title{display:flex; align-items:center; gap:8px; margin:22px 2px 0; font-size:17px; font-weight:800}
+.sec-title::before{content:""; width:4px; height:19px; border-radius:99px; background:var(--red); flex:none}
+.menu-grid{display:flex; flex-direction:column; gap:9px; margin-top:12px}
+.menu-grid button{display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px; font-size:16px; font-weight:800; color:var(--ink); text-align:right; box-shadow:0 2px 10px rgba(0,0,0,.22); transition:transform .06s ease}
+.menu-grid button:active{transform:scale(.99)}
+.menu-grid button .mi{width:44px; height:44px; flex:none; border-radius:13px; background:linear-gradient(150deg, rgba(232,17,45,.25), rgba(232,17,45,.06)); border:1px solid rgba(232,17,45,.38); display:flex; align-items:center; justify-content:center; font-size:21px}
+.menu-grid button .mt{flex:1; min-width:0}
+.menu-grid button small{display:block; font-weight:400; color:var(--muted); font-size:12px; margin-top:2px; line-height:1.6}
+.menu-grid button .chev{color:var(--muted); font-size:20px; font-weight:800; flex:none}
 .menu-grid button[disabled]{opacity:.5}
+.menu-grid #btnCoop{display:block}
+.menu-tiles{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+.menu-grid .menu-tiles button{flex-direction:column; align-items:flex-start; gap:9px; padding:14px}
+.menu-grid .menu-tiles button .mt{flex:none}
 
 /* ---------- episode player ---------- */
 .meters{display:grid; grid-template-columns:1fr 1fr; gap:7px 10px; margin-top:4px}
@@ -345,15 +403,25 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
       </div>
     </div>
     <div class="card player-card">
-      <div class="avatar" id="pcAvatar">؟</div>
-      <div style="flex:1">
-        <div class="nm" id="pcName">—</div>
-        <div class="meta" id="pcMeta">—</div>
-        <div class="stat-row">
-          <div class="stat"><b id="pcPoints">٠</b><span>نقطة</span></div>
-          <div class="stat"><b id="pcStars">٠</b><span>نجمة</span></div>
-          <div class="stat"><b id="pcStreak">٠</b><span>أيام متتالية</span></div>
+      <div class="pc-top">
+        <div class="medallion-wrap">
+          <div class="medallion" id="pcAvatar">؟</div>
+          <div class="medallion-badge" id="pcRankBadge">☆</div>
         </div>
+        <div class="pc-id">
+          <div class="nm" id="pcName">—</div>
+          <div class="meta" id="pcMeta">—</div>
+          <div class="rank-chip" id="pcRankChip">—</div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><span class="si">🎯</span><b id="pcPoints">٠</b><span class="lbl">نقطة</span></div>
+        <div class="stat"><span class="si">⭐</span><b id="pcStars">٠</b><span class="lbl">نجمة</span></div>
+        <div class="stat"><span class="si">🔥</span><b id="pcStreak">٠</b><span class="lbl">أيام متتالية</span></div>
+      </div>
+      <div class="rank-progress">
+        <div class="rp-head"><span id="pcRankNext">—</span></div>
+        <div class="rp-track"><div class="rp-fill" id="pcRankFill"></div></div>
       </div>
     </div>
     <div id="homeBubble"></div>
@@ -367,18 +435,21 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
       </div>
     </div>
     <div id="journey"></div>
+    <div class="sec-title">أوضاع اللعب والتدريب</div>
     <div class="menu-grid">
-      <button id="btnOps" style="grid-column:1/-1">غرفة العمليات والشهادات<small>أدر الفرق تحت الضغط · مفاجآت · شهادة باسمك لكل موسم</small></button>
-      <button id="btnLab" style="grid-column:1/-1">مختبر المهارات<small>إيقاع الإنعاش · رتّب الخطوات · حقيقة ولا أسطورة · أوسمة</small></button>
-      <button id="btnGames" style="grid-column:1/-1">ألعاب تدريب سريعة<small>فرز المصابين بوقت · رتّب الخطوات تحت الضغط</small></button>
-      <button id="btnShift" style="grid-column:1/-1">وضع المناوبة<small>مناوبة ١٠ دقائق على خريطة جنوب سيناء · بلاغات وفرق وإنقاذ</small></button>
-      <button id="btnWeekly" style="grid-column:1/-1">مهمة الأسبوع<small>سيناريو جديد كل أسبوع من واقعة حقيقية موثقة</small></button>
-      <button id="btnCareer" style="grid-column:1/-1">مسيرتي<small>تقييمك ومهاراتك وأحداث مسيرتك · بطاقة مسيرة باسمك</small></button>
-      <button id="btnSim" style="grid-column:1/-1">مواقف سريعة<small>محاكاة المتطوع — ١٤ موقف ببطاقة مراجعة وسطر ذهبي</small></button>
-      <button id="btnFree" disabled>التدريب الحر<small id="freeNote">بيتفتح بعد الموسم الأول</small></button>
-      <button id="btnBoard">لوحة الأوائل<small>أعلى ١٠ لاعبين</small></button>
-      <button id="btnCard">كارت النتيجة<small>صورة باسمك ورتبتك</small></button>
-      <button id="btnLibrary">مكتبة المعرفة<small>البطاقات اللي فتحتها</small></button>
+      <button id="btnOps"><span class="mi">📡</span><span class="mt">غرفة العمليات والشهادات<small>أدر الفرق تحت الضغط · مفاجآت · شهادة باسمك لكل موسم</small></span><span class="chev">‹</span></button>
+      <button id="btnShift"><span class="mi">🗺️</span><span class="mt">وضع المناوبة<small>مناوبة ١٠ دقائق على خريطة جنوب سيناء · بلاغات وفرق وإنقاذ</small></span><span class="chev">‹</span></button>
+      <button id="btnWeekly"><span class="mi">📅</span><span class="mt">مهمة الأسبوع<small>سيناريو جديد كل أسبوع من واقعة حقيقية موثقة</small></span><span class="chev">‹</span></button>
+      <button id="btnSim"><span class="mi">⚡</span><span class="mt">مواقف سريعة<small>محاكاة المتطوع — ١٤ موقف ببطاقة مراجعة وسطر ذهبي</small></span><span class="chev">‹</span></button>
+      <button id="btnLab"><span class="mi">🧪</span><span class="mt">مختبر المهارات<small>إيقاع الإنعاش · رتّب الخطوات · حقيقة ولا أسطورة · أوسمة</small></span><span class="chev">‹</span></button>
+      <button id="btnGames"><span class="mi">🎮</span><span class="mt">ألعاب تدريب سريعة<small>فرز المصابين بوقت · رتّب الخطوات تحت الضغط</small></span><span class="chev">‹</span></button>
+      <button id="btnCareer"><span class="mi">🧭</span><span class="mt">مسيرتي<small>تقييمك ومهاراتك وأحداث مسيرتك · بطاقة مسيرة باسمك</small></span><span class="chev">‹</span></button>
+      <div class="menu-tiles">
+        <button id="btnFree" disabled><span class="mi">🎯</span><span class="mt">التدريب الحر<small id="freeNote">بيتفتح بعد الموسم الأول</small></span></button>
+        <button id="btnBoard"><span class="mi">🏆</span><span class="mt">لوحة الأوائل<small>أعلى ١٠ لاعبين</small></span></button>
+        <button id="btnCard"><span class="mi">🪪</span><span class="mt">كارت النتيجة<small>صورة باسمك ورتبتك</small></span></button>
+        <button id="btnLibrary"><span class="mi">📚</span><span class="mt">مكتبة المعرفة<small>البطاقات اللي فتحتها</small></span></button>
+      </div>
     </div>
     <p class="footer-note">الهلال الأحمر المصري — فرع جنوب سيناء<br>اللعبة تدريبية ومش بديل عن الكورس.</p>
   </section>

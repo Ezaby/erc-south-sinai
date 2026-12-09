@@ -46,6 +46,13 @@ function storyPoints() { return Object.values(P.episodes).reduce((s, e) => s + (
 function totalPoints() { return storyPoints() + (P.free_points || 0); }
 function totalStars() { return Object.values(P.episodes).reduce((s, e) => s + (e.stars || 0), 0); }
 function rankFor(pts) { return pts >= 400 ? 'قائد فريق' : pts >= 240 ? 'مسعف ميداني' : pts >= 100 ? 'متطوع نشط' : 'متطوع جديد'; }
+const RANK_STEPS = [{at: 0, name: 'متطوع جديد'}, {at: 100, name: 'متطوع نشط'}, {at: 240, name: 'مسعف ميداني'}, {at: 400, name: 'قائد فريق'}];
+function rankInfo(pts) {
+  let level = 0;
+  RANK_STEPS.forEach((s, i) => { if (pts >= s.at) level = i; });
+  const cur = RANK_STEPS[level], next = RANK_STEPS[level + 1] || null;
+  return {level, cur, next, pct: next ? Math.min(100, Math.round((pts - cur.at) / (next.at - cur.at) * 100)) : 100};
+}
 function epDone(id) { return !!P.episodes[id]; }
 function seasonDone(snum) { return DATA.seasons[snum - 1].episodes.every(e => epDone(e.id)); }
 function allEpisodes() { return DATA.seasons.flatMap(s => s.episodes.map(e => ({...e, season: s}))); }
@@ -548,9 +555,18 @@ function wireAuth() {
 
 /* =============== home =============== */
 function renderHome() {
-  el('pcAvatar').textContent = (ME.name || '؟').trim().charAt(0);
+  const ri = rankInfo(totalPoints());
+  const av = el('pcAvatar');
+  av.textContent = (ME.name || '؟').trim().charAt(0);
+  av.className = 'medallion r' + ri.level;
+  el('pcRankBadge').textContent = ri.level === 0 ? '☆' : '★'.repeat(ri.level);
   el('pcName').textContent = ME.name;
-  el('pcMeta').textContent = (ME.type === 'volunteer' ? 'متطوع — الهلال الأحمر' : 'زائر') + ' · الرتبة: ' + rankFor(totalPoints());
+  el('pcMeta').textContent = (ME.type === 'volunteer' ? 'متطوع — الهلال الأحمر' : 'زائر');
+  el('pcRankChip').textContent = 'الرتبة: ' + rankFor(totalPoints());
+  el('pcRankFill').style.width = ri.pct + '%';
+  el('pcRankNext').textContent = ri.next
+    ? 'باقي ' + AR(ri.next.at - totalPoints()) + ' نقطة على رتبة «' + ri.next.name + '»'
+    : '🏆 وصلت لأعلى رتبة — قائد فريق';
   el('pcPoints').textContent = AR(totalPoints());
   el('pcStars').textContent = AR(totalStars()) + ' / ' + AR(allEpisodes().length * 3);
   el('pcStreak').textContent = AR(P.streak_count || 0);
@@ -587,20 +603,33 @@ function renderHome() {
   if (curSi < 0) curSi = DATA.seasons.length - 1;
   DATA.seasons.forEach((s, si) => {
     const locked = !isOwner() && si > 0 && !seasonDone(si);
+    const sDone = s.episodes.filter(e => epDone(e.id)).length;
+    const sStars = s.episodes.reduce((a, e) => a + (P.episodes[e.id] ? P.episodes[e.id].stars || 0 : 0), 0);
+    const sMax = s.episodes.length * 3;
     const h = document.createElement('div');
-    h.className = 'season-title';
-    h.innerHTML = `الموسم ${AR(s.num)}: «${s.title}» ${locked ? '<span class="lock-note">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}`;
+    h.className = 'season-banner' + (locked ? ' locked' : '');
+    h.innerHTML = `<img class="art" src="assets/scenes/${s.episodes[0].id}.webp" alt="" loading="lazy" onerror="this.remove()">
+      <div class="sb-shade"></div>
+      <div class="sb-body"><div class="sb-title">الموسم ${AR(s.num)}: «${s.title}»</div>
+      <div class="sb-meta">${sDone ? 'خلّصت ' + AR(sDone) + ' من ' + AR(s.episodes.length) + ' حلقات' : 'لسه ما بدأتش'} · ★ ${AR(sStars)} من ${AR(sMax)}</div>
+      <div class="sb-bar"><i style="width:${sMax ? Math.round(sStars / sMax * 100) : 0}%"></i></div>
+      ${locked ? '<span class="sb-lock">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}</div>`;
     j.appendChild(h);
-    if (si > curSi && !isOwner()) return; // name-only season: header above, no episode rows
+    if (si > curSi && !isOwner()) return; // name-only season: banner above, no episode rows
     s.episodes.forEach(ep => {
       const b = document.createElement('button');
       const un = epUnlocked(ep) && !locked;
       const done = epDone(ep.id);
-      b.className = 'ep' + (done ? ' done' : (P.current_ep === ep.id && un ? ' cur' : '')) + (!un ? ' locked' : '');
+      const isCur = P.current_ep === ep.id && un;
+      b.className = 'ep' + (done ? ' done' : (isCur ? ' cur' : '')) + (!un ? ' locked' : '');
       const st = done ? P.episodes[ep.id].stars : 0;
-      b.innerHTML = `<span class="n">${done ? '✓' : AR(ep.num)}</span>
+      const state = done ? '<span class="st-ic done">✓</span>'
+        : isCur ? '<span class="st-ic next">التالي ▶</span>'
+        : !un ? '<span class="st-ic lock">🔒</span>'
+        : `<span class="st-ic num">${AR(ep.num)}</span>`;
+      b.innerHTML = `<span class="thumb"><img src="assets/scenes/${ep.id}.webp" alt="" loading="lazy" onerror="this.remove()"></span>
         <span class="t"><b>الحلقة ${AR(ep.num)}: ${ep.title}${ep.path ? ` <span style="color:#c9a44e; font-size:12px">${ep.path === 'a' ? '· مسار النار 🔥' : '· مسار التسرب 💧'}</span>` : ''}</b><span>${done ? 'خلصتها — العبها تاني لتحسين نتيجتك' : un ? 'جاهزة للعب' : 'مقفولة'}</span></span>
-        <span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
+        <span class="ep-end"><span class="stars"><span class="on">${'★'.repeat(st)}</span><span class="off">${'☆'.repeat(3 - st)}</span></span>${state}</span>`;
       if (un) b.onclick = () => { snd('click'); startEpisode(s, ep); };
       j.appendChild(b);
     });
@@ -1966,7 +1995,7 @@ async function boot() {
   const node = el('introTxt');
   // living Haneen (SadTalker clips): during the intro she speaks as a real talking video;
   // any failure falls back silently to the classic audio path for that line.
-  const INTRO_CLIPS = new Set([]); // living-Haneen clips held back until frame review (Mohamed)
+  const INTRO_CLIPS = new Set(['H-001', 'H-002', 'H-003', 'H-004', 'H-005', 'H-006', 'H-007']);
   const vid = el('introVid');
   const hrow = document.querySelector('.haneen-row');
   const stepIntro = () => {
