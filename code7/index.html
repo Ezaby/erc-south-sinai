@@ -83,34 +83,49 @@ input,select{font-family:inherit}
 .topbar .brand img{width:44px; height:44px; object-fit:contain; background:#000; border-radius:50%; padding:3px; box-shadow:0 0 0 2px var(--red), 0 4px 10px rgba(0,0,0,.5)}
 .icon-btn{background:var(--card); border:1.5px solid var(--line); border-radius:12px; width:42px; height:42px; font-size:19px; display:inline-flex; align-items:center; justify-content:center; color:var(--ink); transition:transform .06s ease, border-color .2s}
 .icon-btn:active{transform:scale(.94); border-color:var(--red)}
-/* player header: medallion + stat chips + rank progress */
-.player-card{background:linear-gradient(165deg,#1c1c22,#121215 70%); border:1px solid #34343d; box-shadow:0 8px 22px rgba(0,0,0,.35); padding:16px}
-.pc-top{display:flex; gap:13px; align-items:center}
-.medallion-wrap{position:relative; flex:none; width:64px; height:64px}
-.medallion{width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:27px; font-weight:800; color:#fff; background:linear-gradient(145deg,#5b5b66,#33333a); box-shadow:0 0 0 3px #0e0e11, 0 0 0 5px #6b6b76, 0 8px 18px rgba(0,0,0,.5)}
-.medallion.r1{background:linear-gradient(145deg,#c07f3e,#7c4f22); box-shadow:0 0 0 3px #0e0e11, 0 0 0 5px #a06a30, 0 8px 18px rgba(0,0,0,.5)}
-.medallion.r2{background:linear-gradient(145deg,#d6d9e0,#8f939e); color:#23242a; box-shadow:0 0 0 3px #0e0e11, 0 0 0 5px #b9bdc7, 0 8px 18px rgba(0,0,0,.5)}
-.medallion.r3{background:linear-gradient(145deg,#f0d06a,#b8860b); color:#2a2002; box-shadow:0 0 0 3px #0e0e11, 0 0 0 5px var(--gold), 0 8px 20px rgba(217,164,65,.35)}
-.medallion-badge{position:absolute; bottom:-3px; inset-inline-start:-3px; min-width:24px; height:24px; padding:0 5px; border-radius:99px; background:#0e0e11; border:1.5px solid var(--gold); color:var(--gold); font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; letter-spacing:1px}
+/* ===== v8 hero: cinematic top zone with the player overlaid ===== */
+.hero8{position:relative; margin:-18px -16px 0; border-radius:0 0 30px 30px; overflow:hidden; background:radial-gradient(130% 100% at 50% 0%, #40040f 0%, #15060a 55%, #0b0b0d 100%); border-bottom:2px solid var(--red); box-shadow:0 18px 38px rgba(0,0,0,.55)}
+.hero8-art{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55; transition:opacity .4s ease}
+.hero8-shade{position:absolute; inset:0; background:linear-gradient(180deg, rgba(7,7,10,.42) 0%, rgba(7,7,10,.18) 34%, rgba(9,5,8,.78) 74%, rgba(11,11,13,.96) 100%), radial-gradient(90% 60% at 85% 0%, rgba(232,17,45,.28), rgba(232,17,45,0) 60%)}
+.hero8-in{position:relative; padding:20px 16px 18px}
+.hero8-top{display:flex; align-items:center; justify-content:space-between}
+.brand8{display:flex; align-items:center; gap:9px; font-weight:800; font-size:17px; letter-spacing:.6px; text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.brand8 img{width:42px; height:42px; object-fit:contain; background:#000; border-radius:50%; padding:3px; box-shadow:0 0 0 2px var(--red), 0 4px 12px rgba(0,0,0,.55)}
+.icon-btn.glass8{background:rgba(16,16,22,.55); border-color:rgba(255,255,255,.22); color:#fff}
+.hero8-player{display:flex; gap:14px; align-items:center; margin-top:20px}
+.medallion-wrap{position:relative; flex:none; width:80px; height:80px}
+.ring8{--p:0; width:80px; height:80px; border-radius:50%; padding:4px; background:conic-gradient(from -90deg, var(--gold) calc(var(--p) * 1%), rgba(255,255,255,.16) 0); box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.medallion{width:100%; height:100%; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:29px; font-weight:800; color:#fff; background:linear-gradient(145deg,#5b5b66,#33333a); border:2px solid #0e0e11}
+.medallion.r1{background:linear-gradient(145deg,#c07f3e,#7c4f22)}
+.medallion.r2{background:linear-gradient(145deg,#d6d9e0,#8f939e); color:#23242a}
+.medallion.r3{background:linear-gradient(145deg,#f0d06a,#b8860b); color:#2a2002}
+.medallion-badge{position:absolute; bottom:-2px; inset-inline-start:-2px; min-width:25px; height:25px; padding:0 5px; border-radius:99px; background:#0e0e11; border:1.5px solid var(--gold); color:var(--gold); font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; letter-spacing:1px; z-index:1}
 .pc-id{flex:1; min-width:0}
-.player-card .nm{font-weight:800; font-size:19px}
-.player-card .meta{color:var(--muted); font-size:13px; margin-top:2px}
-.rank-chip{display:inline-block; margin-top:7px; font-size:12px; font-weight:800; color:#ffb3ba; background:rgba(232,17,45,.14); border:1px solid rgba(232,17,45,.45); border-radius:99px; padding:3px 11px}
-.stat-row{display:flex; gap:8px; margin-top:14px}
-.stat{flex:1; display:flex; flex-direction:column; align-items:center; background:#101013; border:1px solid var(--line); border-radius:13px; padding:8px 4px 7px; text-align:center}
+.pc-id .nm{font-weight:800; font-size:23px; line-height:1.3; text-shadow:0 2px 12px rgba(0,0,0,.65)}
+.pc-id .meta{color:#d7d7dd; font-size:13px; margin-top:1px}
+.rank-chip{display:inline-block; margin-top:7px; font-size:12px; font-weight:800; color:#ffc9ce; background:rgba(232,17,45,.28); border:1px solid rgba(255,120,135,.55); border-radius:99px; padding:3px 11px}
+.stat-row{display:flex; gap:8px; margin-top:16px}
+.stat{flex:1; display:flex; flex-direction:column; align-items:center; background:rgba(14,14,19,.55); border:1px solid rgba(255,255,255,.14); border-radius:15px; padding:9px 4px 8px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .stat .si{font-size:15px; line-height:1.2}
-.stat b{font-size:17px; line-height:1.35}
-.stat .lbl{font-size:11px; color:var(--muted)}
+.stat b{font-size:18px; line-height:1.35}
+.stat .lbl{font-size:11px; color:#c6c6cd}
 .rank-progress{margin-top:13px}
-.rp-head{font-size:12px; color:var(--muted); font-weight:700; margin-bottom:6px}
-.rp-track{height:8px; background:#101013; border:1px solid var(--line); border-radius:99px; overflow:hidden}
+.rp-head{font-size:12px; color:#d7d7dd; font-weight:700; margin-bottom:6px}
+.rp-track{height:8px; background:rgba(10,10,14,.65); border:1px solid rgba(255,255,255,.14); border-radius:99px; overflow:hidden}
 .rp-fill{height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--red-dark),var(--red) 60%,var(--gold)); transition:width .6s ease}
-/* leader (Haneen) greeting card — home only */
-#homeBubble .haneen-row{margin:14px 0 0; align-items:stretch; gap:0; background:linear-gradient(165deg,#221216,#131316 65%); border:1px solid #402228; border-radius:20px; padding:12px; box-shadow:0 8px 22px rgba(0,0,0,.35)}
-#homeBubble .haneen-row img{width:102px; height:136px; border-radius:14px; border:2px solid rgba(232,17,45,.5); box-shadow:0 6px 16px rgba(0,0,0,.45)}
-#homeBubble .bubble{background:transparent; border:none; box-shadow:none; min-height:0; padding:4px 12px 4px 2px; border-radius:0}
-#homeBubble .bubble .who{display:inline-block; background:var(--red); color:#fff; font-size:12px; font-weight:800; border-radius:99px; padding:3px 12px; margin-bottom:7px}
-#homeBubble .bubble .txt{min-height:0; font-size:16.5px}
+/* primary resume CTA with a slow shimmer sweep */
+.cta8{position:relative; overflow:hidden; margin-top:16px; padding:16px; font-size:18px; border-radius:16px}
+.cta8 small{display:block; font-size:12.5px; font-weight:700; color:rgba(255,255,255,.85); margin-top:3px}
+.cta8::after{content:""; position:absolute; top:0; bottom:0; width:45%; inset-inline-start:-60%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent); transform:skewX(-18deg); animation:ctaShine 3.4s ease-in-out infinite}
+@keyframes ctaShine{0%,55%{inset-inline-start:-60%} 90%,100%{inset-inline-start:130%}}
+/* leader stage (Haneen) — home only: a stage presence, not a chat bubble.
+   The living-Haneen video slot will take this stage over when it ships. */
+#homeBubble .haneen-row{position:relative; margin:16px 0 0; align-items:stretch; gap:0; background:radial-gradient(120% 130% at 88% -10%, rgba(232,17,45,.30), rgba(232,17,45,0) 55%), linear-gradient(200deg,#241016,#121215 68%); border:1px solid #4a232c; border-radius:24px; padding:14px; box-shadow:0 12px 28px rgba(0,0,0,.42); overflow:hidden}
+#homeBubble .haneen-row::after{content:""; position:absolute; inset-inline:0; bottom:0; height:44px; background:linear-gradient(180deg, transparent, rgba(232,17,45,.13)); pointer-events:none}
+#homeBubble .haneen-row img{width:118px; height:158px; border-radius:17px; border:2px solid rgba(255,110,125,.55); box-shadow:0 10px 22px rgba(0,0,0,.5); position:relative; z-index:1}
+#homeBubble .bubble{background:transparent; border:none; box-shadow:none; min-height:0; padding:6px 13px 4px 2px; border-radius:0; position:relative; z-index:1}
+#homeBubble .bubble .who{display:inline-block; background:linear-gradient(180deg,var(--red-hi),var(--red)); color:#fff; font-size:12.5px; font-weight:800; border-radius:99px; padding:4px 13px; margin-bottom:8px; box-shadow:0 4px 12px rgba(232,17,45,.4)}
+#homeBubble .bubble .txt{min-height:0; font-size:17px; line-height:1.95}
 #homeBubble .bubble .next-hint{margin-top:8px}
 /* difficulty: segmented control */
 .diff-row{display:flex; gap:5px; background:#0e0e11; border:1px solid var(--line); border-radius:15px; padding:5px; margin-top:2px}
@@ -122,36 +137,38 @@ input,select{font-family:inherit}
 .diff-row button.on{background:linear-gradient(180deg,var(--red-hi),var(--red)); color:#fff; box-shadow:0 4px 14px rgba(232,17,45,.35)}
 .diff-row small{display:block; font-weight:400; color:var(--muted); font-size:11px; margin-top:3px; line-height:1.5}
 .diff-row button.on small{color:rgba(255,255,255,.88)}
-/* season banners */
-.season-banner{position:relative; border-radius:18px; overflow:hidden; margin:22px 0 2px; border:1px solid #34343d; min-height:106px; display:flex; align-items:flex-end; background:linear-gradient(150deg,#3a0a14,#141416)}
-.season-banner img.art{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.5}
-.season-banner .sb-shade{position:absolute; inset:0; background:linear-gradient(to left, rgba(7,7,10,.92) 25%, rgba(7,7,10,.45) 62%, rgba(7,7,10,.12))}
-.season-banner .sb-body{position:relative; padding:13px 15px; width:100%}
-.sb-title{font-size:19px; font-weight:800; text-shadow:0 2px 10px rgba(0,0,0,.65)}
-.sb-meta{color:#dcdce1; font-size:12.5px; margin-top:3px; font-weight:700}
-.sb-bar{height:6px; background:rgba(255,255,255,.16); border-radius:99px; margin-top:9px; overflow:hidden; max-width:300px}
+/* season banners (v8: larger, rounder, deeper shade) */
+.season-banner{position:relative; border-radius:24px; overflow:hidden; margin:24px 0 4px; border:1px solid #3a3a44; min-height:124px; display:flex; align-items:flex-end; background:linear-gradient(150deg,#3a0a14,#141416); box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.season-banner img.art{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55}
+.season-banner .sb-shade{position:absolute; inset:0; background:linear-gradient(to left, rgba(7,7,10,.93) 25%, rgba(7,7,10,.48) 62%, rgba(7,7,10,.14))}
+.season-banner .sb-body{position:relative; padding:15px 16px; width:100%}
+.sb-title{font-size:21px; font-weight:800; text-shadow:0 2px 10px rgba(0,0,0,.65)}
+.sb-meta{color:#e2e2e8; font-size:12.5px; margin-top:3px; font-weight:700}
+.sb-bar{height:7px; background:rgba(255,255,255,.16); border-radius:99px; margin-top:10px; overflow:hidden; max-width:300px}
 .sb-bar i{display:block; height:100%; background:linear-gradient(90deg,var(--red),var(--gold)); border-radius:99px}
 .sb-lock{display:inline-block; margin-top:7px; font-size:11.5px; font-weight:800; color:#e8c877; background:rgba(0,0,0,.5); border:1px solid rgba(217,164,65,.5); border-radius:99px; padding:2px 10px}
 .season-banner.locked img.art{filter:grayscale(.85); opacity:.3}
-/* episode cards */
-.ep{display:flex; align-items:center; gap:11px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px 12px; margin-top:9px; width:100%; text-align:right; color:var(--ink); box-shadow:0 2px 10px rgba(0,0,0,.25); transition:transform .06s ease}
-.ep:active{transform:scale(.99)}
-.ep .thumb{width:76px; height:57px; border-radius:11px; overflow:hidden; flex:none; background:linear-gradient(150deg,#3a0a14,#17171b); border:1px solid #2e2e35}
-.ep .thumb img{width:100%; height:100%; object-fit:cover; display:block}
-.ep .t{flex:1; min-width:0}
-.ep .t b{font-size:15.5px; line-height:1.55; display:block}
-.ep .t span{display:block; color:var(--muted); font-size:12px; margin-top:2px}
-.ep .ep-end{display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex:none}
-.ep .stars{font-size:13px; letter-spacing:1px; line-height:1}
-.ep .stars .on{color:var(--gold)}
-.ep .stars .off{color:#484852}
-.st-ic{display:inline-flex; align-items:center; justify-content:center; font-weight:800}
-.st-ic.num{width:26px; height:26px; border-radius:9px; background:#26262c; font-size:13.5px}
-.st-ic.done{width:26px; height:26px; border-radius:50%; background:var(--ok); color:#fff; font-size:14px}
-.st-ic.lock{font-size:14px; opacity:.8}
-.st-ic.next{background:var(--red); color:#fff; font-size:12px; border-radius:99px; padding:4px 11px; box-shadow:0 3px 10px rgba(232,17,45,.4)}
-.ep.cur{border-color:var(--red); background:linear-gradient(160deg, rgba(232,17,45,.13), var(--card) 60%); box-shadow:0 5px 18px rgba(232,17,45,.22)}
-.ep.locked{opacity:.55}
+/* episodes as a journey path (v8) */
+.jpath{position:relative; margin-top:6px; padding-inline-start:2px}
+.jpath::before{content:""; position:absolute; top:26px; bottom:26px; inset-inline-start:22px; width:3px; border-radius:99px; background:linear-gradient(180deg, rgba(232,17,45,.55), rgba(255,255,255,.10))}
+.jnode{display:flex; align-items:center; gap:12px; width:100%; background:none; border:none; padding:7px 0; text-align:right; color:var(--ink); position:relative}
+.jnode:active .jcard{transform:scale(.99)}
+.jdot{width:42px; height:42px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; background:#1d1d23; border:2px solid #3a3a44; color:#d7d7dd; z-index:1; box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.jnode.done .jdot{background:linear-gradient(150deg,var(--red),var(--red-dark)); border-color:var(--gold); color:#fff}
+.jnode.cur .jdot{background:linear-gradient(150deg,var(--red-hi),var(--red)); border-color:#ff8b96; color:#fff; animation:nodePulse 1.8s ease-in-out infinite}
+@keyframes nodePulse{0%,100%{box-shadow:0 0 0 0 rgba(232,17,45,.45)} 50%{box-shadow:0 0 0 9px rgba(232,17,45,0)}}
+.jnode.locked{opacity:.55}
+.jcard{flex:1; min-width:0; display:flex; align-items:center; gap:11px; background:linear-gradient(165deg,#1b1b21,#141417); border:1px solid var(--line); border-radius:18px; padding:9px 11px; box-shadow:0 4px 14px rgba(0,0,0,.3); transition:transform .06s ease}
+.jnode.cur .jcard{border-color:rgba(232,17,45,.65); background:linear-gradient(160deg, rgba(232,17,45,.16), #17171b 62%); box-shadow:0 8px 20px rgba(232,17,45,.20)}
+.jcard .thumb{width:70px; height:52px; border-radius:12px; overflow:hidden; flex:none; background:linear-gradient(150deg,#3a0a14,#17171b); border:1px solid #2e2e35}
+.jcard .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+.jcard .t{flex:1; min-width:0}
+.jcard .t b{font-size:15px; line-height:1.55; display:block}
+.jcard .t span{display:block; color:var(--muted); font-size:12px; margin-top:2px}
+.jcard .stars{font-size:13px; letter-spacing:1px; line-height:1; flex:none}
+.jcard .stars .on{color:var(--gold)}
+.jcard .stars .off{color:#484852}
+.jnext{flex:none; background:var(--red); color:#fff; font-size:11.5px; font-weight:800; border-radius:99px; padding:4px 10px; box-shadow:0 3px 10px rgba(232,17,45,.4)}
 /* modes menu */
 .sec-title{display:flex; align-items:center; gap:8px; margin:22px 2px 0; font-size:17px; font-weight:800}
 .sec-title::before{content:""; width:4px; height:19px; border-radius:99px; background:var(--red); flex:none}
@@ -163,10 +180,39 @@ input,select{font-family:inherit}
 .menu-grid button small{display:block; font-weight:400; color:var(--muted); font-size:12px; margin-top:2px; line-height:1.6}
 .menu-grid button .chev{color:var(--muted); font-size:20px; font-weight:800; flex:none}
 .menu-grid button[disabled]{opacity:.5}
-.menu-grid #btnCoop{display:block}
 .menu-tiles{display:grid; grid-template-columns:1fr 1fr; gap:9px}
 .menu-grid .menu-tiles button{flex-direction:column; align-items:flex-start; gap:9px; padding:14px}
 .menu-grid .menu-tiles button .mt{flex:none}
+
+/* ===== v8 shell: tab panels, feature cards, bottom tab bar ===== */
+.tab-panel{animation:fade .28s ease}
+.panel-head{display:flex; align-items:center; gap:9px; font-size:22px; font-weight:800; margin:4px 2px 2px}
+.panel-head::before{content:""; width:5px; height:24px; border-radius:99px; background:linear-gradient(180deg,var(--red-hi),var(--red-dark)); flex:none}
+.diff-card{margin-top:12px}
+/* cinematic feature cards (home tab) */
+.feat-list{display:flex; flex-direction:column; gap:12px; margin-top:12px}
+.feat{position:relative; display:block; width:100%; min-height:112px; border-radius:22px; overflow:hidden; border:1px solid #3a3a44; padding:0; text-align:right; color:var(--ink); background:linear-gradient(150deg,#33050e,#141416); box-shadow:0 10px 24px rgba(0,0,0,.38); transition:transform .06s ease}
+.feat:active{transform:scale(.99)}
+.feat-art{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.6}
+.feat-shade{position:absolute; inset:0; background:linear-gradient(to left, rgba(7,7,10,.90) 22%, rgba(7,7,10,.45) 60%, rgba(7,7,10,.15))}
+.feat-body{position:absolute; inset-inline:0; bottom:0; padding:13px 15px; display:block}
+.feat-title{display:block; font-size:17.5px; font-weight:800; text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.feat-hook{display:block; font-size:12.5px; color:#e3e3e9; margin-top:3px; line-height:1.7; font-weight:700}
+.feat-chip{position:absolute; top:11px; inset-inline-start:12px; font-size:11px; font-weight:800; color:#ffe9eb; background:rgba(10,10,14,.62); border:1px solid rgba(255,130,145,.5); border-radius:99px; padding:3px 10px}
+/* bottom tab bar */
+#tabbar{position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:min(100%,520px); z-index:60; display:flex; gap:2px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:rgba(12,12,16,.94); border-top:1px solid #2e2e36; box-shadow:0 -10px 28px rgba(0,0,0,.5)}
+#tabbar button{flex:1; position:relative; background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 2px 4px; border-radius:14px; font-size:11.5px; font-weight:800; transition:color .15s ease, transform .06s ease}
+#tabbar button:active{transform:scale(.95)}
+#tabbar .ti{font-size:21px; line-height:1.15; filter:grayscale(.7); opacity:.75}
+#tabbar button.on{color:#fff}
+#tabbar button.on .ti{filter:none; opacity:1}
+#tabbar button.on::before{content:""; position:absolute; top:-9px; width:34px; height:3.5px; border-radius:99px; background:var(--red); box-shadow:0 0 12px rgba(232,17,45,.85)}
+body.has-tabbar .screen{padding-bottom:118px}
+.jcard .thumb img{animation:imgIn .45s ease}
+@keyframes imgIn{from{opacity:0} to{opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  .cta8::after, .jnode.cur .jdot, .tab-panel, .screen, .jcard .thumb img{animation:none !important}
+}
 
 /* ---------- episode player ---------- */
 .meters{display:grid; grid-template-columns:1fr 1fr; gap:7px 10px; margin-top:4px}
@@ -393,66 +439,134 @@ canvas#cardCanvas{width:100%; border-radius:14px; border:1px solid var(--line)}
     </div>
   </section>
 
-  <!-- ======= HOME ======= -->
+  <!-- ======= HOME (v8 shell: tabbed lobby) ======= -->
   <section id="scr-home" class="screen hidden">
-    <div class="topbar">
-      <div class="brand"><img src="assets/logo.png" alt="CODE 7"></div>
-      <div>
-        <button class="icon-btn" id="btnMute" title="الصوت">🔊</button>
-        <button class="icon-btn" id="btnLogout" title="خروج">🚪</button>
-      </div>
-    </div>
-    <div class="card player-card">
-      <div class="pc-top">
-        <div class="medallion-wrap">
-          <div class="medallion" id="pcAvatar">؟</div>
-          <div class="medallion-badge" id="pcRankBadge">☆</div>
+
+    <!-- ===== tab: الرئيسية ===== -->
+    <div class="tab-panel" id="panel-home">
+      <div class="hero8">
+        <img class="hero8-art" id="heroArt" src="assets/scenes/s1e1.webp" alt="" onerror="this.style.opacity=0">
+        <div class="hero8-shade"></div>
+        <div class="hero8-in">
+          <div class="hero8-top">
+            <div class="brand8"><img src="assets/logo.png" alt=""><span>CODE 7</span></div>
+            <button class="icon-btn glass8" id="btnMute" title="الصوت">🔊</button>
+          </div>
+          <div class="hero8-player">
+            <div class="medallion-wrap">
+              <div class="ring8" id="pcRing"><div class="medallion" id="pcAvatar">؟</div></div>
+              <div class="medallion-badge" id="pcRankBadge">☆</div>
+            </div>
+            <div class="pc-id">
+              <div class="nm" id="pcName">—</div>
+              <div class="meta" id="pcMeta">—</div>
+              <div><span class="rank-chip" id="pcRankChip">—</span></div>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><span class="si">🎯</span><b id="pcPoints">٠</b><span class="lbl">نقطة</span></div>
+            <div class="stat"><span class="si">⭐</span><b id="pcStars">٠</b><span class="lbl">نجمة</span></div>
+            <div class="stat"><span class="si">🔥</span><b id="pcStreak">٠</b><span class="lbl">أيام متتالية</span></div>
+          </div>
+          <div class="rank-progress">
+            <div class="rp-head"><span id="pcRankNext">—</span></div>
+            <div class="rp-track"><div class="rp-fill" id="pcRankFill"></div></div>
+          </div>
+          <button class="btn btn-red cta8" id="btnResume">▶ كمّل اللعب</button>
         </div>
-        <div class="pc-id">
-          <div class="nm" id="pcName">—</div>
-          <div class="meta" id="pcMeta">—</div>
-          <div class="rank-chip" id="pcRankChip">—</div>
+      </div>
+      <div id="homeBubble"></div>
+      <div id="reviewSlot"></div>
+      <div class="sec-title">أوضاع ميدانية</div>
+      <div class="feat-list">
+        <button class="feat" id="btnShift">
+          <img class="feat-art" src="assets/scenes/s2e1.webp" alt="" loading="lazy" onerror="this.remove()">
+          <span class="feat-shade"></span>
+          <span class="feat-chip">⏱ ١٠ دقائق</span>
+          <span class="feat-body">
+            <span class="feat-title">🗺️ وضع المناوبة</span>
+            <span class="feat-hook">مناوبة حية على خريطة جنوب سيناء — بلاغات وفرق وإنقاذ</span>
+          </span>
+        </button>
+        <button class="feat" id="btnWeekly">
+          <img class="feat-art" src="assets/scenes/weekly-dragon.webp" alt="" loading="lazy" onerror="this.remove()">
+          <span class="feat-shade"></span>
+          <span class="feat-chip">واقعة موثقة</span>
+          <span class="feat-body">
+            <span class="feat-title">📅 مهمة الأسبوع</span>
+            <span class="feat-hook">سيناريو جديد كل أسبوع من واقعة حقيقية موثقة</span>
+          </span>
+        </button>
+        <button class="feat" id="btnOps">
+          <img class="feat-art" src="assets/scenes/s1e6.webp" alt="" loading="lazy" onerror="this.remove()">
+          <span class="feat-shade"></span>
+          <span class="feat-chip">شهادات</span>
+          <span class="feat-body">
+            <span class="feat-title">📡 غرفة العمليات والشهادات</span>
+            <span class="feat-hook">أدر الفرق تحت الضغط — وشهادة باسمك لكل موسم</span>
+          </span>
+        </button>
+        <button class="feat" id="btnCoop">
+          <img class="feat-art" src="assets/scenes/s3e1-live.webp" alt="" loading="lazy" onerror="this.remove()">
+          <span class="feat-shade"></span>
+          <span class="feat-chip">جماعي</span>
+          <span class="feat-body">
+            <span class="feat-title">🤝 لعب جماعي تعاوني</span>
+            <span class="feat-hook">حادث واحد مشترك — ٣ أدوار متشابكة: غرفة عمليات وفريقان</span>
+          </span>
+        </button>
+      </div>
+      <p class="footer-note">الهلال الأحمر المصري — فرع جنوب سيناء<br>اللعبة تدريبية ومش بديل عن الكورس.</p>
+    </div>
+
+    <!-- ===== tab: المواسم ===== -->
+    <div class="tab-panel hidden" id="panel-seasons">
+      <div class="panel-head">المواسم والحلقات</div>
+      <div class="card diff-card">
+        <h3>مستوى التحدي</h3>
+        <div class="diff-row" id="diffRow">
+          <button data-diff="calm">هادئ<small>بدون مؤقت + تلميحات</small></button>
+          <button data-diff="pressure">ضغط<small>١٥ ثانية للقرار</small></button>
+          <button data-diff="nightmare">كابوس<small>٨ ثواني — غلطتين = إعادة</small></button>
         </div>
       </div>
-      <div class="stat-row">
-        <div class="stat"><span class="si">🎯</span><b id="pcPoints">٠</b><span class="lbl">نقطة</span></div>
-        <div class="stat"><span class="si">⭐</span><b id="pcStars">٠</b><span class="lbl">نجمة</span></div>
-        <div class="stat"><span class="si">🔥</span><b id="pcStreak">٠</b><span class="lbl">أيام متتالية</span></div>
-      </div>
-      <div class="rank-progress">
-        <div class="rp-head"><span id="pcRankNext">—</span></div>
-        <div class="rp-track"><div class="rp-fill" id="pcRankFill"></div></div>
+      <div id="journey"></div>
+    </div>
+
+    <!-- ===== tab: التدريب ===== -->
+    <div class="tab-panel hidden" id="panel-training">
+      <div class="panel-head">التدريب</div>
+      <div class="menu-grid">
+        <button id="btnSim"><span class="mi">⚡</span><span class="mt">مواقف سريعة<small>محاكاة المتطوع — ١٤ موقف ببطاقة مراجعة وسطر ذهبي</small></span><span class="chev">‹</span></button>
+        <button id="btnLab"><span class="mi">🧪</span><span class="mt">مختبر المهارات<small>إيقاع الإنعاش · رتّب الخطوات · حقيقة ولا أسطورة · أوسمة</small></span><span class="chev">‹</span></button>
+        <button id="btnGames"><span class="mi">🎮</span><span class="mt">ألعاب تدريب سريعة<small>فرز المصابين بوقت · رتّب الخطوات تحت الضغط</small></span><span class="chev">‹</span></button>
+        <div class="menu-tiles">
+          <button id="btnFree" disabled><span class="mi">🎯</span><span class="mt">التدريب الحر<small id="freeNote">بيتفتح بعد الموسم الأول</small></span></button>
+          <button id="btnLibrary"><span class="mi">📚</span><span class="mt">مكتبة المعرفة<small>البطاقات اللي فتحتها</small></span></button>
+        </div>
       </div>
     </div>
-    <div id="homeBubble"></div>
-    <div id="reviewSlot"></div>
-    <div class="card">
-      <h3>مستوى التحدي</h3>
-      <div class="diff-row" id="diffRow">
-        <button data-diff="calm">هادئ<small>بدون مؤقت + تلميحات</small></button>
-        <button data-diff="pressure">ضغط<small>١٥ ثانية للقرار</small></button>
-        <button data-diff="nightmare">كابوس<small>٨ ثواني — غلطتين = إعادة</small></button>
+
+    <!-- ===== tab: حسابي ===== -->
+    <div class="tab-panel hidden" id="panel-profile">
+      <div class="panel-head">حسابي</div>
+      <div class="menu-grid">
+        <button id="btnCareer"><span class="mi">🧭</span><span class="mt">مسيرتي<small>تقييمك ومهاراتك وأحداث مسيرتك · بطاقة مسيرة باسمك</small></span><span class="chev">‹</span></button>
+        <button id="btnCard"><span class="mi">🪪</span><span class="mt">كارت النتيجة<small>صورة باسمك ورتبتك</small></span><span class="chev">‹</span></button>
+        <button id="btnLogout"><span class="mi">🚪</span><span class="mt">تسجيل الخروج<small>الخروج من الحساب على هذا الجهاز</small></span><span class="chev">‹</span></button>
       </div>
+      <p class="footer-note">الهلال الأحمر المصري — فرع جنوب سيناء<br>اللعبة تدريبية ومش بديل عن الكورس.</p>
     </div>
-    <div id="journey"></div>
-    <div class="sec-title">أوضاع اللعب والتدريب</div>
-    <div class="menu-grid">
-      <button id="btnOps"><span class="mi">📡</span><span class="mt">غرفة العمليات والشهادات<small>أدر الفرق تحت الضغط · مفاجآت · شهادة باسمك لكل موسم</small></span><span class="chev">‹</span></button>
-      <button id="btnShift"><span class="mi">🗺️</span><span class="mt">وضع المناوبة<small>مناوبة ١٠ دقائق على خريطة جنوب سيناء · بلاغات وفرق وإنقاذ</small></span><span class="chev">‹</span></button>
-      <button id="btnWeekly"><span class="mi">📅</span><span class="mt">مهمة الأسبوع<small>سيناريو جديد كل أسبوع من واقعة حقيقية موثقة</small></span><span class="chev">‹</span></button>
-      <button id="btnSim"><span class="mi">⚡</span><span class="mt">مواقف سريعة<small>محاكاة المتطوع — ١٤ موقف ببطاقة مراجعة وسطر ذهبي</small></span><span class="chev">‹</span></button>
-      <button id="btnLab"><span class="mi">🧪</span><span class="mt">مختبر المهارات<small>إيقاع الإنعاش · رتّب الخطوات · حقيقة ولا أسطورة · أوسمة</small></span><span class="chev">‹</span></button>
-      <button id="btnGames"><span class="mi">🎮</span><span class="mt">ألعاب تدريب سريعة<small>فرز المصابين بوقت · رتّب الخطوات تحت الضغط</small></span><span class="chev">‹</span></button>
-      <button id="btnCareer"><span class="mi">🧭</span><span class="mt">مسيرتي<small>تقييمك ومهاراتك وأحداث مسيرتك · بطاقة مسيرة باسمك</small></span><span class="chev">‹</span></button>
-      <div class="menu-tiles">
-        <button id="btnFree" disabled><span class="mi">🎯</span><span class="mt">التدريب الحر<small id="freeNote">بيتفتح بعد الموسم الأول</small></span></button>
-        <button id="btnBoard"><span class="mi">🏆</span><span class="mt">لوحة الأوائل<small>أعلى ١٠ لاعبين</small></span></button>
-        <button id="btnCard"><span class="mi">🪪</span><span class="mt">كارت النتيجة<small>صورة باسمك ورتبتك</small></span></button>
-        <button id="btnLibrary"><span class="mi">📚</span><span class="mt">مكتبة المعرفة<small>البطاقات اللي فتحتها</small></span></button>
-      </div>
-    </div>
-    <p class="footer-note">الهلال الأحمر المصري — فرع جنوب سيناء<br>اللعبة تدريبية ومش بديل عن الكورس.</p>
   </section>
+
+  <!-- ======= BOTTOM TAB BAR (v8 shell) ======= -->
+  <nav id="tabbar" class="hidden" aria-label="التنقل الرئيسي">
+    <button data-tab="home" class="on"><span class="ti">🏠</span><span class="tl">الرئيسية</span></button>
+    <button data-tab="seasons"><span class="ti">🎬</span><span class="tl">المواسم</span></button>
+    <button data-tab="training"><span class="ti">🎯</span><span class="tl">التدريب</span></button>
+    <button data-tab="board"><span class="ti">🏆</span><span class="tl">الترتيب</span></button>
+    <button data-tab="profile"><span class="ti">👤</span><span class="tl">حسابي</span></button>
+  </nav>
 
   <!-- ======= EPISODE PLAYER ======= -->
   <section id="scr-play" class="screen hidden">

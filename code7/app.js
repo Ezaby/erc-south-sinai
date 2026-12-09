@@ -295,7 +295,42 @@ function show(id) {
   if (id !== 'scr-play') sceneOff(); // leaving the player always tears the living scene down
   SCREENS.forEach(s => el(s).classList.toggle('hidden', s !== id));
   stopHeartbeat(); ambStop(); alarm(false); stopSimTimer();
+  // v8 shell: keep the tab panels + bottom tab bar in sync with the visible screen
+  if (id === 'scr-board') HOME_TAB = 'board';
+  else if (id === 'scr-home' && HOME_TAB === 'board') HOME_TAB = 'home';
+  if (id === 'scr-home' || id === 'scr-board') { syncPanels(); }
+  syncTabbar();
   window.scrollTo(0, 0);
+}
+
+/* =============== v8 home tab shell =============== */
+let HOME_TAB = 'home';
+function syncPanels() {
+  ['home', 'seasons', 'training', 'profile'].forEach(k => {
+    const p = el('panel-' + k); if (p) p.classList.toggle('hidden', k !== HOME_TAB);
+  });
+  document.querySelectorAll('#tabbar [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === HOME_TAB));
+}
+function syncTabbar() {
+  const tb = el('tabbar'); if (!tb) return;
+  const shell = ['scr-home', 'scr-board'].some(id => { const s = el(id); return s && !s.classList.contains('hidden'); });
+  tb.classList.toggle('hidden', !shell);
+  document.body.classList.toggle('has-tabbar', shell);
+}
+function setTab(t) {
+  HOME_TAB = t;
+  if (t === 'board') {
+    show('scr-board');
+    document.querySelectorAll('[data-board]').forEach(x => x.classList.toggle('on', x.dataset.board === 'all'));
+    loadBoard('all');
+  } else {
+    show('scr-home');
+  }
+  syncPanels(); syncTabbar();
+  window.scrollTo(0, 0);
+}
+function wireTabs() {
+  document.querySelectorAll('#tabbar [data-tab]').forEach(b => b.onclick = () => { snd('click'); setTab(b.dataset.tab); });
 }
 
 /* =============== persistence =============== */
@@ -570,6 +605,25 @@ function renderHome() {
   el('pcPoints').textContent = AR(totalPoints());
   el('pcStars').textContent = AR(totalStars()) + ' / ' + AR(allEpisodes().length * 3);
   el('pcStreak').textContent = AR(P.streak_count || 0);
+  // v8 hero: progress ring around the medallion + backdrop = the current episode's scene
+  const ring = el('pcRing'); if (ring) ring.style.setProperty('--p', ri.pct);
+  const hart = el('heroArt'); if (hart) { hart.style.opacity = ''; hart.src = 'assets/scenes/' + (P.current_ep || 's1e1') + '.webp'; }
+  // v8 resume CTA: straight back into the current episode
+  const rb = el('btnResume');
+  if (rb) {
+    const cur = findEpisode(P.current_ep);
+    if (cur && epUnlocked(cur)) {
+      const started = Object.keys(P.episodes).length > 0;
+      rb.innerHTML = (started ? '▶ كمّل اللعب' : '▶ ابدأ اللعب') + `<small>الحلقة ${AR(cur.num)}: ${cur.title} — الموسم ${AR(cur.season.num)}</small>`;
+      rb.onclick = () => { snd('click'); const s = DATA.seasons[cur.season.num - 1]; const e2 = s.episodes.find(x => x.id === cur.id); startEpisode(s, e2); };
+    } else if (cur) {
+      rb.innerHTML = '🎬 شوف الحلقات<small>حلقتك الجاية مستنياك في تبويب المواسم</small>';
+      rb.onclick = () => { snd('click'); setTab('seasons'); };
+    } else {
+      rb.innerHTML = '🏆 خلّصت كل الحلقات<small>العب أي حلقة تاني من تبويب المواسم</small>';
+      rb.onclick = () => { snd('click'); setTab('seasons'); };
+    }
+  }
   el('btnMute').textContent = SETTINGS.muted ? '🔇' : '🔊';
   document.querySelectorAll('#diffRow button').forEach(b => b.classList.toggle('on', b.dataset.diff === SETTINGS.difficulty));
   // home bubble: streak / daily / welcome lines
@@ -616,23 +670,24 @@ function renderHome() {
       ${locked ? '<span class="sb-lock">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}</div>`;
     j.appendChild(h);
     if (si > curSi && !isOwner()) return; // name-only season: banner above, no episode rows
+    // v8: episodes as a journey path — node state + cinematic card per episode
+    const path = document.createElement('div'); path.className = 'jpath';
     s.episodes.forEach(ep => {
       const b = document.createElement('button');
       const un = epUnlocked(ep) && !locked;
       const done = epDone(ep.id);
       const isCur = P.current_ep === ep.id && un;
-      b.className = 'ep' + (done ? ' done' : (isCur ? ' cur' : '')) + (!un ? ' locked' : '');
+      b.className = 'jnode' + (done ? ' done' : (isCur ? ' cur' : '')) + (!un ? ' locked' : '');
       const st = done ? P.episodes[ep.id].stars : 0;
-      const state = done ? '<span class="st-ic done">✓</span>'
-        : isCur ? '<span class="st-ic next">التالي ▶</span>'
-        : !un ? '<span class="st-ic lock">🔒</span>'
-        : `<span class="st-ic num">${AR(ep.num)}</span>`;
-      b.innerHTML = `<span class="thumb"><img src="assets/scenes/${ep.id}.webp" alt="" loading="lazy" onerror="this.remove()"></span>
+      const dot = done ? '✓' : isCur ? '▶' : !un ? '🔒' : AR(ep.num);
+      b.innerHTML = `<span class="jdot">${dot}</span>
+        <span class="jcard"><span class="thumb"><img src="assets/scenes/${ep.id}.webp" alt="" loading="lazy" onerror="this.remove()"></span>
         <span class="t"><b>الحلقة ${AR(ep.num)}: ${ep.title}${ep.path ? ` <span style="color:#c9a44e; font-size:12px">${ep.path === 'a' ? '· مسار النار 🔥' : '· مسار التسرب 💧'}</span>` : ''}</b><span>${done ? 'خلصتها — العبها تاني لتحسين نتيجتك' : un ? 'جاهزة للعب' : 'مقفولة'}</span></span>
-        <span class="ep-end"><span class="stars"><span class="on">${'★'.repeat(st)}</span><span class="off">${'☆'.repeat(3 - st)}</span></span>${state}</span>`;
+        ${done ? `<span class="stars"><span class="on">${'★'.repeat(st)}</span><span class="off">${'☆'.repeat(3 - st)}</span></span>` : (isCur ? '<span class="jnext">التالي</span>' : '')}</span>`;
       if (un) b.onclick = () => { snd('click'); startEpisode(s, ep); };
-      j.appendChild(b);
+      path.appendChild(b);
     });
+    j.appendChild(path);
   });
   const free = seasonDone(1) || isOwner();
   el('btnFree').disabled = !free;
@@ -649,7 +704,7 @@ function wireHome() {
   el('btnFree').onclick = () => { snd('click'); openFree(); };
   el('btnSim').onclick = () => { snd('click'); openSim(); };
   el('btnQuitSim').onclick = () => { stopSimTimer(); renderHome(); show('scr-home'); };
-  el('btnBoard').onclick = () => { snd('click'); show('scr-board'); loadBoard('all'); };
+  const bb = el('btnBoard'); if (bb) bb.onclick = () => { snd('click'); setTab('board'); }; // v8: board lives on the الترتيب tab when no home button exists
   el('btnCard').onclick = () => { snd('click'); show('scr-card'); drawCard(); };
   el('btnLibrary').onclick = () => { snd('click'); renderLibrary(); show('scr-library'); };
   document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { renderHome(); show('scr-home'); });
@@ -672,6 +727,7 @@ function wireHome() {
       } else el('btnDownloadCard').click();
     });
   };
+  wireTabs();
 }
 
 /* =============== episode engine =============== */
@@ -1995,7 +2051,10 @@ async function boot() {
   const node = el('introTxt');
   // living Haneen (SadTalker clips): during the intro she speaks as a real talking video;
   // any failure falls back silently to the classic audio path for that line.
-  const INTRO_CLIPS = new Set(['H-001', 'H-002', 'H-003', 'H-004', 'H-005', 'H-006', 'H-007']);
+  // HOLD-BACK (standing): the clip set stays EMPTY in the shipped build — living-Haneen
+  // production is not approved yet (H-001 sample rejected 2026-12-09); the intro uses
+  // the classic audio path for every line until Mohamed approves the clips.
+  const INTRO_CLIPS = new Set([]);
   const vid = el('introVid');
   const hrow = document.querySelector('.haneen-row');
   const stepIntro = () => {
