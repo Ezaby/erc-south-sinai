@@ -40,13 +40,36 @@
   }
   function menu() {
     const L = LS();
-    body().innerHTML = badges(L) + `<button class="btn btn-red" id="lCpr">❤️ إيقاع الإنعاش<small style="display:block;font-weight:400">اضغط بمعدل ١٠٠–١٢٠ في الدقيقة</small></button>
+    body().innerHTML = badges(L) + `<button class="btn btn-red" id="lCpr">❤️ إنعاش قلبي رئوي — محاكاة كاملة<small style="display:block;font-weight:400">مجرى هوا الأول، ضغطات على صدر المصاب نفسه ١٠٠–١٢٠ في الدقيقة، ونفسين بعد كل ٣٠</small></button>
       <button class="btn btn-dark" id="lSeq">🧩 رتّب الخطوات</button>
       <button class="btn btn-dark" id="lMyth">⚡ حقيقة ولا أسطورة</button>
       <p class="footer-note">تدريب مهارات مش بديل عن الكورس. العمق الصح للضغطات (٥–٦ سم) بيتدرّب عليه عملي مع المدرب.</p>`;
     el('lCpr').onclick = cpr; el('lSeq').onclick = seq; el('lMyth').onclick = myth;
   }
+  /* CPR full simulation (Mohamed 2026-12-10): the lab entry point now runs
+     C7CPR (cprsim.js) — same scoring outputs as the old tapper: revived = 15
+     points + the «قلب منتظم» badge counter, died after a full effort = 8,
+     died poor = 3, all through the same award() path. The legacy 15-tap
+     rhythm drill remains ONLY as a fallback if the sim module failed to load. */
   function cpr() {
+    if (window.C7CPR) {
+      C7CPR.start(body(), {variant: 'lab', speaker: {name: 'القائدة حنين', neutral: 'haneen-focus.webp', serious: 'haneen-serious.webp', proud: 'haneen-proud.webp'}}, cprResult);
+    } else cprLegacy();
+  }
+  async function cprResult(res) {
+    const pts = res.outcome === 'revived' ? 15 : res.grade === 'effort' ? 8 : 3;
+    const L = LS(); if (res.outcome === 'revived') L.cpr = (L.cpr || 0) + 1; save(L);
+    const g = await award(pts);
+    const pct = Math.max(0, Math.min(100, ((res.avgRate || 0) - 60) / 100 * 100));
+    const gauge = `<div class="bpm-gauge"><div class="bpm-zone"></div><div class="bpm-mark" style="left:${pct}%"></div></div><div class="bpm-lbls"><span>60</span><span>100</span><span>120</span><span>160</span></div>`;
+    body().innerHTML = `<div class="card"><h3>${res.outcome === 'revived' ? '🫀 رجع بيتنفس!' : '🫀 المحاكاة خلصت'}</h3>
+      <p style="line-height:1.9">${res.outcome === 'revived' ? 'المصاب رجع يتنفس قبل ما الإسعاف يسلّمه — شغل إيدك كان مظبوط.' : 'المصاب مرجعش المرة دي. راجع الأرقام اللي تحت وجرّب تاني — الإنعاش مهارة بتتبني بالتكرار.'}</p>
+      <p style="font-weight:800;line-height:2">متوسط المعدل: ${AR(res.avgRate || 0)} ضغطة/دقيقة${gauge}
+      جودة الإنعاش: ${AR(res.quality)}٪ · دورات كاملة: ${AR(res.cycles)} · أنفاس ناجحة: ${AR(res.breathsOk)} من ${AR(res.breathsNeeded)} · أطول توقف: ${AR(res.maxPause)} ثانية<br>${note(g)}</p>
+      <button class="btn btn-red" id="cAgain">جرّب تاني</button><button class="btn btn-dark" id="cBack">رجوع</button></div>`;
+    el('cAgain').onclick = cpr; el('cBack').onclick = menu;
+  }
+  function cprLegacy() {
     let t = [], guide = true, iv = null, done = false;
     body().innerHTML = `<div class="card"><h3>إيقاع الإنعاش</h3><p style="line-height:1.9">اضغط الزرار ١٥ مرة بنفس الإيقاع. الهدف ١٠٠–١٢٠ ضغطة في الدقيقة.</p>
       <div id="cPulse" style="height:14px;border-radius:7px;background:#26262c;margin:10px 0"></div>
