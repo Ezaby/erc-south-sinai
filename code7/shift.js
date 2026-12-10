@@ -58,33 +58,40 @@
   /* city: x/y on the operations map (viewBox 0 0 460 540). Positions are the REAL
      relative positions: real lat/lon scaled (x = (lon-32.05)*150, y = (30.10-lat)*180),
      so the map reads as South Sinai itself, not a diagram.
-     travel = one-way seconds from El Tor HQ (gameplay-scaled, unchanged). */
+     travel = one-way seconds from El Tor HQ. TUNED 2026-12-10 (Aya playtest:
+     «نقصر وقت أو مسافة المدينة اللي الفريق نازلها»): every leg scaled ×0.6 so
+     teams arrive noticeably faster; the RELATIVE differences between cities
+     are unchanged, and the shift stays 10 minutes. */
   var CITIES = {
-    rassudr:   { name: 'رأس سدر',     x: 90,  y: 92,  travel: 70 },
-    abuzenima: { name: 'أبو زنيمة',   x: 159, y: 166, travel: 50 },
-    aburudeis: { name: 'أبو رديس',    x: 171, y: 216, travel: 35 },
-    eltor:     { name: 'الطور',       x: 236, y: 335, travel: 10 },
-    catherine: { name: 'سانت كاترين', x: 285, y: 277, travel: 55 },
-    sharm:     { name: 'شرم الشيخ',   x: 342, y: 392, travel: 45 },
-    dahab:     { name: 'دهب',         x: 371, y: 286, travel: 75 },
-    nuweiba:   { name: 'نويبع',       x: 392, y: 191, travel: 95 },
-    taba:      { name: 'طابا',        x: 428, y: 110, travel: 110 }
+    rassudr:   { name: 'رأس سدر',     x: 90,  y: 92,  travel: 42 },
+    abuzenima: { name: 'أبو زنيمة',   x: 159, y: 166, travel: 30 },
+    aburudeis: { name: 'أبو رديس',    x: 171, y: 216, travel: 21 },
+    eltor:     { name: 'الطور',       x: 236, y: 335, travel: 6 },
+    catherine: { name: 'سانت كاترين', x: 285, y: 277, travel: 33 },
+    sharm:     { name: 'شرم الشيخ',   x: 342, y: 392, travel: 27 },
+    dahab:     { name: 'دهب',         x: 371, y: 286, travel: 45 },
+    nuweiba:   { name: 'نويبع',       x: 392, y: 191, travel: 57 },
+    taba:      { name: 'طابا',        x: 428, y: 110, travel: 66 }
   };
 
-  /* incident pool: city, needed team type, title, severity 1..3 (decay speed) */
+  /* incident pool: city, needed team type, title, severity 1..3 (decay speed).
+     need2 (2026-12-10, Aya playtest: «البلاغ يحتاج فريقين مع بعض»): the heavy
+     incidents — treatment starts only when TWO teams are on scene together:
+     the primary team of the needed type + any second team as support. Only a
+     minority of the pool is need2; the rest stay single-team. */
   var POOL = [
     { city: 'sharm',     type: 'med', sev: 2, title: 'حالة ضربة شمس وإجهاد حراري عند الشاطئ في شرم' },
-    { city: 'dahab',     type: 'med', sev: 3, title: 'حادث طريق على طريق شرم–دهب: مصاب بنزيف في الرجل' },
+    { city: 'dahab',     type: 'med', sev: 3, need2: true, title: 'حادث طريق على طريق شرم–دهب: مصاب بنزيف في الرجل' },
     { city: 'eltor',     type: 'med', sev: 1, title: 'حالة إغماء في طابور توزيع بالطور' },
     { city: 'catherine', type: 'med', sev: 2, title: 'متسلق اتزحلق في جبل سانت كاترين: اشتباه كسر في الساق' },
     { city: 'nuweiba',   type: 'med', sev: 2, title: 'مصاب اتعوّر في مخيم على شاطئ نويبع وجرحه بينزف' },
     { city: 'aburudeis', type: 'med', sev: 1, title: 'عامل دوّار ومجهّد من الحر في موقع عمل بأبو رديس' },
-    { city: 'rassudr',   type: 'med', sev: 3, title: 'حادث طريق عند مدخل رأس سدر: مصاب فاقد الوعي وتنفسه ضعيف' },
+    { city: 'rassudr',   type: 'med', sev: 3, need2: true, title: 'حادث طريق عند مدخل رأس سدر: مصاب فاقد الوعي وتنفسه ضعيف' },
     { city: 'taba',      type: 'med', sev: 1, title: 'سائحة اتعوّرت في رجلها على شاطئ طابا' },
-    { city: 'sharm',     type: 'med', sev: 3, title: 'مصاب خرج من المية في شرم: تنفسه ضعيف ومحتاج تقييم ونقل فوري' },
+    { city: 'sharm',     type: 'med', sev: 3, need2: true, title: 'مصاب خرج من المية في شرم: تنفسه ضعيف ومحتاج تقييم ونقل فوري' },
     { city: 'dahab',     type: 'med', sev: 2, title: 'طفل اتحرق بمية سخنة في مخيم بدهب — التبريد بمية جارية ٢٠ دقيقة' },
     { city: 'eltor',     type: 'sup', sev: 2, title: 'أسر في نقطة إيواء بالطور محتاجة بطاطين ومياه شرب' },
-    { city: 'catherine', type: 'sup', sev: 3, title: 'سيل قطع الطريق عن قرية قرب سانت كاترين: أسر محتاجة مياه وأكل وبطاطين' },
+    { city: 'catherine', type: 'sup', sev: 3, need2: true, title: 'سيل قطع الطريق عن قرية قرب سانت كاترين: أسر محتاجة مياه وأكل وبطاطين' },
     { city: 'nuweiba',   type: 'sup', sev: 2, title: 'مخيمات شاطئ نويبع اتأثرت بالسيل: نقص خيام وبطاطين' },
     { city: 'abuzenima', type: 'sup', sev: 1, title: 'نقطة توزيع في أبو زنيمة محتاجة شاش ومطهرات ومياه' },
     { city: 'dahab',     type: 'sup', sev: 1, title: 'مركز إيواء صغير في دهب محتاج وجبات ومياه للأسر' },
@@ -188,7 +195,8 @@
       '<br>١- دوس على <b>البلاغ</b> (الكارت أو العلامة اللي بتنبض على الخريطة) عشان تختاره.' +
       '<br>٢- دوس على <b>الفريق الصح</b> عشان يتحرك من مقر الطور.' +
       '<br>٣- الفريق بيسافر، يوصل، يعالج، ويرجع المقر. لو بعتّ فريق غلط هيروح ويرجع على الفاضي والوقت بيضيع!' +
-      '<br>٤- الهدف: العلاج يخلص وحالة المصاب لسه فوق النص. كل ما استجابتك أسرع، البونص أكبر.</p></div>' +
+      '<br>٤- الهدف: العلاج يخلص وحالة المصاب لسه فوق النص. كل ما استجابتك أسرع، البونص أكبر.' +
+      '<br>٥- بعض البلاغات التقيلة مكتوب عليها <b>«بيحتاج فريقين 👥»</b>: ابعت الفريق الأساسي الأول، وبعده أي فريق تاني للدعم — العلاج مش هيبدأ غير لما الاتنين يوصلوا مع بعض.</p></div>' +
       '<div class="card"><h3>الفرق</h3><p style="line-height:2;margin:0">' +
       TEAMS.map(function (t) { return t.icon + ' <b>' + t.name + '</b>: ' + t.desc; }).join('<br>') +
       '</p><p style="line-height:1.9;color:var(--muted)">دور الهلال: نستجيب، نعالج، ننقل، وندعم — من نقطة آمنة، ومن غير دخول مناطق الخطر.</p></div>' +
@@ -216,10 +224,12 @@
     var inc = {
       id: ++S.seq, city: tpl.city, type: tpl.type, title: tpl.title, sev: tpl.sev,
       state: 100, rate: DECAY[tpl.sev] * (0.9 + Math.random() * 0.2),
-      bornAt: S.elapsed, treating: false, assigned: null, bonus: 0
+      bornAt: S.elapsed, treating: false, assigned: null, bonus: 0,
+      need2: !!tpl.need2, slot2: null, present: []
     };
     S.incs.push(inc); S.spawned++;
-    S.msg = '📞 بلاغ جديد في ' + CITIES[tpl.city].name + ': «' + tpl.title + '» — محتاج ' + teamByKey(tpl.type).icon + ' ' + teamByKey(tpl.type).name;
+    S.msg = '📞 بلاغ جديد في ' + CITIES[tpl.city].name + ': «' + tpl.title + '» — محتاج ' + teamByKey(tpl.type).icon + ' ' + teamByKey(tpl.type).name +
+      (inc.need2 ? ' — ⚠ بلاغ تقيل: بيحتاج فريقين مع بعض 👥' : '');
     play('click');
   }
 
@@ -261,7 +271,8 @@
     if (!inc) return;
     S.sel = id; play('click');
     var t = teamByKey(inc.type);
-    S.msg = 'اخترت بلاغ ' + CITIES[inc.city].name + ': «' + inc.title + '» — محتاج ' + t.icon + ' ' + t.name + '. دوس على الفريق 👇';
+    S.msg = 'اخترت بلاغ ' + CITIES[inc.city].name + ': «' + inc.title + '» — محتاج ' + t.icon + ' ' + t.name + '. دوس على الفريق 👇' +
+      (inc.need2 ? (inc.assigned && !inc.slot2 ? ' (الفريق الأول اتبعت — اختار فريق الدعم التاني 👥)' : ' (بلاغ تقيل — بيحتاج فريقين مع بعض 👥)') : '');
     lastSig = ''; buildLists();
   }
 
@@ -273,14 +284,26 @@
     if (!inc) { S.sel = null; lastSig = ''; buildLists(); return; }
     var meta = teamByKey(team.k);
     if (team.state !== 'idle') { S.msg = meta.icon + ' ' + meta.name + ' مشغول دلوقتي.. استنى يرجع المقر أو اختار بلاغ تاني'; drawMsg(); return; }
-    if (inc.assigned) { S.msg = 'في فريق متجه للحالة دي خلاص 🚗'; drawMsg(); return; }
+    /* two-team incidents: first dispatch fills the primary slot, a second
+       dispatch (any other idle team) fills the support slot; a third is refused */
+    var isSupport = false;
+    if (inc.assigned) {
+      if (!inc.need2 || inc.slot2) { S.msg = 'في فريق متجه للحالة دي خلاص 🚗'; drawMsg(); return; }
+      isSupport = true;
+    }
     var travel = CITIES[inc.city].travel;
-    var resp = S.elapsed - inc.bornAt;
-    inc.bonus = resp <= 20 ? 10 : (resp <= 40 ? 5 : 0);
-    inc.assigned = team.k;
+    if (!isSupport) {
+      var resp = S.elapsed - inc.bornAt;
+      inc.bonus = resp <= 20 ? 10 : (resp <= 40 ? 5 : 0);
+      inc.assigned = team.k;
+    } else {
+      inc.slot2 = team.k;
+    }
     team.state = 'out'; team.remain = travel; team.travel = travel; team.incId = inc.id; team.city = inc.city;
     S.msg = meta.icon + ' ' + meta.name + ' اتحرك لـ' + CITIES[inc.city].name + '.. الوصول كمان ~' + AR(travel) + ' ثانية' +
-      (inc.bonus > 0 ? ' — استجابة سريعة! بونص +' + AR(inc.bonus) + ' لو الحالة اتحلت ✅' : '');
+      (!isSupport && inc.bonus > 0 ? ' — استجابة سريعة! بونص +' + AR(inc.bonus) + ' لو الحالة اتحلت ✅' : '') +
+      (inc.need2 && !isSupport ? ' — ⚠ البلاغ ده بيحتاج فريقين: اختار البلاغ تاني وابعت فريق دعم 👥' : '') +
+      (isSupport ? ' — فريق الدعم اتحرك 👥 العلاج هيبدأ لما الاتنين يوصلوا' : '');
     S.sel = null; play('click');
     lastSig = ''; buildLists();
   }
@@ -291,7 +314,7 @@
     S.msg = '💔 فقدنا الحالة في ' + CITIES[inc.city].name + ': «' + inc.title + '»' + (why || '');
     play('flatline');
     S.teams.forEach(function (tm) {
-      if (tm.incId === inc.id && (tm.state === 'out' || tm.state === 'treat')) {
+      if (tm.incId === inc.id && (tm.state === 'out' || tm.state === 'treat' || tm.state === 'wait')) {
         tm.state = 'back'; tm.remain = tm.travel; tm.incId = null;
       }
     });
@@ -305,27 +328,60 @@
     else { S.partial++; pts = 15; txt = '🟡 حالة مستقرة بصعوبة'; play('correct'); }
     S.settled.push({ id: ++S.setSeq, city: inc.city, kind: inc.state > 50 ? 'saved' : 'partial', at: S.elapsed });
     pts += inc.bonus || 0;
+    /* the pair resolves the incident ONCE (points are per incident, never per
+       team) + a small coordination bonus for the two-team effort */
+    var pairBonus = inc.need2 ? 5 : 0;
+    pts += pairBonus;
     S.score += pts;
-    S.msg = txt + ' في ' + CITIES[inc.city].name + ': «' + inc.title + '» — +' + AR(pts) + ' نقطة' + (inc.bonus ? ' (منها بونص سرعة +' + AR(inc.bonus) + ')' : '');
-    team.state = 'back'; team.remain = team.travel; team.incId = null;
+    S.msg = txt + ' في ' + CITIES[inc.city].name + ': «' + inc.title + '» — +' + AR(pts) + ' نقطة' +
+      (inc.bonus ? ' (منها بونص سرعة +' + AR(inc.bonus) + ')' : '') +
+      (pairBonus ? ' (منها بونص تنسيق فريقين +' + AR(pairBonus) + ' 👥)' : '');
+    /* every team on this incident (primary + support) heads back together */
+    S.teams.forEach(function (tm) {
+      if (tm.incId === inc.id) { tm.state = 'back'; tm.remain = tm.travel; tm.incId = null; }
+    });
     S.incs = S.incs.filter(function (x) { return x.id !== inc.id; });
+  }
+
+  /* treatment starts only when the full crew is on scene: the primary team of
+     the needed type + (for need2 incidents) the support team. Teams that arrive
+     early wait on scene (state 'wait') — the casualty keeps decaying at the
+     full rate until treatment actually starts. */
+  function startTreatment(inc) {
+    inc.treating = true;
+    var dur = 12 + inc.sev * 3 + Math.floor(Math.random() * 3); /* ~15–23s, shared by the whole crew */
+    S.teams.forEach(function (tm) {
+      if (tm.incId === inc.id && (tm.state === 'wait' || tm.state === 'out')) { tm.state = 'treat'; tm.remain = dur; }
+    });
+    S.msg = '🩺 الفريق' + (inc.need2 ? 'ين' : '') + ' وصلوا ' + CITIES[inc.city].name + ' وبدأ العلاج.. الحالة بتستقر ببطء، ما تخليهاش توصل صفر';
+    play('correct');
   }
 
   function teamArrive(team) {
     var inc = S.incs.find(function (x) { return x.id === team.incId; });
     if (!inc) { team.state = 'back'; team.remain = team.travel; team.incId = null; return; }
-    if (inc.type !== team.k) {
+    var isPrimaryType = inc.type === team.k;
+    /* a non-primary team may stay ONLY as support for a two-team incident whose
+       primary team is already committed (en route or on scene); anything else
+       is the classic wrong-team bounce */
+    var primaryCommitted = inc.assigned === inc.type || inc.slot2 === inc.type;
+    if (!isPrimaryType && !(inc.need2 && primaryCommitted)) {
       var need = teamByKey(inc.type), got = teamByKey(team.k);
       S.msg = '😖 وصل ' + got.icon + ' ' + got.name + ' لـ' + CITIES[inc.city].name + ' واكتشف إن البلاغ محتاج ' + need.icon + ' ' + need.name + '.. راجع المقر والوقت ضاع!';
       play('wrong');
-      inc.assigned = null;
+      if (inc.assigned === team.k) inc.assigned = null;
+      if (inc.slot2 === team.k) inc.slot2 = null;
       team.state = 'back'; team.remain = team.travel; team.incId = null;
       return;
     }
-    inc.treating = true;
-    team.state = 'treat';
-    team.remain = 12 + inc.sev * 3 + Math.floor(Math.random() * 3); /* ~15–23s */
-    S.msg = teamByKey(team.k).icon + ' ' + teamByKey(team.k).name + ' وصل ' + CITIES[inc.city].name + ' وبدأ العلاج.. الحالة بتستقر ببطء، ما تخليهاش توصل صفر';
+    if (inc.present.indexOf(team.k) === -1) inc.present.push(team.k);
+    var crewNeeded = inc.need2 ? 2 : 1;
+    var primaryHere = inc.present.indexOf(inc.type) !== -1;
+    if (primaryHere && inc.present.length >= crewNeeded) { startTreatment(inc); return; }
+    /* on scene but the crew is incomplete: wait for the other team */
+    team.state = 'wait'; team.remain = 0;
+    S.msg = teamByKey(team.k).icon + ' ' + teamByKey(team.k).name + ' وصل ' + CITIES[inc.city].name +
+      (primaryHere ? ' وبيستنى فريق الدعم — العلاج هيبدأ لما الفريق التاني يوصل 👥' : ' (دعم) وبيستنى الفريق الأساسي — العلاج هيبدأ لما يوصل 👥');
     play('correct');
   }
 
@@ -357,7 +413,7 @@
       /* teams */
       var arrived = [], treated = [];
       S.teams.forEach(function (tm) {
-        if (tm.state === 'idle') return;
+        if (tm.state === 'idle' || tm.state === 'wait') return; /* 'wait' = on scene, holding for the second team */
         tm.remain -= dt;
         if (tm.remain > 0) return;
         if (tm.state === 'out') arrived.push(tm);
@@ -381,11 +437,18 @@
   function teamStatus(tm) {
     if (tm.state === 'idle') return 'جاهز ✅';
     if (tm.state === 'out') return '🚗 في الطريق — فاضل ' + AR(Math.max(0, Math.ceil(tm.remain))) + ' ث';
+    if (tm.state === 'wait') return '⏳ وصل وبيستنى الفريق التاني 👥';
     if (tm.state === 'treat') return '🩺 بيعالج — فاضل ' + AR(Math.max(0, Math.ceil(tm.remain))) + ' ث';
     return '↩ راجع المقر — فاضل ' + AR(Math.max(0, Math.ceil(tm.remain))) + ' ث';
   }
   function incStatus(inc) {
-    if (inc.treating) return '🩺 الفريق بيعالج دلوقتي';
+    if (inc.treating) return inc.need2 ? '🩺 الفريقين بيعالجوا دلوقتي 👥' : '🩺 الفريق بيعالج دلوقتي';
+    if (inc.need2) {
+      if (inc.present.length) return '⏳ فريق وصل وبيستنى التاني — العلاج لسه مبدأش 👥';
+      if (inc.assigned && inc.slot2) return '🚗 فريقين في الطريق 👥';
+      if (inc.assigned) return '🚗 ' + teamByKey(inc.assigned).name + ' في الطريق — لسه محتاج فريق دعم تاني 👥';
+      return '⏳ منتظر فريقين — ابعت ' + teamByKey(inc.type).icon + ' ' + teamByKey(inc.type).name + ' الأول 👥';
+    }
     if (inc.assigned) return '🚗 ' + teamByKey(inc.assigned).name + ' في الطريق';
     return '⏳ منتظر فريق — ابعت ' + teamByKey(inc.type).icon + ' ' + teamByKey(inc.type).name;
   }
@@ -409,12 +472,15 @@
         var live = function () {
           if (!S || S.sel == null) return null;
           var inc = S.incs.find(function (x) { return x.id === S.sel; });
-          if (!inc || inc.assigned || S.teams[ti].state !== 'idle') return null;
+          if (!inc || S.teams[ti].state !== 'idle') return null;
+          /* two-team incident with only the primary slot filled: a second
+             dispatch is still a real, armable decision (the support team) */
+          if (inc.assigned && (!inc.need2 || inc.slot2)) return null;
           return inc;
         };
         C7TT.arm(btn, {
           key: 'shift:' + ti + ':' + S.sel,
-          action: function () { var inc = live(); return teamByKey(S.teams[ti].k).name + ' هيروح لبلاغ: ' + (inc ? inc.title : ''); },
+          action: function () { var inc = live(); return (inc && inc.assigned ? 'دعم إضافي: ' : '') + teamByKey(S.teams[ti].k).name + ' هيروح لبلاغ: ' + (inc ? inc.title : ''); },
           when: function () { return !!live(); },
           valid: function () { return !!live(); }
         });
@@ -427,6 +493,7 @@
         var c = CITIES[inc.city], t = teamByKey(inc.type);
         return '<button class="btn sh-inc ' + (S.sel === inc.id ? 'btn-red' : 'btn-dark') + '" data-inc="' + inc.id + '" style="text-align:right;width:100%">' +
           t.icon + ' <b>' + inc.title + '</b>' +
+          (inc.need2 ? ' <span style="background:rgba(255,176,32,.18);border:1px solid #ffb020;color:#ffb020;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800;white-space:nowrap">👥 بيحتاج فريقين</span>' : '') +
           '<small style="display:block;font-weight:400">📍 ' + c.name + ' · محتاج: ' + t.name + ' · زمن الوصول ~' + AR(c.travel) + ' ث · <span class="sh-istat"></span></small>' +
           '<div class="sh-bar"><div class="sh-fill" data-fill="' + inc.id + '"></div></div>' +
           '<small style="display:block;font-weight:700;margin-top:4px">حالة المصاب: <span data-pct="' + inc.id + '"></span></small>' +
@@ -543,7 +610,7 @@
           tt.textContent = teamByKey(tm.k).icon;
           g.appendChild(cc); g.appendChild(tt); dl.appendChild(g); teamDots[tm.k] = g;
         }
-        var prog = tm.state === 'treat' ? 1 : tm.state === 'back' ? (tm.travel ? tm.remain / tm.travel : 0) : (tm.travel ? 1 - tm.remain / tm.travel : 0);
+        var prog = (tm.state === 'treat' || tm.state === 'wait') ? 1 : tm.state === 'back' ? (tm.travel ? tm.remain / tm.travel : 0) : (tm.travel ? 1 - tm.remain / tm.travel : 0);
         prog = Math.max(0, Math.min(1, prog));
         var pt = null, path = routePaths[tm.city];
         if (path && path.getTotalLength) { try { pt = path.getPointAtLength(path.getTotalLength() * prog); } catch (e) {} }
@@ -610,7 +677,7 @@
 
   function sig() {
     if (!S) return '';
-    return S.incs.map(function (i) { return i.id + (i.treating ? 't' : '') + (i.assigned || '-'); }).join(',') +
+    return S.incs.map(function (i) { return i.id + (i.treating ? 't' : '') + (i.assigned || '-') + '+' + (i.slot2 || '-') + 'p' + i.present.length; }).join(',') +
       '|sel' + S.sel + '|' + S.teams.map(function (t) { return t.state; }).join(',');
   }
 
@@ -660,7 +727,7 @@
       '</p>' +
       '<p style="font-size:20px;font-weight:800">إجمالي النقاط: ' + AR(S.score) + ' — ' + rank + '</p>' +
       '<p style="line-height:1.9">أحسن نتيجة ليك: ' + AR(best()) + ' نقطة<br>' + note(g) + '</p>' +
-      '<p style="line-height:1.9;color:var(--muted)">الحساب: إنقاذ ٣٠ نقطة · استقرار ١٥ · وبونص سرعة استجابة لحد ١٠ نقاط للحالة.</p>' +
+      '<p style="line-height:1.9;color:var(--muted)">الحساب: إنقاذ ٣٠ نقطة · استقرار ١٥ · وبونص سرعة استجابة لحد ١٠ نقاط للحالة · وبونص تنسيق +٥ للبلاغات اللي احتاجت فريقين.</p>' +
       '<button class="btn btn-red" id="shAgain">🗺 مناوبة جديدة</button>' +
       '<button class="btn btn-dark" id="shBack">رجوع</button></div>';
     var ag = el('shAgain'); if (ag) ag.onclick = function () { play('click'); start(); };

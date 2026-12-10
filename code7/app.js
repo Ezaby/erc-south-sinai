@@ -130,6 +130,7 @@ function stopLineAudio() {
     try { CURRENT_LINE_AUDIO.pause(); CURRENT_LINE_AUDIO.currentTime = 0; } catch (e) {}
     CURRENT_LINE_AUDIO = null;
   }
+  hideSkipChip();
   const hw = el('sceneHaneenWrap'); if (hw) hw.classList.remove('speaking');
 }
 function lineAudio(lineId) {
@@ -137,12 +138,40 @@ function lineAudio(lineId) {
   stopLineAudio(); // Haneen speaks one line at a time — never two voices together
   const a = new Audio('audio/' + lineId + '.mp3');
   CURRENT_LINE_AUDIO = a;
-  a.addEventListener('playing', () => ambDuck(true));
-  a.addEventListener('ended', () => ambDuck(false));
-  a.addEventListener('playfailed', () => ambDuck(false));
+  a.addEventListener('playing', () => { ambDuck(true); showSkipChip(); });
+  a.addEventListener('ended', () => { ambDuck(false); hideSkipChip(); });
+  a.addEventListener('pause', () => hideSkipChip());
+  a.addEventListener('playfailed', () => { ambDuck(false); hideSkipChip(); });
   const pr = a.play(); if (pr && pr.catch) pr.catch(() => { try { a.dispatchEvent(new Event('playfailed')); } catch (e) {} });
   return a;
 }
+/* =============== voice-line skip (Aya playtest feedback, 2026-12-10) ===============
+   «صوتها مش جذاب… مخليني عاوزاها تخلص عشان أروح المرحلة اللي بعدها» — while any
+   voice line plays, the player can end it NOW: the «تخطي الصوت ⏭» chip (shown
+   only during playback) or a tap on the speech bubble settles the line EXACTLY
+   as if it had finished naturally: the typewriter jumps to the full text, the
+   speaking expression settles, and every gate waiting on the line's end (the
+   feedback «next» button, intro-line advance) is released through the SAME
+   'ended' event those gates already listen to. Skipping counts as finishing —
+   the engine rule (a line's text changes only when its voice finishes) holds.
+   CURRENT_TW tracks the live typewriter session so skip can settle it too. */
+let CURRENT_TW = null;
+function showSkipChip() { const c = el('voiceSkip'); if (c) c.classList.remove('hidden'); }
+function hideSkipChip() { const c = el('voiceSkip'); if (c) c.classList.add('hidden'); }
+function skipLine() {
+  if (CURRENT_TW) { const tw = CURRENT_TW; CURRENT_TW = null; try { tw.finish(); } catch (e) {} }
+  const a = CURRENT_LINE_AUDIO;
+  hideSkipChip();
+  if (!a) return;
+  try { a._skipped = true; } catch (e) {}
+  const hw = el('sceneHaneenWrap'); if (hw) hw.classList.remove('speaking');
+  try { a.pause(); } catch (e) {}
+  // fire the real end-state: onended handlers + 'ended' listeners (unlock,
+  // advance, ambience un-duck) run exactly as on a natural finish. If a gate
+  // starts the next line synchronously, its own chip wiring takes over.
+  try { a.dispatchEvent(new Event('ended')); } catch (e) {}
+}
+try { document.addEventListener('DOMContentLoaded', () => { const c = el('voiceSkip'); if (c) c.addEventListener('click', ev => { ev.stopPropagation(); skipLine(); }); }); } catch (e) {}
 
 /* =============== sfx & ambience =============== */
 const _sfx = {};
@@ -272,9 +301,17 @@ function typewrite(node, text, lineId) {
     const setPace = () => { if (isFinite(__aud.duration) && __aud.duration > 0) per = Math.max(16, (__aud.duration * 880) / Math.max(full.length, 1)); };
     if (isFinite(__aud.duration) && __aud.duration > 0) setPace(); else __aud.addEventListener('loadedmetadata', setPace, { once: true });
   }
-  const step = () => { if (i < full.length) { i++; node.textContent = full.slice(0, i); node._tw = setTimeout(step, per); } else { node._tw = null; if (__mine && !__aud) __hw.classList.remove('speaking'); } };
+  const finish = () => {
+    if (node._tw) { clearTimeout(node._tw); node._tw = null; }
+    node.textContent = full;
+    if (__mine && !__aud) __hw.classList.remove('speaking');
+    if (CURRENT_TW && CURRENT_TW.node === node) CURRENT_TW = null;
+  };
+  const step = () => { if (i < full.length) { i++; node.textContent = full.slice(0, i); node._tw = setTimeout(step, per); } else { node._tw = null; if (__mine && !__aud) __hw.classList.remove('speaking'); if (CURRENT_TW && CURRENT_TW.node === node) CURRENT_TW = null; } };
   step();
-  node.onclick = () => { if (node._tw) { clearTimeout(node._tw); node._tw = null; } node.textContent = full; if (__mine && !__aud) __hw.classList.remove('speaking'); };
+  CURRENT_TW = {node, aud: __aud, finish};
+  // tapping the speech text settles the whole line (text + voice) — see skipLine()
+  node.onclick = () => skipLine();
   return __aud;
 }
 function bubbleHTML(img, who) {
@@ -289,7 +326,12 @@ const HANEEN_LINES = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H
 function setBubble(container, line, img) {
   const mine = HANEEN_LINES.has(line.id);
   container.innerHTML = bubbleHTML(mine ? img : 'volunteer.webp', mine ? 'القائدة حنين' : 'متطوعة الهلال الأحمر');
-  return typewrite(container.querySelector('.txt'), line.text, line.id);
+  const aud = typewrite(container.querySelector('.txt'), line.text, line.id);
+  // tapping the speech bubble itself also settles the line (skip) — the bubble
+  // is never a decision surface, so this cannot eat a two-tap decision
+  const bub = container.querySelector('.bubble');
+  if (bub) { bub.style.cursor = 'pointer'; bub.addEventListener('click', () => skipLine()); }
+  return aud;
 }
 /* PRIVACY (Mohamed, 2026-12-09): the full identification «ق. حنين المنجي — قائدة
    المهمة» is shown ONLY inside the leader's own signed-in session (membership
@@ -864,7 +906,7 @@ function startEpisode(season, ep) {
       if (aud) {
         let advanced = false, ended = false, minDone = false;
         const adv = () => { if (!advanced) { advanced = true; playNext(); } };
-        const tryAdv = () => { if (ended && minDone) adv(); };
+        const tryAdv = () => { if (ended && (minDone || aud._skipped)) adv(); };
         aud.onended = () => { ended = true; tryAdv(); };
         setTimeout(() => { minDone = true; tryAdv(); }, Math.min(wait, 2600));
         let fbTimer = setTimeout(adv, wait + 9000); // safety net only — the voice decides when we move on
