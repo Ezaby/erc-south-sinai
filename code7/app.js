@@ -162,6 +162,7 @@ function skipLine() {
   if (CURRENT_TW) { const tw = CURRENT_TW; CURRENT_TW = null; try { tw.finish(); } catch (e) {} }
   // «تخطي الصوت» also fast-forwards a playing visual consequence to its end-state
   if (window.C7Consequences) { try { C7Consequences.finishCurrent(); } catch (e) {} }
+  if (window.C7FS) { try { C7FS.finishCurrent(); } catch (e) {} }
   const a = CURRENT_LINE_AUDIO;
   hideSkipChip();
   if (!a) return;
@@ -359,7 +360,7 @@ function lineById(id) { return DATA.lines[id] || {id, text: ''}; }
 /* =============== screens =============== */
 const SCREENS = ['scr-auth', 'scr-leader', 'scr-home', 'scr-play', 'scr-free', 'scr-sim', 'scr-board', 'scr-card', 'scr-library', 'scr-review'];
 function show(id) {
-  if (id !== 'scr-play') sceneOff(); // leaving the player always tears the living scene down
+  if (id !== 'scr-play') { sceneOff(); if (window.C7FS) C7FS.exit(); } // leaving the player always tears the living scene down
   SCREENS.forEach(s => el(s).classList.toggle('hidden', s !== id));
   stopHeartbeat(); ambStop(); alarm(false); stopSimTimer();
   // v8 shell: keep the tab panels + bottom tab bar in sync with the visible screen
@@ -975,6 +976,8 @@ function renderDecision() {
   const isAction = false; // s3e1 decision 2 renders as plain choice buttons like every other decision (owner's call, 2026-12-04): the vehicle-drag action was rejected and is no longer routed to — buildVehicleDecision below stays unused
   if (!isAction) clearActionLayer();
   renderMeters();
+  /* full-screen pilot (Mohamed 2026-12-10): S1E1 plays inside the scene */
+  if (window.C7FS && C7FS.isPilot(ep.id)) return C7FS.renderDecision();
   const body = el('playBody'); body.innerHTML = '';
   const diff = DIFFS[SETTINGS.difficulty];
   // a living image for every decision (scene mode: the live scene replaces the still)
@@ -1165,6 +1168,7 @@ function applyOutcome(correct, timedOut) {
   const fbAud = setBubble(fb, line, correct ? 'haneen-proud.webp' : 'haneen-serious.webp');
   const info = document.createElement('p');
   info.style.cssText = 'font-weight:800; margin:10px 2px 0';
+  if (window.C7FS && C7FS.isPilot(EP.ep.id)) info.className = 'fs-info-hide';
   info.textContent = correct ? `قرار صح ✅ +${AR(gained)} نقطة` : (timedOut ? 'الوقت خلص ⏱ القرار ده راح عليك' : 'قرار غلط ✗ العدادات اتأثرت');
   fb.appendChild(info);
   if (vitalsDead) info.textContent = EP.vitalsKind === 'psych' ? 'الحالة النفسية انهارت تمامًا… الحلقة انتهت' : 'حالة المصاب وصلت صفر… فقدناه';
@@ -1192,7 +1196,9 @@ function applyOutcome(correct, timedOut) {
   let consFound = null;
   const cprSimmed = !!EP._cprJustSimmed; EP._cprJustSimmed = false;
   try {
-    if (window.C7Consequences && !cprSimmed) {
+    if (window.C7FS && C7FS.isPilot(EP.ep.id)) {
+      consFound = { fs: true, f: { spec: { dur: 2400 } } };
+    } else if (window.C7Consequences && !cprSimmed) {
       const f2 = C7Consequences.specFor(EP.ep.id, EP.idx, EP.pendingChosen, !!timedOut);
       let figEl = el('playBody') && el('playBody').querySelector('.scene-fig');
       if (!figEl && EP.sceneMode) figEl = sceneConsFig();
@@ -1211,7 +1217,8 @@ function applyOutcome(correct, timedOut) {
     }
     if (consFound) {
       try {
-        C7Consequences.play(consFound.fig, consFound.f, { avatarEl: fb, onDone: () => { consDone = true; tryUnlock(); } });
+        if (consFound.fs) C7FS.playConsequence(EP.pendingChosen, !!timedOut, () => { consDone = true; tryUnlock(); });
+        else C7Consequences.play(consFound.fig, consFound.f, { avatarEl: fb, onDone: () => { consDone = true; tryUnlock(); } });
         /* absolute safety: an animation can never trap the player */
         setTimeout(() => { consDone = true; tryUnlock(); }, consFound.f.spec.dur + 4000);
       } catch (e) { consDone = true; tryUnlock(); }
@@ -1293,6 +1300,7 @@ async function finishEpisode(failed) {
   const wrap = document.createElement('div'); body.appendChild(wrap);
   if (failed) {
     EP.failed = true;
+    if (window.C7FS && C7FS.isPilot(ep.id)) { C7FS.renderFail(); return; }
     setBubble(wrap, lineById('H-064'), 'haneen-serious.webp');
     const box = document.createElement('div'); box.className = 'fail-box';
     box.innerHTML = `<div class="big">💔</div><p style="line-height:1.9">الحلقة وقفت هنا — ${SETTINGS.difficulty === 'nightmare' && EP.wrongs >= 2 ? 'غلطتين في مستوى الكابوس بيعيدوا الحلقة.' : 'عداد من العدادات وصل صفر.'}<br>المحاولة دي مش هتتحسب. راجع وارجع أقوى.</p>`;
@@ -1326,6 +1334,17 @@ async function finishEpisode(failed) {
   const newRank = rankFor(totalPoints());
   const rating = rating0;
   const seasonEnd = !nx || nx.slice(0, 2) !== ep.id.slice(0, 2);
+  /* full-screen pilot: episode end = image cards + interaction, no article */
+  if (window.C7FS && C7FS.isPilot(ep.id)) {
+    const outroFs = ep.outroLines && ep.outroLines.length ? ep.outroLines[0] : null;
+    const starLineFs = stars === 3 ? lineById('H-060') : stars === 2 ? lineById('H-061') : stars === 1 ? lineById('H-062') : lineById('H-063');
+    C7FS.renderEnd({ stars, rating, improved, nx, outro: outroFs, starLine: starLineFs,
+      streakLine, newRank, oldRank, livingSummary });
+    if (window.C7Career) { try { C7Career.record(ep, rating, stars, EP.meters, !prev); } catch (e) {} }
+    (EP_OUTRO_SFX[ep.id] || []).forEach(([n, v]) => epSfx(n, v));
+    snd('success'); if (stars >= 2) sfx('cheer', 0.45);
+    return;
+  }
   // outro lines + summary
   const outro = ep.outroLines && ep.outroLines.length ? ep.outroLines[0] : null;
   const starLine = stars === 3 ? lineById('H-060') : stars === 2 ? lineById('H-061') : stars === 1 ? lineById('H-062') : lineById('H-063');

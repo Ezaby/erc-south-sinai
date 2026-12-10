@@ -1,0 +1,286 @@
+/* CODE 7 — full-screen interaction pilot (S1E1 only, Mohamed 2026-12-10).
+   «الشاشة كلها هي المشهد»: the decision scene fills the phone edge-to-edge,
+   choices are actions anchored ON the people in the scene, first tap previews
+   the action (camera pushes toward the subject + the exact words he will say),
+   second tap confirms, and the consequence is the scene itself changing —
+   a reaction-state frame crossfades in with a camera push. No chips, strips,
+   rings or dots carry the meaning. Episode end = image cards + interaction.
+   Scoring/meters/stars/voice/timer/two-tap all run through app.js unchanged;
+   this module only renders S1E1's decision + end surfaces. */
+(function () {
+  'use strict';
+
+  /* Per-decision scene data. Anchors are fractions of the portrait frame.
+     label = short action phrase (what the player will DO), say = the exact
+     words shown in the preview bubble, cap = 3–5 word outcome caption. */
+  var FS = [
+    { base: 'assets/scenes/fs/s1e1-d1-base.webp', vol: { x: .70, y: .34 }, opts: [
+      { x: .20, y: .26, label: 'أقوله: إحنا مع الحكومة', say: 'إحنا مع الحكومة.', cap: 'الناس بعدت بثقتها', frame: 'assets/scenes/fs/s1e1-d1-r0.webp' },
+      { x: .70, y: .52, label: 'أهدّيه وأسمعه', say: 'إحنا مع أي حد محتاج، ومش بنقف في صف حد.', cap: 'هدي… ووثق فينا', frame: 'assets/scenes/fs/s1e1-d1-r1.webp' },
+      { x: .22, y: .52, label: 'أسكت وماردش عليه', say: 'مش هرد على حد.', cap: 'غضبه زاد أكتر', frame: 'assets/scenes/fs/s1e1-d1-r2.webp' }
+    ]},
+    { base: 'assets/scenes/fs/s1e1-d2-base.webp', vol: { x: .55, y: .44 }, opts: [
+      { x: .52, y: .40, label: 'أوافق وأقف للدعاية', say: 'أوافق، مفيش ضرر.', cap: 'الشارة بقت إعلان', frame: 'assets/scenes/fs/s1e1-d2-r0.webp' },
+      { x: .22, y: .34, label: 'أرفض بلطف وأشرح', say: 'أرفض بلطف وأشرح إن الشارة بتحمي ومش للإعلان.', cap: 'احترم الرفض ومشينا', frame: 'assets/scenes/fs/s1e1-d2-r1.webp' },
+      { x: .82, y: .42, label: 'أوافق لو دفع للفريق', say: 'أوافق بس لو دفع للفريق.', cap: 'الفلوس لوثت الشارة', frame: 'assets/scenes/fs/s1e1-d2-r2.webp' }
+    ]},
+    { base: 'assets/scenes/fs/s1e1-d3-base.webp', vol: { x: .78, y: .36 }, opts: [
+      { x: .46, y: .56, label: 'آخد الفلوس عشان ما أحرجوش', say: 'أقبل عشان ما أحرجوش.', cap: 'الخدمة بقى لها تمن', frame: 'assets/scenes/fs/s1e1-d3-r0.webp' },
+      { x: .78, y: .30, label: 'أشكره وأرفض بهدوء', say: 'أشكره وأرفض بهدوء. الخدمة تطوعية.', cap: 'شكرنا من قلبه', frame: 'assets/scenes/fs/s1e1-d3-r1.webp' },
+      { x: .86, y: .60, label: 'آخدها في صندوق الفريق سرًا', say: 'أقبل وأحطها في صندوق الفريق من غير ما أقول.', cap: 'السر بيهد الثقة', frame: 'assets/scenes/fs/s1e1-d3-r2.webp' }
+    ]}
+  ];
+  var KNOW_LINE = 'سبعة مبادئ… مش تحفظهم، تعيشهم في كل قرار.';
+  var stage = null, pending = null, consTimer = null, consDoneCb = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function play() { return document.getElementById('scr-play'); }
+  function enterFs() { var p = play(); if (p) p.classList.add('fs-mode'); }
+  function exitFs() { var p = play(); if (p) p.classList.remove('fs-mode'); stage = null; pending = null; }
+
+  function labelStyle(o) {
+    var tx = o.x < .30 ? '0' : o.x > .70 ? '-100%' : '-50%';
+    var left = o.x < .30 ? '3%' : o.x > .70 ? '97%' : (o.x * 100) + '%';
+    return 'left:' + left + ';top:' + (o.y * 100) + '%;--tx:' + tx + ';transform:translate(' + tx + ',-50%)';
+  }
+
+  /* ---------- decision surface ---------- */
+  function renderDecision() {
+    enterFs();
+    var ep = EP.ep, d = ep.decisions[EP.idx], data = FS[EP.idx];
+    renderMeters();
+    var body = el('playBody'); body.innerHTML = '';
+    pending = null;
+    stage = document.createElement('div');
+    stage.className = 'fs-stage'; stage.id = 'fsStage';
+    stage.innerHTML =
+      '<div class="fs-cam" id="fsCam">' +
+        '<img class="fs-img fs-base" src="' + data.base + '" alt="">' +
+        '<img class="fs-img fs-react" id="fsReact" alt="">' +
+      '</div>' +
+      '<div class="fs-shade"></div>' +
+      '<div class="fs-prompt"><b>قرار ' + AR(EP.idx + 1) + ' من ' + AR(ep.decisions.length) + '</b><span>' + esc(d.prompt) + '</span></div>' +
+      '<div class="fs-timer" id="fsTimer" hidden><i id="fsTimerFill"></i></div>' +
+      '<div class="fs-actions" id="fsActions"></div>' +
+      '<div class="fs-say" id="fsSay" hidden></div>' +
+      '<div class="fs-cap" id="fsCap" hidden></div>' +
+      '<div class="feedback fs-feedback" id="epFeedback"></div>';
+    body.appendChild(stage);
+    /* preload reaction frames so the consequence never waits on the network */
+    data.opts.forEach(function (o) { var im = new Image(); im.src = o.frame; });
+
+    /* hidden option buttons: chooseOption()/applyOutcome() stay the single
+       outcome path (points, meters, voice, gating) exactly as before */
+    var optsWrap = document.createElement('div'); optsWrap.style.display = 'none';
+    var optBtns = d.options.map(function (t) {
+      var b = document.createElement('button'); b.className = 'opt'; b.textContent = t;
+      optsWrap.appendChild(b); return b;
+    });
+    stage.appendChild(optsWrap);
+
+    var actions = stage.querySelector('#fsActions');
+    var order = shuffle(data.opts.map(function (o, i) { return i; }));
+    order.forEach(function (i) {
+      var o = data.opts[i];
+      var b = document.createElement('button');
+      b.className = 'fs-act'; b.dataset.i = i; b.setAttribute('style', labelStyle(o));
+      b.innerHTML = '<span class="fs-act-dot"></span>' + esc(o.label);
+      b.onclick = function () { tapAction(i, b, optsWrap, optBtns); };
+      actions.appendChild(b);
+    });
+
+    if (SETTINGS.difficulty === 'calm') {
+      var hb = document.createElement('button');
+      hb.className = 'fs-hint'; hb.textContent = '💡 تلميح (−٣)';
+      hb.onclick = function () {
+        EP.hintUsed = true; hb.remove(); snd('click');
+        var hint = pick([lineById('H-045'), lineById('H-046'), lineById('H-047')]);
+        var w = document.createElement('div'); w.className = 'fs-hint-bubble'; stage.appendChild(w);
+        setBubble(w, hint, 'haneen-focus.webp');
+        setTimeout(function () { w.remove(); }, 9000);
+      };
+      stage.appendChild(hb);
+    }
+    runTimer(optsWrap);
+  }
+
+  function runTimer(optsWrap) {
+    var diff = DIFFS[SETTINGS.difficulty];
+    if (diff.secs <= 0) return;
+    var wrap = stage.querySelector('#fsTimer'), fill = stage.querySelector('#fsTimerFill');
+    wrap.hidden = false;
+    EP.remain = diff.secs * 10;
+    heartbeat('normal');
+    EP.timer = setInterval(function () {
+      EP.remain--;
+      var frac = EP.remain / (diff.secs * 10);
+      fill.style.width = (frac * 100) + '%';
+      fill.style.background = frac < .25 ? 'var(--bad)' : 'var(--red)';
+      heartbeat(frac > .5 ? 'normal' : frac > .25 ? 'slow' : 'dying');
+      if (EP.remain <= 0) { stopEpTimer(); snd('flatline'); chooseOption(-1, null, optsWrap); }
+    }, 100);
+  }
+
+  /* first tap = preview the action in the scene; second tap confirms */
+  function tapAction(i, btn, optsWrap, optBtns) {
+    if (!stage || btn.disabled) return;
+    var data = FS[EP.idx], o = data.opts[i];
+    if (pending === i) {
+      pending = null;
+      stage.querySelectorAll('.fs-act').forEach(function (b) { b.disabled = true; b.classList.toggle('sel', b === btn); });
+      var say = stage.querySelector('#fsSay'); if (say) say.hidden = true;
+      snd('click');
+      chooseOption(i, optBtns[i], optsWrap);
+      return;
+    }
+    pending = i; snd('click');
+    stage.querySelectorAll('.fs-act').forEach(function (b) { b.classList.toggle('sel', b === btn); });
+    /* camera pushes toward the person the action acts on */
+    var cam = stage.querySelector('#fsCam');
+    cam.style.transformOrigin = (o.x * 100) + '% ' + (o.y * 100) + '%';
+    cam.classList.add('push');
+    /* the exact words he will say, in a bubble by the volunteer */
+    var say = stage.querySelector('#fsSay');
+    say.hidden = false;
+    say.setAttribute('style', labelStyle({ x: data.vol.x, y: Math.max(.20, data.vol.y - .20) }));
+    say.innerHTML = '<span class="fs-say-words">«' + esc(o.say) + '»</span>' +
+      '<span class="fs-say-hint">دوس تاني على نفس الفعل للتأكيد</span>';
+  }
+
+  /* consequence = the scene itself changes: reaction frame crossfades in
+     under a slow camera push; caption is 3–5 words, voice carries the rest */
+  function playConsequence(chosen, timedOut, onDone) {
+    if (!stage) { onDone(); return; }
+    var data = FS[EP.idx];
+    var cam = stage.querySelector('#fsCam');
+    var react = stage.querySelector('#fsReact');
+    var cap = stage.querySelector('#fsCap');
+    var actions = stage.querySelector('#fsActions');
+    if (actions) actions.classList.add('gone');
+    consDoneCb = onDone;
+    if (timedOut || chosen == null || chosen < 0) {
+      cam.classList.add('timeout');
+      cap.hidden = false; cap.textContent = 'الوقت خلص من غير قرار';
+    } else {
+      var o = data.opts[chosen];
+      react.src = o.frame;
+      cam.style.transformOrigin = (o.x * 100) + '% ' + (o.y * 100) + '%';
+      requestAnimationFrame(function () {
+        react.classList.add('on');
+        cam.classList.remove('push'); cam.classList.add('conseq');
+      });
+      cap.hidden = false; cap.textContent = o.cap;
+    }
+    clearTimeout(consTimer);
+    consTimer = setTimeout(finishCurrent, 2400);
+  }
+  function finishCurrent() {
+    clearTimeout(consTimer);
+    if (stage) {
+      var react = stage.querySelector('#fsReact');
+      if (react && react.src) react.classList.add('on');
+      var cam = stage.querySelector('#fsCam');
+      if (cam) { cam.classList.remove('push'); cam.classList.add('conseq', 'settled'); }
+    }
+    if (consDoneCb) { var cb = consDoneCb; consDoneCb = null; cb(); }
+  }
+
+  /* ---------- episode end: image + interaction, no article ---------- */
+  function endCardHTML(en, idx) {
+    var data = FS[idx];
+    var frame = (en && !en.timedOut && en.chosenIdx != null && data.opts[en.chosenIdx])
+      ? data.opts[en.chosenIdx].frame : data.base;
+    var cap = en && en.timedOut ? 'الوقت خلص' : (en && data.opts[en.chosenIdx] ? data.opts[en.chosenIdx].cap : '');
+    var mark = en && en.timedOut ? '⏱' : en && en.correct ? '✓' : '✗';
+    var cls = en && en.timedOut ? 'to' : en && en.correct ? 'ok' : 'bad';
+    return '<button class="fs-end-card ' + cls + '" data-dec="' + idx + '">' +
+      '<img src="' + frame + '" alt="">' +
+      '<span class="fs-end-mark">' + mark + '</span>' +
+      '<span class="fs-end-cap">' + esc(cap) + '</span></button>';
+  }
+
+  function renderEnd(ctx) {
+    enterFs();
+    var ep = EP.ep;
+    var body = el('playBody'); body.innerHTML = '';
+    var wrap = document.createElement('div'); wrap.className = 'fs-end'; body.appendChild(wrap);
+    var stars = '★'.repeat(ctx.stars) + '☆'.repeat(3 - ctx.stars);
+    wrap.innerHTML =
+      '<div class="fs-end-head"><div class="fs-end-stars">' + stars + '</div>' +
+      '<div class="fs-end-nums"><span>🎯 ' + AR(EP.points) + ' نقطة</span><span>✓ ' + AR(EP.correctCount) + '/' + AR(ep.decisions.length) + '</span><span>🎖 ' + AR(ctx.rating) + '/١٠</span></div></div>' +
+      '<div class="fs-voice" id="fsEndVoice"></div>' +
+      '<div class="fs-end-cards">' + EP.log.map(function (en, i) { return endCardHTML(en, i); }).join('') + '</div>' +
+      '<div class="fs-know"><img src="assets/scenes/s1e1.webp" alt="">' +
+      '<div><b>📖 ' + esc(ep.card ? ep.card.title : 'المبادئ السبعة') + '</b><span>' + esc(KNOW_LINE) + '</span></div></div>' +
+      (ctx.improved ? '<p class="fs-end-note ok">دي أحسن محاولة ليك في الحلقة دي ✅</p>' : '<p class="fs-end-note">نتيجتك المحفوظة أعلى — العب تاني وحسّنها.</p>') +
+      (ctx.livingSummary ? '<p class="fs-end-note">' + esc(ctx.livingSummary) + '</p>' : '') +
+      '<div id="fsEndBtns"></div>';
+    setBubble(wrap.querySelector('#fsEndVoice'), ctx.outro || ctx.starLine,
+      ctx.stars >= 2 ? 'haneen-celebrate.webp' : 'haneen-welcome.webp');
+    wrap.querySelectorAll('.fs-end-card').forEach(function (card) {
+      card.onclick = function () { replayMoment(+card.dataset.dec); };
+    });
+    var btns = wrap.querySelector('#fsEndBtns');
+    if (EP.livingLost > 0) offerReplayButton(btns);
+    var done = document.createElement('button');
+    done.className = 'btn btn-red'; done.textContent = ctx.nx ? 'كمّل الرحلة' : 'رجوع للرحلة';
+    done.onclick = function () { exitFs(); renderHome(); show('scr-home'); };
+    btns.appendChild(done);
+    if (ctx.streakLine) { var w2 = document.createElement('div'); w2.className = 'fs-voice'; btns.appendChild(w2); setBubble(w2, ctx.streakLine, 'haneen-celebrate.webp'); }
+    if (ctx.newRank !== ctx.oldRank) {
+      var w3 = document.createElement('div'); w3.className = 'fs-voice'; btns.appendChild(w3);
+      setBubble(w3, ctx.newRank === 'متطوع نشط' ? lineById('H-070') : ctx.newRank === 'مسعف ميداني' ? lineById('H-071') : lineById('H-072'), 'haneen-celebrate.webp');
+      snd('success');
+    }
+  }
+
+  /* tap a card: that moment replays full-screen with its voice line */
+  function replayMoment(idx) {
+    var en = EP.log[idx], d = EP.ep.decisions[idx], data = FS[idx];
+    if (!en || !d) return;
+    snd('click');
+    var frame = (!en.timedOut && en.chosenIdx != null && data.opts[en.chosenIdx])
+      ? data.opts[en.chosenIdx].frame : data.base;
+    var ov = document.createElement('div'); ov.className = 'fs-replay';
+    ov.innerHTML = '<img class="fs-replay-img" src="' + frame + '" alt="">' +
+      '<div class="fs-cap">' + esc(en.timedOut ? 'الوقت خلص من غير قرار' : data.opts[en.chosenIdx].cap) + '</div>' +
+      '<div class="fs-voice fs-replay-voice"></div>' +
+      '<button class="fs-replay-close">✕ ارجع للخلاصة</button>';
+    document.body.appendChild(ov);
+    requestAnimationFrame(function () { ov.classList.add('on'); });
+    var line = en.correct ? d.okLine : d.badLine;
+    if (line) setBubble(ov.querySelector('.fs-replay-voice'), line, en.correct ? 'haneen-proud.webp' : 'haneen-serious.webp');
+    ov.querySelector('.fs-replay-close').onclick = function () { stopLineAudio(); ov.remove(); };
+  }
+
+  function renderFail() {
+    enterFs();
+    var ep = EP.ep;
+    var body = el('playBody'); body.innerHTML = '';
+    var wrap = document.createElement('div'); wrap.className = 'fs-stage fs-fail';
+    wrap.innerHTML = '<div class="fs-cam"><img class="fs-img" src="' + FS[Math.min(EP.idx, 2)].base + '" alt=""></div>' +
+      '<div class="fs-shade"></div><div class="fs-fail-box">' +
+      '<div class="fs-voice" id="fsFailVoice"></div>' +
+      '<p>الحلقة وقفت هنا — المحاولة دي مش هتتحسب.<br>راجع وارجع أقوى.</p><div id="fsFailBtns"></div></div>';
+    body.appendChild(wrap);
+    setBubble(wrap.querySelector('#fsFailVoice'), lineById('H-064'), 'haneen-serious.webp');
+    var btns = wrap.querySelector('#fsFailBtns');
+    var r = document.createElement('button'); r.className = 'btn btn-red'; r.textContent = 'إعادة الحلقة';
+    r.onclick = function () { startEpisode(EP.season, ep); };
+    btns.appendChild(r);
+    offerReplayButton(btns);
+    var h = document.createElement('button'); h.className = 'btn btn-ghost'; h.textContent = 'رجوع للرحلة';
+    h.onclick = function () { exitFs(); renderHome(); show('scr-home'); };
+    btns.appendChild(h);
+  }
+
+  window.C7FS = {
+    isPilot: function (epId) { return epId === 's1e1'; },
+    renderDecision: renderDecision,
+    playConsequence: playConsequence,
+    finishCurrent: finishCurrent,
+    renderEnd: renderEnd,
+    renderFail: renderFail,
+    exit: exitFs
+  };
+})();
