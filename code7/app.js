@@ -930,10 +930,16 @@ function startEpisode(season, ep) {
   else beginIntro();
   el('btnQuitEp').onclick = () => { stopEpTimer(); if (window.C7Living) { try { C7Living.stop(); } catch (e) {} } const r2 = el('bgRain'); if (r2) { r2.pause(); r2.hidden = true; } renderHome(); show('scr-home'); };
 }
-function stopEpTimer() { if (EP && EP.timer) { clearInterval(EP.timer); EP.timer = null; } stopHeartbeat(); stopLineAudio(); alarm(false); }
+function stopEpTimer() { if (EP && EP.timer) { clearInterval(EP.timer); EP.timer = null; } stopHeartbeat(); stopLineAudio(); alarm(false); if (window.C7CPR) { try { C7CPR.stop(); } catch (e) {} } }
 
 /* =============== casualty vitals (live state the player can see) =============== */
 const VITALS_KIND = { s1e3: 'life', s1e4: 'life', s1e5: 'life', s2e3: 'life', s2e4: 'life', s2e5: 'psych', s3e4a: 'life', s3e4b: 'psych', s4e4: 'life' };
+/* CPR full simulation (Mohamed 2026-12-10): decisions whose correct action IS
+   CPR (episode id -> decision index). Picking the CPR action runs the full
+   C7CPR sim in-scene first; the sim's outcome resolves the decision through
+   the exact same applyOutcome path (revived = correct, died = incorrect with
+   vitals at zero) — same points/meters/stars, no double-counting. */
+const CPR_DECISIONS = { s1e3: 2, s2e3: 2 };
 function updateVitals() {
   const p = el('vitalsPanel'); if (!p) return;
   if (!EP || EP.vitals == null) { p.classList.add('hidden'); return; }
@@ -965,6 +971,7 @@ function renderDecision() {
     points: EP.points, wrongs: EP.wrongs, correctCount: EP.correctCount, logLen: EP.log.length};
   EP.hintUsed = false;
   EP.vehActive = false;
+  EP._cprSimPlayed = false; EP._cprJustSimmed = false; // fresh decision: the CPR sim may run (again after a decisive-replay rewind)
   const isAction = false; // s3e1 decision 2 renders as plain choice buttons like every other decision (owner's call, 2026-12-04): the vehicle-drag action was rejected and is no longer routed to — buildVehicleDecision below stays unused
   if (!isAction) clearActionLayer();
   renderMeters();
@@ -1081,6 +1088,29 @@ function chooseOption(chosen, btn, optsWrap) {
     else if (b === btn) { b.classList.add('picked-bad'); b.insertAdjacentHTML('beforeend', ' <span class="tag" style="color:var(--bad)">✗ اختيارك</span>'); }
     else b.classList.add('dim');
   });
+  /* CPR decisions: choosing to start CPR runs the FULL simulation in-scene
+     before the outcome resolves — the player's own hands decide whether this
+     casualty lives. The sim awards nothing itself; its verdict flows into
+     the unchanged applyOutcome below (revived -> correct; died -> incorrect
+     with the casualty's vitals at zero, so the episode's own «فقدناه» +
+     decisive-moment replay path fires exactly as designed). */
+  if (correct && window.C7CPR && CPR_DECISIONS[EP.ep.id] === EP.idx && !EP._cprSimPlayed) {
+    EP._cprSimPlayed = true;
+    const host = document.createElement('div');
+    const fbEl = el('epFeedback');
+    if (fbEl && fbEl.parentNode) fbEl.parentNode.insertBefore(host, fbEl); else el('playBody').appendChild(host);
+    const mine = d.okLine && HANEEN_LINES.has(d.okLine.id);
+    C7CPR.start(host, { variant: 'episode', syncVitals: true,
+      speaker: mine ? {name: 'القائدة حنين', neutral: 'haneen-focus.webp', serious: 'haneen-serious.webp', proud: 'haneen-proud.webp'}
+                    : {name: 'متطوعة الهلال الأحمر', neutral: 'volunteer.webp', serious: 'volunteer-concern.webp', proud: 'volunteer.webp'}
+    }, res => {
+      EP._cprJustSimmed = true; // the sim WAS the visible consequence — don't replay the spec animation too
+      if (res.outcome === 'revived') applyOutcome(true, false);
+      else { if (EP.vitals != null) EP.vitals = 0; applyOutcome(false, false); }
+    });
+    try { host.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e) {}
+    return;
+  }
   applyOutcome(correct, timedOut);
 }
 /* the vehicle action (s3e1 decision 2) resolves through the exact same outcome path as a card pick */
@@ -1160,10 +1190,12 @@ function applyOutcome(correct, timedOut) {
      the consequence animation. Episodes without specs behave exactly as
      before (voice gate only). */
   let consFound = null;
+  const cprSimmed = !!EP._cprJustSimmed; EP._cprJustSimmed = false;
   try {
-    if (window.C7Consequences) {
+    if (window.C7Consequences && !cprSimmed) {
       const f2 = C7Consequences.specFor(EP.ep.id, EP.idx, EP.pendingChosen, !!timedOut);
-      const figEl = el('playBody') && el('playBody').querySelector('.scene-fig');
+      let figEl = el('playBody') && el('playBody').querySelector('.scene-fig');
+      if (!figEl && EP.sceneMode) figEl = sceneConsFig();
       if (f2 && figEl) consFound = { f: f2, fig: figEl };
     }
   } catch (e) { consFound = null; }
@@ -1482,6 +1514,26 @@ function layoutScene() {
     v.node.style.width = (vehWidthFrac(v.fy) * t.w) + 'px';
     v.node.style.transform = 'translate(-50%,-100%) rotate(' + (v.parked ? -7 : 0) + 'deg)';
   }
+}
+/* visual consequences in scene mode (rollout, 2026-12-10): the stage has no
+   .scene-fig, so the consequence canvas gets a wrapper matched to the live
+   backdrop's exact geometry — spec anchors stay in image fractions and the
+   stage's overflow clips the off-window parts. Cleared at each outcome so
+   canvases never stack across decisions. */
+function sceneConsFig() {
+  const st = el('sceneStage'), bg = el('sceneBg');
+  if (!st || !bg) return null;
+  let w = st.querySelector('.cons-fig');
+  if (!w) {
+    w = document.createElement('div');
+    w.className = 'cons-fig';
+    w.style.cssText = 'position:absolute;pointer-events:none;z-index:3';
+    st.appendChild(w);
+  }
+  w.innerHTML = '';
+  w.style.left = bg.style.left; w.style.top = bg.style.top;
+  w.style.width = bg.style.width; w.style.height = bg.style.height;
+  return w;
 }
 function sceneOn() {
   const scr = el('scr-play'); if (!scr) return;

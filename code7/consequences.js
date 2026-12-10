@@ -171,6 +171,17 @@
       }
     };
 
+    /* rollout episodes (2026-12-10): the full-season specs live in
+       consequences-specs.js (window.C7_SPECS_EXTRA, loaded before this
+       file) and merge over the pilot block above. */
+    try {
+      if (window.C7_SPECS_EXTRA) {
+        for (var kx in window.C7_SPECS_EXTRA) {
+          if (Object.prototype.hasOwnProperty.call(window.C7_SPECS_EXTRA, kx)) SPECS[kx] = window.C7_SPECS_EXTRA[kx];
+        }
+      }
+    } catch (e) { /* the pilot specs still work standalone */ }
+
     /* ---------------- CSS ---------------- */
     var CSS_TEXT = [
       '.cons-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:5}',
@@ -364,19 +375,21 @@
               ctx.beginPath(); ctx.arc(px, py, 1.6, 0, Math.PI * 2); ctx.fill();
             }
           } else if (L.kind === 'steam') {
-            /* heat wisps above the burn — strong at first, easing off as
-               the cooling does its work (this is the "steam eases" beat) */
+            /* wisps — heat by default; tone:'smoke' (dark) or 'dust'
+               (brownish) reuse the same motion for fire/quake scenes.
+               Strong at first, easing off across the animation. */
             var heat = 1 - ease(win(p, [0.05, 0.85]));
+            var toneC = L.tone === 'dust' ? '198,166,120' : (L.tone === 'smoke' ? '52,50,48' : '235,235,238');
             for (i = 0; i < wisps.length; i++) {
               var w2 = wisps[i];
               w2.y -= w2.vy * 3.2; w2.x += w2.vx * 3.2;
               if (w2.y < -0.1) { w2.y = 1; w2.x = Math.random(); }
               var wx = (L.x + w2.x * L.w) * W, wy = (L.y + w2.y * L.h) * H, wr = w2.r * W;
               var g = ctx.createRadialGradient(wx, wy, 0, wx, wy, wr);
-              var a = w2.a * heat;
+              var a = w2.a * heat * (L.tone ? 1.7 : 1);
               if (a <= 0.004) continue;
-              g.addColorStop(0, 'rgba(235,235,238,' + a.toFixed(3) + ')');
-              g.addColorStop(1, 'rgba(235,235,238,0)');
+              g.addColorStop(0, 'rgba(' + toneC + ',' + a.toFixed(3) + ')');
+              g.addColorStop(1, 'rgba(' + toneC + ',0)');
               ctx.fillStyle = g;
               ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.fill();
             }
@@ -451,9 +464,10 @@
             ctx.fillRect(0, 0, W, H);
           } else if (L.kind === 'glow') {
             q = 0.10 + 0.05 * Math.sin(p * Math.PI * 3);
+            var gc0 = L.color || '255,196,90';
             var gg = ctx.createRadialGradient(L.x * W, L.y * H, 0, L.x * W, L.y * H, L.r * W);
-            gg.addColorStop(0, 'rgba(255,196,90,' + (q * win(p, [0, 0.3])).toFixed(3) + ')');
-            gg.addColorStop(1, 'rgba(255,196,90,0)');
+            gg.addColorStop(0, 'rgba(' + gc0 + ',' + (q * win(p, [0, 0.3])).toFixed(3) + ')');
+            gg.addColorStop(1, 'rgba(' + gc0 + ',0)');
             ctx.fillStyle = gg;
             ctx.fillRect(0, 0, W, H);
           } else if (L.kind === 'smear') {
@@ -515,6 +529,213 @@
               ctx.fillStyle = '#fff';
               ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
               ctx.fillText(L.text, bx2 + 25, by2 + 13);
+              ctx.restore();
+            }
+          } else if (L.kind === 'ecg') {
+            /* vitals trace on a small monitor card — stable / weak / flat.
+               The trace is the consequence: compressions bring the rhythm
+               back; neglect lets it die away to a flat line. */
+            var ew = (L.w || 0.30) * W, eh = (L.h || 0.20) * H;
+            var ex = (L.x != null ? L.x : 0.64) * W, ey = (L.y != null ? L.y : 0.05) * H;
+            ctx.save();
+            ctx.globalAlpha = 0.94 * win(p, [0, 0.12]);
+            ctx.fillStyle = 'rgba(8,14,12,.80)';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(ex, ey, ew, eh, 8); else ctx.rect(ex, ey, ew, eh);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,.20)'; ctx.lineWidth = 1; ctx.stroke();
+            var midY = ey + eh * 0.60;
+            var mode = L.mode || 'stable';
+            var col = mode === 'stable' ? '#3ce68c' : (mode === 'weak' ? '#ffb84d' : '#ff5a4d');
+            ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            var NE = 46;
+            for (i = 0; i <= NE; i++) {
+              var fx2 = i / NE;
+              var ph2 = (fx2 * 3 + p * 1.6) % 1;
+              var amp = Math.exp(-Math.pow((ph2 - 0.5) * 9, 2)) * 0.95 - Math.exp(-Math.pow((ph2 - 0.63) * 15, 2)) * 0.30;
+              if (mode === 'weak') amp *= 0.38 * (0.6 + 0.4 * Math.sin(fx2 * 21 + p * 9));
+              if (mode === 'flat') amp *= (1 - win(p, [0.05, 0.5])) * (fx2 < 0.45 ? 1 : 0.25) + 0.012 * Math.sin(fx2 * 40);
+              var px2 = ex + 6 + fx2 * (ew - 12), py2 = midY - amp * eh * 0.36;
+              if (i === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+            }
+            ctx.stroke();
+            ctx.restore();
+          } else if (L.kind === 'cordon') {
+            /* red/white barrier tape sliding in across the frame — an
+               isolation perimeter being established (or, on harm paths,
+               pointedly absent is shown by 'dim' instead) */
+            q = win(p, L.win || [0.05, 0.45]);
+            if (q > 0) {
+              var bh = 0.05 * H, by3 = (L.y || 0.42) * H;
+              ctx.save();
+              ctx.globalAlpha = 0.95;
+              ctx.beginPath(); ctx.rect(0, by3, Math.max(1, W * ease(q)), bh); ctx.clip();
+              ctx.fillStyle = '#e8e4da'; ctx.fillRect(0, by3, W, bh);
+              ctx.fillStyle = '#d43a2e';
+              var swd = bh * 1.1;
+              for (i = -1; i < W / swd + 1; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * swd, by3 + bh);
+                ctx.lineTo(i * swd + swd * 0.5, by3);
+                ctx.lineTo(i * swd + swd, by3);
+                ctx.lineTo(i * swd + swd * 0.5, by3 + bh);
+                ctx.closePath(); ctx.fill();
+              }
+              ctx.restore();
+              ctx.fillStyle = 'rgba(0,0,0,.18)';
+              ctx.fillRect(0, by3 + bh, W * ease(q), 2);
+            }
+          } else if (L.kind === 'signal') {
+            /* radiating broadcast arcs — radio call / phone / megaphone */
+            q = win(p, L.win || [0.05, 0.9]);
+            if (q > 0) {
+              var gx = L.x * W, gy = L.y * H, gr = (L.r || 0.10) * W;
+              ctx.save();
+              ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+              for (i = 0; i < 3; i++) {
+                var rp = ((p * 1.4 + i / 3) % 1);
+                ctx.strokeStyle = 'rgba(120,220,255,' + (0.75 * (1 - rp) * q).toFixed(3) + ')';
+                ctx.beginPath(); ctx.arc(gx, gy, 4 + rp * gr, -0.9, 0.9); ctx.stroke();
+                ctx.beginPath(); ctx.arc(gx, gy, 4 + rp * gr, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+              }
+              ctx.restore();
+            }
+          } else if (L.kind === 'card') {
+            /* a record / registration card drawing itself, optional ✓ —
+               paperwork done properly, made visible */
+            q = win(p, L.win || [0.08, 0.55]);
+            if (q > 0) {
+              var cw2 = (L.w || 0.30) * W, ch2 = (L.h || 0.34) * H;
+              var cx3 = (L.x != null ? L.x : 0.05) * W, cy3 = (L.y != null ? L.y : 0.07) * H;
+              ctx.save();
+              ctx.globalAlpha = 0.96 * q;
+              ctx.fillStyle = '#f6f2e7';
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(cx3, cy3, cw2, ch2, 7); else ctx.rect(cx3, cy3, cw2, ch2);
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(90,80,60,.35)'; ctx.lineWidth = 1; ctx.stroke();
+              ctx.strokeStyle = 'rgba(70,70,80,.55)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+              for (i = 0; i < 3; i++) {
+                var lw = win(p, [0.25 + i * 0.14, 0.45 + i * 0.14]);
+                if (lw <= 0) continue;
+                var ly2 = cy3 + ch2 * (0.30 + i * 0.22);
+                ctx.beginPath(); ctx.moveTo(cx3 + cw2 * 0.10, ly2);
+                ctx.lineTo(cx3 + cw2 * (0.10 + 0.72 * lw), ly2); ctx.stroke();
+              }
+              if (L.check) {
+                var kx = cx3 + cw2 * 0.82, ky = cy3 + ch2 * 0.17, kr = cw2 * 0.07;
+                ctx.strokeStyle = '#2e9e5b'; ctx.lineWidth = 3;
+                var s1 = win(p, [0.62, 0.74]), s2 = win(p, [0.74, 0.88]);
+                ctx.beginPath();
+                if (s1 > 0) { ctx.moveTo(kx - kr, ky); ctx.lineTo(kx - kr + kr * s1, ky + kr * s1); }
+                if (s2 > 0) { ctx.moveTo(kx, ky + kr); ctx.lineTo(kx + kr * s2, ky + kr - 2 * kr * s2); }
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          } else if (L.kind === 'calm') {
+            /* a slow breathing circle — a calm, present human anchor
+               (psychological first aid made visible) */
+            q = win(p, [0.05, 0.3]);
+            if (q > 0) {
+              var br2 = (L.r || 0.16) * W * (1 + 0.10 * Math.sin(p * Math.PI * 4));
+              var cg2 = ctx.createRadialGradient(L.x * W, L.y * H, 0, L.x * W, L.y * H, br2);
+              var cc0 = L.color || '140,225,205';
+              cg2.addColorStop(0, 'rgba(' + cc0 + ',' + (0.20 * q).toFixed(3) + ')');
+              cg2.addColorStop(1, 'rgba(' + cc0 + ',0)');
+              ctx.fillStyle = cg2;
+              ctx.beginPath(); ctx.arc(L.x * W, L.y * H, br2, 0, Math.PI * 2); ctx.fill();
+            }
+          } else if (L.kind === 'flood') {
+            /* water rising from the bottom of the frame, wavy surface */
+            q = win(p, L.win || [0.05, 0.9]);
+            var fh = (L.from || 0) + ((L.to != null ? L.to : 0.3) - (L.from || 0)) * ease(q);
+            if (fh > 0.005) {
+              var wy = H * (1 - fh);
+              ctx.save();
+              var fg2 = ctx.createLinearGradient(0, wy, 0, H);
+              fg2.addColorStop(0, 'rgba(122,94,58,.55)');
+              fg2.addColorStop(1, 'rgba(84,62,38,.80)');
+              ctx.fillStyle = fg2;
+              ctx.beginPath();
+              ctx.moveTo(0, H);
+              for (i = 0; i <= 24; i++) ctx.lineTo((i / 24) * W, wy + Math.sin(i * 1.7 + p * 26) * 2.2);
+              ctx.lineTo(W, H);
+              ctx.closePath(); ctx.fill();
+              ctx.strokeStyle = 'rgba(240,230,205,.5)'; ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              for (i = 0; i <= 24; i++) {
+                var wy3 = wy + Math.sin(i * 1.7 + p * 26) * 2.2;
+                if (i === 0) ctx.moveTo(0, wy3); else ctx.lineTo((i / 24) * W, wy3);
+              }
+              ctx.stroke();
+              ctx.restore();
+            }
+          } else if (L.kind === 'path') {
+            /* a dashed route line drawing itself along pts — a changed
+               route, an evacuation path, a supply line */
+            q = win(p, L.win || [0.1, 0.8]);
+            if (q > 0 && L.pts && L.pts.length > 1) {
+              ctx.save();
+              ctx.strokeStyle = L.color || '#ffd75e';
+              ctx.lineWidth = 3; ctx.lineCap = 'round';
+              ctx.setLineDash([7, 6]);
+              var total = L.pts.length - 1, ft = ease(q) * total;
+              var full = Math.min(Math.floor(ft), total - 1), fr = ft - full;
+              var hx = L.pts[full][0] + (L.pts[full + 1][0] - L.pts[full][0]) * fr;
+              var hy = L.pts[full][1] + (L.pts[full + 1][1] - L.pts[full][1]) * fr;
+              ctx.beginPath();
+              ctx.moveTo(L.pts[0][0] * W, L.pts[0][1] * H);
+              for (i = 1; i <= full; i++) ctx.lineTo(L.pts[i][0] * W, L.pts[i][1] * H);
+              ctx.lineTo(hx * W, hy * H);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.fillStyle = L.color || '#ffd75e';
+              ctx.beginPath(); ctx.arc(hx * W, hy * H, 4, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+          } else if (L.kind === 'shade') {
+            /* a cool blue-grey pool of shade settling over a casualty */
+            q = ease(win(p, [0.05, 0.5]));
+            if (q > 0) {
+              var sg2 = ctx.createRadialGradient(L.x * W, L.y * H, 0, L.x * W, L.y * H, L.rx * W);
+              sg2.addColorStop(0, 'rgba(90,130,180,' + (0.30 * q).toFixed(3) + ')');
+              sg2.addColorStop(1, 'rgba(90,130,180,0)');
+              ctx.fillStyle = sg2;
+              ctx.beginPath(); ctx.ellipse(L.x * W, L.y * H, L.rx * W, (L.ry || L.rx) * H, 0, 0, Math.PI * 2); ctx.fill();
+            }
+          } else if (L.kind === 'pulse') {
+            /* rhythmic pressure rings — chest compressions, steady
+               direct pressure on a wound */
+            q = win(p, [0.03, 0.2]) * (1 - win(p, [0.93, 1]));
+            if (q > 0) {
+              var rate = L.rate || 5;
+              for (i = 0; i < 2; i++) {
+                var rp2 = ((p * rate + i * 0.5) % 1);
+                ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 * (1 - rp2) * q).toFixed(3) + ')';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(L.x * W, L.y * H, (0.02 + rp2 * (L.r || 0.07)) * W, (0.02 + rp2 * (L.r || 0.07)) * H * 0.8, 0, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+            }
+          } else if (L.kind === 'rain') {
+            /* diagonal rain streaks (storm episodes) */
+            q = win(p, L.win || [0, 0.15]) * (1 - win(p, [0.95, 1]));
+            if (q > 0) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(200,220,240,.55)';
+              ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+              var n = L.n || 60;
+              for (i = 0; i < n; i++) {
+                var sd1 = Math.sin(i * 127.1) * 43758.5453; var rx = sd1 - Math.floor(sd1);
+                var sd2 = Math.sin(i * 311.7) * 12543.21; var ry0 = sd2 - Math.floor(sd2);
+                var fall = (ry0 + p * (1.6 + (i % 5) * 0.14)) % 1;
+                var sx3 = rx * W + fall * 0.03 * W, sy4 = fall * H;
+                ctx.globalAlpha = q * (0.35 + 0.3 * ((i % 7) / 7));
+                ctx.beginPath(); ctx.moveTo(sx3, sy4); ctx.lineTo(sx3 - 2, sy4 + 9); ctx.stroke();
+              }
               ctx.restore();
             }
           }
