@@ -24,27 +24,55 @@
    ok/bad outcome through applyOutcome). No double-counting.
    Voice: NO new audio is generated or played for coaching — text + the
    speaker's existing expression portraits only (Haneen's voice untouchable).
-   The CPR press is exempt from two-tap by the owner's standing rule. */
+   The CPR press is exempt from two-tap by the owner's standing rule.
+
+   VISUALS (rebuild 2026-12-10, Mohamed: «عايز حاجة واقعية»): the stage is a
+   photorealistic generated scene (assets/cpr-scene.webp, same art family as
+   the episode decision images) — casualty supine, ERC volunteer in the red
+   vest kneeling beside him, chest large and unobstructed. State is shown by
+   feathered face/head patches generated from the exact base frame
+   (assets/fx/cpr-*.webp, established patch technique): pale blue-grey
+   critical face ⇄ warm base ⇄ recovered eyes-open face; head-tilt airway
+   frame crossfades in on the airway step. The chest is a feathered patch of
+   the base frame that dips/squashes under the press and rises on breaths,
+   anchored in % coordinates so it stays glued at any stage size. The old
+   SVG figure is gone entirely; while the scene loads a clean loading state
+   shows instead. */
 (function () {
   'use strict';
 
   /* ---------------- CSS (scene-first; reuses .bpm-gauge from index.html) ---------------- */
   try {
     var st = document.createElement('style');
-    st.setAttribute('data-c7cpr', '1');
+    st.setAttribute('data-c7cpr', '2');
     st.textContent = [
       '.cpr-wrap{padding:12px}',
-      '.cpr-stage{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid #2a2a33;background:linear-gradient(180deg,#1b1e26,#12131a);line-height:0}',
-      '.cpr-stage svg{width:100%;display:block;touch-action:none}',
-      '.cpr-zone{cursor:pointer}',
-      '.cpr-zone-ring{fill:none;stroke:var(--gold,#c9a44e);stroke-width:2.5;opacity:0;pointer-events:none}',
-      '.cpr-zone-ring.on{opacity:.95;animation:cprPulse 1.1s ease-in-out infinite}',
-      '@keyframes cprPulse{0%,100%{stroke-opacity:.45}50%{stroke-opacity:1}}',
+      '.cpr-stage{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid #2a2a33;background:#14161d;aspect-ratio:16/9;touch-action:none;user-select:none;-webkit-user-select:none}',
+      '.cpr-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c8cfda;font-weight:800;font-size:15px;background:linear-gradient(180deg,#1b1e26,#12131a)}',
+      '.cpr-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .45s ease}',
+      '.cpr-scene.on{opacity:1}',
+      '.cpr-patch{position:absolute;pointer-events:none;opacity:0}',
+      '.cpr-patch.fade{transition:opacity .7s ease}',
+      '#cprChestPatch{opacity:1;transform-origin:50% 55%;will-change:transform}',
+      '.cpr-press-shadow{position:absolute;left:40.5%;top:53.5%;width:22%;height:22%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(10,8,6,.62) 0%,rgba(10,8,6,.28) 55%,rgba(10,8,6,0) 78%);opacity:0;pointer-events:none}',
+      '.cpr-ring{position:absolute;border:3px solid var(--gold,#c9a44e);border-radius:50%;opacity:0;pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.35),inset 0 0 18px rgba(201,164,78,.35)}',
+      '.cpr-ring.on{opacity:.95;animation:cprPulse 1.1s ease-in-out infinite}',
+      '#cprShoulderRing{left:34%;top:56%;width:15%;height:27%}',
+      '#cprChinRing{left:27.5%;top:51%;width:13%;height:24%}',
+      '#cprChestRing{left:36.5%;top:43.5%;width:30%;height:42%}',
+      '@keyframes cprPulse{0%,100%{border-color:rgba(201,164,78,.45)}50%{border-color:rgba(232,196,110,1)}}',
       '@keyframes cprShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}',
       '.cpr-shake{animation:cprShake .38s ease}',
+      '.cpr-monbox{position:absolute;top:3%;right:2.5%;width:24%;background:rgba(8,11,15,.82);border:1.5px solid #3a3f4a;border-radius:8px;padding:3px 6px 4px;color:#9fb4c8;text-align:center;line-height:1.25;pointer-events:none}',
+      '.cpr-monbox .r{font-size:11px;font-weight:800}',
+      '.cpr-monbox canvas{display:block;width:100%;height:20px}',
+      '.cpr-monbox .c{font-size:11px;font-weight:800;direction:ltr;unicode-bidi:isolate}',
+      '.cpr-zone{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}',
+      '#cprShoulderZ{left:32%;top:52%;width:19%;height:35%;z-index:6}',
+      '#cprChinZ{left:25%;top:47%;width:18%;height:32%;z-index:7}',
+      '#cprChestZ{left:34%;top:40%;width:35%;height:50%;z-index:8}',
       '.cpr-coach{margin-top:10px}',
       '.cpr-coach .bubble .txt{min-height:24px}',
-      '.cpr-mon{font-family:inherit}',
       '.cpr-breathbtn{margin-top:10px;padding:20px 0;font-size:19px;user-select:none;-webkit-user-select:none;touch-action:none}',
       '.cpr-breathbtn.holding{background:var(--ok) !important;color:#fff}',
       '.cpr-stepbtns{display:flex;gap:8px;margin-top:10px}',
@@ -58,20 +86,16 @@
       '.cpr-life .v-head{display:flex;justify-content:space-between;font-weight:800;font-size:13.5px;margin-bottom:4px}',
       '.cpr-life .v-bar{height:10px;border-radius:99px;background:#26262c;overflow:hidden}',
       '.cpr-life .v-fill{height:100%;border-radius:99px;transition:width .25s ease,background .25s ease}',
-      '@media (prefers-reduced-motion: reduce){.cpr-zone-ring.on{animation:none}.cpr-shake{animation:none}}'
+      '@media (prefers-reduced-motion: reduce){.cpr-ring.on{animation:none}.cpr-shake{animation:none}.cpr-patch.fade{transition:none}}'
     ].join('\n');
-    if (!document.querySelector('style[data-c7cpr]')) document.head.appendChild(st);
+    var old = document.querySelector('style[data-c7cpr]');
+    if (old) old.remove();
+    document.head.appendChild(st);
   } catch (e) {}
 
   var ARD = '٠١٢٣٤٥٦٧٨٩';
   function AR(n) { return String(n).replace(/[0-9]/g, function (c) { return ARD[+c]; }); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function lerp(a, b, t) { return Math.round(a + (b - a) * t); }
-  function skinColor(life) {
-    /* pale blue-grey (arrest) -> warm healthy (revived) */
-    var t = clamp(life, 0, 100) / 100;
-    return 'rgb(' + lerp(158, 236, t) + ',' + lerp(170, 183, t) + ',' + lerp(188, 143, t) + ')';
-  }
   function snd(name) { try { if (typeof window.snd === 'function') window.snd(name); } catch (e) {} }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
@@ -83,6 +107,7 @@
     s.dead = true;
     if (s.tick) clearInterval(s.tick);
     if (s.guideIv) clearInterval(s.guideIv);
+    if (s.breathAnim) clearInterval(s.breathAnim);
     if (s.checkTimer) clearTimeout(s.checkTimer);
     if (s.doneTimer) clearTimeout(s.doneTimer);
     try { if (typeof window.stopHeartbeat === 'function') window.stopHeartbeat(); } catch (e) {}
@@ -104,55 +129,32 @@
       breathPhaseT0: 0, lastCompT: 0, maxPause: 0, gapMax: 0,
       life: 52, rate: 0, band: 'none', coachKey: '', tick: null,
       guide: true, guideIv: null, checkTimer: null, doneTimer: null,
-      ecgState: 'flat', finished: false, extensionUsed: false
+      ecgState: 'flat', finished: false, extensionUsed: false, outcome: null
     };
     cur = S;
 
-    /* ---------------- DOM ---------------- */
+    /* ---------------- DOM: realistic scene stage ---------------- */
     container.innerHTML =
       '<div class="card cpr-wrap"><h3 style="margin-top:0">🫀 إنعاش قلبي رئوي — محاكاة كاملة</h3>' +
-      '<div class="cpr-stage" id="cprStage">' +
-      '<svg viewBox="0 0 360 210" id="cprSvg" aria-label="مشهد الإنعاش">' +
-        '<rect x="0" y="0" width="360" height="210" fill="#191c24"/>' +
-        '<rect x="0" y="150" width="360" height="60" fill="#23242c"/>' +
-        '<ellipse cx="185" cy="152" rx="150" ry="16" fill="#101116" opacity=".55"/>' +
-        /* pulse monitor, in-scene (top-right) */
-        '<g id="cprMon">' +
-          '<rect x="272" y="10" width="80" height="46" rx="6" fill="#0b0e12" stroke="#3a3f4a" stroke-width="1.5"/>' +
-          '<path id="cprEcg" d="M276 33 h10 l3-7 4 14 3-7 h52" fill="none" stroke="#5b6470" stroke-width="1.8"/>' +
-          '<text id="cprMonRate" x="312" y="24" text-anchor="middle" font-size="9.5" fill="#9fb4c8" class="cpr-mon">المعدل —</text>' +
-          '<text id="cprMonCount" x="312" y="51" text-anchor="middle" font-size="9.5" fill="#9fb4c8" class="cpr-mon">٠ / ٣٠</text>' +
-        '</g>' +
-        /* casualty */
-        '<g id="cprBody">' +
-          '<rect x="196" y="112" width="118" height="17" rx="8" fill="#4a4f57"/>' + /* legs */
-          '<rect x="196" y="131" width="112" height="15" rx="7" fill="#42464e"/>' +
-          '<g id="cprTorso">' +
-            '<path d="M104 96 q-4 28 2 44 l96 0 q6-22 0-44 z" fill="#5b7a99"/>' + /* torso/shirt */
-            '<rect x="100" y="128" width="86" height="13" rx="6" fill="#54687e"/>' + /* far arm */
-          '</g>' +
-          '<g id="cprChestG">' +
-            '<ellipse id="cprChest" cx="152" cy="112" rx="40" ry="24" fill="#6788a8"/>' +
-            '<ellipse id="cprChestRing" class="cpr-zone-ring" cx="152" cy="112" rx="46" ry="29"/>' +
-          '</g>' +
-          '<rect x="98" y="86" width="60" height="12" rx="6" fill="#54687e" transform="rotate(24 128 92)"/>' + /* near arm */
-          /* head group: rotates for head-tilt chin-lift around the neck pivot */
-          '<g id="cprHeadG">' +
-            '<circle id="cprFace" cx="66" cy="102" r="25" fill="' + skinColor(S.life) + '"/>' +
-            '<path d="M44 92 q4-14 22-15 q16 1 21 13 q-10-6-21-6 q-13 0-22 8z" fill="#3a3230"/>' + /* hair */
-            '<g id="cprEyesClosed"><path d="M52 102 h9 M74 102 h9" stroke="#2c2c30" stroke-width="2" stroke-linecap="round"/></g>' +
-            '<g id="cprEyesOpen" opacity="0"><circle cx="56" cy="102" r="2.4" fill="#22242a"/><circle cx="78" cy="102" r="2.4" fill="#22242a"/></g>' +
-            '<path id="cprMouth" d="M60 116 h13" stroke="#7a4a3a" stroke-width="2" stroke-linecap="round"/>' +
-            '<path id="cprAirway" d="M84 112 q14 2 20-4" fill="none" stroke="#5b6470" stroke-width="2.5" stroke-dasharray="4 3"/>' +
-            '<circle id="cprChinRing" class="cpr-zone-ring" cx="52" cy="120" rx="15" ry="12"/>' +
-          '</g>' +
-          '<circle id="cprShoulderRing" class="cpr-zone-ring" cx="112" cy="86" r="16"/>' +
-          /* tap zones (transparent, on top) */
-          '<circle id="cprShoulderZ" class="cpr-zone" cx="112" cy="86" r="20" fill="rgba(0,0,0,0)"/>' +
-          '<circle id="cprChinZ" class="cpr-zone" cx="54" cy="118" r="19" fill="rgba(0,0,0,0)"/>' +
-          '<ellipse id="cprChestZ" class="cpr-zone" cx="152" cy="112" rx="52" ry="34" fill="rgba(0,0,0,0)"/>' +
-        '</g>' +
-      '</svg></div>' +
+      '<div class="cpr-stage" id="cprStage" aria-label="مشهد الإنعاش">' +
+        '<div class="cpr-loading" id="cprLoading">⏳ بنجهّز المشهد…</div>' +
+        '<img class="cpr-scene" id="cprScene" src="assets/cpr-scene.webp" alt="">' +
+        '<img class="cpr-patch fade" id="cprHeadPatch" src="assets/fx/cpr-head-airway.webp" style="left:9.77%;top:46.3%;width:31.9%;height:41.67%" alt="">' +
+        '<img class="cpr-patch fade" id="cprHeadCrit" src="assets/fx/cpr-head-airway-critical.webp" style="left:9.77%;top:46.3%;width:31.9%;height:41.67%" alt="">' +
+        '<img class="cpr-patch fade" id="cprFaceCrit" src="assets/fx/cpr-face-critical.webp" style="left:13.02%;top:49.77%;width:24.74%;height:34.72%" alt="">' +
+        '<img class="cpr-patch fade" id="cprFaceRec" src="assets/fx/cpr-face-recovered.webp" style="left:13.02%;top:49.77%;width:24.74%;height:34.72%" alt="">' +
+        '<img class="cpr-patch" id="cprChestPatch" src="assets/fx/cpr-chest.webp" style="left:39.71%;top:56.13%;width:35.16%;height:31.25%" alt="">' +
+        '<div class="cpr-press-shadow" id="cprPressShadow"></div>' +
+        '<div class="cpr-ring" id="cprShoulderRing"></div>' +
+        '<div class="cpr-ring" id="cprChinRing"></div>' +
+        '<div class="cpr-ring" id="cprChestRing"></div>' +
+        '<div class="cpr-monbox"><div class="r" id="cprMonRate">المعدل —</div>' +
+        '<canvas id="cprEcg" width="180" height="40"></canvas>' +
+        '<div class="c" id="cprMonCount">٠ / ٣٠</div></div>' +
+        '<button class="cpr-zone" id="cprShoulderZ" aria-label="هز الكتف والمناداة"></button>' +
+        '<button class="cpr-zone" id="cprChinZ" aria-label="فتح مجرى التنفس"></button>' +
+        '<button class="cpr-zone" id="cprChestZ" aria-label="الضغط على الصدر"></button>' +
+      '</div>' +
       '<div class="cpr-coach"><div class="haneen-row"><img id="cprCoachImg" src="assets/' + spk.neutral + '" alt="">' +
       '<div class="bubble"><div class="who">' + spk.name + '</div><div class="txt" id="cprCoachTxt"></div></div></div></div>' +
       '<div class="cpr-life"><div class="v-head"><span>حالة المصاب</span><span id="cprLifeLbl">حرجة — القلب واقف</span></div>' +
@@ -171,10 +173,25 @@
 
     var $ = function (id) { return container.querySelector('#' + id); };
     var stage = $('cprStage'), coachTxt = $('cprCoachTxt'), coachImg = $('cprCoachImg');
-    var chestG = $('cprChestG'), chestEl = $('cprChest'), headG = $('cprHeadG'), faceEl = $('cprFace');
-    var torsoG = $('cprTorso'), ecgEl = $('cprEcg'), monRate = $('cprMonRate'), monCount = $('cprMonCount');
+    var sceneImg = $('cprScene'), loadingEl = $('cprLoading');
+    var headPatch = $('cprHeadPatch'), headCrit = $('cprHeadCrit');
+    var faceCrit = $('cprFaceCrit'), faceRec = $('cprFaceRec');
+    var chestPatch = $('cprChestPatch'), pressShadow = $('cprPressShadow');
+    var ecgCv = $('cprEcg'), monRate = $('cprMonRate'), monCount = $('cprMonCount');
     var lifeFill = $('cprLifeFill'), lifeLbl = $('cprLifeLbl'), mark = $('cprMark');
     var btnBreath = $('cprBtnBreath'), stepsRow = $('cprSteps');
+
+    /* scene loading: clean loading state until the photo is in — never a
+       cartoon fallback */
+    function sceneReady() { if (loadingEl) loadingEl.style.display = 'none'; sceneImg.classList.add('on'); }
+    if (sceneImg.complete && sceneImg.naturalWidth) sceneReady();
+    else {
+      sceneImg.onload = sceneReady;
+      sceneImg.onerror = function () { if (loadingEl) loadingEl.textContent = 'المشهد ما اتحمّلش — اتأكد من النت وجرّب تاني'; };
+    }
+    ['assets/fx/cpr-head-airway.webp', 'assets/fx/cpr-head-airway-critical.webp',
+     'assets/fx/cpr-face-critical.webp', 'assets/fx/cpr-face-recovered.webp',
+     'assets/fx/cpr-chest.webp'].forEach(function (u) { var i = new Image(); i.src = u; });
 
     function coach(text, mood) {
       if (S.dead) return;
@@ -197,10 +214,55 @@
       ring('cprChestRing', S.phase === 'comp');
     }
 
-    /* ---------------- casualty rendering ---------------- */
+    /* ---------------- casualty rendering (photo + patches) ---------------- */
+    function critOpacity() {
+      /* pale blue-grey face in arrest, warming away as the body-state rises */
+      if (S.outcome === 'revived') return 0;
+      if (S.outcome === 'died') return 1;
+      return clamp((70 - S.life) / 40, 0, 1);
+    }
+    function drawEcg(spike) {
+      if (!ecgCv || !ecgCv.getContext) return;
+      var ctx = ecgCv.getContext('2d'), W = ecgCv.width, H = ecgCv.height, mid = H / 2;
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.beginPath();
+      if (S.ecgState === 'revived') {
+        ctx.strokeStyle = '#2ecc71';
+        for (var x = 0; x <= W; x += 4) {
+          var ph = (x % 45) / 45, y = mid;
+          if (ph > 0.42 && ph <= 0.5) y = mid - (ph - 0.42) / 0.08 * (H * 0.38);
+          else if (ph > 0.5 && ph <= 0.6) y = mid - H * 0.38 + (ph - 0.5) / 0.1 * (H * 0.55);
+          else if (ph > 0.6 && ph <= 0.68) y = mid + H * 0.17 - (ph - 0.6) / 0.08 * (H * 0.17);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+      } else if (S.ecgState === 'dead') {
+        ctx.strokeStyle = '#e63946'; ctx.moveTo(0, mid); ctx.lineTo(W, mid);
+      } else if (spike) {
+        ctx.strokeStyle = '#f5a623';
+        ctx.moveTo(0, mid); ctx.lineTo(W * 0.42, mid);
+        ctx.lineTo(W * 0.5, mid - H * 0.4); ctx.lineTo(W * 0.58, mid + H * 0.22);
+        ctx.lineTo(W * 0.64, mid); ctx.lineTo(W, mid);
+      } else {
+        ctx.strokeStyle = '#5b6470';
+        ctx.moveTo(0, mid); ctx.lineTo(W * 0.3, mid);
+        ctx.lineTo(W * 0.36, mid - H * 0.16); ctx.lineTo(W * 0.44, mid + H * 0.16);
+        ctx.lineTo(W * 0.5, mid); ctx.lineTo(W, mid);
+      }
+      ctx.stroke();
+    }
     function renderBody() {
       if (S.dead) return;
-      faceEl.setAttribute('fill', skinColor(S.life));
+      var co = critOpacity();
+      if (S.outcome === 'revived') {
+        faceRec.style.opacity = '1';
+        faceCrit.style.opacity = '0'; headCrit.style.opacity = '0'; headPatch.style.opacity = '0';
+      } else if (S.airway) {
+        headPatch.style.opacity = '1';
+        headCrit.style.opacity = String(co);
+        faceCrit.style.opacity = '0';
+      } else {
+        faceCrit.style.opacity = String(co);
+      }
       lifeFill.style.width = clamp(S.life, 0, 100) + '%';
       lifeFill.style.background = S.life >= 55 ? 'var(--ok)' : S.life >= 30 ? '#f5a623' : 'var(--bad)';
       lifeLbl.textContent = S.phase === 'done'
@@ -210,10 +272,7 @@
       mark.style.left = pct + '%';
       monRate.textContent = 'المعدل ' + (S.rate ? AR(S.rate) : '—');
       monCount.textContent = AR(S.count) + ' / ' + AR(30) + (S.phase === 'breath' ? ' · نفسين' : '');
-      /* ECG: flat in arrest, a spike per effective press, rhythm when revived */
-      if (S.ecgState === 'revived') { ecgEl.setAttribute('stroke', '#2ecc71'); ecgEl.setAttribute('d', 'M276 33 h6 l3-7 4 14 3-7 h10 l3-7 4 14 3-7 h10 l3-7 4 14 3-7 h6'); }
-      else if (S.ecgState === 'dead') { ecgEl.setAttribute('stroke', '#e63946'); ecgEl.setAttribute('d', 'M276 33 h72'); }
-      else { ecgEl.setAttribute('stroke', '#5b6470'); }
+      drawEcg(false);
       /* episode mode: the game's own vitals panel mirrors the sim body-state */
       if (opts.syncVitals) {
         try {
@@ -226,18 +285,23 @@
     }
     function ecgBlip() {
       if (S.ecgState !== 'flat') return;
-      ecgEl.setAttribute('stroke', '#f5a623');
-      ecgEl.setAttribute('d', 'M276 33 h22 l3-8 4 16 3-8 h40');
-      setTimeout(function () { if (!S.dead && S.ecgState === 'flat') { ecgEl.setAttribute('stroke', '#5b6470'); ecgEl.setAttribute('d', 'M276 33 h10 l3-7 4 14 3-7 h52'); } }, 260);
+      drawEcg(true);
+      setTimeout(function () { if (!S.dead && S.ecgState === 'flat') drawEcg(false); }, 260);
     }
-    function setChest(depth) { /* depth 0..1 -> visual dip */
-      var dy = depth * 5.5, sc = 1 - depth * 0.16;
-      chestG.setAttribute('transform', 'translate(0 ' + dy.toFixed(1) + ')');
-      chestEl.setAttribute('transform', 'translate(152 112) scale(1 ' + sc.toFixed(3) + ') translate(-152 -112)');
+    function setChest(depth) { /* depth 0..1 -> the photo chest dips + squashes */
+      var h = stage.clientHeight || 210;
+      var dy = depth * h * 0.026, sy = 1 - depth * 0.075;
+      chestPatch.style.transform = 'translateY(' + dy.toFixed(1) + 'px) scaleY(' + sy.toFixed(3) + ')';
+      chestPatch.style.filter = 'brightness(' + (1 - depth * 0.13).toFixed(3) + ')';
+      pressShadow.style.opacity = String(depth * 0.85);
+      pressShadow.style.transform = 'scale(' + (0.82 + depth * 0.3).toFixed(3) + ')';
     }
     function chestRise(t01) { /* rescue breath / spontaneous breathing */
-      var sc = 1 + 0.10 * t01;
-      torsoG.setAttribute('transform', 'translate(152 118) scale(1 ' + sc.toFixed(3) + ') translate(-152 -118)');
+      var h = stage.clientHeight || 210;
+      var dy = -t01 * h * 0.02, sy = 1 + 0.055 * t01;
+      chestPatch.style.transform = 'translateY(' + dy.toFixed(1) + 'px) scaleY(' + sy.toFixed(3) + ')';
+      chestPatch.style.filter = 'brightness(' + (1 + t01 * 0.05).toFixed(3) + ')';
+      pressShadow.style.opacity = '0';
     }
 
     /* ---------------- setup steps ---------------- */
@@ -259,10 +323,8 @@
       if (!S.responded) { coach('الأول نادِ عليه وهزّ كتفه — اتأكد إنه مش بيستجيب.', 'serious'); shake(); return; }
       if (!S.called) { coach('اطلب الإسعاف ١٢٣ الأول — كل دقيقة من غير إسعاف في الطريق بتفرق.', 'serious'); shake(); return; }
       S.airway = true; buzz(20);
-      headG.setAttribute('transform', 'rotate(-15 100 104)');
-      var aw = $('cprAirway'); if (aw) { aw.setAttribute('stroke', '#2ecc71'); aw.setAttribute('stroke-dasharray', 'none'); }
       coach('مجرى التنفس اتفتح. بفحص التنفس…', 'neutral');
-      syncStepBtns();
+      syncStepBtns(); renderBody();
       S.phase = 'check';
       S.checkTimer = setTimeout(function () {
         if (S.dead) return;
@@ -312,14 +374,14 @@
       buzz(8);
     }
     function chestUp() {
-      if (S.dead || !S.pressing || S.phase !== 'comp') { S.pressing = false; setChest(0); return; }
+      if (S.dead || !S.pressing || S.phase !== 'comp') { S.pressing = false; if (!S.dead && S.phase === 'comp') setChest(0); return; }
       S.pressing = false;
       var now = Date.now(), hold = now - S.pressStart;
       var depth = hold < 70 ? 0.45 : hold < 140 ? 0.75 : 1.0;
       if (S.lastRelease && S.pressStart - S.lastRelease < 110 && S.count > 0) S.leaning++;
       S.lastRelease = now;
       setChest(depth);
-      setTimeout(function () { if (!S.dead) setChest(0); }, 110);
+      setTimeout(function () { if (!S.dead && S.phase === 'comp') setChest(0); }, 110);
       /* register the compression */
       if (S.lastCompT) {
         var pause = (now - S.lastCompT) / 1000;
@@ -422,11 +484,9 @@
       btnBreath.classList.add('hidden');
       ring('cprChestRing', false);
       if (S.tick) { clearInterval(S.tick); S.tick = null; }
+      setChest(0);
       if (revived) {
         S.ecgState = 'revived';
-        var eo = $('cprEyesOpen'), ec = $('cprEyesClosed');
-        if (eo) eo.setAttribute('opacity', '1'); if (ec) ec.setAttribute('opacity', '0');
-        var mo = $('cprMouth'); if (mo) mo.setAttribute('d', 'M60 115 q7 5 13 0');
         S.life = Math.max(S.life, 68);
         coach('رجع بيتنفس! 🎉 صدره بيتحرك لوحده والإسعاف وصل — بنسلّم الحالة وهو بيتنفس. إيدك هي اللي عملت الفرق.', 'proud');
         if (opts.variant === 'lab') snd('correct');
