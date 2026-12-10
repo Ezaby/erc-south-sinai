@@ -52,7 +52,8 @@
               faceTo: 'pain', faceWin: [0.18, 0.55], flinch: true,
               avatarTo: 'assets/volunteer-concern.webp',
               layers: [
-                { kind: 'flare', x: 0.575, y: 0.615, rx: 0.075, ry: 0.075 }
+                { kind: 'dim', to: 0.24 },
+                { kind: 'flare', x: 0.575, y: 0.615, rx: 0.12, ry: 0.145 }
               ]
             },
             /* running cool water, 20 minutes — the protocol */
@@ -71,7 +72,8 @@
               faceTo: 'pain', faceWin: [0.15, 0.50], flinch: true,
               avatarTo: 'assets/volunteer-concern.webp',
               layers: [
-                { kind: 'flare', x: 0.585, y: 0.70, rx: 0.085, ry: 0.10 }
+                { kind: 'dim', to: 0.24 },
+                { kind: 'flare', x: 0.585, y: 0.70, rx: 0.12, ry: 0.145 }
               ]
             },
             /* timeout = delay: the burn deepens on its own */
@@ -80,7 +82,8 @@
               faceTo: 'pain', faceWin: [0.35, 0.80],
               avatarTo: 'assets/volunteer-concern.webp',
               layers: [
-                { kind: 'flare', x: 0.585, y: 0.70, rx: 0.085, ry: 0.10 }
+                { kind: 'dim', to: 0.24 },
+                { kind: 'flare', x: 0.585, y: 0.70, rx: 0.12, ry: 0.145 }
               ]
             }
           }
@@ -98,7 +101,8 @@
               dur: 3200, faceTo: 'pain', faceWin: [0.08, 0.42], flinch: true,
               avatarTo: 'assets/volunteer-concern.webp',
               layers: [
-                { kind: 'flare', x: 0.415, y: 0.615, rx: 0.06, ry: 0.085 }
+                { kind: 'dim', to: 0.24 },
+                { kind: 'flare', x: 0.415, y: 0.615, rx: 0.12, ry: 0.145 }
               ]
             },
             /* cut around it, remove jewelry early, cover clean */
@@ -115,14 +119,18 @@
               dur: 3600, faceTo: 'pain', faceWin: [0.40, 0.85],
               avatarTo: 'assets/volunteer-concern.webp',
               layers: [
-                { kind: 'swell', x: 0.45, y: 0.665, rx: 0.038, ry: 0.058 }
+                { kind: 'dim', to: 0.24 },
+                { kind: 'swell', x: 0.45, y: 0.665, rx: 0.055, ry: 0.085 },
+                { kind: 'flare', x: 0.45, y: 0.665, rx: 0.12, ry: 0.145 }
               ]
             },
             timeout: {
               dur: 3600, faceTo: 'pain', faceWin: [0.40, 0.85],
               avatarTo: 'assets/volunteer-concern.webp',
               layers: [
-                { kind: 'swell', x: 0.45, y: 0.665, rx: 0.038, ry: 0.058 }
+                { kind: 'dim', to: 0.24 },
+                { kind: 'swell', x: 0.45, y: 0.665, rx: 0.055, ry: 0.085 },
+                { kind: 'flare', x: 0.45, y: 0.665, rx: 0.12, ry: 0.145 }
               ]
             }
           }
@@ -140,8 +148,8 @@
               dur: 3400, faceTo: 'distress', faceWin: [0.25, 0.70],
               avatarTo: 'assets/volunteer-concern.webp',
               layers: [
-                { kind: 'dim', to: 0.17 },
-                { kind: 'flare', x: 0.20, y: 0.71, rx: 0.07, ry: 0.10 }
+                { kind: 'dim', to: 0.24 },
+                { kind: 'flare', x: 0.20, y: 0.71, rx: 0.12, ry: 0.145 }
               ]
             },
             /* cool, then transfer to hospital */
@@ -157,14 +165,18 @@
               dur: 3400, faceTo: 'distress', faceWin: [0.25, 0.70],
               avatarTo: 'assets/volunteer-concern.webp',
               layers: [
-                { kind: 'dim', to: 0.10 },
-                { kind: 'smear', x: 0.20, y: 0.71, rx: 0.07, ry: 0.10 }
+                { kind: 'dim', to: 0.24 },
+                { kind: 'smear', x: 0.20, y: 0.71, rx: 0.11, ry: 0.14 },
+                { kind: 'flare', x: 0.20, y: 0.71, rx: 0.12, ry: 0.145 }
               ]
             },
             timeout: {
               dur: 3400, faceTo: 'distress', faceWin: [0.30, 0.75],
               avatarTo: 'assets/volunteer-concern.webp',
-              layers: [{ kind: 'dim', to: 0.13 }]
+              layers: [
+                { kind: 'dim', to: 0.24 },
+                { kind: 'flare', x: 0.20, y: 0.71, rx: 0.12, ry: 0.145 }
+              ]
             }
           }
         }
@@ -185,8 +197,8 @@
     /* ---------------- CSS ---------------- */
     var CSS_TEXT = [
       '.cons-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:5}',
-      '@keyframes consFlinch{0%{transform:translate(0,0)}25%{transform:translate(-4px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}100%{transform:translate(0,0)}}',
-      '.cons-flinch{animation:consFlinch .38s ease-in-out}',
+      '@keyframes consFlinch{0%{transform:translate(0,0)}20%{transform:translate(-7px,2px)}45%{transform:translate(5px,-2px)}70%{transform:translate(-4px,1px)}100%{transform:translate(0,0)}}',
+      '.cons-flinch{animation:consFlinch .5s ease-in-out}',
       '@keyframes consBreathe{from{transform:scale(1)}to{transform:scale(1.022)}}',
       '.cons-breathe{animation:consBreathe 2.6s ease-in-out infinite alternate}',
       '.cons-avatar-top{position:absolute;object-fit:cover;object-position:top center;border-radius:14px;pointer-events:none}',
@@ -384,9 +396,9 @@
               var w2 = wisps[i];
               w2.y -= w2.vy * 3.2; w2.x += w2.vx * 3.2;
               if (w2.y < -0.1) { w2.y = 1; w2.x = Math.random(); }
-              var wx = (L.x + w2.x * L.w) * W, wy = (L.y + w2.y * L.h) * H, wr = w2.r * W;
+              var wx = (L.x + w2.x * L.w) * W, wy = (L.y + w2.y * L.h) * H, wr = w2.r * W * 1.35;
               var g = ctx.createRadialGradient(wx, wy, 0, wx, wy, wr);
-              var a = w2.a * heat * (L.tone ? 1.7 : 1);
+              var a = w2.a * heat * (L.tone ? 2.6 : 1.7);
               if (a <= 0.004) continue;
               g.addColorStop(0, 'rgba(' + toneC + ',' + a.toFixed(3) + ')');
               g.addColorStop(1, 'rgba(' + toneC + ',0)');
@@ -402,14 +414,27 @@
             ctx.fillStyle = cg;
             ctx.beginPath(); ctx.ellipse(L.x * W, L.y * H, L.rx * W, L.ry * H, 0, 0, Math.PI * 2); ctx.fill();
           } else if (L.kind === 'flare') {
-            /* harm: redness flares and throbs, then stays angry */
+            /* harm: redness flares and throbs, then stays angry. Visibility
+               fix (2026-12-10): the old 0.38-alpha wash was invisible in a
+               still phone screenshot, so the flare now carries a saturated
+               core plus a pulsing danger ring (dark under-stroke for
+               contrast on bright scenes) — unmistakable, still no gore. */
             q = win(p, [0.05, 0.5]);
-            var fa = (0.16 + 0.22 * ease(q)) * (0.82 + 0.18 * Math.sin(p * 22));
+            var pulse = 0.88 + 0.12 * Math.sin(p * 22);
+            var fa = (0.30 + 0.34 * ease(q)) * pulse;
             var fg = ctx.createRadialGradient(L.x * W, L.y * H, 0, L.x * W, L.y * H, L.rx * W);
             fg.addColorStop(0, 'rgba(226,43,30,' + fa.toFixed(3) + ')');
+            fg.addColorStop(0.55, 'rgba(226,43,30,' + (fa * 0.62).toFixed(3) + ')');
             fg.addColorStop(1, 'rgba(226,43,30,0)');
             ctx.fillStyle = fg;
             ctx.beginPath(); ctx.ellipse(L.x * W, L.y * H, L.rx * W, L.ry * H, 0, 0, Math.PI * 2); ctx.fill();
+            var ringR = 0.82 + 0.10 * Math.sin(p * 22);
+            ctx.beginPath();
+            ctx.ellipse(L.x * W, L.y * H, L.rx * W * ringR, L.ry * H * ringR, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(80,0,0,' + (0.55 * ease(q)).toFixed(3) + ')';
+            ctx.lineWidth = 5; ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,64,44,' + (0.92 * ease(q)).toFixed(3) + ')';
+            ctx.lineWidth = 2.6; ctx.stroke();
           } else if (L.kind === 'cloth') {
             /* a clean cloth cover settles over the burn */
             q = ease(win(p, L.win || [0.3, 0.75]));
@@ -460,7 +485,20 @@
               ctx.beginPath(); ctx.ellipse(L.x * W, L.y * H, L.rx * W * (0.5 + q), L.ry * H * (0.5 + q), 0, 0, Math.PI * 2); ctx.fill();
             }
           } else if (L.kind === 'dim') {
-            ctx.fillStyle = 'rgba(8,8,20,' + (L.to * ease(win(p, [0.1, 0.7]))).toFixed(3) + ')';
+            /* darkening + red edge vignette. Visibility fix (2026-12-10):
+               a flat 0.1–0.2 dim read as "nothing happened" live; the
+               vignette makes the harm state legible in a still frame while
+               the scene centre stays readable. */
+            var dq = ease(win(p, [0.1, 0.7]));
+            ctx.fillStyle = 'rgba(8,8,20,' + (L.to * dq).toFixed(3) + ')';
+            ctx.fillRect(0, 0, W, H);
+            var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.34,
+                                              W / 2, H / 2, Math.max(W, H) * 0.74);
+            var va = Math.min(0.58, L.to * 2.1) * dq;
+            vg.addColorStop(0, 'rgba(150,8,8,0)');
+            vg.addColorStop(0.72, 'rgba(150,8,8,' + (va * 0.45).toFixed(3) + ')');
+            vg.addColorStop(1, 'rgba(150,8,8,' + va.toFixed(3) + ')');
+            ctx.fillStyle = vg;
             ctx.fillRect(0, 0, W, H);
           } else if (L.kind === 'glow') {
             q = 0.10 + 0.05 * Math.sin(p * Math.PI * 3);
@@ -475,10 +513,14 @@
             q = ease(win(p, [0.1, 0.5]));
             if (q > 0) {
               var mg = ctx.createRadialGradient(L.x * W, L.y * H, 0, L.x * W, L.y * H, L.rx * W);
-              mg.addColorStop(0, 'rgba(240,236,220,' + (0.34 * q).toFixed(3) + ')');
+              mg.addColorStop(0, 'rgba(240,236,220,' + (0.58 * q).toFixed(3) + ')');
+              mg.addColorStop(0.7, 'rgba(240,236,220,' + (0.34 * q).toFixed(3) + ')');
               mg.addColorStop(1, 'rgba(240,236,220,0)');
               ctx.fillStyle = mg;
               ctx.beginPath(); ctx.ellipse(L.x * W, L.y * H, L.rx * W, L.ry * H, -0.4, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = 'rgba(120,105,70,' + (0.55 * q).toFixed(3) + ')';
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.ellipse(L.x * W, L.y * H, L.rx * W * 0.88, L.ry * H * 0.88, -0.4, 0, Math.PI * 2); ctx.stroke();
             }
           } else if (L.kind === 'ring') {
             /* the 20-minute cooling protocol, honestly compressed: a ring
