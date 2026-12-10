@@ -160,6 +160,8 @@ function showSkipChip() { const c = el('voiceSkip'); if (c) c.classList.remove('
 function hideSkipChip() { const c = el('voiceSkip'); if (c) c.classList.add('hidden'); }
 function skipLine() {
   if (CURRENT_TW) { const tw = CURRENT_TW; CURRENT_TW = null; try { tw.finish(); } catch (e) {} }
+  // «تخطي الصوت» also fast-forwards a playing visual consequence to its end-state
+  if (window.C7Consequences) { try { C7Consequences.finishCurrent(); } catch (e) {} }
   const a = CURRENT_LINE_AUDIO;
   hideSkipChip();
   if (!a) return;
@@ -1152,12 +1154,36 @@ function applyOutcome(correct, timedOut) {
     EP.idx++; renderDecision();
   };
   fb.appendChild(next);
-  if (fbAud) {
+  /* visual consequence («النتيجة المرئية», S1E4 pilot): when a consequence
+     spec exists for this decision, the scene itself plays what the choice
+     did, and the next button waits for BOTH the feedback voice line and
+     the consequence animation. Episodes without specs behave exactly as
+     before (voice gate only). */
+  let consFound = null;
+  try {
+    if (window.C7Consequences) {
+      const f2 = C7Consequences.specFor(EP.ep.id, EP.idx, EP.pendingChosen, !!timedOut);
+      const figEl = el('playBody') && el('playBody').querySelector('.scene-fig');
+      if (f2 && figEl) consFound = { f: f2, fig: figEl };
+    }
+  } catch (e) { consFound = null; }
+  let audDone = !fbAud, consDone = !consFound;
+  const tryUnlock = () => { if (audDone && consDone) next.disabled = false; };
+  if (fbAud || consFound) {
     next.disabled = true;
-    const unlock = () => { next.disabled = false; };
-    fbAud.onended = unlock;
-    fbAud.addEventListener('playfailed', () => setTimeout(unlock, Math.max(2400, (LINES[line] || '').length * 46)));
-    setTimeout(unlock, (isFinite(fbAud.duration) && fbAud.duration ? fbAud.duration * 1000 : 9000) + 2500);
+    if (fbAud) {
+      const audFinish = () => { if (!audDone) { audDone = true; tryUnlock(); } };
+      fbAud.onended = audFinish;
+      fbAud.addEventListener('playfailed', () => setTimeout(audFinish, Math.max(2400, (LINES[line] || '').length * 46)));
+      setTimeout(audFinish, (isFinite(fbAud.duration) && fbAud.duration ? fbAud.duration * 1000 : 9000) + 2500);
+    }
+    if (consFound) {
+      try {
+        C7Consequences.play(consFound.fig, consFound.f, { avatarEl: fb, onDone: () => { consDone = true; tryUnlock(); } });
+        /* absolute safety: an animation can never trap the player */
+        setTimeout(() => { consDone = true; tryUnlock(); }, consFound.f.spec.dur + 4000);
+      } catch (e) { consDone = true; tryUnlock(); }
+    }
   }
 }
 /* =============== decisive-moment replay (إعادة اللحظة الحاسمة) ===============
