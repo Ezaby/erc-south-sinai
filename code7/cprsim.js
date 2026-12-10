@@ -45,7 +45,16 @@
    peri-shock pause scored), compression fraction, recoil/leaning coaching,
    fatigue + compressor switch, post-ROSC recovery position + monitoring,
    visual debrief (component cards + 2 tips, depth/recoil labelled
-   simulated), adaptive metronome, agonal-breathing recognition. */
+   simulated), adaptive metronome, agonal-breathing recognition.
+   PRESS REBUILD 2026-12-10 (Mohamed: «عايزه يضغط يضغط بجد» + long-press
+   «تنزيل الصورة» menu stall): a compression is now a real press-and-
+   release cycle — the chest TRAVELS down progressively while held
+   (full 5–6 cm only after ~300 ms of sustained press, early release =
+   shallow), must recoil fully before the next press counts clean
+   (pressing into a still-down chest = leaning, coached + scored),
+   rate measured press-to-press, haptic pulse at full depth and on
+   recoil-complete, depth gauge integrated into the monitor. Long-press
+   callout/context menu suppressed across the whole stage. */
 (function () {
   'use strict';
 
@@ -54,8 +63,12 @@
     var st = document.createElement('style');
     st.setAttribute('data-c7cpr', '2');
     st.textContent = [
-      '.cpr-wrap{padding:12px}',
-      '.cpr-stage{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid #2a2a33;background:#14161d;aspect-ratio:16/9;touch-action:none;user-select:none;-webkit-user-select:none}',
+      '.cpr-wrap{padding:12px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}',
+      '.cpr-wrap *{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}',
+      '.cpr-wrap img{-webkit-user-drag:none;pointer-events:none}',
+      '.cpr-stage{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid #2a2a33;background:#14161d;aspect-ratio:16/9;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}',
+      '.cpr-stage *{touch-action:none;-webkit-touch-callout:none}',
+      '.cpr-debrief,.cpr-debrief *{touch-action:pan-y !important}',
       '.cpr-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c8cfda;font-weight:800;font-size:15px;background:linear-gradient(180deg,#1b1e26,#12131a)}',
       '.cpr-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .45s ease}',
       '.cpr-scene.on{opacity:1}',
@@ -75,6 +88,11 @@
       '.cpr-monbox .r{font-size:11px;font-weight:800}',
       '.cpr-monbox canvas{display:block;width:100%;height:20px}',
       '.cpr-monbox .c{font-size:11px;font-weight:800;direction:ltr;unicode-bidi:isolate}',
+      '.cpr-depth{margin-top:3px;text-align:right}',
+      '.cpr-depth .dl{font-size:10.5px;font-weight:800;color:#c8cfda;display:flex;justify-content:space-between}',
+      '.cpr-depth .dbar{position:relative;height:8px;border-radius:99px;background:#232a35;overflow:hidden;margin-top:2px}',
+      '.cpr-depth .dzone{position:absolute;top:0;bottom:0;right:83.3%;left:0;background:rgba(46,204,113,.4)}',
+      '.cpr-depth .dfill{position:absolute;top:0;bottom:0;right:0;width:0%;border-radius:99px;background:#f5a623}',
       '.cpr-zone{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}',
       '#cprShoulderZ{left:32%;top:52%;width:19%;height:35%;z-index:6}',
       '#cprChinZ{left:25%;top:47%;width:18%;height:32%;z-index:7}',
@@ -138,6 +156,7 @@
     if (s.doneTimer) clearTimeout(s.doneTimer);
     if (s.aedTimer) clearTimeout(s.aedTimer);
     if (s.recTimer) clearTimeout(s.recTimer);
+    if (s.animRaf) cancelAnimationFrame(s.animRaf);
     try { if (typeof window.stopHeartbeat === 'function') window.stopHeartbeat(); } catch (e) {}
   }
 
@@ -153,6 +172,10 @@
       cycle: 1, count: 0, taps: [], /* press-start timestamps (comp phase) */
       intervals: [], inBand: 0, scored: 0, shallow: 0, leaning: 0,
       pressStart: 0, pressing: false, lastRelease: 0, depthSum: 0,
+      /* real-press state: chest travel while held, recoil on release */
+      chestDepth: 0, pressId: null, depthStart: 0, depthPeak: 0,
+      pressLeaning: false, pressInterval: null, totalPresses: 0,
+      fullBuzzed: false, animRaf: 0, recoilFrom: 0, recoilT0: 0, recoiling: false,
       breathsOk: 0, breathsTried: 0, breathHoldStart: 0, breathHolding: false,
       breathPhaseT0: 0, lastCompT: 0, maxPause: 0, gapMax: 0,
       life: 52, rate: 0, band: 'none', coachKey: '', tick: null,
@@ -173,18 +196,18 @@
       '<div class="card cpr-wrap"><h3 style="margin-top:0">🫀 إنعاش قلبي رئوي — محاكاة كاملة</h3>' +
       '<div class="cpr-stage" id="cprStage" aria-label="مشهد الإنعاش">' +
         '<div class="cpr-loading" id="cprLoading">⏳ بنجهّز المشهد…</div>' +
-        '<img class="cpr-scene" id="cprScene" src="assets/cpr-scene.webp" alt="">' +
-        '<img class="cpr-patch fade" id="cprHeadPatch" src="assets/fx/cpr-head-airway.webp" style="left:9.77%;top:46.3%;width:31.9%;height:41.67%" alt="">' +
-        '<img class="cpr-patch fade" id="cprHeadCrit" src="assets/fx/cpr-head-airway-critical.webp" style="left:9.77%;top:46.3%;width:31.9%;height:41.67%" alt="">' +
-        '<img class="cpr-patch fade" id="cprFaceCrit" src="assets/fx/cpr-face-critical.webp" style="left:13.02%;top:49.77%;width:24.74%;height:34.72%" alt="">' +
-        '<img class="cpr-patch fade" id="cprFaceRec" src="assets/fx/cpr-face-recovered.webp" style="left:13.02%;top:49.77%;width:24.74%;height:34.72%" alt="">' +
-        '<img class="cpr-patch" id="cprChestPatch" src="assets/fx/cpr-chest.webp" style="left:39.71%;top:56.13%;width:35.16%;height:31.25%" alt="">' +
+        '<img draggable="false" class="cpr-scene" id="cprScene" src="assets/cpr-scene.webp" alt="">' +
+        '<img draggable="false" class="cpr-patch fade" id="cprHeadPatch" src="assets/fx/cpr-head-airway.webp" style="left:9.77%;top:46.3%;width:31.9%;height:41.67%" alt="">' +
+        '<img draggable="false" class="cpr-patch fade" id="cprHeadCrit" src="assets/fx/cpr-head-airway-critical.webp" style="left:9.77%;top:46.3%;width:31.9%;height:41.67%" alt="">' +
+        '<img draggable="false" class="cpr-patch fade" id="cprFaceCrit" src="assets/fx/cpr-face-critical.webp" style="left:13.02%;top:49.77%;width:24.74%;height:34.72%" alt="">' +
+        '<img draggable="false" class="cpr-patch fade" id="cprFaceRec" src="assets/fx/cpr-face-recovered.webp" style="left:13.02%;top:49.77%;width:24.74%;height:34.72%" alt="">' +
+        '<img draggable="false" class="cpr-patch" id="cprChestPatch" src="assets/fx/cpr-chest.webp" style="left:39.71%;top:56.13%;width:35.16%;height:31.25%" alt="">' +
         '<div class="cpr-press-shadow" id="cprPressShadow"></div>' +
         '<div class="cpr-ring" id="cprShoulderRing"></div>' +
         '<div class="cpr-ring" id="cprChinRing"></div>' +
         '<div class="cpr-ring" id="cprChestRing"></div>' +
-        '<img class="cpr-frame" id="cprAedFrame" src="assets/fx/cpr-aed.webp" alt="">' +
-        '<img class="cpr-frame" id="cprRecFrame" src="assets/fx/cpr-recovery.webp" alt="">' +
+        '<img draggable="false" class="cpr-frame" id="cprAedFrame" src="assets/fx/cpr-aed.webp" alt="">' +
+        '<img draggable="false" class="cpr-frame" id="cprRecFrame" src="assets/fx/cpr-recovery.webp" alt="">' +
         '<div class="cpr-handmark" id="cprHandMark"></div>' +
         '<div class="cpr-ring" id="cprPadRing1"></div>' +
         '<div class="cpr-ring" id="cprPadRing2"></div>' +
@@ -194,12 +217,14 @@
         '<div class="cpr-debrief hidden" id="cprDebrief"></div>' +
         '<div class="cpr-monbox"><div class="r" id="cprMonRate">المعدل —</div>' +
         '<canvas id="cprEcg" width="180" height="40"></canvas>' +
-        '<div class="c" id="cprMonCount">٠ / ٣٠</div></div>' +
+        '<div class="c" id="cprMonCount">٠ / ٣٠</div>' +
+        '<div class="cpr-depth"><div class="dl"><span>العمق</span><span id="cprDepthCm">٠٫٠ سم</span></div>' +
+        '<div class="dbar"><div class="dzone"></div><div class="dfill" id="cprDepthFill"></div></div></div></div>' +
         '<button class="cpr-zone" id="cprShoulderZ" aria-label="هز الكتف والمناداة"></button>' +
         '<button class="cpr-zone" id="cprChinZ" aria-label="فتح مجرى التنفس"></button>' +
         '<button class="cpr-zone" id="cprChestZ" aria-label="الضغط على الصدر"></button>' +
       '</div>' +
-      '<div class="cpr-coach"><div class="haneen-row"><img id="cprCoachImg" src="assets/' + spk.neutral + '" alt="">' +
+      '<div class="cpr-coach"><div class="haneen-row"><img draggable="false" id="cprCoachImg" src="assets/' + spk.neutral + '" alt="">' +
       '<div class="bubble"><div class="who">' + spk.name + '</div><div class="txt" id="cprCoachTxt"></div></div></div></div>' +
       '<div class="cpr-life"><div class="v-head"><span>حالة المصاب</span><span id="cprLifeLbl">حرجة — القلب واقف</span></div>' +
       '<div class="v-bar"><div class="v-fill" id="cprLifeFill" style="width:52%;background:var(--bad)"></div></div></div>' +
@@ -232,6 +257,7 @@
     var aedFrame = $('cprAedFrame'), recFrame = $('cprRecFrame'), handMark = $('cprHandMark');
     var clearBanner = $('cprClear'), debriefEl = $('cprDebrief'), actionRow = $('cprActionRow');
     var btnSwitch = $('cprBtnSwitch'), btnShock = $('cprBtnShock'), btnRecovery = $('cprBtnRecovery');
+    var depthFill = $('cprDepthFill'), depthCm = $('cprDepthCm');
 
     /* scene loading: clean loading state until the photo is in — never a
        cartoon fallback */
@@ -341,13 +367,23 @@
       drawEcg(true);
       setTimeout(function () { if (!S.dead && S.ecgState === 'flat') drawEcg(false); }, 260);
     }
-    function setChest(depth) { /* depth 0..1 -> the photo chest dips + squashes */
+    function setChest(depth) { /* depth 0..1 -> the photo chest TRAVELS down */
+      S.chestDepth = depth;
       var h = stage.clientHeight || 210;
-      var dy = depth * h * 0.026, sy = 1 - depth * 0.075;
+      var dy = depth * h * 0.045, sy = 1 - depth * 0.11;
       chestPatch.style.transform = 'translateY(' + dy.toFixed(1) + 'px) scaleY(' + sy.toFixed(3) + ')';
-      chestPatch.style.filter = 'brightness(' + (1 - depth * 0.13).toFixed(3) + ')';
-      pressShadow.style.opacity = String(depth * 0.85);
-      pressShadow.style.transform = 'scale(' + (0.82 + depth * 0.3).toFixed(3) + ')';
+      chestPatch.style.filter = 'brightness(' + (1 - depth * 0.16).toFixed(3) + ')';
+      pressShadow.style.opacity = String(depth * 0.9);
+      pressShadow.style.transform = 'scale(' + (0.8 + depth * 0.35).toFixed(3) + ')';
+      renderDepth(depth);
+    }
+    function cmText(d) { return AR((d * 6).toFixed(1)).replace('.', '٫') + ' سم'; }
+    function renderDepth(depth) { /* monitor depth gauge; label holds the peak */
+      if (depthFill) {
+        depthFill.style.width = (depth * 100).toFixed(1) + '%';
+        depthFill.style.background = depth >= 0.83 ? '#2ecc71' : depth >= 0.6 ? '#f5a623' : '#e63946';
+      }
+      if (depthCm && (S.pressing || depth > 0)) depthCm.textContent = cmText(Math.max(depth, S.pressing ? 0 : S.depthPeak));
     }
     function chestRise(t01) { /* rescue breath / spontaneous breathing */
       var h = stage.clientHeight || 210;
@@ -381,7 +417,7 @@
       S.phase = 'check';
       S.checkTimer = setTimeout(function () {
         if (S.dead) return;
-        coach('فيه شهقات متقطعة بس — ده مش تنفس طبيعي، دي علامة توقف قلب. ابدأ الضغطات على نص الصدر — دوس وسيب بإيقاع ١٠٠–١٢٠ في الدقيقة، والعمق ٥–٦ سم.', 'serious');
+        coach('فيه شهقات متقطعة بس — ده مش تنفس طبيعي، دي علامة توقف قلب. ابدأ الضغطات على نص الصدر — اضغط لتحت بجد لعمق ٥–٦ سم، وسيب الصدر يرجع كامل، بإيقاع ١٠٠–١٢٠ في الدقيقة.', 'serious');
         S.phase = 'comp'; S.cycle = 1; S.count = 0; S.taps = []; S.lastCompT = 0;
         stepsRow.style.display = 'none';
         syncStepBtns(); renderBody();
@@ -409,12 +445,48 @@
       var key = band + (depth < 0.6 ? '-shallow' : '');
       if (key === S.coachKey || S.phase !== 'comp') return;
       S.coachKey = key;
-      if (depth < 0.6) { coach('اضغط أقوى — دوسة ثابتة لعمق ٥–٦ سم، الدوسة الخفيفة مش بتوصل دم.', 'serious'); return; }
+      if (depth < 0.6) { coach('اضغط لتحت بجد وافضل دايس لحد ما الصدر ينزل ٥–٦ سم — اللمسة السريعة مش بتوصل دم.', 'serious'); return; }
       if (band === 'slow') coach('بطيء — زوّد السرعة شوية. الهدف ١٠٠–١٢٠ في الدقيقة.', 'serious');
       else if (band === 'near') coach('قرّبت — زوّد سنة كمان وادخل في المعدل.', 'neutral');
       else if (band === 'ok') coach('تمام، اثبت على كده ✅ إيقاع وعمق مظبوطين.', 'proud');
       else if (band === 'fast') coach('سريع شوية — هدّي سنة وخليك في المعدل.', 'neutral');
       else if (band === 'frantic') coach('سريع أوي — كده الدوسات بتبقى ضحلة. هدّي واضغط أقوى.', 'serious');
+    }
+    /* ---- real press: chest travels down while held, recoils on release.
+       Full 5–6 cm needs ~300 ms of sustained press; a flick barely dents
+       it. Full cycle at 100–120/min = 500–600 ms: push ~300, release and
+       let it come fully back ~220, push again — like real CPR. ---- */
+    var PRESS_FULL_MS = 300, RECOIL_MS = 220;
+    function depthCap() { return (S.cycle >= 2 && !S.switched) ? 0.72 : 1.0; }
+    function pressDepthAt(now) {
+      var p = clamp((now - S.pressStart) / PRESS_FULL_MS, 0, 1);
+      var cap = depthCap();
+      return cap - (cap - S.depthStart) * Math.pow(1 - p, 1.6);
+    }
+    function startAnim() {
+      if (S.animRaf) return;
+      var step = function () {
+        S.animRaf = 0;
+        if (S.dead) return;
+        if (S.pressing) {
+          var d = pressDepthAt(Date.now());
+          S.depthPeak = Math.max(S.depthPeak, d);
+          setChest(d);
+          if (!S.fullBuzzed && d >= depthCap() - 0.03) { S.fullBuzzed = true; buzz(18); }
+          S.animRaf = requestAnimationFrame(step);
+        } else if (S.recoiling) {
+          var p = clamp((Date.now() - S.recoilT0) / RECOIL_MS, 0, 1);
+          var rd = S.recoilFrom * Math.pow(1 - p, 1.25);
+          if (p >= 1 || rd <= 0.004) {
+            S.recoiling = false; setChest(0);
+            if (S.depthPeak >= 0.5) buzz(8); /* recoil-complete pulse */
+          } else {
+            setChest(rd);
+            S.animRaf = requestAnimationFrame(step);
+          }
+        }
+      };
+      S.animRaf = requestAnimationFrame(step);
     }
     function chestDown(ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
@@ -430,51 +502,66 @@
       if (S.phase === 'setup' || S.phase === 'check') { refuseChest(); return; }
       if (S.phase === 'breath') { coach('دلوقتي وقت النفسين — انفخ نفسين وبعدين ارجع للضغطات على طول.', 'serious'); shake(); return; }
       if (S.phase !== 'comp') return;
-      S.pressing = true; S.pressStart = Date.now();
-      setChest(0.55); /* travelling down; final depth settles on release */
-      buzz(8);
-    }
-    function chestUp() {
-      if (S.dead || !S.pressing || S.phase !== 'comp') { S.pressing = false; if (!S.dead && S.phase === 'comp') setChest(0); return; }
-      S.pressing = false;
-      var now = Date.now(), hold = now - S.pressStart;
-      var depth = hold < 70 ? 0.45 : hold < 140 ? 0.75 : 1.0;
-      /* fatigue: depth decays in cycle 2+ unless the compressor switched
-         (2-minute switch rule, compressed timeline) */
-      if (S.cycle >= 2 && !S.switched) depth = Math.min(depth, 0.72);
-      var leaningNow = !!(S.lastRelease && S.pressStart - S.lastRelease < 110 && S.count > 0);
-      if (leaningNow) { S.leaning++; S.consecLean++; } else S.consecLean = 0;
-      if (depth < 0.6) S.consecShallow++; else S.consecShallow = 0;
-      /* hand position vs sternum anchor (51.5%, 64.5%) — QCPR-style */
-      var handOff = null;
-      if (S.pressXY) {
-        var dx = S.pressXY.x - 51.5, dy = S.pressXY.y - 64.5;
-        handOff = Math.sqrt(dx * dx + dy * dy * 2.2);
-        S.handTotal++;
-        if (handOff <= 9) { S.handOk++; S.consecOff = 0; } else S.consecOff++;
-        if (handMark) {
-          handMark.style.left = S.pressXY.x + '%'; handMark.style.top = S.pressXY.y + '%';
-          handMark.classList.toggle('off', handOff > 9);
-          handMark.style.opacity = '1';
-          clearTimeout(S._hmT); S._hmT = setTimeout(function () { if (handMark) handMark.style.opacity = '0'; }, 420);
-        }
-        S._lastDX = dx; S._lastDY = dy;
-      }
-      S.lastRelease = now;
-      setChest(depth);
-      setTimeout(function () { if (!S.dead && S.phase === 'comp') setChest(0); }, 110);
-      /* register the compression */
+      var now = Date.now();
+      S.pressing = true; S.recoiling = false;
+      S.pressId = (ev && ev.pointerId != null) ? ev.pointerId : null;
+      S.pressStart = now;
+      S.depthStart = S.chestDepth; /* residual if he presses into a down chest */
+      S.depthPeak = S.depthStart;
+      S.fullBuzzed = false;
+      S.pressLeaning = S.totalPresses > 0 && S.depthStart > 0.25;
+      /* rate is press-to-press; the first press of a cycle carries the
+         inter-cycle pause (scored via maxPause/CCF, not the rate) */
+      S.pressInterval = (S.count > 0 && S.lastCompT) ? now - S.lastCompT : null;
       if (S.lastCompT) {
-        var pause = (now - S.lastCompT) / 1000;
-        if (S.count === 0) S.maxPause = Math.max(S.maxPause, pause); /* inter-cycle pause */
-        else S.gapMax = Math.max(S.gapMax, pause);
+        var gap = (now - S.lastCompT) / 1000;
+        if (S.count === 0) S.maxPause = Math.max(S.maxPause, gap);
+        else S.gapMax = Math.max(S.gapMax, gap);
         S.handsOnMs += Math.min(now - S.lastCompT, 2000);
-        S.intervals.push(now - S.lastCompT);
-        if (S.intervals.length > 40) S.intervals.shift();
       }
       if (!S.firstCompT) S.firstCompT = now;
       if (S.shocked && !S.periPause && S.aedStartT) S.periPause = Math.round((now - S.aedStartT) / 100) / 10;
       S.lastCompT = now;
+      try { if (ev && ev.target && ev.target.setPointerCapture && S.pressId != null) ev.target.setPointerCapture(S.pressId); } catch (e) {}
+      /* hand marker shows where the hand landed, while it pushes */
+      if (S.pressXY && handMark) {
+        var hdx = S.pressXY.x - 51.5, hdy = S.pressXY.y - 64.5;
+        handMark.style.left = S.pressXY.x + '%'; handMark.style.top = S.pressXY.y + '%';
+        handMark.classList.toggle('off', Math.sqrt(hdx * hdx + hdy * hdy * 2.2) > 9);
+        handMark.style.opacity = '1';
+      }
+      startAnim();
+    }
+    function chestUp(ev) {
+      if (S.dead || !S.pressing) return;
+      if (ev && ev.pointerId != null && S.pressId != null && ev.pointerId !== S.pressId) return;
+      S.pressing = false; S.pressId = null;
+      var now = Date.now();
+      var depth = Math.max(S.depthPeak, pressDepthAt(now));
+      S.depthPeak = depth;
+      S.lastRelease = now;
+      /* recoil: the chest travels back up; next press must wait for it */
+      S.recoiling = true; S.recoilFrom = depth; S.recoilT0 = now;
+      startAnim();
+      if (handMark) { clearTimeout(S._hmT); S._hmT = setTimeout(function () { if (handMark) handMark.style.opacity = '0'; }, 420); }
+      if (S.phase !== 'comp') return;
+      var leaningNow = S.pressLeaning;
+      if (leaningNow) { S.leaning++; S.consecLean++; } else S.consecLean = 0;
+      if (depth < 0.6) S.consecShallow++; else S.consecShallow = 0;
+      /* hand position vs sternum anchor (51.5%, 64.5%) — QCPR-style */
+      if (S.pressXY) {
+        var dx = S.pressXY.x - 51.5, dy = S.pressXY.y - 64.5;
+        var handOff = Math.sqrt(dx * dx + dy * dy * 2.2);
+        S.handTotal++;
+        if (handOff <= 9) { S.handOk++; S.consecOff = 0; } else S.consecOff++;
+        S._lastDX = dx; S._lastDY = dy;
+      }
+      /* register the compression */
+      if (S.pressInterval != null) {
+        S.intervals.push(S.pressInterval);
+        if (S.intervals.length > 40) S.intervals.shift();
+      }
+      S.totalPresses++;
       S.count++; S.depthSum += depth;
       if (depth < 0.6) S.shallow++;
       var recent = S.intervals.slice(-5);
@@ -495,7 +582,7 @@
       } else if (S.consecLean >= 4) {
         if (S.coachKey !== 'leaning') { S.coachKey = 'leaning'; coach('سيب الصدر يرجع كامل بين كل ضغطة والتانية — ما تتّكيش عليه.', 'serious'); }
       } else if (S.consecShallow >= 4) {
-        if (S.coachKey !== 'shallow') { S.coachKey = 'shallow'; coach('اضغط أقوى — دوسة ثابتة لعمق ٥–٦ سم، الدوسة الخفيفة مش بتوصل دم.', 'serious'); }
+        if (S.coachKey !== 'shallow') { S.coachKey = 'shallow'; coach('اضغط لتحت بجد وافضل دايس لحد ما الصدر ينزل ٥–٦ سم — اللمسة السريعة مش بتوصل دم.', 'serious'); }
       } else if (S.coachKey === 'handpos' || S.coachKey === 'leaning' || S.coachKey === 'shallow') {
         S.coachKey = ''; coach('تمام، كده صح ✅ كمّل بنفس الإيقاع.', 'proud');
       } else coachForBand(bandOf(S.rate), depth);
@@ -638,7 +725,7 @@
         var sd = Math.sqrt(S.intervals.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / S.intervals.length);
         cons = clamp(1 - (sd / m) * 1.6, 0, 1);
       }
-      var totalComp = S.intervals.length + 1;
+      var totalComp = Math.max(S.totalPresses, 1);
       var avgDepth = totalComp > 0 ? S.depthSum / Math.max(1, totalComp) : 0;
       var breathFrac = clamp(S.breathsOk / (2 * Math.max(1, S.cycle)), 0, 1);
       var handFrac = S.handTotal ? S.handOk / S.handTotal : 1;
@@ -676,6 +763,8 @@
       btnBreath.classList.add('hidden');
       ring('cprChestRing', false);
       if (S.tick) { clearInterval(S.tick); S.tick = null; }
+      S.pressing = false; S.recoiling = false;
+      if (S.animRaf) { cancelAnimationFrame(S.animRaf); S.animRaf = 0; }
       setChest(0);
       if (revived) {
         S.ecgState = 'revived';
@@ -702,7 +791,7 @@
       var res = { outcome: S.outcome, grade: grade, quality: q, avgRate: avgRate,
         cycles: S.cycle, breathsOk: S.breathsOk, breathsNeeded: 2 * S.cycle,
         maxPause: Math.round(Math.max(S.maxPause, S.gapMax) * 10) / 10,
-        taps: S.intervals.length + 1, shallow: S.shallow,
+        taps: S.totalPresses, shallow: S.shallow,
         ccf: Math.round(comp.ccf * 100), handPct: Math.round(comp.hand * 100),
         periPause: S.periPause || 0, aedShocked: S.shocked,
         switched: S.switched, recovery: false };
@@ -746,7 +835,7 @@
       var pool = [
         [c.rate, 'ثبّت الإيقاع بين ١٠٠ و١٢٠ — امشِ مع النقطة الإرشادية.'],
         [c.hand, 'إيدك في نص الصدر على عظمة القص — المكان الغلط بيضيّع قوة الضغطة.'],
-        [c.depth, 'اضغط أقوى لعمق ٥–٦ سم — الدوسة الخفيفة مش بتوصل دم للمخ.'],
+        [c.depth, 'اضغط لتحت وافضل دايس لحد ٥–٦ سم — اللمسة السريعة مش بتوصل دم للمخ.'],
         [c.recoil, 'سيب الصدر يرجع كامل بين الضغطات — الاتّكاء بيمنع القلب يتملى.'],
         [c.breaths, 'نفسين بس، كل نفس ثانية لحد ما الصدر يرتفع، وارجع للضغطات بسرعة.'],
         [c.ccfScore, 'قلّل التوقفات — كل ثانية إيدك واقفة فيها الدم مش واصل.'],
@@ -790,6 +879,10 @@
         if (el2 > 22) { endBreathPhase(true); return; }
         if (S.breathHolding) chestRise(clamp((Date.now() - S.breathHoldStart) / 1000, 0, 1));
       } else if (S.phase === 'comp') {
+        if (S.pressing && Date.now() - S.pressStart > 800 && S.coachKey !== 'holdlong') {
+          S.coachKey = 'holdlong';
+          coach('سيب الصدر يرجع كامل واضغط تاني — ضغطة واحدة طويلة مش إنعاش.', 'serious');
+        }
         var since = S.lastCompT ? (Date.now() - S.lastCompT) / 1000 : 99;
         if (since > 2.2 || !S.lastCompT) gain = -2.0;
         else {
@@ -828,9 +921,16 @@
     if (gb) gb.onclick = function () { S.guide = !S.guide; gb.textContent = S.guide ? 'إيقاف الإرشاد' : 'تشغيل الإرشاد'; runGuide(); };
 
     /* ---------------- wiring ---------------- */
+    /* long-press must never summon the browser image menu («تنزيل الصورة»)
+       or stall the sim: kill context menu / drag / selection callouts on
+       the whole sim surface (CSS handles -webkit-touch-callout) */
+    ['contextmenu', 'dragstart', 'selectstart'].forEach(function (t) {
+      container.addEventListener(t, function (ev) { if (cur === S) ev.preventDefault(); }, true);
+    });
     var cz = $('cprChestZ');
     cz.addEventListener('pointerdown', chestDown);
     window.addEventListener('pointerup', chestUp);
+    window.addEventListener('pointercancel', chestUp);
     S._upHandler = chestUp;
     $('cprShoulderZ').addEventListener('click', doRespond);
     $('cprChinZ').addEventListener('click', doAirway);
