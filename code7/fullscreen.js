@@ -16,32 +16,41 @@
   var FS = [
     { base: 'assets/scenes/fs/s1e1-d1-base.webp', vol: { x: .70, y: .34 }, opts: [
       { x: .20, y: .26, label: 'أقوله: إحنا مع الحكومة', say: 'إحنا مع الحكومة.', cap: 'الناس بعدت بثقتها', frame: 'assets/scenes/fs/s1e1-d1-r0.webp' },
-      { x: .70, y: .52, label: 'أهدّيه وأسمعه', say: 'إحنا مع أي حد محتاج، ومش بنقف في صف حد.', cap: 'هدي… ووثق فينا', frame: 'assets/scenes/fs/s1e1-d1-r1.webp' },
-      { x: .22, y: .52, label: 'أسكت وماردش عليه', say: 'مش هرد على حد.', cap: 'غضبه زاد أكتر', frame: 'assets/scenes/fs/s1e1-d1-r2.webp' }
+      { x: .70, y: .52, dy: -38, label: 'أهدّيه وأسمعه', say: 'إحنا مع أي حد محتاج، ومش بنقف في صف حد.', cap: 'هدي… ووثق فينا', frame: 'assets/scenes/fs/s1e1-d1-r1.webp' },
+      { x: .22, y: .52, dy: 36, label: 'أسكت وماردش عليه', say: 'مش هرد على حد.', cap: 'غضبه زاد أكتر', frame: 'assets/scenes/fs/s1e1-d1-r2.webp' }
     ]},
     { base: 'assets/scenes/fs/s1e1-d2-base.webp', vol: { x: .55, y: .44 }, opts: [
       { x: .52, y: .40, label: 'أوافق وأقف للدعاية', say: 'أوافق، مفيش ضرر.', cap: 'الشارة بقت إعلان', frame: 'assets/scenes/fs/s1e1-d2-r0.webp' },
-      { x: .22, y: .34, label: 'أرفض بلطف وأشرح', say: 'أرفض بلطف وأشرح إن الشارة بتحمي ومش للإعلان.', cap: 'احترم الرفض ومشينا', frame: 'assets/scenes/fs/s1e1-d2-r1.webp' },
-      { x: .82, y: .42, label: 'أوافق لو دفع للفريق', say: 'أوافق بس لو دفع للفريق.', cap: 'الفلوس لوثت الشارة', frame: 'assets/scenes/fs/s1e1-d2-r2.webp' }
+      { x: .22, y: .34, dy: -34, label: 'أرفض بلطف وأشرح', say: 'أرفض بلطف وأشرح إن الشارة بتحمي ومش للإعلان.', cap: 'احترم الرفض ومشينا', frame: 'assets/scenes/fs/s1e1-d2-r1.webp' },
+      { x: .82, y: .42, dy: -48, label: 'أوافق لو دفع للفريق', say: 'أوافق بس لو دفع للفريق.', cap: 'الفلوس لوثت الشارة', frame: 'assets/scenes/fs/s1e1-d2-r2.webp' }
     ]},
     { base: 'assets/scenes/fs/s1e1-d3-base.webp', vol: { x: .78, y: .36 }, opts: [
-      { x: .46, y: .56, label: 'آخد الفلوس عشان ما أحرجوش', say: 'أقبل عشان ما أحرجوش.', cap: 'الخدمة بقى لها تمن', frame: 'assets/scenes/fs/s1e1-d3-r0.webp' },
+      { x: .46, y: .56, dy: 64, label: 'آخد الفلوس عشان ما أحرجوش', say: 'أقبل عشان ما أحرجوش.', cap: 'الخدمة بقى لها تمن', frame: 'assets/scenes/fs/s1e1-d3-r0.webp' },
       { x: .78, y: .30, label: 'أشكره وأرفض بهدوء', say: 'أشكره وأرفض بهدوء. الخدمة تطوعية.', cap: 'شكرنا من قلبه', frame: 'assets/scenes/fs/s1e1-d3-r1.webp' },
-      { x: .86, y: .60, label: 'آخدها في صندوق الفريق سرًا', say: 'أقبل وأحطها في صندوق الفريق من غير ما أقول.', cap: 'السر بيهد الثقة', frame: 'assets/scenes/fs/s1e1-d3-r2.webp' }
+      { x: .86, y: .60, dy: -12, label: 'آخدها في صندوق الفريق سرًا', say: 'أقبل وأحطها في صندوق الفريق من غير ما أقول.', cap: 'السر بيهد الثقة', frame: 'assets/scenes/fs/s1e1-d3-r2.webp' }
     ]}
   ];
   var KNOW_LINE = 'سبعة مبادئ… مش تحفظهم، تعيشهم في كل قرار.';
-  var stage = null, pending = null, consTimer = null, consDoneCb = null;
+  var stage = null, pending = null, consTimer = null, consDoneCb = null, lastFrame = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function play() { return document.getElementById('scr-play'); }
   function enterFs() { var p = play(); if (p) p.classList.add('fs-mode'); }
   function exitFs() { var p = play(); if (p) p.classList.remove('fs-mode'); stage = null; pending = null; }
 
+  /* label sits beside the person (never over the face); the dot marks the
+     subject. Returns inline style + which edge the dot hangs on. */
   function labelStyle(o) {
-    var tx = o.x < .30 ? '0' : o.x > .70 ? '-100%' : '-50%';
-    var left = o.x < .30 ? '3%' : o.x > .70 ? '97%' : (o.x * 100) + '%';
-    return 'left:' + left + ';top:' + (o.y * 100) + '%;--tx:' + tx + ';transform:translate(' + tx + ',-50%)';
+    var dy = o.dy || 0, side, tx, ty;
+    if (o.x < .34) { side = 'l'; tx = '16px'; ty = 'calc(-50% + ' + dy + 'px)'; }
+    else if (o.x > .66) { side = 'r'; tx = 'calc(-100% - 16px)'; ty = 'calc(-50% + ' + dy + 'px)'; }
+    else { side = 'b'; tx = '-50%'; ty = (18 + dy) + 'px'; }
+    return { side: side, style: 'left:' + (o.x * 100) + '%;top:' + (o.y * 100) + '%;--tx:' + tx + ';--ty:' + ty };
+  }
+  function preload(src) {
+    var im = new Image(); im.src = src;
+    if (im.decode) im.decode().catch(function () {});
+    return im;
   }
 
   /* ---------- decision surface ---------- */
@@ -55,9 +64,11 @@
     stage.className = 'fs-stage'; stage.id = 'fsStage';
     stage.innerHTML =
       '<div class="fs-cam" id="fsCam">' +
-        '<img class="fs-img fs-base" src="' + data.base + '" alt="">' +
+        (lastFrame && lastFrame !== data.base ? '<img class="fs-img fs-prev" src="' + lastFrame + '" alt="">' : '') +
+        '<img class="fs-img fs-base" id="fsBase" alt="">' +
         '<img class="fs-img fs-react" id="fsReact" alt="">' +
       '</div>' +
+      '<div class="fs-loading"><i></i><span>بنجهّز المشهد…</span></div>' +
       '<div class="fs-shade"></div>' +
       '<div class="fs-prompt"><b>قرار ' + AR(EP.idx + 1) + ' من ' + AR(ep.decisions.length) + '</b><span>' + esc(d.prompt) + '</span></div>' +
       '<div class="fs-timer" id="fsTimer" hidden><i id="fsTimerFill"></i></div>' +
@@ -66,8 +77,32 @@
       '<div class="fs-cap" id="fsCap" hidden></div>' +
       '<div class="feedback fs-feedback" id="epFeedback"></div>';
     body.appendChild(stage);
-    /* preload reaction frames so the consequence never waits on the network */
-    data.opts.forEach(function (o) { var im = new Image(); im.src = o.frame; });
+    /* Warm every frame of the episode up front (bases first): on a weak
+       connection the next scene is already travelling while this one plays.
+       The surface stays veiled (previous frame blurred / gradient + spinner)
+       until the base frame is decoded — never a black void. */
+    FS.forEach(function (d2) { preload(d2.base); });
+    data.opts.forEach(function (o) { preload(o.frame); });
+    var readyDone = false;
+    function markReady() {
+      if (readyDone || !stage) return; readyDone = true;
+      stage.classList.add('ready');
+      runTimer(optsWrap);
+    }
+    var baseImg = stage.querySelector('#fsBase');
+    var loadCap = setTimeout(markReady, 4500); /* slow network: play on the backdrop, frame fades in when it lands */
+    baseImg.onload = function () {
+      lastFrame = baseImg.getAttribute('src');
+      if (stage) stage.classList.add('frame-on');
+      if (baseImg.decode) baseImg.decode().then(function () { clearTimeout(loadCap); markReady(); }, markReady);
+      else { clearTimeout(loadCap); markReady(); }
+    };
+    baseImg.onerror = function () {
+      /* base failed: fall back to a reaction frame of the same scene */
+      if (baseImg.dataset.fb) { clearTimeout(loadCap); markReady(); return; }
+      baseImg.dataset.fb = '1'; baseImg.src = data.opts[1].frame;
+    };
+    baseImg.src = data.base;
 
     /* hidden option buttons: chooseOption()/applyOutcome() stay the single
        outcome path (points, meters, voice, gating) exactly as before */
@@ -83,7 +118,9 @@
     order.forEach(function (i) {
       var o = data.opts[i];
       var b = document.createElement('button');
-      b.className = 'fs-act'; b.dataset.i = i; b.setAttribute('style', labelStyle(o));
+      var ls = labelStyle(o);
+      b.className = 'fs-act'; b.dataset.i = i; b.dataset.side = ls.side;
+      b.setAttribute('style', ls.style + ';animation-delay:' + (order.indexOf(i) * 90) + 'ms');
       b.innerHTML = '<span class="fs-act-dot"></span>' + esc(o.label);
       b.onclick = function () { tapAction(i, b, optsWrap, optBtns); };
       actions.appendChild(b);
@@ -101,7 +138,7 @@
       };
       stage.appendChild(hb);
     }
-    runTimer(optsWrap);
+    /* timer starts in markReady(), once the scene is actually visible */
   }
 
   function runTimer(optsWrap) {
@@ -142,7 +179,7 @@
     /* the exact words he will say, in a bubble by the volunteer */
     var say = stage.querySelector('#fsSay');
     say.hidden = false;
-    say.setAttribute('style', labelStyle({ x: data.vol.x, y: Math.max(.20, data.vol.y - .20) }));
+    say.setAttribute('style', labelStyle({ x: data.vol.x, y: Math.max(.22, data.vol.y - .22) }).style);
     say.innerHTML = '<span class="fs-say-words">«' + esc(o.say) + '»</span>' +
       '<span class="fs-say-hint">دوس تاني على نفس الفعل للتأكيد</span>';
   }
@@ -163,12 +200,16 @@
       cap.hidden = false; cap.textContent = 'الوقت خلص من غير قرار';
     } else {
       var o = data.opts[chosen];
-      react.src = o.frame;
+      lastFrame = o.frame;
       cam.style.transformOrigin = (o.x * 100) + '% ' + (o.y * 100) + '%';
-      requestAnimationFrame(function () {
-        react.classList.add('on');
-        cam.classList.remove('push'); cam.classList.add('conseq');
-      });
+      cam.classList.remove('push'); cam.classList.add('conseq');
+      var showReact = function () { react.classList.add('on'); };
+      react.onload = function () {
+        if (react.decode) react.decode().then(showReact, showReact); else showReact();
+      };
+      react.onerror = function () { /* keep the base scene; caption + voice carry it */ };
+      react.src = o.frame;
+      if (react.complete && react.naturalWidth) showReact();
       cap.hidden = false; cap.textContent = o.cap;
     }
     clearTimeout(consTimer);
@@ -194,9 +235,9 @@
     var mark = en && en.timedOut ? '⏱' : en && en.correct ? '✓' : '✗';
     var cls = en && en.timedOut ? 'to' : en && en.correct ? 'ok' : 'bad';
     return '<button class="fs-end-card ' + cls + '" data-dec="' + idx + '">' +
-      '<img src="' + frame + '" alt="">' +
+      '<img src="' + frame + '" alt="" onerror="this.style.display=\'none\'">' +
       '<span class="fs-end-mark">' + mark + '</span>' +
-      '<span class="fs-end-cap">' + esc(cap) + '</span></button>';
+      '<span class="fs-end-cap">' + esc(cap) + '</span><span class="fs-end-play">▶ دوس تعيد اللحظة</span></button>';
   }
 
   function renderEnd(ctx) {
@@ -242,7 +283,7 @@
     var frame = (!en.timedOut && en.chosenIdx != null && data.opts[en.chosenIdx])
       ? data.opts[en.chosenIdx].frame : data.base;
     var ov = document.createElement('div'); ov.className = 'fs-replay';
-    ov.innerHTML = '<img class="fs-replay-img" src="' + frame + '" alt="">' +
+    ov.innerHTML = '<img class="fs-replay-img" src="' + frame + '" alt="" onerror="this.style.display=\'none\'">' +
       '<div class="fs-cap">' + esc(en.timedOut ? 'الوقت خلص من غير قرار' : data.opts[en.chosenIdx].cap) + '</div>' +
       '<div class="fs-voice fs-replay-voice"></div>' +
       '<button class="fs-replay-close">✕ ارجع للخلاصة</button>';
@@ -258,7 +299,7 @@
     var ep = EP.ep;
     var body = el('playBody'); body.innerHTML = '';
     var wrap = document.createElement('div'); wrap.className = 'fs-stage fs-fail';
-    wrap.innerHTML = '<div class="fs-cam"><img class="fs-img" src="' + FS[Math.min(EP.idx, 2)].base + '" alt=""></div>' +
+    wrap.innerHTML = '<div class="fs-cam"><img class="fs-img" src="' + FS[Math.min(EP.idx, 2)].base + '" alt="" onerror="this.style.display=\'none\'"></div>' +
       '<div class="fs-shade"></div><div class="fs-fail-box">' +
       '<div class="fs-voice" id="fsFailVoice"></div>' +
       '<p>الحلقة وقفت هنا — المحاولة دي مش هتتحسب.<br>راجع وارجع أقوى.</p><div id="fsFailBtns"></div></div>';
