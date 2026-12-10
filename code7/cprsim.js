@@ -37,7 +37,15 @@
    the base frame that dips/squashes under the press and rises on breaths,
    anchored in % coordinates so it stays glued at any stage size. The old
    SVG figure is gone entirely; while the scene loads a clean loading state
-   shows instead. */
+   shows instead.
+   RESEARCH UPGRADE 2026-12-10 (cpr-research-20261210/RESEARCH.md, AHA/ERC
+   2025 + QCPR/ZOLL/Philips coaching grammar + sim-design evidence):
+   hand-position placement scoring with debounced directional coaching,
+   AED beat (delegation -> pads -> clear-check -> shock -> instant resume,
+   peri-shock pause scored), compression fraction, recoil/leaning coaching,
+   fatigue + compressor switch, post-ROSC recovery position + monitoring,
+   visual debrief (component cards + 2 tips, depth/recoil labelled
+   simulated), adaptive metronome, agonal-breathing recognition. */
 (function () {
   'use strict';
 
@@ -86,6 +94,24 @@
       '.cpr-life .v-head{display:flex;justify-content:space-between;font-weight:800;font-size:13.5px;margin-bottom:4px}',
       '.cpr-life .v-bar{height:10px;border-radius:99px;background:#26262c;overflow:hidden}',
       '.cpr-life .v-fill{height:100%;border-radius:99px;transition:width .25s ease,background .25s ease}',
+      '.cpr-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s ease;pointer-events:none}',
+      '.cpr-handmark{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;border:3px solid #2ecc71;background:rgba(46,204,113,.25);transform:translate(-50%,-50%);opacity:0;pointer-events:none;z-index:9}',
+      '.cpr-handmark.off{border-color:#e63946;background:rgba(230,57,70,.25)}',
+      '#cprPadRing1{left:38.5%;top:52%;width:11%;height:19%}',
+      '#cprPadRing2{left:52.5%;top:67%;width:11%;height:19%}',
+      '#cprPadZ1{left:36%;top:48%;width:16%;height:27%;z-index:10}',
+      '#cprPadZ2{left:50%;top:63%;width:16%;height:27%;z-index:10}',
+      '.cpr-clear{position:absolute;top:3%;left:2.5%;background:rgba(160,20,30,.92);color:#fff;font-weight:900;font-size:15px;border-radius:8px;padding:5px 12px;opacity:0;pointer-events:none;z-index:11}',
+      '.cpr-clear.on{opacity:1;animation:cprPulse 0.8s ease-in-out infinite}',
+      '.cpr-debrief{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(10,12,16,0),rgba(10,12,16,.94) 22%);padding:18px 8px 8px;z-index:12;max-height:100%;overflow-y:auto;color:#eef2f7}',
+      '.cpr-debrief .cards{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:2px}',
+      '.cpr-debrief .dc{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.22);border-radius:10px;padding:3px 6px;text-align:center;min-width:54px;flex:0 0 auto}',
+      '.cpr-debrief .dc b{display:block;font-size:14px}',
+      '.cpr-debrief .dc span{font-size:11px;color:#c8cfda;font-weight:700}',
+      '.cpr-debrief .dc.good{border-color:#2ecc71}.cpr-debrief .dc.bad{border-color:#e63946}',
+      '.cpr-debrief .tips{margin-top:5px;font-weight:800;font-size:12.5px;line-height:1.55;text-align:center}',
+      '.cpr-debrief .honest{margin-top:3px;font-size:11.5px;color:#aeb8c6;text-align:center;font-weight:700}',
+      '.cpr-debrief .btn{margin-top:6px;width:100%;padding:10px 0}',
       '@media (prefers-reduced-motion: reduce){.cpr-ring.on{animation:none}.cpr-shake{animation:none}.cpr-patch.fade{transition:none}}'
     ].join('\n');
     var old = document.querySelector('style[data-c7cpr]');
@@ -106,10 +132,12 @@
     var s = cur; cur = null;
     s.dead = true;
     if (s.tick) clearInterval(s.tick);
-    if (s.guideIv) clearInterval(s.guideIv);
+    if (s.guideIv) { clearInterval(s.guideIv); clearTimeout(s.guideIv); }
     if (s.breathAnim) clearInterval(s.breathAnim);
     if (s.checkTimer) clearTimeout(s.checkTimer);
     if (s.doneTimer) clearTimeout(s.doneTimer);
+    if (s.aedTimer) clearTimeout(s.aedTimer);
+    if (s.recTimer) clearTimeout(s.recTimer);
     try { if (typeof window.stopHeartbeat === 'function') window.stopHeartbeat(); } catch (e) {}
   }
 
@@ -129,7 +157,14 @@
       breathPhaseT0: 0, lastCompT: 0, maxPause: 0, gapMax: 0,
       life: 52, rate: 0, band: 'none', coachKey: '', tick: null,
       guide: true, guideIv: null, checkTimer: null, doneTimer: null,
-      ecgState: 'flat', finished: false, extensionUsed: false, outcome: null
+      ecgState: 'flat', finished: false, extensionUsed: false, outcome: null,
+      /* research upgrade state */
+      handOk: 0, handTotal: 0, consecOff: 0, consecLean: 0, consecShallow: 0,
+      pressXY: null, firstCompT: 0, handsOnMs: 0, prevCompT: 0,
+      aedStage: 'none', /* none|pads|analysis|shock|done|missed */
+      padsPlaced: 0, aedStartT: 0, periPause: 0, aedViolations: 0, shocked: false,
+      switched: false, fatigueWarned: false, recoveryDone: false,
+      aedTimer: null, recTimer: null, resCache: null
     };
     cur = S;
 
@@ -148,6 +183,15 @@
         '<div class="cpr-ring" id="cprShoulderRing"></div>' +
         '<div class="cpr-ring" id="cprChinRing"></div>' +
         '<div class="cpr-ring" id="cprChestRing"></div>' +
+        '<img class="cpr-frame" id="cprAedFrame" src="assets/fx/cpr-aed.webp" alt="">' +
+        '<img class="cpr-frame" id="cprRecFrame" src="assets/fx/cpr-recovery.webp" alt="">' +
+        '<div class="cpr-handmark" id="cprHandMark"></div>' +
+        '<div class="cpr-ring" id="cprPadRing1"></div>' +
+        '<div class="cpr-ring" id="cprPadRing2"></div>' +
+        '<div class="cpr-clear" id="cprClear">⚠️ ابعدوا — محدش يلمسه</div>' +
+        '<button class="cpr-zone hidden" id="cprPadZ1" aria-label="اللاصقة الأولى"></button>' +
+        '<button class="cpr-zone hidden" id="cprPadZ2" aria-label="اللاصقة التانية"></button>' +
+        '<div class="cpr-debrief hidden" id="cprDebrief"></div>' +
         '<div class="cpr-monbox"><div class="r" id="cprMonRate">المعدل —</div>' +
         '<canvas id="cprEcg" width="180" height="40"></canvas>' +
         '<div class="c" id="cprMonCount">٠ / ٣٠</div></div>' +
@@ -166,6 +210,11 @@
         '<button class="btn btn-dark" id="cprBtnCall">📞 أطلب الإسعاف ١٢٣</button>' +
         '<button class="btn btn-dark" id="cprBtnAirway">🌬️ أفتح مجرى التنفس</button>' +
       '</div>' +
+      '<div class="cpr-stepbtns hidden" id="cprActionRow">' +
+        '<button class="btn btn-dark hidden" id="cprBtnSwitch">🔄 بدّل مع زميلك</button>' +
+        '<button class="btn btn-red hidden" id="cprBtnShock">⚡ ادّي الصدمة</button>' +
+        '<button class="btn btn-dark hidden" id="cprBtnRecovery">🛌 حطّه في وضع الإفاقة</button>' +
+      '</div>' +
       '<button class="btn btn-red cpr-breathbtn hidden" id="cprBtnBreath">🌬️ انفخ — دوس وافضل دايس حوالي ثانية</button>' +
       '<div class="cpr-guide"><span class="dot" id="cprGuideDot"></span><span>الإيقاع الإرشادي (١١٠ في الدقيقة)</span>' +
       '<button class="btn btn-ghost small" id="cprGuideBtn" style="margin:0 0 0 auto">إيقاف الإرشاد</button></div>' +
@@ -180,6 +229,9 @@
     var ecgCv = $('cprEcg'), monRate = $('cprMonRate'), monCount = $('cprMonCount');
     var lifeFill = $('cprLifeFill'), lifeLbl = $('cprLifeLbl'), mark = $('cprMark');
     var btnBreath = $('cprBtnBreath'), stepsRow = $('cprSteps');
+    var aedFrame = $('cprAedFrame'), recFrame = $('cprRecFrame'), handMark = $('cprHandMark');
+    var clearBanner = $('cprClear'), debriefEl = $('cprDebrief'), actionRow = $('cprActionRow');
+    var btnSwitch = $('cprBtnSwitch'), btnShock = $('cprBtnShock'), btnRecovery = $('cprBtnRecovery');
 
     /* scene loading: clean loading state until the photo is in — never a
        cartoon fallback */
@@ -191,7 +243,8 @@
     }
     ['assets/fx/cpr-head-airway.webp', 'assets/fx/cpr-head-airway-critical.webp',
      'assets/fx/cpr-face-critical.webp', 'assets/fx/cpr-face-recovered.webp',
-     'assets/fx/cpr-chest.webp'].forEach(function (u) { var i = new Image(); i.src = u; });
+     'assets/fx/cpr-chest.webp', 'assets/fx/cpr-aed.webp',
+     'assets/fx/cpr-recovery.webp'].forEach(function (u) { var i = new Image(); i.src = u; });
 
     function coach(text, mood) {
       if (S.dead) return;
@@ -315,7 +368,7 @@
       if (S.dead || S.phase !== 'setup' || S.called) return;
       if (!S.responded) { coach('الأول نادِ عليه وهزّ كتفه — اتأكد إنه فعلًا مش بيستجيب.', 'serious'); shake(); return; }
       S.called = true; buzz(15);
-      coach('الإسعاف اتطلبت (١٢٣) وجهاز الصدمات في الطريق. دلوقتي افتح مجرى التنفس: ارفع الدقن وميّل الراس لورا.', 'serious');
+      coach('وزّع المهام على ناس بعينهم: «إنت اطلب الإسعاف ١٢٣» و«إنت هات جهاز الصدمات». دلوقتي افتح مجرى التنفس: ارفع الدقن وميّل الراس لورا.', 'serious');
       syncStepBtns();
     }
     function doAirway() {
@@ -328,7 +381,7 @@
       S.phase = 'check';
       S.checkTimer = setTimeout(function () {
         if (S.dead) return;
-        coach('مفيش تنفس طبيعي. ابدأ الضغطات على نص الصدر — دوس وسيب بإيقاع ١٠٠–١٢٠ في الدقيقة، والعمق ٥–٦ سم.', 'serious');
+        coach('فيه شهقات متقطعة بس — ده مش تنفس طبيعي، دي علامة توقف قلب. ابدأ الضغطات على نص الصدر — دوس وسيب بإيقاع ١٠٠–١٢٠ في الدقيقة، والعمق ٥–٦ سم.', 'serious');
         S.phase = 'comp'; S.cycle = 1; S.count = 0; S.taps = []; S.lastCompT = 0;
         stepsRow.style.display = 'none';
         syncStepBtns(); renderBody();
@@ -366,6 +419,14 @@
     function chestDown(ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
       if (S.dead || S.pressing) return;
+      if (ev && ev.clientX != null) {
+        var r = stage.getBoundingClientRect();
+        S.pressXY = { x: (ev.clientX - r.left) / r.width * 100, y: (ev.clientY - r.top) / r.height * 100 };
+      }
+      if (S.phase === 'aed' && (S.aedStage === 'analysis' || S.aedStage === 'shock')) {
+        S.aedViolations++;
+        coach('ابعد إيدك! محدش يلمس المصاب وقت التحليل والصدمة.', 'serious'); shake(); return;
+      }
       if (S.phase === 'setup' || S.phase === 'check') { refuseChest(); return; }
       if (S.phase === 'breath') { coach('دلوقتي وقت النفسين — انفخ نفسين وبعدين ارجع للضغطات على طول.', 'serious'); shake(); return; }
       if (S.phase !== 'comp') return;
@@ -378,7 +439,27 @@
       S.pressing = false;
       var now = Date.now(), hold = now - S.pressStart;
       var depth = hold < 70 ? 0.45 : hold < 140 ? 0.75 : 1.0;
-      if (S.lastRelease && S.pressStart - S.lastRelease < 110 && S.count > 0) S.leaning++;
+      /* fatigue: depth decays in cycle 2+ unless the compressor switched
+         (2-minute switch rule, compressed timeline) */
+      if (S.cycle >= 2 && !S.switched) depth = Math.min(depth, 0.72);
+      var leaningNow = !!(S.lastRelease && S.pressStart - S.lastRelease < 110 && S.count > 0);
+      if (leaningNow) { S.leaning++; S.consecLean++; } else S.consecLean = 0;
+      if (depth < 0.6) S.consecShallow++; else S.consecShallow = 0;
+      /* hand position vs sternum anchor (51.5%, 64.5%) — QCPR-style */
+      var handOff = null;
+      if (S.pressXY) {
+        var dx = S.pressXY.x - 51.5, dy = S.pressXY.y - 64.5;
+        handOff = Math.sqrt(dx * dx + dy * dy * 2.2);
+        S.handTotal++;
+        if (handOff <= 9) { S.handOk++; S.consecOff = 0; } else S.consecOff++;
+        if (handMark) {
+          handMark.style.left = S.pressXY.x + '%'; handMark.style.top = S.pressXY.y + '%';
+          handMark.classList.toggle('off', handOff > 9);
+          handMark.style.opacity = '1';
+          clearTimeout(S._hmT); S._hmT = setTimeout(function () { if (handMark) handMark.style.opacity = '0'; }, 420);
+        }
+        S._lastDX = dx; S._lastDY = dy;
+      }
       S.lastRelease = now;
       setChest(depth);
       setTimeout(function () { if (!S.dead && S.phase === 'comp') setChest(0); }, 110);
@@ -387,9 +468,12 @@
         var pause = (now - S.lastCompT) / 1000;
         if (S.count === 0) S.maxPause = Math.max(S.maxPause, pause); /* inter-cycle pause */
         else S.gapMax = Math.max(S.gapMax, pause);
+        S.handsOnMs += Math.min(now - S.lastCompT, 2000);
         S.intervals.push(now - S.lastCompT);
         if (S.intervals.length > 40) S.intervals.shift();
       }
+      if (!S.firstCompT) S.firstCompT = now;
+      if (S.shocked && !S.periPause && S.aedStartT) S.periPause = Math.round((now - S.aedStartT) / 100) / 10;
       S.lastCompT = now;
       S.count++; S.depthSum += depth;
       if (depth < 0.6) S.shallow++;
@@ -401,7 +485,24 @@
         if (S.rate >= 100 && S.rate <= 120 && depth >= 0.6) S.inBand++;
       }
       if (depth >= 0.6 && S.rate >= 90 && S.rate <= 130) ecgBlip();
-      coachForBand(bandOf(S.rate), depth);
+      /* debounced priority coaching (QCPR/Philips grammar): one correction
+         at a time, after 4 consecutive faults, praise on correction */
+      if (S.consecOff >= 4) {
+        var dir = Math.abs(S._lastDY || 0) > Math.abs(S._lastDX || 0)
+          ? ((S._lastDY || 0) < 0 ? 'إيدك عالية — نزّلها لنص الصدر، على عظمة القص من تحت.' : 'إيدك نازلة على البطن — طلّعها لنص الصدر.')
+          : ((S._lastDX || 0) < 0 ? 'إيدك مايلة — حطّها في نص الصدر بالظبط.' : 'إيدك مايلة على الضلوع — رجّعها لنص الصدر.');
+        if (S.coachKey !== 'handpos') { S.coachKey = 'handpos'; coach(dir, 'serious'); }
+      } else if (S.consecLean >= 4) {
+        if (S.coachKey !== 'leaning') { S.coachKey = 'leaning'; coach('سيب الصدر يرجع كامل بين كل ضغطة والتانية — ما تتّكيش عليه.', 'serious'); }
+      } else if (S.consecShallow >= 4) {
+        if (S.coachKey !== 'shallow') { S.coachKey = 'shallow'; coach('اضغط أقوى — دوسة ثابتة لعمق ٥–٦ سم، الدوسة الخفيفة مش بتوصل دم.', 'serious'); }
+      } else if (S.coachKey === 'handpos' || S.coachKey === 'leaning' || S.coachKey === 'shallow') {
+        S.coachKey = ''; coach('تمام، كده صح ✅ كمّل بنفس الإيقاع.', 'proud');
+      } else coachForBand(bandOf(S.rate), depth);
+      if (S.cycle >= 2 && !S.switched && !S.fatigueWarned && S.count >= 6) {
+        S.fatigueWarned = true;
+        coach('إيدك تعبت والعمق بيقل من غير ما تحس — عشان كده بنبدّل الضاغط كل دقيقتين. كمّل لحد التبديلة الجاية.', 'serious');
+      }
       renderBody();
       if (S.count >= 30) startBreaths();
     }
@@ -410,6 +511,7 @@
     function startBreaths() {
       S.phase = 'breath'; S.breathPhaseT0 = Date.now(); S.breathsTried = 0;
       btnBreath.classList.remove('hidden');
+      if (!S.switched) { actionRow.classList.remove('hidden'); btnSwitch.classList.remove('hidden'); }
       ring('cprChestRing', false);
       coach('٣٠ ضغطة ✅ — نفسين إنقاذ: انفخ حوالي ثانية لكل نفس لحد ما الصدر يرتفع، وارجع للضغطات بسرعة.', 'neutral');
       renderBody();
@@ -434,6 +536,9 @@
     }
     function endBreathPhase(missed) {
       btnBreath.classList.add('hidden');
+      btnSwitch.classList.add('hidden'); actionRow.classList.add('hidden');
+      /* AED beat: device delegated at the call step arrives after cycle 1 */
+      if (S.cycle === 1 && S.aedStage === 'none') { startAED(); return; }
       if (missed) coach('عدّى وقت طويل في النفسين — التوقف الطويل بيضر المصاب. ارجع للضغطات وكمل.', 'serious');
       /* another cycle, an extension cycle, or the outcome? */
       var q = quality();
@@ -453,8 +558,79 @@
       syncStepBtns(); renderBody();
     }
 
+    /* ---------------- AED beat + compressor switch ----------------
+       Delegated at the call step, the device arrives after cycle 1.
+       Pads -> clear-check (analysis) -> shock -> instant resume; the
+       hands-off peri-shock pause is timed and scored (every +5 s of
+       pre-shock pause costs survival — see RESEARCH.md). */
+    function startAED() {
+      S.phase = 'aed'; S.aedStage = 'pads'; S.padsPlaced = 0; S.aedStartT = Date.now();
+      coach('جهاز الصدمات وصل! ركّب اللاصقتين على صدره العريان: واحدة فوق يمين تحت الترقوة، والتانية على جنبه الشمال تحت الإبط.', 'serious');
+      ring('cprPadRing1', true); ring('cprPadRing2', true);
+      $('cprPadZ1').classList.remove('hidden'); $('cprPadZ2').classList.remove('hidden');
+      if (!S.switched) { actionRow.classList.remove('hidden'); btnSwitch.classList.remove('hidden'); }
+      renderBody();
+      S.aedTimer = setTimeout(function () {
+        if (S.dead || S.phase !== 'aed' || S.aedStage !== 'pads') return;
+        S.aedStage = 'missed';
+        coach('الجهاز اتأخر في التركيب — ما نوقفش الإنعاش عشانه. ارجع للضغطات وكمل.', 'serious');
+        endAED(false);
+      }, 20000);
+    }
+    function placePad(which) {
+      if (S.dead || S.phase !== 'aed' || S.aedStage !== 'pads') return;
+      var z = $(which === 1 ? 'cprPadZ1' : 'cprPadZ2');
+      if (z.classList.contains('hidden')) return;
+      z.classList.add('hidden'); ring(which === 1 ? 'cprPadRing1' : 'cprPadRing2', false);
+      S.padsPlaced++; buzz(15);
+      if (S.padsPlaced === 1) { coach('لاصقة ركبت ✅ — التانية على جنبه الشمال تحت الإبط.', 'neutral'); return; }
+      /* both pads on: device frame crossfades in, analysis starts */
+      if (aedFrame) aedFrame.style.opacity = '1';
+      S.aedStage = 'analysis';
+      clearBanner.classList.add('on');
+      coach('الجهاز بيحلّل النبض… ابعدوا، محدش يلمسه!', 'serious');
+      buzz(30);
+      S.aedTimer = setTimeout(function () {
+        if (S.dead || S.phase !== 'aed') return;
+        S.aedStage = 'shock';
+        actionRow.classList.remove('hidden'); btnShock.classList.remove('hidden');
+        coach('صدمة مطلوبة ⚡ — اتأكد إن محدش لامسه وادّي الصدمة!', 'serious');
+        buzz(60);
+      }, 2800);
+    }
+    function doShock() {
+      if (S.dead || S.phase !== 'aed' || S.aedStage !== 'shock') return;
+      S.shocked = true; S.aedStage = 'done';
+      btnShock.classList.add('hidden');
+      clearBanner.classList.remove('on');
+      shake(); buzz(120);
+      ecgBlip();
+      var pauseSoFar = (Date.now() - S.aedStartT) / 1000;
+      S.life = clamp(S.life + (pauseSoFar <= 12 ? 9 : 4), 0, 92);
+      coach('الصدمة اتاخدت ⚡ — ارجع للضغطات فورًا، ما تستناش تشوف النبض!', 'serious');
+      endAED(true);
+    }
+    function endAED(shocked) {
+      if (S.aedTimer) { clearTimeout(S.aedTimer); S.aedTimer = null; }
+      ring('cprPadRing1', false); ring('cprPadRing2', false);
+      $('cprPadZ1').classList.add('hidden'); $('cprPadZ2').classList.add('hidden');
+      clearBanner.classList.remove('on');
+      btnSwitch.classList.add('hidden'); btnShock.classList.add('hidden');
+      actionRow.classList.add('hidden');
+      S.cycle = 2; S.phase = 'comp'; S.count = 0; S.taps = [];
+      if (!shocked) coach('الدورة التانية — كمّل الضغطات بنفس الإيقاع والعمق.', 'neutral');
+      syncStepBtns(); renderBody();
+    }
+    function doSwitch() {
+      if (S.dead || S.switched) return;
+      if (S.phase !== 'breath' && S.phase !== 'aed') return;
+      S.switched = true; buzz(20);
+      btnSwitch.classList.add('hidden');
+      coach('بدّلتوا من غير ما الإنعاش يقف ✅ — إيد جديدة بعمق كامل. ده بيحصل كل دقيقتين.', 'proud');
+    }
+
     /* ---------------- scoring ---------------- */
-    function quality() {
+    function components() {
       var rateFrac = S.scored ? S.inBand / S.scored : 0;
       var cons = 0;
       if (S.intervals.length >= 4) {
@@ -465,10 +641,26 @@
       var totalComp = S.intervals.length + 1;
       var avgDepth = totalComp > 0 ? S.depthSum / Math.max(1, totalComp) : 0;
       var breathFrac = clamp(S.breathsOk / (2 * Math.max(1, S.cycle)), 0, 1);
+      var handFrac = S.handTotal ? S.handOk / S.handTotal : 1;
+      var recoilFrac = totalComp > 1 ? clamp(1 - S.leaning / totalComp, 0, 1) : 1;
+      /* compression fraction: hands-on time over total compression time */
+      var span = (S.lastCompT && S.firstCompT) ? (S.lastCompT - S.firstCompT) : 0;
+      var ccf = span > 0 ? clamp(S.handsOnMs / span, 0, 1) : 0;
       var p = Math.max(S.maxPause, S.gapMax * 0.8);
       var pauseScore = p <= 6 ? 1 : p <= 10 ? 0.6 : p <= 15 ? 0.3 : 0.1;
+      var ccfScore = clamp((ccf - 0.45) / 0.4, 0, 1) * 0.7 + pauseScore * 0.3;
+      var aedScore = S.shocked
+        ? clamp(1 - Math.max(0, (S.periPause || 14) - 8) / 14 - S.aedViolations * 0.25, 0, 1)
+        : (S.aedStage === 'missed' ? 0.15 : 0.4);
       var setupScore = clamp(1 - 0.25 * S.violations, 0, 1);
-      var q = rateFrac * 38 + cons * 14 + avgDepth * 14 + breathFrac * 20 + pauseScore * 8 + setupScore * 6;
+      return { rate: rateFrac, cons: cons, depth: avgDepth, hand: handFrac,
+        recoil: recoilFrac, breaths: breathFrac, ccf: ccf, ccfScore: ccfScore,
+        aed: aedScore, setup: setupScore, maxPause: p };
+    }
+    function quality() {
+      var c = components();
+      var q = c.rate * 30 + c.cons * 8 + c.depth * 12 + c.hand * 10 +
+        c.recoil * 6 + c.breaths * 14 + c.ccfScore * 10 + c.aed * 6 + c.setup * 4;
       return Math.round(clamp(q, 0, 100));
     }
 
@@ -506,16 +698,82 @@
         try { if (typeof window.stopHeartbeat === 'function') window.stopHeartbeat(); } catch (e) {}
       }
       renderBody();
+      var comp = components();
       var res = { outcome: S.outcome, grade: grade, quality: q, avgRate: avgRate,
         cycles: S.cycle, breathsOk: S.breathsOk, breathsNeeded: 2 * S.cycle,
         maxPause: Math.round(Math.max(S.maxPause, S.gapMax) * 10) / 10,
-        taps: S.intervals.length + 1, shallow: S.shallow };
-      S.doneTimer = setTimeout(function () {
-        if (S.breathAnim) { clearInterval(S.breathAnim); S.breathAnim = null; }
+        taps: S.intervals.length + 1, shallow: S.shallow,
+        ccf: Math.round(comp.ccf * 100), handPct: Math.round(comp.hand * 100),
+        periPause: S.periPause || 0, aedShocked: S.shocked,
+        switched: S.switched, recovery: false };
+      S.resCache = res;
+      if (revived) {
+        /* post-ROSC: recovery position + monitoring, pads stay on */
+        S.doneTimer = setTimeout(function () {
+          if (S.dead) return;
+          coach('بيتنفس طبيعي وبدأ يفوق — حطّه في وضع الإفاقة على جنبه، وسيب لاصقات الجهاز عليه، وراقب تنفسه لحد ما الإسعاف يسلّم.', 'neutral');
+          actionRow.classList.remove('hidden'); btnRecovery.classList.remove('hidden');
+          S.recTimer = setTimeout(function () { showDebrief(); }, 9000);
+        }, 2400);
+      } else {
+        S.doneTimer = setTimeout(function () { showDebrief(); }, 2600);
+      }
+    }
+    function doRecovery() {
+      if (S.dead || S.phase !== 'done' || S.outcome !== 'revived' || S.recoveryDone) return;
+      S.recoveryDone = true;
+      if (S.resCache) S.resCache.recovery = true;
+      btnRecovery.classList.add('hidden'); actionRow.classList.add('hidden');
+      if (S.recTimer) clearTimeout(S.recTimer);
+      if (recFrame) recFrame.style.opacity = '1';
+      if (aedFrame) aedFrame.style.opacity = '0';
+      coach('في وضع الإفاقة ✅ — مجرى الهوا مفتوح والتنفس باين. عينك عليه: لو التنفس وقف، رجّعه على ضهره وارجع للضغطات فورًا.', 'proud');
+      buzz(20);
+      S.recTimer = setTimeout(function () { showDebrief(); }, 3400);
+    }
+    /* visual debrief: component cards + exactly 2 tips (Laerdal pattern;
+       a single % hides which parameter failed — QCPR caution) */
+    function showDebrief() {
+      if (S.dead || !S.resCache || S._debriefShown) return;
+      S._debriefShown = true;
+      btnRecovery.classList.add('hidden'); actionRow.classList.add('hidden');
+      if (S.breathAnim) { clearInterval(S.breathAnim); S.breathAnim = null; }
+      var res = S.resCache, c = components();
+      function card(icon, val, label, frac) {
+        return '<div class="dc ' + (frac >= 0.75 ? 'good' : frac < 0.45 ? 'bad' : '') + '"><b>' + icon + ' ' + val + '</b><span>' + label + '</span></div>';
+      }
+      var tips = [];
+      var pool = [
+        [c.rate, 'ثبّت الإيقاع بين ١٠٠ و١٢٠ — امشِ مع النقطة الإرشادية.'],
+        [c.hand, 'إيدك في نص الصدر على عظمة القص — المكان الغلط بيضيّع قوة الضغطة.'],
+        [c.depth, 'اضغط أقوى لعمق ٥–٦ سم — الدوسة الخفيفة مش بتوصل دم للمخ.'],
+        [c.recoil, 'سيب الصدر يرجع كامل بين الضغطات — الاتّكاء بيمنع القلب يتملى.'],
+        [c.breaths, 'نفسين بس، كل نفس ثانية لحد ما الصدر يرتفع، وارجع للضغطات بسرعة.'],
+        [c.ccfScore, 'قلّل التوقفات — كل ثانية إيدك واقفة فيها الدم مش واصل.'],
+        [c.aed, 'جهاز الصدمات بدري وارجع للضغطات فورًا بعد الصدمة — الثواني حوالين الصدمة بتفرق في النجاة.'],
+        [S.switched ? 1 : 0.3, 'بدّل الضاغط كل دقيقتين — العمق بيقل مع التعب من غير ما تحس.']
+      ];
+      pool.sort(function (a, b) { return a[0] - b[0]; });
+      tips = [pool[0][1], pool[1][1]];
+      debriefEl.innerHTML =
+        '<div class="cards">' +
+        card('🎵', AR(res.avgRate), 'ضغطة/دقيقة', c.rate) +
+        card('✋', AR(res.handPct) + '٪', 'مكان الإيد', c.hand) +
+        card('🫀', AR(res.ccf) + '٪', 'وقت الضغط', c.ccfScore) +
+        card('🌬️', AR(res.breathsOk) + '/' + AR(res.breathsNeeded), 'أنفاس', c.breaths) +
+        card('⚡', res.aedShocked ? AR(res.periPause) + 'ث' : '—', 'حول الصدمة', c.aed) +
+        card('⭐', AR(res.quality) + '٪', 'الجودة', res.quality / 100) +
+        '</div><div class="tips">💡 ' + tips[0] + '<br>💡 ' + tips[1] + '</div>' +
+        '<div class="honest">العمق والارتداد هنا محاكاة — المهارة الحقيقية بتتبني على مانيكان مع مدرب.</div>' +
+        '<button class="btn btn-red" id="cprDebriefOk">تمام</button>';
+      debriefEl.classList.remove('hidden');
+      var ok = $('cprDebriefOk');
+      if (ok) ok.onclick = function () {
+        debriefEl.classList.add('hidden');
         try { if (typeof window.stopHeartbeat === 'function') window.stopHeartbeat(); } catch (e) {}
         if (cur === S) cur = null;
         if (onDone) onDone(res);
-      }, 2600);
+      };
     }
 
     /* ---------------- main tick: the body lives/deteriorates in real time ---------------- */
@@ -524,6 +782,7 @@
       var gain = 0;
       if (S.phase === 'setup') gain = -0.35;
       else if (S.phase === 'check') gain = -0.8;
+      else if (S.phase === 'aed') gain = -1.1;
       else if (S.phase === 'breath') {
         gain = -0.9;
         var el2 = (Date.now() - S.breathPhaseT0) / 1000;
@@ -546,16 +805,23 @@
       renderBody();
     }, 100);
 
-    /* guide metronome (visual, 110/min) */
+    /* adaptive guide metronome (ZOLL Real CPR Help pattern): if the player
+       is slow, beat ~15/min faster than them to pull them up to 100-120;
+       in-band it settles at 110 */
     var guideDot = $('cprGuideDot');
-    function runGuide() {
-      if (S.guideIv) clearInterval(S.guideIv);
-      if (!S.guide) return;
-      S.guideIv = setInterval(function () {
-        if (S.dead || !guideDot) return;
+    function guideBeat() {
+      if (S.dead || !S.guide) return;
+      if (guideDot) {
         guideDot.classList.add('on');
         setTimeout(function () { if (guideDot) guideDot.classList.remove('on'); }, 130);
-      }, 545);
+      }
+      var bpm = 110;
+      if (S.phase === 'comp' && S.rate && S.rate < 100) bpm = Math.min(110, S.rate + 15);
+      S.guideIv = setTimeout(guideBeat, Math.round(60000 / bpm));
+    }
+    function runGuide() {
+      if (S.guideIv) clearTimeout(S.guideIv);
+      if (S.guide) guideBeat();
     }
     runGuide();
     var gb = $('cprGuideBtn');
@@ -575,6 +841,11 @@
     btnBreath.addEventListener('pointerup', breathUp);
     btnBreath.addEventListener('pointerleave', breathUp);
     btnBreath.addEventListener('pointercancel', breathUp);
+    $('cprPadZ1').addEventListener('click', function () { placePad(1); });
+    $('cprPadZ2').addEventListener('click', function () { placePad(2); });
+    btnSwitch.onclick = doSwitch;
+    btnShock.onclick = doShock;
+    btnRecovery.onclick = doRecovery;
 
     coach('مصاب واقع قدامك ومش بيتحرك. إيدك هي الفرق — ابدأ: نادِ عليه وهزّ كتفه بلطف.', 'serious');
     syncStepBtns();
