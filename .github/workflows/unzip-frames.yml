@@ -1,0 +1,24 @@
+name: Unzip fullscreen frames
+on:
+  push:
+    paths:
+      - 'deploy-zips/**.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract frame zips into code7 assets
+        run: |
+          mkdir -p code7/assets/scenes/fs
+          for z in deploy-zips/*.zip; do unzip -o -q "$z" -d code7/assets/scenes/fs; done
+          rm -rf deploy-zips
+      - name: Commit extracted frames
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "مشاهد الشاشة الكاملة — كل الحلقات" || echo "nothing to commit"
+          git push
