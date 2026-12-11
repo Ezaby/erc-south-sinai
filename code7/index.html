@@ -491,6 +491,10 @@ body.has-tabbar #voiceSkip{bottom:118px}
 #scr-play.fs-mode .meter{font-size:8px; letter-spacing:-.2px; color:rgba(255,255,255,.88); font-weight:700; text-shadow:0 1px 4px rgba(0,0,0,.8); white-space:nowrap; overflow:hidden}
 #scr-play.fs-mode .meter .bar{height:3px; border-radius:99px; background:rgba(255,255,255,.22); margin-top:3px; overflow:hidden}
 #scr-play.fs-mode #playBody{flex:1; display:flex; flex-direction:column; min-height:0}
+#scr-play.fs-mode .vitals{position:fixed; top:44px; left:50%; transform:translateX(-50%); width:min(92%,480px); z-index:31; margin:0; padding:5px 10px; border-radius:10px; background:rgba(10,12,18,.55); backdrop-filter:blur(10px) saturate(1.3); border:1px solid rgba(255,255,255,.14)}
+#scr-play.fs-mode .vitals .v-head{font-size:.72rem}
+#scr-play.fs-mode .vitals .v-ecg{height:14px}
+#scr-play.fs-mode .vitals .v-bar{height:4px; margin-top:3px}
 .fs-stage{position:relative; flex:1; min-height:100dvh; overflow:hidden;
   background:radial-gradient(120% 90% at 50% 30%,#2a2f3d 0%,#14161f 55%,#0a0b10 100%)}
 .fs-cam{position:absolute; inset:0; transition:transform 1.1s cubic-bezier(.22,.8,.3,1), filter .8s ease; will-change:transform}
@@ -567,6 +571,12 @@ body.has-tabbar #voiceSkip{bottom:118px}
   -webkit-backdrop-filter:blur(12px) saturate(1.3); border:1px solid rgba(255,255,255,.16); min-height:0}
 .fs-feedback .fs-info-hide{display:none}
 .fs-stage:not(.ready) .fs-hint{opacity:0; pointer-events:none}
+.fs-cpr-host{position:absolute; inset:0; z-index:9; overflow-y:auto; background:#0a0c12; padding:10px}
+.fs-golden{color:var(--gold,#c9a44e); font-weight:800}
+.fs-oath{background:rgba(10,12,18,.66); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:10px 14px; margin:10px 0}
+.fs-oath p{margin:6px 0; line-height:1.9; font-weight:700}
+.fs-commit{margin:12px 0}
+.fs-commit p{font-weight:800; margin:8px 0}
 .fs-hint{position:absolute; top:150px; transition:opacity .4s ease; left:12px; z-index:6; background:rgba(10,12,18,.5); color:#ffd76a;
   backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
   border:1px solid rgba(255,215,106,.45); border-radius:99px; padding:6px 12px; font-size:12.5px; font-weight:800}
@@ -982,8 +992,12 @@ body.has-tabbar #voiceSkip{bottom:118px}
   </section>
 
 </div>
-<script src="app.js?v=20261210c"></script>
-<script src="fullscreen.js?v=20261210b"></script>
+<script src="app.js?v=20261211a"></script>
+<script src="fs-data-s1.js?v=20261211a"></script>
+<script src="fs-data-s2.js?v=20261211a"></script>
+<script src="fs-data-s3.js?v=20261211a"></script>
+<script src="fs-data-s4.js?v=20261211a"></script>
+<script src="fullscreen.js?v=20261211a"></script>
 <script src="fx.js?v=20261209a"></script>
 <script src="consequences-specs.js?v=20261210a"></script>
 <script src="consequences.js?v=20261210a"></script>
