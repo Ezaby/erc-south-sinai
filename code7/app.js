@@ -2354,7 +2354,8 @@ function renderLibrary() {
   });
 }
 
-/* =============== result card (v12 premium redesign 2026-12-11) =============== */
+/* =============== result card — achievement card redo (2026-12-11) ===============
+   FUT-style prestige card: player is the hero. No Ez / no JARVIS branding. */
 function loadImg(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
 let CARD_ANIM = null;          // rAF id while the entrance animation runs
 let CARD_FINAL = null;         // () => draws the final static frame (export-safe)
@@ -2364,293 +2365,316 @@ async function drawCard() {
   try { await document.fonts.ready; } catch (e) {}
   const prof = window.C7Profile || null;
   const photoSrc = prof ? prof.photo() : null;
-  const [logo, han, ez, me3] = await Promise.all([loadImg('assets/logo.png'), loadImg('assets/haneen-full.webp'), loadImg('assets/ez.webp'), photoSrc ? loadImg(photoSrc) : Promise.resolve(null)]);
+  const [logo, han, me3] = await Promise.all([
+    loadImg('assets/logo.png'), loadImg('assets/haneen-full.webp'),
+    photoSrc ? loadImg(photoSrc) : Promise.resolve(null)]);
   const pts = totalPoints(), st = totalStars(), maxSt = Math.max(1, allEpisodes().length * 3);
-  const tier = pts >= 400 ? 3 : pts >= 240 ? 2 : pts >= 100 ? 1 : 0;   // rank richness
-  const GOLD = ['#b08a4f', '#c9a44e', '#d9a441', '#f0c75e'][tier];
-  const GOLD_HI = ['#d8bd8a', '#e8c877', '#f4d98c', '#ffe9a8'][tier];
-  const topB = prof ? prof.topBadges(3) : [];
-  const rr = (c, x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
-  const goldGrad = (c, x0, y0, x1, y1) => { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, GOLD_HI); g.addColorStop(.45, GOLD); g.addColorStop(.72, '#8a6420'); g.addColorStop(1, GOLD_HI); return g; };
+  const epsDone = Object.keys(P.episodes || {}).length, epsTotal = allEpisodes().length;
+  const badgeCount = prof ? prof.badges().filter(x => x.unlocked).length : 0;
+  const topB = prof ? prof.topBadges(4) : [];
+  const rank = rankFor(pts);
+  const title = prof ? prof.title() : rank;
+  // material tiers: bronze -> silver -> gold -> black-gold elite
+  const tier = pts >= 400 ? 3 : pts >= 240 ? 2 : pts >= 100 ? 1 : 0;
+  const MAT = [
+    { acc: '#c08a52', hi: '#e6c39a', deep: '#6e4a26', bg0: '#1c110a', bg1: '#0d0906', glow: 'rgba(192,138,82,' },
+    { acc: '#c9cfda', hi: '#f2f5fa', deep: '#7d8595', bg0: '#14161c', bg1: '#090a0d', glow: 'rgba(201,207,218,' },
+    { acc: '#d9a441', hi: '#ffe9a8', deep: '#8a6420', bg0: '#1d1206', bg1: '#0c0803', glow: 'rgba(217,164,65,' },
+    { acc: '#e8b84b', hi: '#fff3c4', deep: '#9a741f', bg0: '#12060a', bg1: '#050505', glow: 'rgba(232,184,75,' }
+  ][tier];
+  const RED = '#e8112d';
+  const chamfer = (c, x, y, w, h, cut) => {
+    c.beginPath();
+    c.moveTo(x + cut, y); c.lineTo(x + w - cut, y); c.lineTo(x + w, y + cut);
+    c.lineTo(x + w, y + h - cut); c.lineTo(x + w - cut, y + h); c.lineTo(x + cut, y + h);
+    c.lineTo(x, y + h - cut); c.lineTo(x, y + cut); c.closePath();
+  };
+  const accGrad = (c, x0, y0, x1, y1) => {
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, MAT.hi); g.addColorStop(.42, MAT.acc); g.addColorStop(.68, MAT.deep); g.addColorStop(1, MAT.hi);
+    return g;
+  };
 
-  /* ---- static layer (everything except score number, badges, sparkles) ---- */
+  /* ---------- static layer ---------- */
   const base = document.createElement('canvas'); base.width = W; base.height = H;
   const b = base.getContext('2d');
-  // cinematic background: deep black-red gradient + glows + rays + grain + vignette
-  const bg = b.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#2a050d'); bg.addColorStop(.38, '#140309'); bg.addColorStop(1, '#070708');
+  b.save(); chamfer(b, 6, 6, W - 12, H - 12, 54); b.clip();
+  // material background
+  const bg = b.createLinearGradient(0, 0, W * .7, H);
+  bg.addColorStop(0, MAT.bg0); bg.addColorStop(.55, '#0a0508'); bg.addColorStop(1, MAT.bg1);
   b.fillStyle = bg; b.fillRect(0, 0, W, H);
-  const glow = b.createRadialGradient(W / 2, 240, 40, W / 2, 240, 820);
-  glow.addColorStop(0, 'rgba(232,17,45,.42)'); glow.addColorStop(.55, 'rgba(232,17,45,.13)'); glow.addColorStop(1, 'rgba(232,17,45,0)');
-  b.fillStyle = glow; b.fillRect(0, 0, W, H);
-  const glowB = b.createRadialGradient(W / 2, H - 60, 30, W / 2, H - 60, 620);
-  glowB.addColorStop(0, 'rgba(217,164,65,' + (0.10 + tier * 0.05) + ')'); glowB.addColorStop(1, 'rgba(217,164,65,0)');
-  b.fillStyle = glowB; b.fillRect(0, 0, W, H);
-  // light rays fanning from the medallion (richer at higher ranks)
-  b.save(); rr(b, 52, 52, W - 104, H - 104, 18); b.clip();
-  b.translate(W / 2, 205);
-  const rays = 12 + tier * 4;
-  for (let i = 0; i < rays; i++) {
-    if (i % 2) continue;
-    const a0 = (i / rays) * Math.PI * 2, a1 = ((i + 1) / rays) * Math.PI * 2;
-    b.beginPath(); b.moveTo(0, 0);
-    b.arc(0, 0, 1250, a0, a1); b.closePath();
-    b.fillStyle = 'rgba(255,214,140,' + (0.028 + tier * 0.012) + ')'; b.fill();
+  // brushed-metal diagonal texture (seeded)
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  b.save(); b.translate(W / 2, H / 2); b.rotate(-0.42);
+  for (let i = 0; i < 340; i++) {
+    const y = (rnd() - .5) * 2100;
+    b.strokeStyle = rnd() > .5 ? 'rgba(255,255,255,' + (0.012 + rnd() * 0.03) + ')' : 'rgba(0,0,0,' + (0.05 + rnd() * 0.10) + ')';
+    b.lineWidth = rnd() > .85 ? 2.2 : 1;
+    b.beginPath(); b.moveTo(-1200, y); b.lineTo(1200, y + (rnd() - .5) * 26); b.stroke();
   }
   b.restore();
-  // faint crescent watermark behind the score
-  b.save(); b.globalAlpha = 0.07; b.fillStyle = '#ff2b3f';
-  b.beginPath(); b.arc(W / 2, 1015, 215, 0, Math.PI * 2); b.fill();
-  b.globalCompositeOperation = 'destination-out';
-  b.beginPath(); b.arc(W / 2 + 82, 985, 185, 0, Math.PI * 2); b.fill();
+  // diagonal sheen band
+  const sheen = b.createLinearGradient(0, H, W, 0);
+  sheen.addColorStop(.30, 'rgba(255,255,255,0)'); sheen.addColorStop(.47, MAT.glow + '0.07)');
+  sheen.addColorStop(.53, 'rgba(255,255,255,0.045)'); sheen.addColorStop(.66, 'rgba(255,255,255,0)');
+  b.fillStyle = sheen; b.fillRect(0, 0, W, H);
+  // red aura behind the hero
+  const aura = b.createRadialGradient(700, 400, 60, 700, 400, 720);
+  aura.addColorStop(0, 'rgba(232,17,45,.34)'); aura.addColorStop(.55, 'rgba(232,17,45,.10)'); aura.addColorStop(1, 'rgba(232,17,45,0)');
+  b.fillStyle = aura; b.fillRect(0, 0, W, H);
+  // ghost numeral 7
+  b.save();
+  b.font = '800 980px Almarai, sans-serif'; b.textAlign = 'center';
+  b.transform(1, 0, -0.08, 1, 70, 0);
+  b.fillStyle = MAT.glow + '0.04)'; b.fillText('7', 760, 880);
+  b.lineWidth = 2; b.strokeStyle = MAT.glow + '0.10)'; b.strokeText('7', 760, 880);
   b.restore();
-  // film grain (seeded, stable between frames/exports)
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 5200; i++) {
-    b.fillStyle = rnd() > .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.16)';
-    b.fillRect(rnd() * W, rnd() * H, 1.6, 1.6);
-  }
-  // vignette
-  const vg = b.createRadialGradient(W / 2, H / 2, H * .34, W / 2, H / 2, H * .78);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');
-  b.fillStyle = vg; b.fillRect(0, 0, W, H);
-  // gold-foil double frame + corner ornaments
-  b.lineWidth = 5; b.strokeStyle = goldGrad(b, 0, 0, W, H); rr(b, 30, 30, W - 60, H - 60, 22); b.stroke();
-  b.lineWidth = 1.6; b.strokeStyle = 'rgba(232,17,45,.75)'; rr(b, 46, 46, W - 92, H - 92, 16); b.stroke();
-  b.lineWidth = 1; b.strokeStyle = 'rgba(240,199,94,.35)'; rr(b, 54, 54, W - 108, H - 108, 13); b.stroke();
-  const corner = (x, y, sx, sy) => {
-    b.save(); b.translate(x, y); b.scale(sx, sy);
-    b.strokeStyle = goldGrad(b, 0, 0, 90, 90); b.lineWidth = 4; b.lineCap = 'round';
-    b.beginPath(); b.moveTo(4, 78); b.lineTo(4, 22); b.quadraticCurveTo(4, 4, 22, 4); b.lineTo(78, 4); b.stroke();
-    b.beginPath(); b.moveTo(16, 58); b.lineTo(16, 30); b.quadraticCurveTo(16, 16, 30, 16); b.lineTo(58, 16);
-    b.lineWidth = 2; b.stroke();
-    b.fillStyle = GOLD_HI;
-    b.save(); b.translate(4, 4); b.rotate(Math.PI / 4); b.fillRect(-7, -7, 14, 14); b.restore();
-    b.restore();
-  };
-  corner(30, 30, 1, 1); corner(W - 30, 30, -1, 1); corner(30, H - 30, 1, -1); corner(W - 30, H - 30, -1, -1);
-  b.textAlign = 'center'; b.textBaseline = 'alphabetic';
-  // logo medallion: white disc, gold ring, red inner ring, soft halo
-  const halo = b.createRadialGradient(W / 2, 205, 60, W / 2, 205, 190);
-  halo.addColorStop(0, 'rgba(255,220,150,.30)'); halo.addColorStop(1, 'rgba(255,220,150,0)');
-  b.fillStyle = halo; b.fillRect(W / 2 - 200, 5, 400, 400);
-  b.beginPath(); b.arc(W / 2, 205, 100, 0, Math.PI * 2); b.fillStyle = '#fff'; b.fill();
-  b.lineWidth = 6; b.strokeStyle = goldGrad(b, W / 2 - 100, 105, W / 2 + 100, 305); b.stroke();
-  b.beginPath(); b.arc(W / 2, 205, 90, 0, Math.PI * 2); b.lineWidth = 3; b.strokeStyle = '#e8112d'; b.stroke();
-  if (logo) { b.save(); b.beginPath(); b.arc(W / 2, 205, 88, 0, Math.PI * 2); b.clip(); b.drawImage(logo, W / 2 - 88, 117, 176, 176); b.restore(); }
-  // slogan + flourish divider
-  b.shadowColor = 'rgba(232,17,45,.55)'; b.shadowBlur = 18;
-  b.fillStyle = '#ff3548'; b.font = '800 42px Almarai, sans-serif';
-  b.fillText('كل ثانية بتفرق… وكل قرار صح معناه نبضة بتكمل', W / 2, 372);
-  b.shadowBlur = 0;
-  const div = (y, half) => {
-    const g = b.createLinearGradient(W / 2 - half, y, W / 2 + half, y);
-    g.addColorStop(0, 'rgba(217,164,65,0)'); g.addColorStop(.5, GOLD); g.addColorStop(1, 'rgba(217,164,65,0)');
-    b.strokeStyle = g; b.lineWidth = 2;
-    b.beginPath(); b.moveTo(W / 2 - half, y); b.lineTo(W / 2 - 22, y); b.moveTo(W / 2 + 22, y); b.lineTo(W / 2 + half, y); b.stroke();
-    b.save(); b.translate(W / 2, y); b.rotate(Math.PI / 4); b.fillStyle = GOLD_HI; b.fillRect(-7, -7, 14, 14); b.restore();
-  };
-  div(404, 300);
-  // arched character portraits flanking the player medallion
-  const PW = 296, PH = 282, PY = 420;
-  const arch = (c, x, y, w, h) => {
-    c.beginPath();
-    c.moveTo(x, y + h); c.lineTo(x, y + w / 2);
-    c.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0);
-    c.lineTo(x + w, y + h); c.closePath();
-  };
-  const portrait = (img, x, label) => {
-    b.save();
-    b.shadowColor = 'rgba(0,0,0,.6)'; b.shadowBlur = 26; b.shadowOffsetY = 10;
-    arch(b, x, PY, PW, PH); b.fillStyle = '#1a0a0e'; b.fill();
-    b.restore();
-    if (img) {
-      b.save(); arch(b, x, PY, PW, PH); b.clip();
-      const sc = Math.max(PW / img.width, PH / img.height);
-      b.drawImage(img, x + (PW - img.width * sc) / 2, PY, img.width * sc, img.height * sc);
-      const shade = b.createLinearGradient(0, PY + PH - 120, 0, PY + PH);
-      shade.addColorStop(0, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(0,0,0,.72)');
-      b.fillStyle = shade; b.fillRect(x, PY + PH - 120, PW, 120);
-      b.restore();
-    }
-    arch(b, x, PY, PW, PH); b.lineWidth = 5; b.strokeStyle = goldGrad(b, x, PY, x + PW, PY + PH); b.stroke();
-    arch(b, x + 9, PY + 9, PW - 18, PH - 18); b.lineWidth = 1.4; b.strokeStyle = 'rgba(232,17,45,.8)'; b.stroke();
-    // name plate
-    const pg = b.createLinearGradient(x, PY + PH - 54, x, PY + PH);
-    pg.addColorStop(0, '#f21c35'); pg.addColorStop(1, '#8f0a1e');
-    b.save(); arch(b, x, PY, PW, PH); b.clip(); b.fillStyle = pg; b.fillRect(x, PY + PH - 54, PW, 54); b.restore();
-    b.fillStyle = '#fff'; b.font = '800 31px Almarai, sans-serif';
-    b.fillText(label, x + PW / 2, PY + PH - 17);
-  };
-  portrait(han, 644, 'القائدة حنين');
-  portrait(ez, 140, 'Ez');
-  // player medallion: double gold ring overlapping the gap
-  {
-    const cx = W / 2, cy = PY + PH / 2 + 6, r = 90;
-    b.save();
-    b.shadowColor = 'rgba(0,0,0,.65)'; b.shadowBlur = 30; b.shadowOffsetY = 8;
-    b.beginPath(); b.arc(cx, cy, r + 12, 0, Math.PI * 2); b.fillStyle = '#12040a'; b.fill();
-    b.restore();
-    b.beginPath(); b.arc(cx, cy, r + 12, 0, Math.PI * 2);
-    b.lineWidth = 6; b.strokeStyle = goldGrad(b, cx - r, cy - r, cx + r, cy + r); b.stroke();
-    b.beginPath(); b.arc(cx, cy, r + 3, 0, Math.PI * 2);
-    b.lineWidth = 2.5; b.strokeStyle = '#e8112d'; b.stroke();
-    if (me3) {
-      b.save(); b.beginPath(); b.arc(cx, cy, r, 0, Math.PI * 2); b.clip();
-      const sc = Math.max((r * 2) / me3.width, (r * 2) / me3.height);
-      b.drawImage(me3, cx - me3.width * sc / 2, cy - me3.height * sc / 2, me3.width * sc, me3.height * sc);
-      b.restore();
-    } else {
-      b.fillStyle = GOLD_HI; b.font = '800 84px Almarai, sans-serif';
-      b.fillText('☾', cx, cy + 30);
-    }
-    // small diamond studs on the ring
-    b.fillStyle = GOLD_HI;
-    [[cx, cy - r - 12], [cx, cy + r + 12]].forEach(([x, y]) => {
-      b.save(); b.translate(x, y); b.rotate(Math.PI / 4); b.fillRect(-8, -8, 16, 16); b.restore();
-    });
-  }
-  // player identity
-  b.fillStyle = GOLD_HI; b.font = '700 29px Almarai, sans-serif';
-  b.fillText(ME.type === 'volunteer' ? 'متطوع الهلال الأحمر' : 'زائر', W / 2, 758);
-  b.shadowColor = 'rgba(0,0,0,.7)'; b.shadowBlur = 16; b.shadowOffsetY = 4;
-  b.fillStyle = '#ffffff'; b.font = '800 64px Almarai, sans-serif';
-  const nm = ME.name || '';
-  b.fillText(nm.length > 18 ? nm.slice(0, 18) + '…' : nm, W / 2, 824);
-  b.shadowBlur = 0; b.shadowOffsetY = 0;
-  // chosen title with side flourishes
-  const titleTxt = 'اللقب: «' + (prof ? prof.title() : rankFor(pts)) + '»';
-  b.font = '800 34px Almarai, sans-serif';
-  const tw = b.measureText(titleTxt).width;
-  b.fillStyle = '#e8c877'; b.fillText(titleTxt, W / 2, 874);
-  b.strokeStyle = 'rgba(217,164,65,.65)'; b.lineWidth = 2;
-  [[W / 2 - tw / 2 - 26, -1], [W / 2 + tw / 2 + 26, 1]].forEach(([x, s]) => {
-    b.beginPath(); b.moveTo(x, 862); b.lineTo(x + s * 64, 862); b.stroke();
-    b.save(); b.translate(x + s * 76, 862); b.rotate(Math.PI / 4); b.fillStyle = GOLD; b.fillRect(-5, -5, 10, 10); b.restore();
-  });
-  // rank ribbon with folded tails
-  const rankTxt = 'الرتبة: ' + rankFor(pts);
-  b.font = '800 38px Almarai, sans-serif';
-  const rw = b.measureText(rankTxt).width + 130, ry = 898, rh = 62;
-  const tail = (x, s) => {
-    b.beginPath();
-    b.moveTo(x, ry + 12); b.lineTo(x + s * 52, ry + 12); b.lineTo(x + s * 34, ry + rh / 2);
-    b.lineTo(x + s * 52, ry + rh - 12); b.lineTo(x, ry + rh - 12); b.closePath();
-    b.fillStyle = '#6d0716'; b.fill();
-    b.strokeStyle = 'rgba(240,199,94,.55)'; b.lineWidth = 1.6; b.stroke();
-  };
-  tail(W / 2 - rw / 2, -1); tail(W / 2 + rw / 2, 1);
-  const rg = b.createLinearGradient(0, ry, 0, ry + rh);
-  rg.addColorStop(0, '#ff2b3f'); rg.addColorStop(.5, '#c40f27'); rg.addColorStop(1, '#8f0a1e');
-  rr(b, W / 2 - rw / 2, ry, rw, rh, 10); b.fillStyle = rg; b.fill();
-  b.lineWidth = 2.4; b.strokeStyle = goldGrad(b, W / 2 - rw / 2, ry, W / 2 + rw / 2, ry + rh); b.stroke();
-  b.fillStyle = 'rgba(255,255,255,.20)'; rr(b, W / 2 - rw / 2 + 6, ry + 5, rw - 12, rh / 2 - 8, 8); b.fill();
-  b.fillStyle = '#fff'; b.fillText(rankTxt, W / 2, ry + 44);
-  // stars: visual row (10) filled by proportion + count line
-  const star = (c, cx, cy, r, filled) => {
-    c.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const rad = i % 2 ? r * .46 : r, a = -Math.PI / 2 + i * Math.PI / 5;
-      const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
-      i ? c.lineTo(x, y) : c.moveTo(x, y);
-    }
-    c.closePath();
-    if (filled) {
-      const g = c.createLinearGradient(cx, cy - r, cx, cy + r);
-      g.addColorStop(0, '#ffe9a8'); g.addColorStop(1, '#c98f1f');
-      c.fillStyle = g; c.shadowColor = 'rgba(240,199,94,.65)'; c.shadowBlur = 12; c.fill(); c.shadowBlur = 0;
-    } else { c.fillStyle = 'rgba(255,255,255,.10)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 1.4; c.stroke(); }
-  };
-  const filledStars = Math.round(st / maxSt * 10);
-  for (let i = 0; i < 10; i++) star(b, W / 2 + (4.5 - i) * 52, 1124, 21, i < filledStars);
-  b.fillStyle = 'rgba(255,255,255,.92)'; b.font = '700 33px Almarai, sans-serif';
-  b.fillText('حاصل على ' + AR(st) + ' نجمة من ' + AR(maxSt), W / 2, 1178);
-  // footer
-  div(1256, 330);
-  b.fillStyle = '#ffffff'; b.font = '700 31px Almarai, sans-serif';
-  b.fillText('الهلال الأحمر المصري — فرع جنوب سيناء', W / 2, 1290);
 
-  /* ---- dynamic layer: hero score + medal badges (+ sparkles while animating) ---- */
+  /* hero photo: large, feather-blended, duotone-graded */
+  const hero = document.createElement('canvas'); hero.width = 760; hero.height = 860;
+  const hc = hero.getContext('2d');
+  if (me3) {
+    const sc = Math.max(760 / me3.width, 860 / me3.height);
+    const dw = me3.width * sc, dh = me3.height * sc;
+    hc.filter = 'contrast(1.10) saturate(0.78) brightness(1.02)';
+    hc.drawImage(me3, (760 - dw) / 2, Math.min(0, (860 - dh) * 0.18), dw, dh);
+    hc.filter = 'none';
+    // duotone grade: deep-red shadows, warm highlights
+    hc.globalCompositeOperation = 'multiply';
+    const dm = hc.createLinearGradient(0, 0, 0, 860);
+    dm.addColorStop(0, '#f5e9e2'); dm.addColorStop(.55, '#c9a49b'); dm.addColorStop(1, '#5c1a22');
+    hc.fillStyle = dm; hc.fillRect(0, 0, 760, 860);
+    hc.globalCompositeOperation = 'screen';
+    const ds = hc.createRadialGradient(380, 240, 40, 380, 240, 560);
+    ds.addColorStop(0, 'rgba(255,214,170,.20)'); ds.addColorStop(1, 'rgba(255,214,170,0)');
+    hc.fillStyle = ds; hc.fillRect(0, 0, 760, 860);
+    hc.globalCompositeOperation = 'source-over';
+  } else {
+    // no photo: crescent emblem hero
+    const cg = hc.createRadialGradient(380, 380, 40, 380, 380, 420);
+    cg.addColorStop(0, 'rgba(232,17,45,.30)'); cg.addColorStop(1, 'rgba(232,17,45,0)');
+    hc.fillStyle = cg; hc.fillRect(0, 0, 760, 860);
+    hc.save(); hc.translate(380, 400);
+    hc.beginPath(); hc.arc(0, 0, 210, 0, Math.PI * 2); hc.arc(128, -34, 162, 0, Math.PI * 2);
+    hc.fillStyle = RED; hc.fill('evenodd');
+    hc.restore();
+  }
+  // feather mask: fade left + bottom into the card
+  hc.globalCompositeOperation = 'destination-in';
+  const fm = hc.createLinearGradient(0, 0, 760, 0);
+  fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(.30, 'rgba(0,0,0,1)'); fm.addColorStop(1, 'rgba(0,0,0,1)');
+  hc.fillStyle = fm; hc.fillRect(0, 0, 760, 860);
+  const fm2 = hc.createLinearGradient(0, 0, 0, 860);
+  fm2.addColorStop(0, 'rgba(0,0,0,1)'); fm2.addColorStop(.52, 'rgba(0,0,0,1)'); fm2.addColorStop(1, 'rgba(0,0,0,0)');
+  hc.fillStyle = fm2; hc.fillRect(0, 0, 760, 860);
+  const fm3 = hc.createLinearGradient(0, 0, 0, 860);
+  fm3.addColorStop(0, 'rgba(0,0,0,0)'); fm3.addColorStop(.16, 'rgba(0,0,0,1)'); fm3.addColorStop(1, 'rgba(0,0,0,1)');
+  hc.fillStyle = fm3; hc.fillRect(0, 0, 760, 860);
+  const fm4 = hc.createLinearGradient(0, 0, 760, 0);
+  fm4.addColorStop(0, 'rgba(0,0,0,1)'); fm4.addColorStop(.93, 'rgba(0,0,0,1)'); fm4.addColorStop(1, 'rgba(0,0,0,0)');
+  hc.fillStyle = fm4; hc.fillRect(0, 0, 760, 860);
+  hc.globalCompositeOperation = 'source-over';
+  b.drawImage(hero, 320, 24);
+  // floor shadow under hero
+  const fs = b.createRadialGradient(720, 852, 30, 720, 852, 360);
+  fs.addColorStop(0, 'rgba(0,0,0,.55)'); fs.addColorStop(1, 'rgba(0,0,0,0)');
+  b.save(); b.translate(720, 852); b.scale(1, .16); b.translate(-720, -852);
+  b.fillStyle = fs; b.fillRect(340, 500, 760, 720); b.restore();
+
+  /* top-right: CODE 7 mark, small and tasteful */
+  if (logo) {
+    b.save();
+    b.beginPath(); b.arc(972, 118, 56, 0, Math.PI * 2);
+    b.fillStyle = 'rgba(8,8,10,.72)'; b.fill();
+    b.lineWidth = 2.4; b.strokeStyle = accGrad(b, 916, 62, 1028, 174); b.stroke();
+    b.beginPath(); b.arc(972, 118, 50, 0, Math.PI * 2); b.clip();
+    b.drawImage(logo, 922, 68, 100, 100);
+    b.restore();
+  }
+  b.textAlign = 'right'; b.fillStyle = 'rgba(255,255,255,.66)';
+  b.font = '700 25px Almarai, sans-serif';
+  b.fillText('بطاقة إنجاز', 1028, 212);
+
+  /* rating block (top-left, FUT-style) — score number is dynamic */
+  b.textAlign = 'left';
+  b.fillStyle = 'rgba(255,255,255,.72)'; b.font = '700 27px Almarai, sans-serif';
+  b.fillText('نقطة', 66, 306);
+  const rule = b.createLinearGradient(62, 0, 330, 0);
+  rule.addColorStop(0, MAT.acc); rule.addColorStop(1, MAT.glow + '0)');
+  b.fillStyle = rule; b.fillRect(62, 330, 268, 3);
+  b.fillStyle = accGrad(b, 62, 350, 62, 410);
+  b.font = '800 52px Almarai, sans-serif';
+  b.fillText(rank, 62, 408);
+  b.fillStyle = 'rgba(255,255,255,.78)'; b.font = '700 28px Almarai, sans-serif';
+  b.fillText(ME.type === 'volunteer' ? 'متطوع الهلال الأحمر' : 'زائر', 64, 452);
+  if (title && title !== rank) {
+    b.fillStyle = MAT.hi; b.font = '700 27px Almarai, sans-serif';
+    b.fillText('«' + title + '»', 64, 494);
+  }
+  // crescent mark under rating block
+  b.save(); b.translate(96, 566);
+  b.beginPath(); b.arc(0, 0, 34, 0, Math.PI * 2); b.arc(23, -6, 26, 0, Math.PI * 2);
+  b.fillStyle = RED; b.fill('evenodd');
+  b.restore();
+
+  const vd = b.createLinearGradient(0, 110, 0, 780);
+  vd.addColorStop(0, 'rgba(255,255,255,0)'); vd.addColorStop(.25, MAT.glow + '0.35)');
+  vd.addColorStop(.8, MAT.glow + '0.12)'); vd.addColorStop(1, 'rgba(255,255,255,0)');
+  b.fillStyle = vd; b.fillRect(338, 110, 2, 670);
+
+  /* name band */
+  b.textAlign = 'right';
+  b.shadowColor = 'rgba(0,0,0,.75)'; b.shadowBlur = 18; b.shadowOffsetY = 5;
+  b.fillStyle = '#ffffff';
+  let nameSize = 88;
+  const nm = ME.name || '';
+  b.font = '800 ' + nameSize + 'px Almarai, sans-serif';
+  while (b.measureText(nm).width > 900 && nameSize > 44) { nameSize -= 4; b.font = '800 ' + nameSize + 'px Almarai, sans-serif'; }
+  b.fillText(nm, 1014, 934);
+  b.shadowBlur = 0; b.shadowOffsetY = 0;
+  const nr = b.createLinearGradient(1014, 0, 66, 0);
+  nr.addColorStop(0, MAT.acc); nr.addColorStop(.55, RED); nr.addColorStop(1, 'rgba(232,17,45,0)');
+  b.fillStyle = nr; b.fillRect(66, 958, 948, 4);
+
+  /* stats grid (FUT attributes) */
+  const stats = [
+    ['النقاط', AR(pts)], ['النجوم', AR(st) + ' / ' + AR(maxSt)],
+    ['الأوسمة', AR(badgeCount)], ['الحلقات', AR(epsDone) + ' / ' + AR(epsTotal)]
+  ];
+  const cellW = 948 / 4, sy = 990;
+  stats.forEach(([label, val], i) => {
+    const cx = 1014 - cellW * i - cellW / 2;   // RTL order
+    b.textAlign = 'center';
+    b.fillStyle = '#ffffff'; b.font = '800 54px Almarai, sans-serif';
+    b.fillText(val, cx, sy + 58);
+    b.fillStyle = MAT.glow + '0.95)'; b.font = '700 26px Almarai, sans-serif';
+    b.fillText(label, cx, sy + 100);
+    if (i < 3) {
+      b.strokeStyle = 'rgba(255,255,255,.14)'; b.lineWidth = 1.6;
+      b.beginPath(); b.moveTo(1014 - cellW * (i + 1), sy + 8); b.lineTo(1014 - cellW * (i + 1), sy + 92); b.stroke();
+    }
+  });
+  b.strokeStyle = 'rgba(255,255,255,.12)'; b.lineWidth = 1.4;
+  b.beginPath(); b.moveTo(66, sy + 126); b.lineTo(1014, sy + 126); b.stroke();
+
+  /* footer */
+  b.textAlign = 'center';
+  b.fillStyle = '#ff4658'; b.font = '800 30px Almarai, sans-serif';
+  b.fillText('كل ثانية بتفرق… وكل قرار صح معناه نبضة بتكمل', W / 2, 1304);
+  b.fillStyle = 'rgba(255,255,255,.82)'; b.font = '700 27px Almarai, sans-serif';
+  b.fillText('الهلال الأحمر المصري — فرع جنوب سيناء', W / 2, 1338);
+
+  /* leader seal (small, certificate-style) */
+  if (han) {
+    const sx = 132, sySeal = 1178, sr = 46;
+    b.save();
+    b.shadowColor = 'rgba(0,0,0,.6)'; b.shadowBlur = 16; b.shadowOffsetY = 5;
+    b.beginPath(); b.arc(sx, sySeal, sr + 7, 0, Math.PI * 2); b.fillStyle = '#0b0608'; b.fill();
+    b.restore();
+    b.beginPath(); b.arc(sx, sySeal, sr + 7, 0, Math.PI * 2);
+    b.lineWidth = 3; b.strokeStyle = accGrad(b, sx - sr, sySeal - sr, sx + sr, sySeal + sr); b.stroke();
+    b.beginPath(); b.arc(sx, sySeal, sr + 1, 0, Math.PI * 2);
+    b.lineWidth = 1.4; b.strokeStyle = 'rgba(232,17,45,.85)'; b.stroke();
+    b.save(); b.beginPath(); b.arc(sx, sySeal, sr, 0, Math.PI * 2); b.clip();
+    const crop = Math.min(han.width, han.height * 0.42);
+    b.drawImage(han, (han.width - crop) / 2, 0, crop, crop, sx - sr, sySeal - sr, sr * 2, sr * 2);
+    b.restore();
+    b.textAlign = 'center'; b.fillStyle = MAT.hi; b.font = '700 21px Almarai, sans-serif';
+    b.fillText('القائدة حنين', sx, sySeal + sr + 32);
+  }
+  b.restore(); // un-clip chamfer
+
+  /* frame: double hairline, chamfered */
+  chamfer(b, 6, 6, W - 12, H - 12, 54);
+  b.lineWidth = 4; b.strokeStyle = accGrad(b, 0, 0, W, H); b.stroke();
+  chamfer(b, 22, 22, W - 44, H - 44, 44);
+  b.lineWidth = 1.3; b.strokeStyle = MAT.glow + '0.40)'; b.stroke();
+  // corner ticks
+  b.strokeStyle = MAT.hi; b.lineWidth = 3; b.lineCap = 'round';
+  [[34, 92, 34, 34, 92, 34], [W - 92, 34, W - 34, 34, W - 34, 92],
+   [W - 34, H - 92, W - 34, H - 34, W - 92, H - 34], [92, H - 34, 34, H - 34, 34, H - 92]
+  ].forEach(([x1, y1, x2, y2, x3, y3]) => {
+    b.beginPath(); b.moveTo(x1, y1); b.lineTo(x2, y2); b.lineTo(x3, y3); b.stroke();
+  });
+
+  /* ---------- dynamic layer: score count-up + badges + shine ---------- */
   const drawScore = (val) => {
     const txt = AR(Math.round(val));
-    ctx.font = '800 ' + (val < 1 ? 210 : 150) + 'px Almarai, sans-serif'; // Arabic-Indic ٠ is a dot — enlarge so a zero score still reads as hero
-    const numW = ctx.measureText(txt).width;
-    const cx = W / 2 - 52;
-    ctx.save();
-    ctx.shadowColor = 'rgba(240,199,94,.45)'; ctx.shadowBlur = 34;
-    const g = ctx.createLinearGradient(0, 944, 0, 1074);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(.55, GOLD_HI); g.addColorStop(1, GOLD);
-    ctx.fillStyle = g; ctx.textAlign = 'center';
-    ctx.fillText(txt, cx, 1076);
+    ctx.save(); ctx.textAlign = 'left';
+    ctx.font = '800 ' + (txt.length < 2 ? 280 : 196) + 'px Almarai, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 6;
+    const g = ctx.createLinearGradient(0, 84, 0, 282);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.58, MAT.hi); g.addColorStop(1, MAT.acc);
+    ctx.fillStyle = g;
+    ctx.fillText(txt, 58, 280);
     ctx.restore();
-    ctx.fillStyle = '#ff3548'; ctx.font = '800 40px Almarai, sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('نقطة', cx + numW / 2 + 20, 1076);
-    ctx.textAlign = 'center';
   };
-  const drawBadges = (prog) => {   // prog 0..1, staggered pop
+  const drawBadges = (prog) => {
+    const by = 1178;
     if (!topB.length) {
-      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '700 28px Almarai, sans-serif';
-      ctx.fillText('أوسمتك جاية — العب واجمعها 🏅', W / 2, 1226);
-      return;
+      ctx.save(); ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = '700 27px Almarai, sans-serif';
+      ctx.fillText('أوسمتك جاية — العب واجمعها', W / 2 + 60, by + 14);
+      ctx.restore(); return;
     }
-    ctx.font = '800 29px Almarai, sans-serif';
-    const widths = topB.map(x => ctx.measureText(x.name).width + 104);
-    const gap = 16, totalW = widths.reduce((a, c) => a + c, 0) + gap * (topB.length - 1);
-    let bx = W / 2 + totalW / 2;   // RTL: first badge rightmost
+    const gap = 34, disc = 40;
+    ctx.font = '700 25px Almarai, sans-serif';
+    const widths = topB.map(x => Math.max(disc * 2, ctx.measureText(x.name).width + 14));
+    const totalW = widths.reduce((a, c) => a + c, 0) + gap * (topB.length - 1);
+    let bx = W / 2 + 70 + totalW / 2;   // RTL, shifted right of the leader seal
     topB.forEach((bd, i) => {
       bx -= widths[i];
-      const p = Math.min(1, Math.max(0, prog * 1.6 - i * 0.3));
-      if (p <= 0) { bx -= gap; return; }
-      const ease = 1 - Math.pow(1 - p, 3), sc = 0.6 + 0.4 * ease;
-      ctx.save();
-      ctx.globalAlpha = ease;
-      ctx.translate(bx + widths[i] / 2, 1218); ctx.scale(sc, sc); ctx.translate(-widths[i] / 2, -28);
-      const cg = ctx.createLinearGradient(0, 0, widths[i], 56);
-      cg.addColorStop(0, 'rgba(240,199,94,.30)'); cg.addColorStop(.5, 'rgba(217,164,65,.13)'); cg.addColorStop(1, 'rgba(240,199,94,.26)');
-      rr(ctx, 0, 0, widths[i], 56, 28); ctx.fillStyle = cg; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = goldGrad(ctx, 0, 0, widths[i], 56); ctx.stroke();
-      // medal disc with the badge icon
-      ctx.beginPath(); ctx.arc(widths[i] - 30, 28, 21, 0, Math.PI * 2);
-      const mg = ctx.createRadialGradient(widths[i] - 37, 20, 4, widths[i] - 30, 28, 22);
-      mg.addColorStop(0, '#ffe9a8'); mg.addColorStop(1, '#b9821e');
-      ctx.fillStyle = mg; ctx.fill();
-      ctx.lineWidth = 1.6; ctx.strokeStyle = '#8a6420'; ctx.stroke();
-      ctx.font = '24px Almarai, sans-serif'; ctx.fillText(bd.icon, widths[i] - 30, 37);
-      ctx.font = '800 29px Almarai, sans-serif'; ctx.fillStyle = '#f4d98c';
-      ctx.fillText(bd.name, (widths[i] - 58) / 2, 39);
-      ctx.restore();
+      const p = Math.min(1, Math.max(0, prog * 1.7 - i * 0.22));
+      if (p > 0) {
+        const ease = 1 - Math.pow(1 - p, 3);
+        const cx = bx + widths[i] / 2, cy = by + (1 - ease) * 26;
+        ctx.save(); ctx.globalAlpha = ease;
+        // ribbon tails
+        ctx.fillStyle = '#8f0a1e';
+        ctx.beginPath();
+        ctx.moveTo(cx - 17, cy + 26); ctx.lineTo(cx - 4, cy + 26); ctx.lineTo(cx - 10, cy + 58); ctx.lineTo(cx - 24, cy + 50); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx + 17, cy + 26); ctx.lineTo(cx + 4, cy + 26); ctx.lineTo(cx + 10, cy + 58); ctx.lineTo(cx + 24, cy + 50); ctx.closePath(); ctx.fill();
+        // medal disc
+        ctx.beginPath(); ctx.arc(cx, cy, disc, 0, Math.PI * 2);
+        const mg = ctx.createRadialGradient(cx - 14, cy - 16, 6, cx, cy, disc + 4);
+        mg.addColorStop(0, '#17100a'); mg.addColorStop(1, '#050505');
+        ctx.fillStyle = mg; ctx.fill();
+        ctx.lineWidth = 3.4; ctx.strokeStyle = accGrad(ctx, cx - disc, cy - disc, cx + disc, cy + disc); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, disc - 8, 0, Math.PI * 2);
+        ctx.lineWidth = 1.2; ctx.strokeStyle = MAT.glow + '0.45)'; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.font = '38px Almarai, sans-serif';
+        ctx.fillText(bd.icon, cx, cy + 14);
+        ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = '700 25px Almarai, sans-serif';
+        ctx.fillText(bd.name, cx, cy + 88);
+        ctx.restore();
+      }
       bx -= gap;
     });
   };
-  const frame = (t, sparkles) => {
+  const frame = (t) => {
+    ctx.clearRect(0, 0, W, H);
     ctx.drawImage(base, 0, 0);
-    drawScore(pts * (1 - Math.pow(1 - Math.min(1, t * 1.15), 3)));
-    drawBadges(Math.min(1, Math.max(0, (t - 0.35) / 0.65)));
-    if (sparkles) sparkles.forEach(s => {
-      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - t) * s.a;
-      ctx.fillStyle = s.c;
-      ctx.translate(s.x + s.vx * t, s.y + s.vy * t + 190 * t * t);
-      ctx.rotate(s.r + t * 4);
-      const r = s.s * (1 - t * .5);
-      ctx.fillRect(-r, -r / 3, r * 2, r * 2 / 3); ctx.fillRect(-r / 3, -r, r * 2 / 3, r * 2);
+    drawScore(pts * (1 - Math.pow(1 - Math.min(1, t * 1.2), 3)));
+    drawBadges(Math.min(1, Math.max(0, (t - 0.3) / 0.7)));
+    if (t < 1) {   // single tasteful shine sweep
+      ctx.save(); chamfer(ctx, 6, 6, W - 12, H - 12, 54); ctx.clip();
+      const x = -420 + (W + 840) * t;
+      const sg = ctx.createLinearGradient(x, 0, x + 340, H * .55);
+      sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,240,205,.10)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
       ctx.restore();
-    });
+    }
   };
-  CARD_FINAL = () => { if (CARD_ANIM) cancelAnimationFrame(CARD_ANIM); CARD_ANIM = null; frame(1, null); };
+  CARD_FINAL = () => { if (CARD_ANIM) cancelAnimationFrame(CARD_ANIM); CARD_ANIM = null; frame(1); };
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) { CARD_FINAL(); return; }
-  const sparkles = Array.from({ length: 90 }, () => ({
-    x: W / 2 + (Math.random() - .5) * 760, y: 300 + Math.random() * 420,
-    vx: (Math.random() - .5) * 340, vy: -60 - Math.random() * 260,
-    s: 4 + Math.random() * 8, r: Math.random() * 3, a: .45 + Math.random() * .55,
-    c: ['#ffe9a8', '#f0c75e', '#ff3548', '#ffffff'][Math.floor(Math.random() * 4)]
-  }));
-  const t0 = performance.now(), DUR = 1500;
+  const t0 = performance.now(), DUR = 1400;
   const tick = (now) => {
     const t = Math.min(1, (now - t0) / DUR);
-    frame(t, t < 1 ? sparkles : null);
+    frame(t);
     if (t < 1) CARD_ANIM = requestAnimationFrame(tick);
-    else { CARD_ANIM = null; frame(1, null); }
+    else { CARD_ANIM = null; frame(1); }
   };
   if (CARD_ANIM) cancelAnimationFrame(CARD_ANIM);
   CARD_ANIM = requestAnimationFrame(tick);

@@ -1,4 +1,4 @@
-/* CODE 7 — full-screen interaction pilot (S1E1 only, Mohamed 2026-12-10).
+/* CODE 7 — full-screen interaction (Mohamed 2026-12-10 pilot S1E1; rollout to all episodes 2026-12-11).
    «الشاشة كلها هي المشهد»: the decision scene fills the phone edge-to-edge,
    choices are actions anchored ON the people in the scene, first tap previews
    the action (camera pushes toward the subject + the exact words he will say),
@@ -6,14 +6,14 @@
    a reaction-state frame crossfades in with a camera push. No chips, strips,
    rings or dots carry the meaning. Episode end = image cards + interaction.
    Scoring/meters/stars/voice/timer/two-tap all run through app.js unchanged;
-   this module only renders S1E1's decision + end surfaces. */
+   this module renders decision + end surfaces for every episode that has FS data (fs-data-s*.js). */
 (function () {
   'use strict';
 
   /* Per-decision scene data. Anchors are fractions of the portrait frame.
      label = short action phrase (what the player will DO), say = the exact
      words shown in the preview bubble, cap = 3–5 word outcome caption. */
-  var FS = [
+  var S1E1 = { know: 'سبعة مبادئ… مش تحفظهم، تعيشهم في كل قرار.', dec: [
     { base: 'assets/scenes/fs/s1e1-d1-base.webp', vol: { x: .70, y: .34 }, opts: [
       { x: .20, y: .26, label: 'أقوله: إحنا مع الحكومة', say: 'إحنا مع الحكومة.', cap: 'الناس بعدت بثقتها', frame: 'assets/scenes/fs/s1e1-d1-r0.webp' },
       { x: .70, y: .52, dy: -38, label: 'أهدّيه وأسمعه', say: 'إحنا مع أي حد محتاج، ومش بنقف في صف حد.', cap: 'هدي… ووثق فينا', frame: 'assets/scenes/fs/s1e1-d1-r1.webp' },
@@ -29,8 +29,19 @@
       { x: .78, y: .30, label: 'أشكره وأرفض بهدوء', say: 'أشكره وأرفض بهدوء. الخدمة تطوعية.', cap: 'شكرنا من قلبه', frame: 'assets/scenes/fs/s1e1-d3-r1.webp' },
       { x: .86, y: .60, dy: -12, label: 'آخدها في صندوق الفريق سرًا', say: 'أقبل وأحطها في صندوق الفريق من غير ما أقول.', cap: 'السر بيهد الثقة', frame: 'assets/scenes/fs/s1e1-d3-r2.webp' }
     ]}
-  ];
-  var KNOW_LINE = 'سبعة مبادئ… مش تحفظهم، تعيشهم في كل قرار.';
+  ] };
+  /* Episode data lives in fs-data-s1..s4.js (window.C7FS_DATA[epId] =
+     { know, knowImg?, dec: [ {base, vol:{x,y}, opts:[{x,y,dy?,label,say,cap,frame} x3]} x3 ] }).
+     S1E1 seed above stays inline so the pilot never depends on a data file. */
+  function epData() {
+    var all = window.C7FS_DATA || {};
+    return all[EP.ep.id] || (EP.ep.id === 's1e1' ? S1E1 : null);
+  }
+  function has(epId) {
+    var all = window.C7FS_DATA || {};
+    var d = all[epId] || (epId === 's1e1' ? S1E1 : null);
+    return !!(d && d.dec && d.dec.length === 3);
+  }
   var stage = null, pending = null, consTimer = null, consDoneCb = null, lastFrame = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -56,7 +67,7 @@
   /* ---------- decision surface ---------- */
   function renderDecision() {
     enterFs();
-    var ep = EP.ep, d = ep.decisions[EP.idx], data = FS[EP.idx];
+    var ep = EP.ep, d = ep.decisions[EP.idx], data = epData().dec[EP.idx];
     renderMeters();
     var body = el('playBody'); body.innerHTML = '';
     pending = null;
@@ -81,7 +92,7 @@
        connection the next scene is already travelling while this one plays.
        The surface stays veiled (previous frame blurred / gradient + spinner)
        until the base frame is decoded — never a black void. */
-    FS.forEach(function (d2) { preload(d2.base); });
+    epData().dec.forEach(function (d2) { preload(d2.base); });
     data.opts.forEach(function (o) { preload(o.frame); });
     var readyDone = false;
     function markReady() {
@@ -150,6 +161,12 @@
     heartbeat('normal');
     EP.timer = setInterval(function () {
       EP.remain--;
+      if (EP.vitals != null) {
+        EP.vitals = Math.max(0, EP.vitals - (SETTINGS.difficulty === 'nightmare' ? 0.16 : 0.09) * (EP.wxRisk === 'high' ? 1.5 : EP.wxRisk === 'watch' ? 1.25 : 1));
+        updateVitals();
+        alarm(EP.vitals < 30 && EP.vitals > 0);
+        if (EP.vitals <= 0) { stopEpTimer(); snd('flatline'); chooseOption(-1, null, optsWrap); return; }
+      }
       var frac = EP.remain / (diff.secs * 10);
       fill.style.width = (frac * 100) + '%';
       fill.style.background = frac < .25 ? 'var(--bad)' : 'var(--red)';
@@ -161,7 +178,7 @@
   /* first tap = preview the action in the scene; second tap confirms */
   function tapAction(i, btn, optsWrap, optBtns) {
     if (!stage || btn.disabled) return;
-    var data = FS[EP.idx], o = data.opts[i];
+    var data = epData().dec[EP.idx], o = data.opts[i];
     if (pending === i) {
       pending = null;
       stage.querySelectorAll('.fs-act').forEach(function (b) { b.disabled = true; b.classList.toggle('sel', b === btn); });
@@ -188,7 +205,7 @@
      under a slow camera push; caption is 3–5 words, voice carries the rest */
   function playConsequence(chosen, timedOut, onDone) {
     if (!stage) { onDone(); return; }
-    var data = FS[EP.idx];
+    var data = epData().dec[EP.idx];
     var cam = stage.querySelector('#fsCam');
     var react = stage.querySelector('#fsReact');
     var cap = stage.querySelector('#fsCap');
@@ -228,7 +245,7 @@
 
   /* ---------- episode end: image + interaction, no article ---------- */
   function endCardHTML(en, idx) {
-    var data = FS[idx];
+    var data = epData().dec[idx];
     var frame = (en && !en.timedOut && en.chosenIdx != null && data.opts[en.chosenIdx])
       ? data.opts[en.chosenIdx].frame : data.base;
     var cap = en && en.timedOut ? 'الوقت خلص' : (en && data.opts[en.chosenIdx] ? data.opts[en.chosenIdx].cap : '');
@@ -251,8 +268,13 @@
       '<div class="fs-end-nums"><span>🎯 ' + AR(EP.points) + ' نقطة</span><span>✓ ' + AR(EP.correctCount) + '/' + AR(ep.decisions.length) + '</span><span>🎖 ' + AR(ctx.rating) + '/١٠</span></div></div>' +
       '<div class="fs-voice" id="fsEndVoice"></div>' +
       '<div class="fs-end-cards">' + EP.log.map(function (en, i) { return endCardHTML(en, i); }).join('') + '</div>' +
-      '<div class="fs-know"><img src="assets/scenes/s1e1.webp" alt="">' +
-      '<div><b>📖 ' + esc(ep.card ? ep.card.title : 'المبادئ السبعة') + '</b><span>' + esc(KNOW_LINE) + '</span></div></div>' +
+      '<div class="fs-know"><img src="' + esc(epData().knowImg || ('assets/scenes/' + ep.id + '.webp')) + '" alt="" onerror="this.style.display=\'none\'">' +
+      '<div><b>📖 ' + esc(ep.card ? ep.card.title : ep.title) + '</b><span>' + esc(epData().know || '') + '</span></div></div>' +
+      (ctx.golden ? '<p class="fs-end-note fs-golden">✨ ' + esc(ctx.golden) + '</p>' : '') +
+      (ctx.seasonEnd ? '<p class="fs-end-note">🏁 خلّصت موسم كامل! خد استراحة وارجع بكرة — الاستمرارية بتزوّد الستريك.</p>' : '') +
+      (ctx.oath && ctx.oath.length ? '<div class="fs-oath">' + ctx.oath.map(function (o) { return '<p>✋ ' + esc(o.text) + '</p>'; }).join('') + '</div>' : '') +
+      (ctx.discuss ? '<p class="fs-end-note">💬 سؤال نقاش مفتوح: ' + esc(ctx.discuss) + '</p>' : '') +
+      '<div class="fs-commit" id="fsCommit"></div>' +
       (ctx.improved ? '<p class="fs-end-note ok">دي أحسن محاولة ليك في الحلقة دي ✅</p>' : '<p class="fs-end-note">نتيجتك المحفوظة أعلى — العب تاني وحسّنها.</p>') +
       (ctx.livingSummary ? '<p class="fs-end-note">' + esc(ctx.livingSummary) + '</p>' : '') +
       '<div id="fsEndBtns"></div>';
@@ -261,6 +283,23 @@
     wrap.querySelectorAll('.fs-end-card').forEach(function (card) {
       card.onclick = function () { replayMoment(+card.dataset.dec); };
     });
+    /* one self-commitment tap (spaced-retrieval debrief, kept as interaction) */
+    try {
+      var cm = wrap.querySelector('#fsCommit');
+      if (cm && typeof COMMITMENTS !== 'undefined' && typeof LEARNING !== 'undefined') {
+        cm.innerHTML = '<p>حاجة واحدة هعملها بشكل مختلف المرة الجاية:</p>';
+        COMMITMENTS.forEach(function (c, ci) {
+          var b = document.createElement('button');
+          b.className = 'commit-chip' + (LEARNING.debrief[ep.id] === ci ? ' on' : '');
+          b.textContent = c;
+          b.onclick = function () {
+            LEARNING.debrief[ep.id] = ci; saveLearning(); snd('click');
+            cm.querySelectorAll('.commit-chip').forEach(function (x, xi) { x.classList.toggle('on', xi === ci); });
+          };
+          cm.appendChild(b);
+        });
+      }
+    } catch (e) {}
     var btns = wrap.querySelector('#fsEndBtns');
     if (EP.livingLost > 0) offerReplayButton(btns);
     var done = document.createElement('button');
@@ -277,7 +316,7 @@
 
   /* tap a card: that moment replays full-screen with its voice line */
   function replayMoment(idx) {
-    var en = EP.log[idx], d = EP.ep.decisions[idx], data = FS[idx];
+    var en = EP.log[idx], d = EP.ep.decisions[idx], data = epData().dec[idx];
     if (!en || !d) return;
     snd('click');
     var frame = (!en.timedOut && en.chosenIdx != null && data.opts[en.chosenIdx])
@@ -299,7 +338,7 @@
     var ep = EP.ep;
     var body = el('playBody'); body.innerHTML = '';
     var wrap = document.createElement('div'); wrap.className = 'fs-stage fs-fail';
-    wrap.innerHTML = '<div class="fs-cam"><img class="fs-img" src="' + FS[Math.min(EP.idx, 2)].base + '" alt="" onerror="this.style.display=\'none\'"></div>' +
+    wrap.innerHTML = '<div class="fs-cam"><img class="fs-img" src="' + epData().dec[Math.min(EP.idx, 2)].base + '" alt="" onerror="this.style.display=\'none\'"></div>' +
       '<div class="fs-shade"></div><div class="fs-fail-box">' +
       '<div class="fs-voice" id="fsFailVoice"></div>' +
       '<p>الحلقة وقفت هنا — المحاولة دي مش هتتحسب.<br>راجع وارجع أقوى.</p><div id="fsFailBtns"></div></div>';
@@ -316,7 +355,8 @@
   }
 
   window.C7FS = {
-    isPilot: function (epId) { return epId === 's1e1'; },
+    has: has,
+    isPilot: has,
     renderDecision: renderDecision,
     playConsequence: playConsequence,
     finishCurrent: finishCurrent,
