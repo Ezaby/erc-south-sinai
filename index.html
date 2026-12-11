@@ -25,7 +25,9 @@
 <meta name="twitter:title" content="نادي شباب الهلال الأحمر المصري — فرع جنوب سيناء" />
 <meta name="twitter:description" content="أرشيف أنشطة فرع جنوب سيناء الموثّق، وخريطة الطوارئ التفاعلية، ولعبة المواقف التدريبية لقرارات الإسعافات الأولية." />
 <meta name="twitter:image" content="https://erc-south-sinai.vercel.app/assets/og-cover.jpg" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"نادي شباب الهلال الأحمر المصري — فرع جنوب سيناء","alternateName":["الهلال الأحمر المصري — فرع جنوب سيناء","الهلال الأحمر جنوب سيناء","جمعية الهلال الأحمر بجنوب سيناء","الهلال الأحمر المصري بالطور","Egyptian Red Crescent — South Sinai Branch"],"url":"https://erc-south-sinai.vercel.app/","description":"فرع الهلال الأحمر المصري بمحافظة جنوب سيناء: أرشيف الأنشطة الموثّق، خريطة الطوارئ، التدريب على الإسعافات الأولية، وفرص التطوع.","telephone":"+20-69-377-1851","address":{"@type":"PostalAddress","addressLocality":"مدينة الطور","addressRegion":"جنوب سيناء","addressCountry":"EG","streetAddress":"المنشية الجديدة"},"areaServed":["مدينة الطور","شرم الشيخ","دهب","نويبع","طابا","سانت كاترين","رأس سدر","أبو رديس","أبو زنيمة"],"parentOrganization":{"@type":"NGO","name":"الهلال الأحمر المصري","url":"https://egyptianrc.org"}}</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "NGO", "name": "نادي شباب الهلال الأحمر المصري — فرع جنوب سيناء", "alternateName": ["الهلال الأحمر المصري — فرع جنوب سيناء", "الهلال الأحمر جنوب سيناء", "جمعية الهلال الأحمر بجنوب سيناء", "الهلال الأحمر المصري بالطور", "Egyptian Red Crescent — South Sinai Branch"], "url": "https://erc-south-sinai.vercel.app/", "description": "فرع الهلال الأحمر المصري بمحافظة جنوب سيناء: أرشيف الأنشطة الموثّق، خريطة الطوارئ، التدريب على الإسعافات الأولية، وفرص التطوع.", "telephone": "+20-69-377-1851", "address": {"@type": "PostalAddress", "addressLocality": "مدينة الطور", "addressRegion": "جنوب سيناء", "addressCountry": "EG", "streetAddress": "المنشية الجديدة"}, "areaServed": ["مدينة الطور", "شرم الشيخ", "دهب", "نويبع", "طابا", "سانت كاترين", "رأس سدر", "أبو رديس", "أبو زنيمة"], "parentOrganization": {"@type": "NGO", "name": "الهلال الأحمر المصري", "url": "https://egyptianrc.org"}, "logo": "https://erc-south-sinai.vercel.app/assets/icon-512.png", "image": "https://erc-south-sinai.vercel.app/assets/og-cover.jpg"}
+</script>
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
@@ -386,8 +388,8 @@
   #map-section.map-fs-active .samia-card img{width:42px;height:42px}
   #map-section.map-fs-active .leaflet-popup-content{max-height:min(52vh,420px)}
   /* تجميع دبابيس الفريق: شارة عدد بلون الهلال */
-  .erc-cluster{background:rgba(200,16,46,.22);border-radius:50%}
-  .erc-cluster div{width:34px;height:34px;margin:3px;border-radius:50%;background:#c8102e;color:#fff;font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:.95rem;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+  .erc-cluster{background:rgba(200,16,46,.22);border-radius:50%;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+  .erc-cluster div{width:40px;height:40px;margin:4px;pointer-events:none;border-radius:50%;background:#c8102e;color:#fff;font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:.95rem;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
   .leaflet-control-locate a{min-height:30px}
   /* بحث الإسعافات + زر المشاركة */
   .fa-search{display:flex;gap:10px;align-items:center;margin:0 0 16px}
@@ -985,6 +987,9 @@
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <script defer src="/_vercel/insights/script.js"></script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebSite", "url": "https://erc-south-sinai.vercel.app/", "name": "نادي شباب الهلال الأحمر المصري — فرع جنوب سيناء", "alternateName": "الهلال الأحمر المصري فرع جنوب سيناء", "inLanguage": "ar-EG"}
+</script>
 </head>
 <body>
 
@@ -2243,13 +2248,41 @@ function initEmergencyMap(){
     var bounds = [];
     var teamCluster = (typeof L.markerClusterGroup === "function")
       ? L.markerClusterGroup({
-          maxClusterRadius:48, showCoverageOnHover:false, spiderfyOnMaxZoom:true,
+          maxClusterRadius:48, showCoverageOnHover:false,
+          zoomToBoundsOnClick:false, spiderfyOnMaxZoom:true,
+          spiderfyDistanceMultiplier:1.5,
           iconCreateFunction:function(cluster){
-            return L.divIcon({className:"erc-cluster", iconSize:[40,40],
+            return L.divIcon({className:"erc-cluster", iconSize:[48,48],
               html:"<div>"+cluster.getChildCount()+"</div>"});
           }
         })
       : map;
+    if(teamCluster !== map){
+      /* Cluster tap handled explicitly (2026-12-11): the plugin's built-in
+         zoomToBoundsOnClick silently did nothing on Mohamed's phone
+         («بدوس على أربعة ما بيتحركش»). Tap = smooth zoom into the cluster
+         bounds; at max zoom (or when the bounds already fit the current
+         zoom, i.e. the pins sit on top of each other) spiderfy so every
+         pin is tappable. Debounced so a double-fire cannot double-zoom. */
+      var lastClusterTap = 0;
+      teamCluster.on("clusterclick", function(e){
+        var now = Date.now();
+        if(now - lastClusterTap < 600) return;
+        lastClusterTap = now;
+        var cluster = e.layer;
+        var zoom = map.getZoom(), maxZoom = map.getMaxZoom();
+        var bounds = cluster.getBounds();
+        var boundsZoom = map.getBoundsZoom(bounds, false, L.point(56, 56));
+        if(zoom >= maxZoom || boundsZoom <= zoom){
+          cluster.spiderfy();
+        } else if(boundsZoom >= maxZoom){
+          map.once("moveend", function(){ cluster.spiderfy(); });
+          map.flyTo(cluster.getLatLng(), maxZoom, {duration:0.6});
+        } else {
+          map.flyToBounds(bounds, {padding:[56,56], maxZoom:maxZoom, duration:0.6});
+        }
+      });
+    }
     TEAM_PINS.forEach(function(p){
       L.marker([p.lat, p.lng], {icon: pinIcon(p.color || "#c8102e")}).bindPopup(teamPopup(p), ERC_POP_OPTS).addTo(teamCluster);
       bounds.push([p.lat, p.lng]);
@@ -2376,7 +2409,7 @@ window.ERC_FLOOD_SEGS = [{"title": "قطاع طريق وادي فيران — أ
     /* privacy rule: a volunteer's phone is NEVER rendered, even if the row carries one */
     var h = "<div class='map-pop'><b>" + escX(v.name) + "</b><br>" + escX(v.city || "");
     if(v.role) h += "<br>🌦️ <b>" + escX(v.role) + "</b>";
-    h += "<br><span class='mp-use'>متطوع بالفرع — بيانات الاتصال غير متوفرة.</span></div>";
+    h += "</div>";
     return h;
   }
   function impTeamPopup(v){
