@@ -2409,6 +2409,7 @@ window.ERC_FLOOD_SEGS = [{"title": "قطاع طريق وادي فيران — أ
     /* privacy rule: a volunteer's phone is NEVER rendered, even if the row carries one */
     var h = "<div class='map-pop'><b>" + escX(v.name) + "</b><br>" + escX(v.city || "");
     if(v.role) h += "<br>🌦️ <b>" + escX(v.role) + "</b>";
+    else if(v.label) h += "<br>" + escX(v.label);
     h += "</div>";
     return h;
   }
