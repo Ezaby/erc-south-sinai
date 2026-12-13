@@ -15,7 +15,7 @@ const RECORDED = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007
 /* season 4 — Asmaa decision replies only. The 15 Haneen core lines (H-400..404, H-416, H-426, H-436, H-442, H-443, H-446, H-456, H-466, H-476, H-486) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
 'H-410','H-411','H-412','H-413','H-414','H-415','H-420','H-421','H-422','H-423','H-424','H-425','H-430','H-431','H-432','H-433','H-434','H-435','H-440','H-441','H-444','H-445','H-450','H-451','H-452','H-453','H-454','H-455','H-460','H-461','H-462','H-463','H-464','H-465','H-470','H-471','H-472','H-473','H-474','H-475','H-480','H-481','H-482','H-483','H-484','H-485',
 /* free-training volunteer recordings (pack 12, received 2026-12-13) */
-'BANK-01-W','BANK-01-G','BANK-02-W','BANK-02-G','BANK-03-W','BANK-03-G','BANK-04-W','BANK-04-G','BANK-05-W','BANK-05-G','BANK-06-W','BANK-06-G','BANK-07-W','BANK-07-G','BANK-08-W','BANK-08-G','BANK-09-W','BANK-09-G','BANK-10-W','BANK-10-G','BANK-11-W','BANK-11-G','BANK-12-W','BANK-12-G','BANK-13-W','BANK-13-G','BANK-14-W','BANK-14-G','BANK-15-W','BANK-15-G','BANK-16-W','BANK-16-G','BANK-17-W','BANK-17-G','BANK-18-W','BANK-18-G','BANK-19-W','BANK-19-G','BANK-20-W','BANK-20-G']);
+'BANK-01-W','BANK-01-G','BANK-02-W','BANK-02-G','BANK-03-W','BANK-03-G','BANK-04-W','BANK-04-G','BANK-05-W','BANK-05-G','BANK-06-W','BANK-06-G','BANK-07-W','BANK-07-G','BANK-08-W','BANK-08-G','BANK-09-W','BANK-09-G','BANK-10-W','BANK-10-G','BANK-11-W','BANK-11-G','BANK-12-W','BANK-12-G','BANK-13-W','BANK-13-G','BANK-14-W','BANK-14-G','BANK-15-W','BANK-15-G','BANK-16-W','BANK-16-G','BANK-17-W','BANK-17-G','BANK-18-W','BANK-18-G','BANK-19-W','BANK-19-G','BANK-20-W','BANK-20-G','SIM-01-W','SIM-01-G','SIM-02-W','SIM-02-G','SIM-03-W','SIM-03-G','SIM-04-W','SIM-04-G','SIM-05-W','SIM-05-G','SIM-06-W','SIM-06-G','SIM-07-W','SIM-07-G','SIM-08-W','SIM-08-G','SIM-09-W','SIM-09-G','SIM-10-W','SIM-10-G','SIM-11-W','SIM-11-G','SIM-12-W','SIM-12-G','SIM-13-W','SIM-13-G','SIM-14-W','SIM-14-G']);
 const METERS = {cas:'سلامة المصابين', trust:'ثقة المجتمع', team:'سلامة الفريق', prin:'الالتزام بالمبادئ'};
 const DIFFS = {calm:{label:'هادئ', secs:0}, pressure:{label:'ضغط', secs:15}, nightmare:{label:'كابوس', secs:8}};
 const VISITOR_DOMAIN = 'code7.ercsinai.app';
@@ -2151,6 +2151,16 @@ function simJudge(ok, fb, elBtn) {
   if (xpN) xpN.textContent = AR(SIM.xp); if (lvN) lvN.textContent = SIM_LEVEL(SIM.xp);
   if (stN) stN.textContent = AR(SIM.streak); if (srN) srN.textContent = AR(SIM.stars);
   const last = SIM.i >= SIM.pool.length - 1;
+  // Reema — real volunteer recording (pack 13): explanation, then golden rule
+  const simId = 'SIM-' + String(s.id).padStart(2, '0');
+  if (RECORDED.has(simId + '-W')) {
+    const rb = document.createElement('div'); fb.appendChild(rb);
+    const aud = setBubble(rb, {id: simId + '-W', text: s.w}, 'reema-approve.webp');
+    const who = rb.querySelector('.who'); if (who) who.textContent = 'ريما — متطوعة المواقف السريعة';
+    const her = rb.querySelector('.haneen-row img');
+    if (her) { her.src = 'assets/' + (isOk ? 'reema-approve.webp' : 'reema-warning.webp'); her.alt = 'ريما'; }
+    if (aud) aud.addEventListener('ended', () => { if (rb.isConnected) { if (her) her.src = 'assets/reema-explain.webp'; lineAudio(simId + '-G'); } }, {once: true});
+  }
   const card = document.createElement('div');
   card.className = 'card review-card';
   card.innerHTML = `<h3>${late ? '⏱ الوقت خلص' : isOk ? '✅ قرار صح' : '✗ قرار محتاج مراجعة'}</h3>
@@ -2159,7 +2169,7 @@ function simJudge(ok, fb, elBtn) {
     <div class="rv"><span>السطر الذهبي</span><p class="gold-line">${s.g}</p></div>`;
   const next = document.createElement('button');
   next.className = 'btn btn-red'; next.textContent = last ? 'شوف النتيجة' : 'الموقف التالي';
-  next.onclick = () => { snd('click'); SIM.i++; last ? simEnd() : renderSimQ(); };
+  next.onclick = () => { stopLineAudio(); snd('click'); SIM.i++; last ? simEnd() : renderSimQ(); };
   card.appendChild(next);
   fb.appendChild(card);
   card.scrollIntoView({behavior: 'smooth', block: 'nearest'});
