@@ -91,26 +91,29 @@
     return (o && o.weekKey === info.key && o.missionId === missionId) ? o : null;
   }
 
-  /* ---------- Haneen bubble (text only, no audio) ---------- */
-  function haneenBubble(parent, text, ok) {
-    var img = ok === true ? 'haneen-proud.webp' : ok === false ? 'haneen-serious.webp' : 'haneen-focus.webp';
+  /* ---------- volunteer bubble + recorded voice (pack 14, 2026-12-14) ----------
+     Real volunteer recordings replace the text-only Haneen feedback.
+     Name/photo still pending from Mohamed: placeholder face + role label
+     «متطوعة المهمة الأسبوعية» until he sends them, then swap img/label. */
+  var VOL_LABEL = 'متطوعة المهمة الأسبوعية';
+  function volBubble(parent, text, ok, code) {
+    var img = ok === false ? 'volunteer-concern.webp' : 'volunteer.webp';
+    var wrap = document.createElement('div');
     try {
-      if (typeof bubbleHTML === 'function') {
-        var wrap = document.createElement('div');
-        wrap.innerHTML = bubbleHTML(img, 'القائدة حنين');
-        var node = wrap.querySelector('.txt');
-        if (node) node.textContent = text;
-        parent.appendChild(wrap);
-        return;
-      }
-    } catch (e) {}
-    var d = document.createElement('div');
-    d.className = 'haneen-row';
-    d.innerHTML = '<img src="assets/' + img + '" alt="القائدة حنين">' +
-      '<div class="bubble"><div class="who">القائدة حنين</div><div class="txt"></div></div>';
-    d.querySelector('.txt').textContent = text;
-    parent.appendChild(d);
+      if (typeof bubbleHTML === 'function') wrap.innerHTML = bubbleHTML(img, VOL_LABEL);
+      else throw new Error('no bubbleHTML');
+    } catch (e) {
+      wrap.innerHTML = '<div class="haneen-row"><img src="assets/' + img + '" alt="' + VOL_LABEL + '">' +
+        '<div class="bubble"><div class="who">' + VOL_LABEL + '</div><div class="txt"></div></div></div>';
+    }
+    var im = wrap.querySelector('.haneen-row img'); if (im) im.alt = VOL_LABEL;
+    var node = wrap.querySelector('.txt');
+    if (node) node.textContent = text;
+    parent.appendChild(wrap);
+    if (code) { try { if (typeof lineAudio === 'function') lineAudio(code); } catch (e) {} }
+    return wrap;
   }
+  function stopVolVoice() { try { if (typeof stopLineAudio === 'function') stopLineAudio(); } catch (e) {} }
   function sceneFigInto(parent, sceneImg) {
     try {
       if (typeof sceneFig === 'function') { sceneFig(parent, 'assets/scenes/' + sceneImg + '.webp'); return; }
@@ -181,6 +184,7 @@
       '<h3 style="font-size:20px;line-height:1.7">' + escG(m.title) + '</h3>' +
       (done ? '<p style="font-weight:800;color:var(--ok)">لعبت مهمة الأسبوع ده ✅ — نتيجتك: ' + ar(done.score || 0) + ' نقطة. العب تاني وحسّنها، وأحسن نتيجة هي اللي بتفضل.</p>' : '');
     b.appendChild(head);
+    volBubble(b, 'أنا معاك في مهمة الأسبوع ده — ٣ قرارات من واقعة حقيقية، وبعد كل قرار هقولك الصح وليه بصوتي.', true, null);
     /* documentation card — من واقعة حقيقية */
     if (m.incident) {
       var facts = (m.incident.factsUsed || []).slice(0, 3);
@@ -296,7 +300,9 @@
       else kids[i].classList.add('dim');
     }
     var bar = elG('weeklyState'); if (bar) bar.innerHTML = stateBarHTML(RUN.state);
-    haneenBubble(fb, ok ? (d.okText || '') : (d.badText || ''), ok);
+    var vcode = 'WEEKLY-' + (RUN.i + 1) + '-' + (ok ? 'OK' : 'BAD');
+    volBubble(fb, ok ? (d.okText || '') : (d.badText || ''), ok,
+      (typeof RECORDED !== 'undefined' && RECORDED.has(vcode)) ? vcode : null);
     var meterName = METER_LABELS[d.meter] || '';
     if (meterName) {
       var mp = document.createElement('p');
@@ -307,7 +313,7 @@
     var last = RUN.i >= RUN.m.decisions.length - 1;
     var next = document.createElement('button'); next.className = 'btn btn-red';
     next.textContent = last ? 'شوف النتيجة' : 'القرار اللي بعده';
-    next.onclick = function () { click(); RUN.i++; if (last) endMission(); else renderDecision(); };
+    next.onclick = function () { stopVolVoice(); click(); RUN.i++; if (last) endMission(); else renderDecision(); };
     fb.appendChild(next);
     try { next.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
   }
@@ -342,6 +348,24 @@
       var kc = document.createElement('div'); kc.className = 'know-card';
       kc.innerHTML = '<h4>📖 ' + escG(m.card.title || 'بطاقة معرفة') + '</h4><ul>' +
         (m.card.lines || []).map(function (l) { return '<li>' + escG(l) + '</li>'; }).join('') + '</ul>';
+      var listen = document.createElement('button'); listen.className = 'btn btn-ghost small';
+      listen.textContent = '🔊 اسمع البطاقة بصوت ' + VOL_LABEL;
+      listen.style.marginTop = '10px';
+      listen.onclick = function () {
+        click();
+        var idx = 0;
+        var playNext = function () {
+          idx++;
+          if (idx > 5) return;
+          var code = 'WEEKLY-CARD-' + idx;
+          if (typeof RECORDED === 'undefined' || !RECORDED.has(code)) { playNext(); return; }
+          var a = null;
+          try { a = (typeof lineAudio === 'function') ? lineAudio(code) : null; } catch (e) {}
+          if (a) a.addEventListener('ended', playNext, { once: true });
+        };
+        playNext();
+      };
+      kc.appendChild(listen);
       b.appendChild(kc);
     }
     if (m.goldenLine) {
@@ -350,7 +374,7 @@
       b.appendChild(gc);
     }
     var again = document.createElement('button'); again.className = 'btn btn-red'; again.textContent = 'العب تاني';
-    again.onclick = function () { click(); try { startMission(m, info); } catch (e) { showError(); } };
+    again.onclick = function () { stopVolVoice(); click(); try { startMission(m, info); } catch (e) { showError(); } };
     var back = document.createElement('button'); back.className = 'btn btn-dark'; back.textContent = 'رجوع';
     back.onclick = function () {
       click();
