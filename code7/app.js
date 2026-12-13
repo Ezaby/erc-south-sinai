@@ -13,7 +13,9 @@ const RECORDED = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007
 /* season 3 — Asmaa decision replies only. The 17 Haneen core lines (H-300..304, H-316, H-326, H-327, H-336, H-346, H-352, H-353, H-356, H-366, H-376, H-386, H-396) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
 'H-310','H-311','H-312','H-313','H-314','H-315','H-320','H-321','H-322','H-323','H-324','H-325','H-330','H-331','H-332','H-333','H-334','H-335','H-340','H-341','H-342','H-343','H-344','H-345','H-350','H-351','H-354','H-355','H-360','H-361','H-362','H-363','H-364','H-365','H-370','H-371','H-372','H-373','H-374','H-375','H-380','H-381','H-382','H-383','H-384','H-385','H-390','H-391','H-392','H-393','H-394','H-395',
 /* season 4 — Asmaa decision replies only. The 15 Haneen core lines (H-400..404, H-416, H-426, H-436, H-442, H-443, H-446, H-456, H-466, H-476, H-486) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
-'H-410','H-411','H-412','H-413','H-414','H-415','H-420','H-421','H-422','H-423','H-424','H-425','H-430','H-431','H-432','H-433','H-434','H-435','H-440','H-441','H-444','H-445','H-450','H-451','H-452','H-453','H-454','H-455','H-460','H-461','H-462','H-463','H-464','H-465','H-470','H-471','H-472','H-473','H-474','H-475','H-480','H-481','H-482','H-483','H-484','H-485']);
+'H-410','H-411','H-412','H-413','H-414','H-415','H-420','H-421','H-422','H-423','H-424','H-425','H-430','H-431','H-432','H-433','H-434','H-435','H-440','H-441','H-444','H-445','H-450','H-451','H-452','H-453','H-454','H-455','H-460','H-461','H-462','H-463','H-464','H-465','H-470','H-471','H-472','H-473','H-474','H-475','H-480','H-481','H-482','H-483','H-484','H-485',
+/* free-training volunteer recordings (pack 12, received 2026-12-13) */
+'BANK-01-W','BANK-01-G','BANK-02-W','BANK-02-G','BANK-03-W','BANK-03-G','BANK-04-W','BANK-04-G','BANK-05-W','BANK-05-G','BANK-06-W','BANK-06-G','BANK-07-W','BANK-07-G','BANK-08-W','BANK-08-G','BANK-09-W','BANK-09-G','BANK-10-W','BANK-10-G','BANK-11-W','BANK-11-G','BANK-12-W','BANK-12-G','BANK-13-W','BANK-13-G','BANK-14-W','BANK-14-G','BANK-15-W','BANK-15-G','BANK-16-W','BANK-16-G','BANK-17-W','BANK-17-G','BANK-18-W','BANK-18-G','BANK-19-W','BANK-19-G','BANK-20-W','BANK-20-G']);
 const METERS = {cas:'سلامة المصابين', trust:'ثقة المجتمع', team:'سلامة الفريق', prin:'الالتزام بالمبادئ'};
 const DIFFS = {calm:{label:'هادئ', secs:0}, pressure:{label:'ضغط', secs:15}, nightmare:{label:'كابوس', secs:8}};
 const VISITOR_DOMAIN = 'code7.ercsinai.app';
@@ -1845,9 +1847,20 @@ function renderOrdering(s, wrap, fb) {
   wrap.appendChild(note);
 }
 function freeFeedback(s, ok, fb, errors) {
-  const line = ok ? pick([lineById('H-020'), lineById('H-021'), lineById('H-022'), lineById('H-023'), lineById('H-024')])
-                  : pick([lineById('H-030'), lineById('H-031'), lineById('H-032'), lineById('H-034')]);
-  setBubble(fb, line, ok ? 'haneen-proud.webp' : 'haneen-serious.webp');
+  const bankId = 'BANK-' + String(s.id).padStart(2, '0');
+  if (RECORDED.has(bankId + '-W')) {
+    // real volunteer recording (pack 12): explanation, then the golden rule
+    const aud = setBubble(fb, {id: bankId + '-W', text: s.w}, 'volunteer.webp');
+    const who = fb.querySelector('.who'); if (who) who.textContent = 'حسن — متطوع التدريب الحر';
+    const him = fb.querySelector('.haneen-row img');
+    const pose = ok ? 'hassan-approve.webp' : 'hassan-warning.webp';
+    if (him) { him.src = 'assets/' + pose; him.alt = 'حسن'; }
+    if (aud) aud.addEventListener('ended', () => { if (fb.isConnected) { if (him) him.src = 'assets/hassan-explain.webp'; lineAudio(bankId + '-G'); } }, {once: true});
+  } else {
+    const line = ok ? pick([lineById('H-020'), lineById('H-021'), lineById('H-022'), lineById('H-023'), lineById('H-024')])
+                    : pick([lineById('H-030'), lineById('H-031'), lineById('H-032'), lineById('H-034')]);
+    setBubble(fb, line, ok ? 'haneen-proud.webp' : 'haneen-serious.webp');
+  }
   const why = document.createElement('div'); why.className = 'scene-txt';
   why.innerHTML = `<b>${ok ? '✅ صح' : '✗ مش بالظبط'}${errors ? ` — غلطات ترتيب: ${AR(errors)}` : ''}</b><br>${s.w}<br><b style="color:var(--red)">${s.g}</b>`;
   fb.appendChild(why);
@@ -1856,6 +1869,7 @@ function freeFeedback(s, ok, fb, errors) {
   const last = FREE.idx >= FREE.qs.length - 1;
   next.textContent = last ? 'النتيجة' : 'الموقف اللي بعده';
   next.onclick = async () => {
+    stopLineAudio();
     snd('click');
     if (!last) { FREE.idx++; renderFreeQ(); return; }
     if (FREE.isDaily) {
