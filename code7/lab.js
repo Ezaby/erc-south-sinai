@@ -1,4 +1,4 @@
-/* CODE 7 — مختبر المهارات: إنعاش قلبي، السلامة والوصول الآمن، ترتيب الخطوات، حقيقة ولا أسطورة، أوسمة */
+/* CODE 7 — مختبر المهارات: إنعاش قلبي، وقف النزيف، السلامة والوصول الآمن، ترتيب الخطوات، حقيقة ولا أسطورة، أوسمة */
 (function () {
   SCREENS.push('scr-lab');
   const SEQ = [
@@ -23,7 +23,7 @@
   ];
   const sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const key = () => 'code7-lab-' + (ME ? ME.userId : '');
-  const LS = () => { try { return Object.assign({cpr: 0, safe: 0, myth: 0, seq: {}}, JSON.parse(localStorage.getItem(key()) || '{}')); } catch (e) { return {cpr: 0, safe: 0, myth: 0, seq: {}}; } };
+  const LS = () => { try { return Object.assign({cpr: 0, bleed: 0, safe: 0, myth: 0, seq: {}}, JSON.parse(localStorage.getItem(key()) || '{}')); } catch (e) { return {cpr: 0, bleed: 0, safe: 0, myth: 0, seq: {}}; } };
   const save = L => { try { localStorage.setItem(key(), JSON.stringify(L)); } catch (e) {} };
   async function award(n) {
     const td = todayStr(); if (!P.free_day || P.free_day.d !== td) P.free_day = {d: td, g: 0};
@@ -34,18 +34,19 @@
   const note = n => n > 0 ? `+${AR(n)} نقطة` : 'وصلت سقف النقاط الحرة النهارده — بكرة تتجدد';
   function badges(L) {
     const st = totalStars(), b = [
-      ['❤️', 'قلب منتظم', L.cpr >= 1], ['🧠', 'عقل مرتب', Object.keys(L.seq).length >= SEQ.length],
+      ['❤️', 'قلب منتظم', L.cpr >= 1], ['🩸', 'وقف النزيف', (L.bleed || 0) >= 1], ['🧠', 'عقل مرتب', Object.keys(L.seq).length >= SEQ.length],
       ['🛡️', 'وصول آمن', (L.safe || 0) >= 1], ['🔍', 'محقق أساطير', L.myth >= 9], ['🔥', 'ملتزم', (P.streak_count || 0) >= 3], ['🌟', 'نجم الميدان', st >= 20]];
     return `<div class="card"><h3>🏅 أوسمتك</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${b.map(x => `<span style="padding:8px 10px;border-radius:12px;border:1px solid var(--line);opacity:${x[2] ? 1 : .35}">${x[0]} ${x[1]}</span>`).join('')}</div></div>`;
   }
   function menu() {
     const L = LS();
     body().innerHTML = badges(L) + `<button class="btn btn-red" id="lCpr">❤️ إنعاش قلبي رئوي — محاكاة كاملة<small style="display:block;font-weight:400">مجرى هوا الأول، ضغطات على صدر المصاب نفسه ١٠٠–١٢٠ في الدقيقة، ونفسين بعد كل ٣٠</small></button>
-      <button class="btn btn-dark" id="lSafe">🛡️ السلامة والوصول الآمن أثناء الطوارئ<small style="display:block;font-weight:400">٦ مواقف ميدانية: حاجز، زحمة توزيع، وجود مسلح، سيل بالليل، قافلة، وموقع حادث — والرجوع الصح نجاح</small></button>
+      <button class="btn btn-dark" id="lBleed">🩸 وقف النزيف — محاكاة عملية<small style="display:block;font-weight:400">اضغط بإيدك على الجرح، احشو، وركّب تورنيكيت وشد لحد ما الدم يقف — واكتب الوقت وما تفكش أبدًا</small></button>
+      <button class="btn btn-dark" id="lSafe">🛡️ السلامة والوصول الآمن أثناء الطوارئ<small style="display:block;font-weight:400">٦ مواقف كاملة الشاشة مبنية على وقائع ICRC موثقة: كمين، توزيع وطريق خروج، قافلة وضمانات، شارة، جسم غريب، وقرية مقطوعة — قراراتك بتغير اللي بيحصل، والرجوع الصح نجاح</small></button>
       <button class="btn btn-dark" id="lSeq">🧩 رتّب الخطوات</button>
       <button class="btn btn-dark" id="lMyth">⚡ حقيقة ولا أسطورة</button>
       <p class="footer-note">تدريب مهارات مش بديل عن الكورس. العمق الصح للضغطات (٥–٦ سم) بيتدرّب عليه عملي مع المدرب.</p>`;
-    el('lCpr').onclick = cpr; el('lSafe').onclick = safe; el('lSeq').onclick = seq; el('lMyth').onclick = myth;
+    el('lCpr').onclick = cpr; el('lBleed').onclick = bleed; el('lSafe').onclick = safe; el('lSeq').onclick = seq; el('lMyth').onclick = myth;
   }
   /* CPR full simulation (Mohamed 2026-12-10): the lab entry point now runs
      C7CPR (cprsim.js) — same scoring outputs as the old tapper: revived = 15
@@ -74,9 +75,31 @@
      scenarios, safety meter, correct abort praised as success. Same scoring
      outputs as CPR: great = 15 points + «وصول آمن» badge counter, mid = 8,
      poor = 3, all through the same award() path. */
+  /* Bleeding-control simulation (2026-12-13): C7BLEED (bleedsim.js) —
+     press-and-hold direct pressure, packing, tourniquet placement +
+     tightening, record time / never loosen. Same scoring outputs as CPR:
+     great = 15 points + «وقف النزيف» badge counter, mid = 8, poor = 3. */
+  function bleed() {
+    if (window.C7BLEED) {
+      C7BLEED.start(body(), {speaker: {name: 'القائدة حنين', neutral: 'haneen-focus.webp', serious: 'haneen-serious.webp', proud: 'haneen-proud.webp', celebrate: 'haneen-celebrate.webp'}}, bleedResult);
+    } else {
+      body().innerHTML = '<div class="card"><h3>🩸 وقف النزيف</h3><p style="line-height:1.9">وحدة المحاكاة ما اتحملتش. حدّث الصفحة وجرّب تاني.</p><button class="btn btn-dark" id="blBack">رجوع</button></div>';
+      el('blBack').onclick = menu;
+    }
+  }
+  async function bleedResult(res) {
+    const pts = res.grade === 'great' ? 15 : res.grade === 'mid' ? 8 : 3;
+    const L = LS(); if (res.grade !== 'poor') L.bleed = (L.bleed || 0) + 1; save(L);
+    const g = await award(pts);
+    body().innerHTML = `<div class="card"><h3>${res.grade === 'great' ? '🩸 النزيف وقف — شغل منقذ!' : res.grade === 'mid' ? '🩸 النزيف وقف… ولسه فيه تثبيت' : '🩸 المحاكاة خلصت — راجع وجرّب تاني'}</h3>
+      <p style="line-height:1.9">${res.grade === 'great' ? 'ضغط وحشو وتورنيكيت في مكانه ووقته مكتوب. دي المهارة اللي بتفرق قبل الإسعاف ما يوصل.' : res.grade === 'mid' ? 'وصلت لوقف النزيف وتسليم مستقر، وبعض القرارات كانت ناقصة أو خطرة. راجع السلم وجرّب تاني.' : 'النزيف وقف في الآخر وفضلنا شغالين لحد الإسعاف، بس أخطاء كتير كلفت دم. راجع الخلاصة وجرّب تاني بهدوء.'}</p>
+      <p style="font-weight:800;line-height:2">استقرار المصاب عند التسليم: ${AR(res.stability)}٪ · قرارات غلط: ${AR(res.errors)} · مرات رفعت إيدك: ${AR(res.peeks)}<br>${note(g)}${res.grade !== 'poor' ? '<br>🩸 وسام «وقف النزيف» بقى عندك' : ''}</p>
+      <button class="btn btn-red" id="blAgain">جرّب تاني</button><button class="btn btn-dark" id="blBack">رجوع</button></div>`;
+    el('blAgain').onclick = bleed; el('blBack').onclick = menu;
+  }
   function safe() {
     if (window.C7SAFE) {
-      C7SAFE.start(body(), {speaker: {name: 'القائدة حنين', neutral: 'haneen-focus.webp', serious: 'haneen-serious.webp', proud: 'haneen-proud.webp', celebrate: 'haneen-celebrate.webp'}}, safeResult);
+      C7SAFE.start(body(), {speaker: {name: 'القائدة حنين', neutral: 'haneen-focus.webp', serious: 'haneen-serious.webp', proud: 'haneen-proud.webp', celebrate: 'haneen-celebrate.webp'}, onQuit: menu}, safeResult);
     } else {
       body().innerHTML = '<div class="card"><h3>🛡️ السلامة والوصول الآمن</h3><p style="line-height:1.9">وحدة المحاكاة ما اتحملتش. حدّث الصفحة وجرّب تاني.</p><button class="btn btn-dark" id="sfBack">رجوع</button></div>';
       el('sfBack').onclick = menu;
@@ -88,7 +111,7 @@
     const g = await award(pts);
     body().innerHTML = `<div class="card"><h3>${res.grade === 'great' ? '🛡️ وصول آمن — شغل قائد ميداني!' : res.grade === 'mid' ? '🛡️ وصلت بأمان… ولسه فيه تثبيت' : '🛡️ المحاكاة خلصت — راجع وجرّب تاني'}</h3>
       <p style="line-height:1.9">${res.grade === 'great' ? 'عرفت إمتى تتقدم وإمتى تقف وترجع. دي مهارة بتحمي فريقك والناس اللي رايح تساعدهم.' : res.grade === 'mid' ? 'قرارات كتير صح، وبعضها كان ناقص أو خطر. راجع مبادئ المواقف وجرّب تاني.' : 'قرارات خطرة كتير المرة دي. السلامة بتتبني بالتكرار — راجع الخلاصات وجرّب تاني بهدوء.'}</p>
-      <p style="font-weight:800;line-height:2">مؤشر السلامة: ${AR(res.safety)}٪ · قرارات صح: ${AR(res.correct)} من ١٢ · رجوع/وقف صح: ${AR(res.aborts)}<br>${note(g)}${res.grade !== 'poor' ? '<br>🛡️ وسام «وصول آمن» بقى عندك' : ''}</p>
+      <p style="font-weight:800;line-height:2">مؤشر السلامة: ${AR(res.safety)}٪ · قرارات صح: ${AR(res.correct)} من ${AR(res.total || 18)} · رجوع/وقف صح: ${AR(res.aborts)}<br>${note(g)}${res.grade !== 'poor' ? '<br>🛡️ وسام «وصول آمن» بقى عندك' : ''}</p>
       <button class="btn btn-red" id="sfAgain">جرّب تاني</button><button class="btn btn-dark" id="sfBack">رجوع</button></div>`;
     el('sfAgain').onclick = safe; el('sfBack').onclick = menu;
   }
