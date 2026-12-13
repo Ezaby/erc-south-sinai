@@ -32,20 +32,77 @@
   }
   const body = () => el('labBody');
   const note = n => n > 0 ? `+${AR(n)} نقطة` : 'وصلت سقف النقاط الحرة النهارده — بكرة تتجدد';
-  function badges(L) {
-    const st = totalStars(), b = [
+  /* ===== LAB HOME (redesign 2026-12-13): visual training stations, not
+     text cards — Mohamed: «احنا مش امتحان MCQ دي لعبة». Haneen hero,
+     badge medallions, big scene-image tiles. Same entry ids/functions. */
+  function labCss() {
+    if (el('labHomeCss')) return;
+    const st = document.createElement('style'); st.id = 'labHomeCss';
+    st.textContent = `
+    .lab-hero{position:relative;margin:-18px -16px 0;min-height:218px;overflow:hidden;border-bottom:3px solid var(--red);background:#16030a}
+    .lab-hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.92}
+    .lab-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,8,.18) 0%,rgba(5,5,8,.05) 38%,rgba(5,5,8,.88) 82%,#0b0b0d 100%),linear-gradient(90deg,rgba(165,13,33,.35),transparent 55%)}
+    .lab-hero .in{position:relative;padding:20px 18px 14px;display:flex;flex-direction:column;justify-content:flex-end;min-height:218px}
+    .lab-hero .who{color:#ffb3bc;font-weight:800;font-size:13px;text-shadow:0 2px 10px #000}
+    .lab-hero .say{font-size:23px;font-weight:900;line-height:1.55;color:#fff;text-shadow:0 3px 16px #000;max-width:88%}
+    .lab-medals{display:flex;align-items:center;gap:7px;margin-top:12px}
+    .lab-medal{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:radial-gradient(circle at 35% 30%,#3a3a42,#17171b 70%);border:2px solid #45454f;filter:grayscale(1);opacity:.45;flex:none}
+    .lab-medal.on{border-color:var(--gold);filter:none;opacity:1;background:radial-gradient(circle at 35% 30%,#6b4d12,#241a04 75%);box-shadow:0 0 14px rgba(217,164,65,.45)}
+    .lab-medals .cnt{margin-inline-start:auto;font-weight:900;color:var(--gold);font-size:15px;text-shadow:0 2px 8px #000}
+    .lab-prog{height:8px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:9px;overflow:hidden}
+    .lab-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red-dark),var(--red-hi),var(--gold));transition:width .6s ease}
+    .lab-zone{font-weight:900;font-size:15px;color:var(--muted);margin:20px 2px 10px;display:flex;align-items:center;gap:8px}
+    .lab-zone::after{content:"";flex:1;height:1px;background:var(--line)}
+    .lab-st{position:relative;display:block;width:100%;text-align:right;border:2px solid #33333b;border-radius:22px;overflow:hidden;padding:0;margin:0 0 14px;background:#111;cursor:pointer;color:#fff;font-family:inherit;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .12s ease,border-color .12s ease}
+    .lab-st:active{transform:scale(.975);border-color:var(--red)}
+    .lab-st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .lab-st .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,8,.05) 30%,rgba(5,5,8,.62) 68%,rgba(5,5,8,.94) 100%)}
+    .lab-st .in{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;min-height:158px}
+    .lab-st .ttl{font-size:25px;font-weight:900;line-height:1.35;text-shadow:0 3px 14px #000}
+    .lab-st .sub{font-size:13.5px;font-weight:700;color:#e8e8ee;text-shadow:0 2px 10px #000;margin-top:2px}
+    .lab-st .row{display:flex;align-items:center;gap:8px;margin-top:10px}
+    .lab-chip{background:rgba(10,10,14,.72);border:1.5px solid rgba(255,255,255,.35);border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:800;backdrop-filter:blur(3px)}
+    .lab-chip.done{border-color:var(--gold);color:var(--gold)}
+    .lab-play{margin-inline-start:auto;width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,#f21c35,var(--red-dark));display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 6px 18px rgba(232,17,45,.55);flex:none}
+    .lab-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .lab-duo .lab-st{margin:0}
+    .lab-duo .in{min-height:196px;padding:12px 13px}
+    .lab-duo .ttl{font-size:20px}
+    .lab-duo .sub{font-size:12px}
+    .lab-note{text-align:center;color:var(--muted);font-size:12px;line-height:1.9;margin:16px 8px 0}`;
+    document.head.appendChild(st);
+  }
+  function badgeList(L) {
+    const st = totalStars();
+    return [
       ['❤️', 'قلب منتظم', L.cpr >= 1], ['🩸', 'وقف النزيف', (L.bleed || 0) >= 1], ['🧠', 'عقل مرتب', Object.keys(L.seq).length >= SEQ.length],
       ['🛡️', 'وصول آمن', (L.safe || 0) >= 1], ['🔍', 'محقق أساطير', L.myth >= 9], ['🔥', 'ملتزم', (P.streak_count || 0) >= 3], ['🌟', 'نجم الميدان', st >= 20]];
-    return `<div class="card"><h3>🏅 أوسمتك</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${b.map(x => `<span style="padding:8px 10px;border-radius:12px;border:1px solid var(--line);opacity:${x[2] ? 1 : .35}">${x[0]} ${x[1]}</span>`).join('')}</div></div>`;
   }
   function menu() {
-    const L = LS();
-    body().innerHTML = badges(L) + `<button class="btn btn-red" id="lCpr">❤️ إنعاش قلبي رئوي — محاكاة كاملة<small style="display:block;font-weight:400">مجرى هوا الأول، ضغطات على صدر المصاب نفسه ١٠٠–١٢٠ في الدقيقة، ونفسين بعد كل ٣٠</small></button>
-      <button class="btn btn-dark" id="lBleed">🩸 وقف النزيف — محاكاة عملية<small style="display:block;font-weight:400">شاشة كاملة في الشارع باللي معاك فعلًا: قفازات وشاشتين ورباط — اضغط وثبّت، اربط، ولو الدم فضل يندفع اتصرف بالمتاح</small></button>
-      <button class="btn btn-dark" id="lSafe">🛡️ السلامة والوصول الآمن أثناء الطوارئ<small style="display:block;font-weight:400">٦ مواقف كاملة الشاشة مبنية على وقائع ICRC موثقة: كمين، توزيع وطريق خروج، قافلة وضمانات، شارة، جسم غريب، وقرية مقطوعة — قراراتك بتغير اللي بيحصل، والرجوع الصح نجاح</small></button>
-      <button class="btn btn-dark" id="lSeq">🧩 رتّب الخطوات</button>
-      <button class="btn btn-dark" id="lMyth">⚡ حقيقة ولا أسطورة</button>
-      <p class="footer-note">تدريب مهارات مش بديل عن الكورس. العمق الصح للضغطات (٥–٦ سم) بيتدرّب عليه عملي مع المدرب.</p>`;
+    labCss();
+    const L = LS(), b = badgeList(L), got = b.filter(x => x[2]).length;
+    const seqDone = Object.keys(L.seq).length;
+    const chip = (done, txt) => `<span class="lab-chip${done ? ' done' : ''}">${done ? '🏅 ' : ''}${txt}</span>`;
+    const station = (id, img, pos, ttl, sub, chipHtml) => `
+      <button class="lab-st" id="${id}"><img src="assets/${img}" alt="" style="object-position:${pos}"><span class="shade"></span>
+      <span class="in"><span class="ttl">${ttl}</span><span class="sub">${sub}</span>
+      <span class="row">${chipHtml}<span class="lab-play">▶</span></span></span></button>`;
+    body().innerHTML = `
+    <div class="lab-hero"><img class="bg" src="assets/haneen-welcome.webp" alt=""><div class="shade"></div>
+      <div class="in"><div class="who">القائدة حنين</div>
+      <div class="say">دي ساحة تدريبك يا بطل… اختار محطتك وورّيني إيدك هتعمل إيه.</div>
+      <div class="lab-medals">${b.map(x => `<span class="lab-medal${x[2] ? ' on' : ''}" title="${x[1]}">${x[0]}</span>`).join('')}<span class="cnt">${AR(got)}/${AR(b.length)} أوسمة</span></div>
+      <div class="lab-prog"><i style="width:${Math.round(got / b.length * 100)}%"></i></div></div></div>
+    <div class="lab-zone">🚑 محطات المحاكاة</div>
+    ${station('lCpr', 'cpr-scene.webp', 'center 40%', '❤️ إنعاش قلبي رئوي', 'إيدك على صدر المصاب نفسه… الإيقاع بيفرق بين نبضة ونبضة', chip(L.cpr >= 1, L.cpr >= 1 ? 'وسام قلب منتظم' : 'لسه ما خدتش الوسام'))}
+    ${station('lBleed', 'bleed-fs-pressure.webp', 'center 30%', '🩸 وقف النزيف', 'في الشارع وباللي معاك فعلًا… اضغط ومتسيبش', chip((L.bleed || 0) >= 1, (L.bleed || 0) >= 1 ? 'وسام وقف النزيف' : 'لسه ما خدتش الوسام'))}
+    ${station('lSafe', 'safe-scene-checkpoint.webp', 'center 45%', '🛡️ السلامة والوصول الآمن', 'كمين وتوزيع وقافلة… والرجوع الصح نجاح', chip((L.safe || 0) >= 1, (L.safe || 0) >= 1 ? 'وسام وصول آمن' : 'لسه ما خدتش الوسام'))}
+    <div class="lab-zone">🎯 تحديات سريعة</div>
+    <div class="lab-duo">
+    ${station('lSeq', 'sim/cover.webp', 'center 40%', '🧩 رتّب الخطوات', 'أربع مواقف… الترتيب الصح بينقذ', chip(seqDone >= SEQ.length, seqDone >= SEQ.length ? 'وسام عقل مرتب' : AR(seqDone) + '/' + AR(SEQ.length) + ' مواقف'))}
+    ${station('lMyth', 'volunteer-concern.webp', 'center 25%', '⚡ حقيقة ولا أسطورة', 'عشر جمل… صيّد الخرافة قبل ما تأذي', chip(L.myth >= 9, L.myth >= 9 ? 'وسام محقق أساطير' : 'أحسن نتيجة ' + AR(L.myth || 0) + '/' + AR(10)))}
+    </div>
+    <p class="lab-note">تدريب مهارات مش بديل عن الكورس. العمق الصح للضغطات (٥–٦ سم) بيتدرّب عليه عملي مع المدرب.</p>`;
     el('lCpr').onclick = cpr; el('lBleed').onclick = bleed; el('lSafe').onclick = safe; el('lSeq').onclick = seq; el('lMyth').onclick = myth;
   }
   /* CPR full simulation (Mohamed 2026-12-10): the lab entry point now runs
