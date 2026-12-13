@@ -4,7 +4,7 @@
    Cross-origin requests (Supabase, CDNs, fonts API) are never intercepted.
    Bump SW_VERSION on every deploy that changes cached files. */
 'use strict';
-const SW_VERSION = 'code7-v31-20261211-fullscreen';
+const SW_VERSION = 'code7-v32-20261213-safer-access';
 const SHELL = [
   './',
   'index.html',
@@ -18,6 +18,7 @@ const SHELL = [
   'consequences.js',
   'consequences-specs.js',
   'cprsim.js',
+  'safesim.js',
   'intro.js',
   'hotspots.js',
   'twotap.js',
@@ -38,6 +39,12 @@ const SHELL = [
   'data/weekly.json',
   'assets/samia.webp',
   'assets/cpr-scene.webp',
+  'assets/safe-scene-checkpoint.webp',
+  'assets/safe-scene-crowd.webp',
+  'assets/safe-scene-armed.webp',
+  'assets/safe-scene-flood.webp',
+  'assets/safe-scene-convoy.webp',
+  'assets/safe-scene-incident.webp',
   'assets/fx/cpr-head-airway.webp',
   'assets/fx/cpr-head-airway-critical.webp',
   'assets/fx/cpr-face-critical.webp',
