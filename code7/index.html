@@ -704,6 +704,21 @@ body.has-tabbar #voiceSkip{top:76px;bottom:auto}
 .know-card{overflow:hidden;padding:0}
 .know-card img.kc-art{width:100%;height:132px;object-fit:cover;display:block}
 .know-card .kc-in{padding:14px 16px}
+
+/* ===== auth cinematic (Mohamed 2026-12-13): Haneen hero, no plain cards ===== */
+#scr-auth .hero{position:relative;background:linear-gradient(180deg,rgba(5,5,8,.25),rgba(11,11,13,.88) 78%,#0b0b0d),url('assets/scenes/s1e1.webp') center 30%/cover no-repeat;padding:34px 16px 30px}
+#scr-auth .hero img.logo{width:150px;height:150px;box-shadow:0 0 0 3px var(--red),0 0 44px rgba(232,17,45,.55),0 16px 34px rgba(0,0,0,.6)}
+#scr-auth .hero .slogan{font-size:24px;text-shadow:0 2px 18px rgba(0,0,0,.9),0 0 22px rgba(232,17,45,.45)}
+#scr-auth .hero .sub{font-weight:700;text-shadow:0 1px 8px #000}
+#scr-auth .haneen-row{margin-top:-8px;padding:16px}
+#scr-auth .haneen-row .haneen-fig{width:148px}
+#scr-auth .haneen-row .haneen-fig img,#scr-auth .haneen-row .haneen-fig video{width:148px;height:196px;object-position:top center;border:2px solid rgba(255,110,125,.6);border-radius:18px 18px 0 0;box-shadow:0 14px 30px rgba(0,0,0,.55)}
+#scr-auth .haneen-row .bubble .txt{font-size:17.5px;line-height:1.95}
+#scr-auth .btn{min-height:58px;border-radius:16px;font-size:18px}
+#btnStartIntro{box-shadow:0 12px 30px rgba(232,17,45,.45)}
+#scr-auth .card{background:linear-gradient(200deg,#1d1016,#121215 70%);border:1px solid #4a232c;border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+#scr-auth .field input{background:#0d0d10;border:1.5px solid #3a3a44;border-radius:13px;padding:14px;font-size:16px}
+#scr-auth .field input:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px rgba(232,17,45,.25)}
 </style>
 </head>
 <body>
@@ -910,7 +925,7 @@ body.has-tabbar #voiceSkip{top:76px;bottom:auto}
     <div class="tab-panel hidden" id="panel-training">
       <div class="tr-hero"><img class="bg" src="assets/haneen-welcome.webp" alt=""><div class="shade"></div>
         <div class="in"><div class="who">القائدة حنين</div><div class="say">ساحة تدريبك يا بطل… اختار محطتك وادخل الميدان.</div></div></div>
-      <button class="tr-tile" id="btnSim"><img class="art" src="assets/sim/cover.webp" alt=""><span class="shade"></span><span class="in"><span class="ttl">⚡ مواقف سريعة</span><span class="sub">محاكاة المتطوع مع ريما — قرار تحت ضغط الوقت</span><span class="row"><span class="tr-chip">١٤ موقف · بطاقة مراجعة · سطر ذهبي</span><span class="tr-play">▶</span></span></span></button>
+      <button class="tr-tile" id="btnSim"><img class="art" src="assets/reema-approve.webp" alt="ريما" style="object-position:center 8%"><span class="shade"></span><span class="in"><span class="ttl">⚡ مواقف سريعة</span><span class="sub">قرار تحت ضغط الوقت — ريما معاك في كل موقف</span><span class="row"><span class="tr-chip">مع ريما · ١٤ موقف · سطر ذهبي</span><span class="tr-play">▶</span></span></span></button>
       <button class="tr-tile" id="btnLab"><img class="art" src="assets/cpr-scene.webp" alt=""><span class="shade"></span><span class="in"><span class="ttl">🧪 مختبر المهارات</span><span class="sub">إنعاش · وقف نزيف · وصول آمن — محاكاة بإيدك</span><span class="row"><span class="tr-chip">محطات وأوسمة</span><span class="tr-play">▶</span></span></span></button>
       <button class="tr-tile" id="btnGames"><img class="art" src="assets/sim/sim-05.webp" alt=""><span class="shade"></span><span class="in"><span class="ttl">🎮 ألعاب تدريب سريعة</span><span class="sub">فرز المصابين بوقت · رتّب الخطوات تحت الضغط</span><span class="row"><span class="tr-chip">سرعة ودقة</span><span class="tr-play">▶</span></span></span></button>
       <div class="tr-duo">
