@@ -313,10 +313,9 @@
     var L = LS();
     var doneCount = L.seq ? Object.keys(L.seq).length : 0;
     b.innerHTML =
-      '<div class="card"><h3>🎮 ألعاب تدريبية سريعة</h3>' +
-      '<p style="line-height:1.9;margin:0">أحسن نتائجك — فرز المصابين: <b>' + AR(L.triage || 0) + ' نقطة</b> · رتّب تحت الضغط: كمّلت <b>' + AR(doneCount) + ' من ' + AR(SEQS.length) + '</b> مواقف</p></div>' +
-      '<button class="btn btn-red" id="gTriage">🚑 فرز المصابين<small style="display:block;font-weight:400">٨ مصابين · ٢٠ ثانية لكل مصاب · صنّف حسب START</small></button>' +
-      '<button class="btn btn-dark" id="gOrder">⏱ رتّب تحت الضغط<small style="display:block;font-weight:400">رتّب الخطوات صح في ٦٠ ثانية · الغلطة بـ٥ ثواني</small></button>' +
+      '<div class="tr-hero"><img class="bg" src="assets/sim/sim-05.webp" alt=""><div class="shade"></div><div class="in"><div class="who">ألعاب تدريب سريعة</div><div class="say">سرعة ودقة… ورّيني قرارك تحت الضغط.</div></div></div>' +
+      '<button class="tr-tile" id="gTriage"><img class="art" src="assets/sim/sim-03.webp" alt=""><span class="shade"></span><span class="in"><span class="ttl">🚑 فرز المصابين</span><span class="sub">٨ مصابين · ٢٠ ثانية لكل مصاب · صنّف حسب START</span><span class="row"><span class="tr-chip">أحسن نتيجة ' + AR(L.triage || 0) + ' نقطة</span><span class="tr-play">▶</span></span></span></button>' +
+      '<button class="tr-tile" id="gOrder"><img class="art" src="assets/sim/cover.webp" alt=""><span class="shade"></span><span class="in"><span class="ttl">⏱ رتّب تحت الضغط</span><span class="sub">رتّب الخطوات صح في ٦٠ ثانية · الغلطة بـ٥ ثواني</span><span class="row"><span class="tr-chip">كمّلت ' + AR(doneCount) + ' من ' + AR(SEQS.length) + ' مواقف</span><span class="tr-play">▶</span></span></span></button>' +
       '<p class="footer-note">تدريب سريع مش بديل عن الكورس. الفرز والترتيب هنا للتدريب — في الميدان: قيّم، صنّف، بلّغ، وادعم من نقطة آمنة.</p>';
     var t = document.getElementById('gTriage'); if (t) t.onclick = triage;
     var o = document.getElementById('gOrder'); if (o) o.onclick = seqPicker;

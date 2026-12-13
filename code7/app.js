@@ -10,7 +10,7 @@ try { sb.auth.onAuthStateChange((evName) => { if (evName === 'PASSWORD_RECOVERY'
 
 /* lines that will have recorded voice files (audio/H-xxx.mp3) — all other lines are text-only */
 const RECORDED = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007','H-010','H-011','H-012','H-013','H-014','H-015','H-020','H-021','H-022','H-023','H-024','H-030','H-031','H-032','H-033','H-034','H-040','H-041','H-045','H-046','H-047','H-050','H-051','H-055','H-056','H-057','H-058','H-059','H-060','H-061','H-062','H-063','H-064','H-070','H-071','H-072','H-075','H-080','H-090','H-100','H-101','H-102','H-110','H-111','H-112','H-113','H-114','H-115','H-116','H-120','H-121','H-122','H-123','H-124','H-125','H-130','H-131','H-132','H-133','H-134','H-135','H-140','H-141','H-142','H-143','H-144','H-145','H-150','H-151','H-152','H-153','H-154','H-155','H-160','H-161','H-162','H-163','H-164','H-165','H-170','H-171','H-172','H-173','H-174','H-180','H-181','H-200','H-201','H-210','H-211','H-212','H-213','H-214','H-215','H-220','H-221','H-222','H-223','H-224','H-225','H-230','H-231','H-232','H-233','H-234','H-235','H-236','H-240','H-241','H-242','H-243','H-244','H-245','H-260','H-261','H-262','H-263','H-264','H-265','H-270','H-271','H-290','H-291','H-292','H-293','H-294','H-295','H-296','H-297',
-/* season 3 — Asmaa decision replies only. The 17 Haneen core lines (H-300..304, H-316, H-326, H-327, H-336, H-346, H-352, H-353, H-356, H-366, H-376, H-386, H-396) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
+/* season 3 — decision replies recorded for real by volunteer Nour (2026-12-13, pack 04), replacing the generated voice. The 17 Haneen core lines (H-300..304, H-316, H-326, H-327, H-336, H-346, H-352, H-353, H-356, H-366, H-376, H-386, H-396) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
 'H-310','H-311','H-312','H-313','H-314','H-315','H-320','H-321','H-322','H-323','H-324','H-325','H-330','H-331','H-332','H-333','H-334','H-335','H-340','H-341','H-342','H-343','H-344','H-345','H-350','H-351','H-354','H-355','H-360','H-361','H-362','H-363','H-364','H-365','H-370','H-371','H-372','H-373','H-374','H-375','H-380','H-381','H-382','H-383','H-384','H-385','H-390','H-391','H-392','H-393','H-394','H-395',
 /* season 4 — Asmaa decision replies only. The 15 Haneen core lines (H-400..404, H-416, H-426, H-436, H-442, H-443, H-446, H-456, H-466, H-476, H-486) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
 'H-410','H-411','H-412','H-413','H-414','H-415','H-420','H-421','H-422','H-423','H-424','H-425','H-430','H-431','H-432','H-433','H-434','H-435','H-440','H-441','H-444','H-445','H-450','H-451','H-452','H-453','H-454','H-455','H-460','H-461','H-462','H-463','H-464','H-465','H-470','H-471','H-472','H-473','H-474','H-475','H-480','H-481','H-482','H-483','H-484','H-485',
@@ -328,9 +328,15 @@ const HANEEN_LINES = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H
 'H-300','H-301','H-302','H-303','H-304','H-316','H-326','H-327','H-336','H-346','H-352','H-353','H-356','H-366','H-376','H-386','H-396',
 /* season 4 core lines — Haneen's voice, pending her recording (silent slots for now) */
 'H-400','H-401','H-402','H-403','H-404','H-416','H-426','H-436','H-442','H-443','H-446','H-456','H-466','H-476','H-486']);
+/* season 3 decision replies: real volunteer Nour — her avatar + name, pose by outcome (even code = correct, odd = wrong) */
+const NOUR_LINES = new Set(['H-310','H-311','H-312','H-313','H-314','H-315','H-320','H-321','H-322','H-323','H-324','H-325','H-330','H-331','H-332','H-333','H-334','H-335','H-340','H-341','H-342','H-343','H-344','H-345','H-350','H-351','H-354','H-355','H-360','H-361','H-362','H-363','H-364','H-365','H-370','H-371','H-372','H-373','H-374','H-375','H-380','H-381','H-382','H-383','H-384','H-385','H-390','H-391','H-392','H-393','H-394','H-395']);
 function setBubble(container, line, img) {
   const mine = HANEEN_LINES.has(line.id);
-  container.innerHTML = bubbleHTML(mine ? img : 'volunteer.webp', mine ? 'القائدة حنين' : 'متطوعة الهلال الأحمر');
+  const nour = NOUR_LINES.has(line.id);
+  const nourOk = nour && parseInt(line.id.slice(2), 10) % 2 === 0;
+  container.innerHTML = bubbleHTML(mine ? img : nour ? (nourOk ? 'nour-approve.webp' : 'nour-warning.webp') : 'volunteer.webp',
+    mine ? 'القائدة حنين' : nour ? 'نور — متطوعة الموسم الثالث' : 'متطوعة الهلال الأحمر');
+  if (nour) { const im = container.querySelector('.haneen-row img'); if (im) im.alt = 'نور'; }
   const aud = typewrite(container.querySelector('.txt'), line.text, line.id);
   // tapping the speech bubble itself also settles the line (skip) — the bubble
   // is never a decision surface, so this cannot eat a two-tap decision
@@ -1715,16 +1721,16 @@ function openFree() {
   show('scr-free');
   const body = el('freeBody'); body.innerHTML = '';
   const intro = document.createElement('div'); body.appendChild(intro);
-  setBubble(intro, {id: null, text: 'التدريب الحر: مواقف سريعة من بنك التدريب. كل إجابة صح بتزوّد نقاطك، والغلط هنا للتعلم بس.'}, 'haneen-focus.webp');
+  setBubble(intro, {id: null, text: 'أنا حسن، معاك في التدريب الحر: مواقف سريعة من بنك التدريب. كل إجابة صح بتزوّد نقاطك، والغلط هنا للتعلم بس.'}, 'hassan-approve.webp'); const _w=intro.querySelector('.who'); if(_w)_w.textContent='حسن — متطوع التدريب الحر';
   const cats = DATA.bank.meta.categories;
-  const grid = document.createElement('div'); grid.className = 'menu-grid';
+  const zone = document.createElement('div'); zone.className = 'tr-zone'; zone.textContent = '🎯 اختار قسمك مع حسن'; body.appendChild(zone);
   Object.keys(cats).filter(k => k !== 'all').forEach(k => {
-    const b = document.createElement('button');
-    b.innerHTML = `${cats[k]}<small>${AR(DATA.bank.scenarios.filter(s => s.cat === k).length)} موقف</small>`;
-    b.onclick = () => startFreeRun(DATA.bank.scenarios.filter(s => s.cat === k), cats[k]);
-    grid.appendChild(b);
+    const pool = DATA.bank.scenarios.filter(s => s.cat === k);
+    const b = document.createElement('button'); b.className = 'tr-tile';
+    b.innerHTML = `<img class="art" src="assets/scenes/bank-${pool[0].id}.webp" alt=""><span class="shade"></span><span class="in"><span class="ttl">${cats[k]}</span><span class="row"><span class="tr-chip">${AR(pool.length)} موقف</span><span class="tr-play">▶</span></span></span>`;
+    b.onclick = () => { snd('click'); startFreeRun(pool, cats[k]); };
+    body.appendChild(b);
   });
-  body.appendChild(grid);
   const rnd = document.createElement('button'); rnd.className = 'btn btn-red';
   rnd.textContent = '🎲 مهمة عشوائية — ٥ مواقف من كل الأقسام';
   rnd.onclick = () => startFreeRun(DATA.bank.scenarios, 'مهمة عشوائية');
@@ -1947,15 +1953,14 @@ function openSim() {
   }
   const cats = DATA.sim.meta.categories;
   const best = simBest();
-  const grid = document.createElement('div'); grid.className = 'menu-grid';
+  const zone = document.createElement('div'); zone.className = 'tr-zone'; zone.textContent = '⚡ اختار قسمك مع ريما'; body.appendChild(zone);
   Object.keys(cats).filter(k => k !== 'all').forEach(k => {
-    const n = DATA.sim.scenarios.filter(s => s.cat === k).length;
-    const b = document.createElement('button');
-    b.innerHTML = `${cats[k]}<small>${AR(n)} مواقف${best[k] ? ' · أحسن نتيجة: ' + AR(best[k]) + ' نقطة' : ''}</small>`;
+    const pool = DATA.sim.scenarios.filter(s => s.cat === k);
+    const b = document.createElement('button'); b.className = 'tr-tile';
+    b.innerHTML = `<img class="art" src="${pool[0].img || 'assets/sim/cover.webp'}" alt=""><span class="shade"></span><span class="in"><span class="ttl">${cats[k]}</span><span class="row"><span class="tr-chip">${AR(pool.length)} مواقف${best[k] ? ' · أحسن نتيجة ' + AR(best[k]) : ''}</span><span class="tr-play">▶</span></span></span>`;
     b.onclick = () => { snd('click'); startSimRun(k); };
-    grid.appendChild(b);
+    body.appendChild(b);
   });
-  body.appendChild(grid);
   const mix = document.createElement('button'); mix.className = 'btn btn-red';
   mix.textContent = '⭐ ' + cats.all + ' — ٦ مواقف من كل الأقسام' + (best.all ? ' (أحسن نتيجة: ' + AR(best.all) + ' نقطة)' : '');
   mix.onclick = () => { snd('click'); startSimRun('all'); };
@@ -2373,7 +2378,7 @@ function renderLibrary() {
       body.appendChild(sh);
     }
     const kc = document.createElement('div'); kc.className = 'know-card';
-    kc.innerHTML = `<h4>📖 ${esc(ep.card.title)}</h4><p style="font-size:12px; color:#c9a44e; margin:0 0 6px">من «${ep.title}» — الموسم ${AR(s.num)}</p><ul>${ep.card.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+    kc.innerHTML = `<img class="kc-art" src="assets/scenes/${ep.id}.webp" alt="" loading="lazy" onerror="this.remove()"><div class="kc-in"><h4>📖 ${esc(ep.card.title)}</h4><p style="font-size:12px; color:#c9a44e; margin:0 0 6px">من «${ep.title}» — الموسم ${AR(s.num)}</p><ul>${ep.card.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`;
     body.appendChild(kc);
   });
 }

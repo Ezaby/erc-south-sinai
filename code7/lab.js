@@ -217,7 +217,7 @@
     };
   }
   function seq() {
-    body().innerHTML = '<div class="card"><h3>اختار الموقف</h3></div>' + SEQ.map((q, i) => `<button class="btn btn-dark" data-i="${i}">${q.t}${LS().seq[i] ? ' ✅' : ''}</button>`).join('') + '<button class="btn btn-dark" id="sBack">رجوع</button>';
+    body().innerHTML = '<div class="tr-zone">🧩 اختار موقفك</div>' + SEQ.map((q, i) => `<button class="tr-tile" data-i="${i}"><img class="art" src="assets/sim/sim-${String(i+1).padStart(2,'0')}.webp" alt=""><span class="shade"></span><span class="in" style="min-height:104px"><span class="ttl" style="font-size:20px">${q.t}</span><span class="row"><span class="tr-chip">${LS().seq[i] ? '✅ خلصته' : AR(q.s.length) + ' خطوات'}</span><span class="tr-play">▶</span></span></span></button>`).join('') + '<button class="btn btn-dark" id="sBack">رجوع</button>';
     el('sBack').onclick = menu;
     body().querySelectorAll('[data-i]').forEach(b => b.onclick = () => seqPlay(+b.dataset.i));
   }
@@ -244,7 +244,7 @@
     const draw = () => {
       if (i >= qs.length) return end();
       const q = qs[i];
-      body().innerHTML = `<div class="card"><p>${AR(i + 1)} / ${AR(qs.length)}</p><h3 style="line-height:1.8">${q[0]}</h3>
+      body().innerHTML = `<div class="tr-hero" style="min-height:150px"><img class="bg" src="assets/volunteer-concern.webp" alt="" style="object-position:center 25%"><div class="shade"></div><div class="in" style="min-height:150px"><div class="who">⚡ حقيقة ولا أسطورة · ${AR(i + 1)} / ${AR(qs.length)}</div><div class="say" style="font-size:21px">${q[0]}</div></div></div><div class="card">
         <button class="btn btn-red" id="mT">حقيقة ✅</button><button class="btn btn-dark" id="mF">أسطورة ❌</button><p id="mW" style="line-height:1.9"></p></div>`;
       const ans = v => { const right = v === q[1]; if (right) ok++; el('mT').disabled = el('mF').disabled = true;
         el('mW').innerHTML = (right ? '✅ ' : '❌ ') + q[2] + '<br><button class="btn btn-dark" id="mN">التالي</button>'; el('mN').onclick = () => { i++; draw(); }; };
