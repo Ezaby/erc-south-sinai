@@ -48,6 +48,24 @@
   }
   const body = () => el('labBody');
   const note = n => n > 0 ? `+${AR(n)} نقطة` : 'وصلت سقف النقاط الحرة النهارده — بكرة تتجدد';
+  /* lab challenges volunteer (pack 14, 2026-12-14): same volunteer as the
+     weekly mission — her avatar + recorded voice carry myth/seq feedback.
+     Name pending: role label until Mohamed gives it. */
+  const VOL_LABEL = 'متطوعة المهمة الأسبوعية';
+  function volBubble(parent, text, code, pose) {
+    const wrap = document.createElement('div');
+    if (typeof setBubble === 'function') setBubble(wrap, {id: code || null, text}, pose || 'weekly-approve.webp');
+    else wrap.innerHTML = `<div class="haneen-row"><img src="assets/${pose || 'weekly-approve.webp'}" alt="${VOL_LABEL}"><div class="bubble"><div class="who">${VOL_LABEL}</div><div class="txt">${text}</div></div></div>`;
+    parent.appendChild(wrap);
+    return wrap;
+  }
+  function volStrip(parent, sub) {
+    const strip = document.createElement('div');
+    strip.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/weekly-approve.webp" alt="${VOL_LABEL}" style="width:52px;height:64px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid var(--red)"><div><b style="color:var(--red-hi)">${VOL_LABEL} معاك</b><div style="font-size:13px;color:var(--muted)">${sub}</div></div></div>`;
+    parent.appendChild(strip);
+    return strip;
+  }
+  function stopVol() { try { if (typeof stopLineAudio === 'function') stopLineAudio(); } catch (e) {} }
   /* ===== LAB HOME (redesign 2026-12-13): visual training stations, not
      text cards — Mohamed: «احنا مش امتحان MCQ دي لعبة». Haneen hero,
      badge medallions, big scene-image tiles. Same entry ids/functions. */
@@ -115,8 +133,8 @@
     ${station('lSafe', 'safe-scene-checkpoint.webp', 'center 45%', '🛡️ السلامة والوصول الآمن', 'كمين وتوزيع وقافلة… والرجوع الصح نجاح', chip((L.safe || 0) >= 1, (L.safe || 0) >= 1 ? 'وسام وصول آمن' : 'لسه ما خدتش الوسام'))}
     <div class="lab-zone">🎯 تحديات سريعة</div>
     <div class="lab-duo">
-    ${station('lSeq', 'sim/cover.webp', 'center 40%', '🧩 رتّب الخطوات', 'ثمانية مواقف بمستويات… الترتيب الصح بينقذ', chip(seqDone >= SEQ.length, seqDone >= SEQ.length ? 'وسام عقل مرتب' : AR(seqDone) + '/' + AR(SEQ.length) + ' مواقف'))}
-    ${station('lMyth', 'volunteer-concern.webp', 'center 25%', '⚡ حقيقة ولا أسطورة', 'عشر جمل… صيّد الخرافة قبل ما تأذي', chip(L.myth >= 9, L.myth >= 9 ? 'وسام محقق أساطير' : 'أحسن نتيجة ' + AR(L.myth || 0) + '/' + AR(10)))}
+    ${station('lSeq', 'weekly-explain.webp', 'center 12%', '🧩 رتّب الخطوات', 'مع متطوعة المهمة الأسبوعية — ثمانية مواقف بمستويات… الترتيب الصح بينقذ', chip(seqDone >= SEQ.length, seqDone >= SEQ.length ? 'وسام عقل مرتب' : AR(seqDone) + '/' + AR(SEQ.length) + ' مواقف'))}
+    ${station('lMyth', 'weekly-approve.webp', 'center 12%', '⚡ حقيقة ولا أسطورة', 'مع متطوعة المهمة الأسبوعية — عشر جمل بصوتها… صيّد الخرافة قبل ما تأذي', chip(L.myth >= 9, L.myth >= 9 ? 'وسام محقق أساطير' : 'أحسن نتيجة ' + AR(L.myth || 0) + '/' + AR(10)))}
     </div>
     <p class="lab-note">تدريب مهارات مش بديل عن الكورس. العمق الصح للضغطات (٥–٦ سم) بيتدرّب عليه عملي مع المدرب.</p>`;
     el('lCpr').onclick = cpr; el('lBleed').onclick = bleed; el('lSafe').onclick = safe; el('lSeq').onclick = seq; el('lMyth').onclick = myth;
@@ -217,13 +235,17 @@
     };
   }
   function seq() {
-    body().innerHTML = '<div class="tr-zone">🧩 اختار موقفك</div>' + SEQ.map((q, i) => `<button class="tr-tile" data-i="${i}"><img class="art" src="assets/sim/sim-${String(i+1).padStart(2,'0')}.webp" alt=""><span class="shade"></span><span class="in" style="min-height:104px"><span class="ttl" style="font-size:20px">${q.t}</span><span class="row"><span class="tr-chip">${LS().seq[i] ? '✅ خلصته' : AR(q.s.length) + ' خطوات'}</span><span class="tr-play">▶</span></span></span></button>`).join('') + '<button class="btn btn-dark" id="sBack">رجوع</button>';
+    stopVol();
+    body().innerHTML = '<div id="seqIntro"></div><div class="tr-zone">🧩 اختار موقفك</div>' + SEQ.map((q, i) => `<button class="tr-tile" data-i="${i}"><img class="art" src="assets/sim/sim-${String(i+1).padStart(2,'0')}.webp" alt=""><span class="shade"></span><span class="in" style="min-height:104px"><span class="ttl" style="font-size:20px">${q.t}</span><span class="row"><span class="tr-chip">${LS().seq[i] ? '✅ خلصته' : AR(q.s.length) + ' خطوات'}</span><span class="tr-play">▶</span></span></span></button>`).join('') + '<button class="btn btn-dark" id="sBack">رجوع</button>';
+    const intro = volBubble(el('seqIntro'), 'أنا معاك في رتّب الخطوات — رتّب كل موقف بالترتيب الصح، وأنا هأكد لك النتيجة.', null, 'weekly-explain.webp');
+    const ii = intro.querySelector('.haneen-row img'); if (ii) { ii.style.width = '118px'; ii.style.height = '158px'; }
     el('sBack').onclick = menu;
     body().querySelectorAll('[data-i]').forEach(b => b.onclick = () => seqPlay(+b.dataset.i));
   }
   function seqPlay(i) {
     const q = SEQ[i]; let next = 0, bad = 0;
-    body().innerHTML = `<div class="card"><h3>${q.t}</h3><p>رتّب الخطوات بالترتيب الصح بالضغط عليها.</p><div id="sBox"></div><p id="sOut" style="font-weight:800"></p></div>`;
+    body().innerHTML = `<div id="seqStrip"></div><div class="card"><h3>${q.t}</h3><p>رتّب الخطوات بالترتيب الصح بالضغط عليها.</p><div id="sBox"></div><div id="sOut"></div></div>`;
+    volStrip(el('seqStrip'), 'رتّب الخطوات — هأكد لك النتيجة بعد ما تخلص');
     sh(q.s.map((x, k) => ({x, k}))).forEach(o => {
       const b = document.createElement('button'); b.className = 'btn btn-dark'; b.textContent = o.x;
       // two-tap: every tap here commits (locks the step in or scores an error)
@@ -234,20 +256,36 @@
         b.disabled = true; b.style.borderColor = 'var(--ok)'; b.textContent = AR(++next) + '. ' + o.x;
         if (next < q.s.length) return;
         const L = LS(); L.seq[i] = 1; save(L); const g = await award(Math.max(3, 12 - bad * 3));
-        el('sOut').innerHTML = `✅ كده الترتيب صح — غلطات: ${AR(bad)}<br>${note(g)}<br><button class="btn btn-dark" id="sBk">رجوع</button>`; el('sBk').onclick = seq;
+        const out = el('sOut'); out.innerHTML = '';
+        /* LAB-SEQ-R01 not recorded yet: bubble is text-only until the id is
+           added to RECORDED in app.js, then her voice plays automatically */
+        volBubble(out, `✅ كده الترتيب صح — غلطات: ${AR(bad)}`, 'LAB-SEQ-R01', bad === 0 ? 'weekly-celebrate.webp' : 'weekly-approve.webp');
+        const tail = document.createElement('p'); tail.style.fontWeight = '800';
+        tail.innerHTML = `${note(g)}<br><button class="btn btn-dark" id="sBk">رجوع</button>`;
+        out.appendChild(tail);
+        el('sBk').onclick = () => { stopVol(); seq(); };
       };
       el('sBox').appendChild(b);
     });
   }
   function myth() {
+    stopVol();
     const qs = sh(MYTH).slice(0, 10); let i = 0, ok = 0, t0 = Date.now();
     const draw = () => {
       if (i >= qs.length) return end();
       const q = qs[i];
-      body().innerHTML = `<div class="tr-hero" style="min-height:150px"><img class="bg" src="assets/volunteer-concern.webp" alt="" style="object-position:center 25%"><div class="shade"></div><div class="in" style="min-height:150px"><div class="who">⚡ حقيقة ولا أسطورة · ${AR(i + 1)} / ${AR(qs.length)}</div><div class="say" style="font-size:21px">${q[0]}</div></div></div><div class="card">
-        <button class="btn btn-red" id="mT">حقيقة ✅</button><button class="btn btn-dark" id="mF">أسطورة ❌</button><p id="mW" style="line-height:1.9"></p></div>`;
+      body().innerHTML = `<div class="tr-hero" style="min-height:196px"><img class="bg" src="assets/weekly-listen.webp" alt="${VOL_LABEL}" style="object-position:center 26%"><div class="shade"></div><div class="in" style="min-height:196px"><div class="who">⚡ حقيقة ولا أسطورة · مع ${VOL_LABEL} · ${AR(i + 1)} / ${AR(qs.length)}</div><div class="say" style="font-size:21px">${q[0]}</div></div></div><div class="card">
+        <button class="btn btn-red" id="mT">حقيقة ✅</button><button class="btn btn-dark" id="mF">أسطورة ❌</button><div id="mW"></div></div>`;
       const ans = v => { const right = v === q[1]; if (right) ok++; el('mT').disabled = el('mF').disabled = true;
-        el('mW').innerHTML = (right ? '✅ ' : '❌ ') + q[2] + '<br><button class="btn btn-dark" id="mN">التالي</button>'; el('mN').onclick = () => { i++; draw(); }; };
+        /* pack 14: first 12 MYTH entries = LAB-MYTH-R01..R12 in her voice;
+           the 12 newer entries stay text-only in her bubble until recorded */
+        const mi = MYTH.indexOf(q);
+        const code = mi >= 0 && mi < 12 ? 'LAB-MYTH-R' + String(mi + 1).padStart(2, '0') : null;
+        const fb = el('mW'); fb.innerHTML = '';
+        volBubble(fb, (right ? '✅ ' : '❌ ') + q[2], code, right ? 'weekly-approve.webp' : 'weekly-warning.webp');
+        const nx = document.createElement('button'); nx.className = 'btn btn-dark'; nx.id = 'mN'; nx.textContent = 'التالي';
+        nx.onclick = () => { stopVol(); i++; draw(); };
+        fb.appendChild(nx); };
       el('mT').onclick = () => ans(1); el('mF').onclick = () => ans(0);
       // two-tap: حقيقة/أسطورة is a scored answer — first tap previews it
       if (window.C7TT) {
@@ -259,8 +297,10 @@
     async function end() {
       const L = LS(); L.myth = Math.max(L.myth || 0, ok); save(L); const g = await award(ok);
       const mStars = ok / qs.length >= 0.8 ? 3 : ok / qs.length >= 0.5 ? 2 : ok > 0 ? 1 : 0;
-      body().innerHTML = `<div class="card"><div style="text-align:center; font-size:54px; font-weight:800; color:var(--gold); line-height:1.15">${AR(ok)}<span style="font-size:24px; color:var(--muted)"> / ${AR(qs.length)}</span></div><div class="stars-big">${'★'.repeat(mStars)}${'☆'.repeat(3 - mStars)}</div><h3 style="text-align:center">نتيجتك: ${AR(ok)} / ${AR(qs.length)}</h3><p style="text-align:center">${note(g)}</p><button class="btn btn-red" id="mA">لعب تاني</button><button class="btn btn-dark" id="mB">رجوع</button></div>`;
-      el('mA').onclick = myth; el('mB').onclick = menu;
+      body().innerHTML = `<div class="card"><div style="text-align:center; font-size:54px; font-weight:800; color:var(--gold); line-height:1.15">${AR(ok)}<span style="font-size:24px; color:var(--muted)"> / ${AR(qs.length)}</span></div><div class="stars-big">${'★'.repeat(mStars)}${'☆'.repeat(3 - mStars)}</div><h3 style="text-align:center">نتيجتك: ${AR(ok)} / ${AR(qs.length)}</h3><p style="text-align:center">${note(g)}</p><div id="mVol"></div><button class="btn btn-red" id="mA">لعب تاني</button><button class="btn btn-dark" id="mB">رجوع</button></div>`;
+      volBubble(el('mVol'), ok >= 7 ? 'برافو يا بطل، صيّدت الخرافات قبل ما تأذي حد.' : 'جولة للتعلم، والخرافة اللي عرفتها هنا مش هتأذي حد في الميدان. العب تاني.',
+        null, ok >= 7 ? 'weekly-celebrate.webp' : 'weekly-calm.webp');
+      el('mA').onclick = myth; el('mB').onclick = () => { stopVol(); menu(); };
     }
     draw();
   }

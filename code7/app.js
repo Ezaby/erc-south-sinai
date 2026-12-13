@@ -16,9 +16,12 @@ const RECORDED = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007
 'H-410','H-411','H-412','H-413','H-414','H-415','H-420','H-421','H-422','H-423','H-424','H-425','H-430','H-431','H-432','H-433','H-434','H-435','H-440','H-441','H-444','H-445','H-450','H-451','H-452','H-453','H-454','H-455','H-460','H-461','H-462','H-463','H-464','H-465','H-470','H-471','H-472','H-473','H-474','H-475','H-480','H-481','H-482','H-483','H-484','H-485',
 /* free-training volunteer recordings (pack 12, received 2026-12-13) */
 'BANK-01-W','BANK-01-G','BANK-02-W','BANK-02-G','BANK-03-W','BANK-03-G','BANK-04-W','BANK-04-G','BANK-05-W','BANK-05-G','BANK-06-W','BANK-06-G','BANK-07-W','BANK-07-G','BANK-08-W','BANK-08-G','BANK-09-W','BANK-09-G','BANK-10-W','BANK-10-G','BANK-11-W','BANK-11-G','BANK-12-W','BANK-12-G','BANK-13-W','BANK-13-G','BANK-14-W','BANK-14-G','BANK-15-W','BANK-15-G','BANK-16-W','BANK-16-G','BANK-17-W','BANK-17-G','BANK-18-W','BANK-18-G','BANK-19-W','BANK-19-G','BANK-20-W','BANK-20-G','SIM-01-W','SIM-01-G','SIM-02-W','SIM-02-G','SIM-03-W','SIM-03-G','SIM-04-W','SIM-04-G','SIM-05-W','SIM-05-G','SIM-06-W','SIM-06-G','SIM-07-W','SIM-07-G','SIM-08-W','SIM-08-G','SIM-09-W','SIM-09-G','SIM-10-W','SIM-10-G','SIM-11-W','SIM-11-G','SIM-12-W','SIM-12-G','SIM-13-W','SIM-13-G','SIM-14-W','SIM-14-G',
-/* weekly mission volunteer recordings (pack 14, received 2026-12-14, name/photo pending):
-   10/24 — card 1-5 + decision replies except WEEKLY-3-BAD; lab challenges pending */
-'WEEKLY-CARD-1','WEEKLY-CARD-2','WEEKLY-CARD-3','WEEKLY-CARD-4','WEEKLY-CARD-5','WEEKLY-1-OK','WEEKLY-1-BAD','WEEKLY-2-OK','WEEKLY-2-BAD','WEEKLY-3-OK']);
+/* weekly mission + lab challenges volunteer recordings (pack 14, received
+   2026-12-14, photo received, name pending): 23/24 — card 1-5, all decision
+   replies, LAB-MYTH-R01..R12; only LAB-SEQ-R01 still missing (seq completion
+   stays text-only until it arrives, then add the id here + drop the mp3) */
+'WEEKLY-CARD-1','WEEKLY-CARD-2','WEEKLY-CARD-3','WEEKLY-CARD-4','WEEKLY-CARD-5','WEEKLY-1-OK','WEEKLY-1-BAD','WEEKLY-2-OK','WEEKLY-2-BAD','WEEKLY-3-OK','WEEKLY-3-BAD',
+'LAB-MYTH-R01','LAB-MYTH-R02','LAB-MYTH-R03','LAB-MYTH-R04','LAB-MYTH-R05','LAB-MYTH-R06','LAB-MYTH-R07','LAB-MYTH-R08','LAB-MYTH-R09','LAB-MYTH-R10','LAB-MYTH-R11','LAB-MYTH-R12']);
 const METERS = {cas:'سلامة المصابين', trust:'ثقة المجتمع', team:'سلامة الفريق', prin:'الالتزام بالمبادئ'};
 const DIFFS = {calm:{label:'هادئ', secs:0}, pressure:{label:'ضغط', secs:15}, nightmare:{label:'كابوس', secs:8}};
 const VISITOR_DOMAIN = 'code7.ercsinai.app';
@@ -342,7 +345,8 @@ function setBubble(container, line, img) {
      volunteer's own name — never the generic volunteer image/label. */
   const vol = !mine && !nour && img ? (/^reema-/.test(img) ? ['ريما — متطوعة المواقف السريعة','ريما']
     : /^hassan-/.test(img) ? ['حسن — متطوع التدريب الحر','حسن']
-    : /^nour-/.test(img) ? ['نور — متطوعة الموسم الثالث','نور'] : null) : null;
+    : /^nour-/.test(img) ? ['نور — متطوعة الموسم الثالث','نور']
+    : /^weekly-/.test(img) ? ['متطوعة المهمة الأسبوعية','متطوعة المهمة الأسبوعية'] : null) : null;
   container.innerHTML = bubbleHTML(mine ? img : nour ? (nourOk ? 'nour-approve.webp' : 'nour-warning.webp') : vol ? img : 'volunteer.webp',
     mine ? 'القائدة حنين' : nour ? 'نور — متطوعة الموسم الثالث' : vol ? vol[0] : 'متطوعة الهلال الأحمر');
   if (nour || vol) { const im = container.querySelector('.haneen-row img'); if (im) im.alt = nour ? 'نور' : vol[1]; }

@@ -93,11 +93,12 @@
 
   /* ---------- volunteer bubble + recorded voice (pack 14, 2026-12-14) ----------
      Real volunteer recordings replace the text-only Haneen feedback.
-     Name/photo still pending from Mohamed: placeholder face + role label
-     «متطوعة المهمة الأسبوعية» until he sends them, then swap img/label. */
+     Her photo arrived 2026-12-14: 7-pose avatar weekly-*.webp is the face
+     of the weekly mission + lab challenges. Name still pending from
+     Mohamed: role label «متطوعة المهمة الأسبوعية» until he gives it. */
   var VOL_LABEL = 'متطوعة المهمة الأسبوعية';
-  function volBubble(parent, text, ok, code) {
-    var img = ok === false ? 'volunteer-concern.webp' : 'volunteer.webp';
+  function volBubble(parent, text, ok, code, pose) {
+    var img = pose || (ok === false ? 'weekly-warning.webp' : 'weekly-approve.webp');
     var wrap = document.createElement('div');
     try {
       if (typeof bubbleHTML === 'function') wrap.innerHTML = bubbleHTML(img, VOL_LABEL);
@@ -184,7 +185,9 @@
       '<h3 style="font-size:20px;line-height:1.7">' + escG(m.title) + '</h3>' +
       (done ? '<p style="font-weight:800;color:var(--ok)">لعبت مهمة الأسبوع ده ✅ — نتيجتك: ' + ar(done.score || 0) + ' نقطة. العب تاني وحسّنها، وأحسن نتيجة هي اللي بتفضل.</p>' : '');
     b.appendChild(head);
-    volBubble(b, 'أنا معاك في مهمة الأسبوع ده — ٣ قرارات من واقعة حقيقية، وبعد كل قرار هقولك الصح وليه بصوتي.', true, null);
+    var intro = volBubble(b, 'أنا معاك في مهمة الأسبوع ده — ٣ قرارات من واقعة حقيقية، وبعد كل قرار هقولك الصح وليه بصوتي.', true, null);
+    var introImg = intro.querySelector('.haneen-row img');
+    if (introImg) { introImg.style.width = '118px'; introImg.style.height = '158px'; }
     /* documentation card — من واقعة حقيقية */
     if (m.incident) {
       var facts = (m.incident.factsUsed || []).slice(0, 3);
@@ -234,6 +237,9 @@
     b.appendChild(head);
     var bar = document.createElement('div'); bar.id = 'weeklyState'; bar.innerHTML = stateBarHTML(RUN.state);
     b.appendChild(bar);
+    var strip = document.createElement('div');
+    strip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:8px 0 2px"><img src="assets/weekly-approve.webp" alt="' + VOL_LABEL + '" style="width:52px;height:64px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid var(--red)"><div><b style="color:var(--red-hi)">' + VOL_LABEL + ' معاك</b><div style="font-size:13px;color:var(--muted)">هترد عليك بصوتها بعد قرارك</div></div></div>';
+    b.appendChild(strip);
     // scenify (2026-12-09): every weekly decision gets its own scene image
     var fig = null;
     try { if (typeof sceneFig === 'function') fig = sceneFig(b, 'assets/scenes/weekly-dragon-d' + (RUN.i + 1) + '.webp'); } catch (e) {}
@@ -344,6 +350,8 @@
       '<br>النقاط: ' + ar(RUN.correct) + ' × ١٠ + مكافأة حالة ' + ar(stateBonus) + (best > score ? '<br>أحسن نتيجتك الأسبوع ده: ' + ar(best) + ' نقطة' : '') +
       (gained > 0 ? '<br>+' + ar(gained) + ' نقطة اتضافت لرصيدك' : (prev ? '<br>النتيجة دي ما زوّدتش رصيدك — أحسن نتيجة محفوظة من قبل.' : '')) + '</p>';
     b.appendChild(sum);
+    volBubble(b, RUN.correct >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. الدرس ده بيتحفظ بالتجربة، وانت عشته.' : 'مهمة صعبة، بس كل قرار غلط هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.',
+      RUN.correct >= 2, null, RUN.correct >= 2 ? 'weekly-celebrate.webp' : 'weekly-calm.webp');
     if (m.card) {
       var kc = document.createElement('div'); kc.className = 'know-card';
       kc.innerHTML = '<h4>📖 ' + escG(m.card.title || 'بطاقة معرفة') + '</h4><ul>' +
