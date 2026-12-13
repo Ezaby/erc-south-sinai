@@ -41,7 +41,7 @@
   function menu() {
     const L = LS();
     body().innerHTML = badges(L) + `<button class="btn btn-red" id="lCpr">❤️ إنعاش قلبي رئوي — محاكاة كاملة<small style="display:block;font-weight:400">مجرى هوا الأول، ضغطات على صدر المصاب نفسه ١٠٠–١٢٠ في الدقيقة، ونفسين بعد كل ٣٠</small></button>
-      <button class="btn btn-dark" id="lBleed">🩸 وقف النزيف — محاكاة عملية<small style="display:block;font-weight:400">اضغط بإيدك على الجرح، احشو، وركّب تورنيكيت وشد لحد ما الدم يقف — واكتب الوقت وما تفكش أبدًا</small></button>
+      <button class="btn btn-dark" id="lBleed">🩸 وقف النزيف — محاكاة عملية<small style="display:block;font-weight:400">شاشة كاملة في الشارع باللي معاك فعلًا: قفازات وشاشتين ورباط — اضغط وثبّت، اربط، ولو الدم فضل يندفع اتصرف بالمتاح</small></button>
       <button class="btn btn-dark" id="lSafe">🛡️ السلامة والوصول الآمن أثناء الطوارئ<small style="display:block;font-weight:400">٦ مواقف كاملة الشاشة مبنية على وقائع ICRC موثقة: كمين، توزيع وطريق خروج، قافلة وضمانات، شارة، جسم غريب، وقرية مقطوعة — قراراتك بتغير اللي بيحصل، والرجوع الصح نجاح</small></button>
       <button class="btn btn-dark" id="lSeq">🧩 رتّب الخطوات</button>
       <button class="btn btn-dark" id="lMyth">⚡ حقيقة ولا أسطورة</button>
@@ -75,13 +75,16 @@
      scenarios, safety meter, correct abort praised as success. Same scoring
      outputs as CPR: great = 15 points + «وصول آمن» badge counter, mid = 8,
      poor = 3, all through the same award() path. */
-  /* Bleeding-control simulation (2026-12-13): C7BLEED (bleedsim.js) —
-     press-and-hold direct pressure, packing, tourniquet placement +
-     tightening, record time / never loosen. Same scoring outputs as CPR:
+  /* Bleeding-control simulation (REALISM REBUILD 2026-12-13): C7BLEED
+     (bleedsim.js) — full-screen street scene, realistic kit only (gloves,
+     2 pads, 1 bandage, phone; NO packing, NO commercial tourniquet):
+     delegate 123, press-and-hold pressure, pad on top, pressure bandage,
+     improvised wide-cloth + stick only if spurting persists, record time
+     / never loosen / keep warm. Same scoring outputs as CPR:
      great = 15 points + «وقف النزيف» badge counter, mid = 8, poor = 3. */
   function bleed() {
     if (window.C7BLEED) {
-      C7BLEED.start(body(), {speaker: {name: 'القائدة حنين', neutral: 'haneen-focus.webp', serious: 'haneen-serious.webp', proud: 'haneen-proud.webp', celebrate: 'haneen-celebrate.webp'}}, bleedResult);
+      C7BLEED.start(body(), {onQuit: menu, speaker: {name: 'القائدة حنين', neutral: 'haneen-focus.webp', serious: 'haneen-serious.webp', proud: 'haneen-proud.webp', celebrate: 'haneen-celebrate.webp'}}, bleedResult);
     } else {
       body().innerHTML = '<div class="card"><h3>🩸 وقف النزيف</h3><p style="line-height:1.9">وحدة المحاكاة ما اتحملتش. حدّث الصفحة وجرّب تاني.</p><button class="btn btn-dark" id="blBack">رجوع</button></div>';
       el('blBack').onclick = menu;
@@ -92,7 +95,7 @@
     const L = LS(); if (res.grade !== 'poor') L.bleed = (L.bleed || 0) + 1; save(L);
     const g = await award(pts);
     body().innerHTML = `<div class="card"><h3>${res.grade === 'great' ? '🩸 النزيف وقف — شغل منقذ!' : res.grade === 'mid' ? '🩸 النزيف وقف… ولسه فيه تثبيت' : '🩸 المحاكاة خلصت — راجع وجرّب تاني'}</h3>
-      <p style="line-height:1.9">${res.grade === 'great' ? 'ضغط وحشو وتورنيكيت في مكانه ووقته مكتوب. دي المهارة اللي بتفرق قبل الإسعاف ما يوصل.' : res.grade === 'mid' ? 'وصلت لوقف النزيف وتسليم مستقر، وبعض القرارات كانت ناقصة أو خطرة. راجع السلم وجرّب تاني.' : 'النزيف وقف في الآخر وفضلنا شغالين لحد الإسعاف، بس أخطاء كتير كلفت دم. راجع الخلاصة وجرّب تاني بهدوء.'}</p>
+      <p style="line-height:1.9">${res.grade === 'great' ? 'ضغط ثابت ورباط محكم وتصعيد بالمتاح ووقت مكتوب. دي مهارة الشارع اللي بتفرق قبل الإسعاف ما يوصل.' : res.grade === 'mid' ? 'وصلت لوقف النزيف وتسليم مستقر، وبعض القرارات كانت ناقصة أو خطرة. راجع السلم وجرّب تاني.' : 'النزيف وقف في الآخر وفضلنا شغالين لحد الإسعاف، بس أخطاء كتير كلفت دم. راجع الخلاصة وجرّب تاني بهدوء.'}</p>
       <p style="font-weight:800;line-height:2">استقرار المصاب عند التسليم: ${AR(res.stability)}٪ · قرارات غلط: ${AR(res.errors)} · مرات رفعت إيدك: ${AR(res.peeks)}<br>${note(g)}${res.grade !== 'poor' ? '<br>🩸 وسام «وقف النزيف» بقى عندك' : ''}</p>
       <button class="btn btn-red" id="blAgain">جرّب تاني</button><button class="btn btn-dark" id="blBack">رجوع</button></div>`;
     el('blAgain').onclick = bleed; el('blBack').onclick = menu;
