@@ -124,6 +124,18 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function val(v, F) { return typeof v === 'function' ? v(F) : v; }
 
+  /* Scene images must NEVER render black: resolve asset paths relative to
+     this script's own URL (not the host page, whose path may differ), and
+     fall back to a known scene if a file fails to load. */
+  var BASE = '';
+  try {
+    var tags = document.querySelectorAll('script[src*="safesim.js"]');
+    var src = tags.length ? tags[tags.length - 1].getAttribute('src') : '';
+    if (src) BASE = src.replace(/safesim\.js.*$/, '');
+  } catch (e) {}
+  function asset(p) { return BASE + p; }
+  var FALLBACK = 'assets/safe-scene-checkpoint.webp';
+
   /* Option shape: {x,y (fractions of frame), label (anchored tag),
      say (exact spoken line), act (physical action, shown in preview),
      q:2 best / 1 partial / 0 dangerous, abort?, dmg? (extra safety delta),
@@ -667,7 +679,7 @@
     real: 'في الحقيقة: في يناير ٢٠١٦، قافلة مشتركة للجنة الدولية والهلال الأحمر السوري والأمم المتحدة وصلت مضايا المحاصرة (حوالي ٤٢ ألف شخص) بـ٤٩ عربية في ١١ يناير، وبعدها ٤٤ عربية لمضايا و١٧ للفوعة وكفريا في ١٤ يناير — مدن محاصرة من أطراف مختلفة، والمساعدات اتزامنت عشان ما تبقاش رهينة مساومة. اللجنة وقتها قالت إن أكتر من ٤٠٠ ألف سوري كانوا في مناطق محاصرة. القانون: أطراف النزاع لازم تسمح وتسهل مرور المساعدات الإنسانية بسرعة ومن غير عرقة، مع حقها في الرقابة — وتجويع المدنيين كأسلوب حرب محظور.',
     source: 'ICRC: Madaya/Foua/Kefraya releases (Jan 2016) · ICRC, Humanitarian access: What the law says — icrc.org. مشهد القرية المقطوعة تكييف تدريبي لجنوب سيناء، مش حصار موثق.' },
   /* ============ ٧ · قبل التحرك — إحاطة ومعلومات وقصف مفاجئ ============ */
-  { id: 'briefing', img: 'assets/safe-scene-incident.webp', pos: '50% 45%',
+  { id: 'briefing', img: 'assets/safe-scene-briefing.webp', pos: '50% 45%',
     title: 'المستوى ٣ · ٧ · قبل التحرك — الإحاطة والمعلومات',
     beats: [
       { npc: { who: 'متطوع جديد', line: 'العربية جاهزة يا قائد، يلا بينا… الإحاطة دي هتأخرنا على الناس.' },
@@ -746,7 +758,7 @@
     source: 'شرائح تدريب ICRC (الوصول الآمن + مخلفات الحرب، ٩٠ شريحة أرسلها محمد) — ICRC-SLIDES-TRANSCRIPT.md · إطار الوصول الآمن ICRC. المشهد تدريب خيالي على مبادئ موثقة.' },
 
   /* ============ ٨ · قافلة المساعدات — تمرين غزة الشامل ============ */
-  { id: 'gaza-convoy', img: 'assets/safe-scene-convoy.webp', pos: '50% 45%',
+  { id: 'gaza-convoy', img: 'assets/safe-scene-gaza-convoy.webp', pos: '50% 45%',
     title: 'المستوى ٣ · ٨ · قافلة المساعدات — قبل وخلال وبعد',
     beats: [
       { npc: { who: 'مدير الفرع (اجتماع تحضير)', line: 'شحنات مساعدات لغزة من كرم أبو سالم: سبع شاحنات يوميًا، تلات أيام أسبوعيًا. مخاطر مرصودة: قصف، مخلفات حربية، عصابات سرقة، نازحين بيوقفوا الشاحنات، طرق مسدودة. خطتك؟' },
@@ -844,6 +856,7 @@
               correct: 0, partial: 0, dangerous: 0, aborts: 0, locked: false,
               finished: false, flags: {}, pending: -1, root: null, seed: Math.floor(Math.random()*3), beatNo: 0 };
     cur = S;
+    SCEN.forEach(function (sc) { var im = new Image(); im.src = asset(sc.img); });
     var root = document.createElement('div');
     root.className = 'safe-fs'; root.id = 'safeFs';
     document.body.appendChild(root);
@@ -852,9 +865,9 @@
     function later(fn, ms) { var t = setTimeout(function () { if (!S.dead) fn(); }, ms); S.timers.push(t); return t; }
     function q(sel) { return root.querySelector(sel); }
     function coachImg(mood) {
-      return 'assets/' + (mood === 'proud' ? (spk.proud || spk.neutral) :
+      return asset('assets/' + (mood === 'proud' ? (spk.proud || spk.neutral) :
         mood === 'celebrate' ? (spk.celebrate || spk.proud || spk.neutral) :
-        mood === 'serious' ? (spk.serious || spk.neutral) : spk.neutral);
+        mood === 'serious' ? (spk.serious || spk.neutral) : spk.neutral));
     }
     function hud(title) {
       var prog = SCEN.map(function (_, i) {
@@ -878,7 +891,7 @@
     }
     function stage(img, pos, inner) {
       root.className = 'safe-fs';
-      root.innerHTML = '<div class="safe-cam" id="safeCam"><img class="safe-img" src="' + img + '" alt="" style="object-position:' + (pos || '50% 50%') + '"></div>' +
+      root.innerHTML = '<div class="safe-cam" id="safeCam"><img class="safe-img" src="' + asset(img) + '" alt="" onerror="this.onerror=null;this.src=\'' + asset(FALLBACK) + '\'" style="object-position:' + (pos || '50% 50%') + '"></div>' +
         '<div class="safe-shade"></div><div class="safe-vig"></div>' + inner;
       wireQuit();
     }
