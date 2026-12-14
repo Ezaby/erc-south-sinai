@@ -82,7 +82,7 @@
       '.safe-act.done-good{border-color:#2ecc71;background:rgba(10,60,35,.85)}',
       '.safe-act.done-part{border-color:#f5a623;background:rgba(70,45,5,.85)}',
       '.safe-act.done-bad{border-color:#ff5040;background:rgba(80,12,10,.88)}',
-      '.safe-say{position:absolute;right:12px;left:12px;bottom:64px;z-index:9;background:rgba(255,255,255,.96);color:#141418;border-radius:16px;border-bottom-right-radius:5px;padding:10px 14px;box-shadow:0 14px 36px rgba(0,0,0,.5);animation:safeIn .3s cubic-bezier(.22,.8,.3,1)}',
+      '.safe-say{position:absolute;right:12px;left:12px;bottom:64px;z-index:9;pointer-events:none;background:rgba(255,255,255,.96);color:#141418;border-radius:16px;border-bottom-right-radius:5px;padding:10px 14px;box-shadow:0 14px 36px rgba(0,0,0,.5);animation:safeIn .3s cubic-bezier(.22,.8,.3,1)}',
       '.safe-say .words{display:block;font-size:16px;font-weight:800;line-height:1.7}',
       '.safe-say .act{display:block;font-size:13px;font-weight:700;color:#444;line-height:1.65;margin-top:2px}',
       '.safe-say .hint{display:block;font-size:11.5px;font-weight:800;color:#a50d21;margin-top:4px}',
@@ -106,6 +106,7 @@
       '.safe-panel h3{margin:0 0 6px;font-size:18px}',
       '.safe-panel b{color:#ffd76a}',
       '.safe-panel .src{display:block;margin-top:8px;font-size:11.5px;color:#9aa3b2;font-weight:700;line-height:1.75;word-break:break-all}',
+      '.safe-lv{display:flex;gap:8px;margin:10px 0}.safe-lv div{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,215,106,.35);border-radius:13px;padding:9px 8px;font-size:12px;font-weight:700;line-height:1.7}.safe-lv b{display:block;font-size:13px;color:#ffd76a}',
       '.safe-panel .real{margin-top:8px;background:rgba(255,215,106,.08);border:1px solid rgba(255,215,106,.3);border-radius:12px;padding:9px 11px}',
       '@media (prefers-reduced-motion: reduce){.safe-fs.fx-bad{animation:none}.safe-act{animation:none}.safe-burst{animation-duration:.4s}}'
     ].join('\n');
@@ -841,7 +842,7 @@
     var total = SCEN.reduce(function (n, s) { return n + s.beats.length; }, 0);
     var S = { dead: false, timers: [], scen: 0, beat: 0, score: 0, safety: 100,
               correct: 0, partial: 0, dangerous: 0, aborts: 0, locked: false,
-              finished: false, flags: {}, pending: -1, root: null };
+              finished: false, flags: {}, pending: -1, root: null, seed: Math.floor(Math.random()*3), beatNo: 0 };
     cur = S;
     var root = document.createElement('div');
     root.className = 'safe-fs'; root.id = 'safeFs';
@@ -894,7 +895,8 @@
         'السلامة إن الناس تعرفك وتثق فيك، وورقك جاهز، وخطتك قبل ما توصل، وتعرف إمتى تقف وترجع.<br>' +
         'أركان الوصول الآمن السبعة: <b>القبول · المعلومات · التعريف · القواعد · إجراءات الحماية · الاتصالات · السلوك الشخصي</b>. والحادث الأمني حدث بيأثر على سلامتك، والخطر احتمال الضرر — وشغلنا نقلل الاحتمال ونخفف الأثر، ويفضل دايمًا خطر متبقي بنحترمه.<br>' +
         '<b>' + AR(SCEN.length) + ' مواقف · ' + AR(total) + ' قرار.</b> كل موقف ناس بتتكلم بجد، وإنت بتختار الكلام اللي هتقوله والفعل اللي هتعمله — وقراراتك الأولى بتغير اللي بيحصل بعدها.<br>' +
-        'ثلاث مستويات: <b>المستوى ١</b> أساسيات الوصول (كمين وتوزيع وقافلة)، <b>المستوى ٢</b> مخاطر ميدانية (شارة ومخلفات حربية وقرية مقطوعة)، <b>المستوى ٣</b> قيادة مهمة (إحاطة ومعلومات مضللة وقصف، وقافلة مساعدات قبل/خلال/بعد). القرارات بتتصعب وكل قرار بيغير اللي بعده.<br>' +
+        '<div class="safe-lv"><div><b>المستوى ١</b>أساسيات الوصول<br>كمين · توزيع · قافلة</div><div><b>المستوى ٢</b>مخاطر ميدانية<br>شارة · جسم غريب · قرية مقطوعة</div><div><b>المستوى ٣</b>قيادة مهمة<br>إحاطة وقصف · <b>قافلة غزة — تمرين كرم أبو سالم الشامل</b></div></div>' +
+        'هتمشي المستويات بالترتيب، وآخر موقف هو تمرين غزة الشامل: خطة قافلة مساعدات قبل وخلال وبعد. القرارات بتتصعب وكل قرار بيغير اللي بعده.<br>' +
         'دوس على الفعل في المشهد: أول دوسة تعرض كلامك بالظبط، والتانية تأكيد.' +
         '<span class="src">المحتوى مبني على مواد اللجنة الدولية للصليب الأحمر (ICRC) ووقائع موثقة هتتقال لك في خلاصة كل موقف بمصدرها. مشاهد جنوب سيناء تدريب خيالي على مبادئ حقيقية، ومعلومات المخلفات الحربية هنا تعرف وتجنب وليست ذات طابع تقني. الرجوع الصح نجاح، مش فشل.</span>' +
         coachHTML('هتمشي قائد فريق في ' + AR(SCEN.length) + ' مواقف. اسمع الناس الأول، وبعدين اختار كلامك. جاهز؟', 'neutral') +
@@ -922,16 +924,24 @@
         '<div class="safe-tools"><button id="safeTxtBtn">الاختيارات نصيًا</button></div>');
 
       var acts = q('#safeActs');
+      /* Balanced anchor rotation: authored anchors are a fixed triangle and
+         the correct option was authored on the same (top) anchor in every
+         beat, so tapping the top choice always won. Rotate anchors by a
+         per-session seed + running beat number: the correct answer lands
+         on each anchor ~1/3 of decisions, unpredictable per session. */
+      var anchors = d.opts.map(function (o) { return { x: o.x, y: o.y }; });
+      var off = (S.seed + S.beatNo) % anchors.length; S.beatNo++;
+      d.opts.forEach(function (o, i) { var a = anchors[(i + off) % anchors.length]; o._ax = a.x; o._ay = a.y; });
       var order = shuffle(d.opts.map(function (_, i) { return i; }));
       var actBtns = [];
       order.forEach(function (i, k) {
         var o = d.opts[i];
         var b = document.createElement('button');
-        var side = o.x < .34 ? 'l' : o.x > .66 ? 'r' : 'b';
+        var side = o._ax < .34 ? 'l' : o._ax > .66 ? 'r' : 'b';
         var tx = side === 'l' ? '16px' : side === 'r' ? 'calc(-100% - 16px)' : '-50%';
         var ty = side === 'b' ? '18px' : '-50%';
         b.className = 'safe-act'; b.type = 'button'; b.dataset.i = i; b.dataset.side = side;
-        b.setAttribute('style', 'left:' + (o.x * 100) + '%;top:' + (Math.min(.64, Math.max(.36, o.y)) * 100) + '%;--tx:' + tx + ';--ty:' + ty + ';animation-delay:' + (k * 90) + 'ms');
+        b.setAttribute('style', 'left:' + (o._ax * 100) + '%;top:' + (Math.min(.64, Math.max(.36, o._ay)) * 100) + '%;--tx:' + tx + ';--ty:' + ty + ';animation-delay:' + (k * 90) + 'ms');
         b.innerHTML = '<span class="safe-act-dot"></span>' + esc(o.label);
         b.setAttribute('aria-label', o.label);
         b.onclick = function () { tapScene(i, b, actBtns, d); };
@@ -943,7 +953,8 @@
         var box = q('#safeTxt');
         if (box.innerHTML) { box.innerHTML = ''; try { if (window.C7TT) C7TT.clear(); } catch (e) {} return; }
         var wrap = document.createElement('div'); wrap.className = 'safe-txt';
-        shuffle(d.opts.map(function (_, i) { return i; })).forEach(function (i) {
+        var tOff = (S.seed + S.beatNo) % d.opts.length;
+        d.opts.map(function (_, i) { return (i + tOff) % d.opts.length; }).forEach(function (i) {
           var o = d.opts[i];
           var tb = document.createElement('button');
           tb.type = 'button';
@@ -968,7 +979,7 @@
       actBtns.forEach(function (b) { if (b) b.classList.toggle('sel', b === btn); });
       var o = d.opts[i];
       var cam = q('#safeCam');
-      if (cam) { cam.style.transformOrigin = (o.x * 100) + '% ' + (o.y * 100) + '%'; cam.classList.add('push'); }
+      if (cam) { cam.style.transformOrigin = ((o._ax||o.x) * 100) + '% ' + ((o._ay||o.y) * 100) + '%'; cam.classList.add('push'); }
       var ask = q('#safeAsk'); if (ask) ask.style.display = 'none';
       q('#safeSay').innerHTML = '<div class="safe-say"><span class="words">«' + esc(o.say) + '»</span>' +
         '<span class="act">' + esc(o.act) + '</span>' +
@@ -991,12 +1002,12 @@
 
       root.classList.add(o.q === 2 ? 'fx-good' : o.q === 1 ? 'fx-part' : 'fx-bad');
       var cam = q('#safeCam');
-      if (cam) { cam.style.transformOrigin = (o.x * 100) + '% ' + (o.y * 100) + '%'; cam.classList.remove('push'); cam.classList.add('conseq'); }
+      if (cam) { cam.style.transformOrigin = ((o._ax||o.x) * 100) + '% ' + ((o._ay||o.y) * 100) + '%'; cam.classList.remove('push'); cam.classList.add('conseq'); }
       root.querySelectorAll('.safe-act').forEach(function (b) { b.disabled = true; });
       if (btn) { btn.classList.add('sel', o.q === 2 ? 'done-good' : o.q === 1 ? 'done-part' : 'done-bad'); }
       var burst = document.createElement('div');
       burst.className = 'safe-burst';
-      burst.style.left = (o.x * 100) + '%'; burst.style.top = Math.max(14, o.y * 100 - 12) + '%';
+      burst.style.left = ((o._ax||o.x) * 100) + '%'; burst.style.top = Math.max(14, (o._ay||o.y) * 100 - 12) + '%';
       burst.textContent = o.q === 2 ? (o.abort ? '🛡️' : '✅') : o.q === 1 ? '⚠️' : '🚨';
       root.appendChild(burst);
       var say = q('#safeSay'); if (say) say.innerHTML = '';
@@ -1034,7 +1045,7 @@
         '<div class="real"><b>واقعة حقيقية:</b> ' + esc(sc.real) + '</div>' +
         '<span class="src">المصدر: ' + esc(sc.source) + '</span>' +
         coachHTML(last ? 'خلصت المواقف كلها. تعالى نشوف الصورة الكاملة.' : 'خد نفس وراجع المبدأ… الموقف الجاي خطر مختلف، بس الأسئلة هي هي: إيه الخطر؟ مين بيأثر على وصولنا؟ وإمتى نقف ونرجع؟', 'proud') +
-        '<button class="safe-next" id="safeGo">' + (last ? 'الخلاصة النهائية ←' : 'الموقف اللي بعده ←') + '</button></div>');
+        '<button class="safe-next" id="safeGo">' + (last ? 'الخلاصة النهائية ←' : 'الموقف اللي بعده: ' + esc(SCEN[S.scen + 1].title) + ' ←') + '</button></div>');
       q('#safeGo').onclick = function () {
         snd('click');
         if (last) finale();
