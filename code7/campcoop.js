@@ -88,7 +88,7 @@
     var z = zoneOf(camp.zone), h = hash(camp.user_id);
     if (zoneCount > 1) {
       var ang = (idxInZone / zoneCount) * Math.PI * 2 + (h % 40) / 40;
-      var rad = 17 + Math.floor(idxInZone / 6) * 15;
+      var rad = 26 + Math.floor(idxInZone / 6) * 16;
       return { x: z.x + Math.cos(ang) * rad, y: z.y + Math.sin(ang) * rad * 0.78 };
     }
     return { x: z.x + ((h % 17) - 8), y: z.y + (((h >> 5) % 13) - 6) };
@@ -268,7 +268,9 @@
       '.cc-visit-img{width:100%;height:150px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}' +
       '.cc-badge{display:inline-block;background:#26262e;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;margin-inline-start:6px}' +
       '.cc-toast{position:fixed;inset-inline:16px;bottom:96px;z-index:60;background:#1d1d23;border:1px solid var(--gold);color:var(--ink);' +
-      'border-radius:14px;padding:13px 16px;font-weight:800;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.5)}';
+      'border-radius:14px;padding:13px 16px;font-weight:800;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.5)}' +
+      '#scr-campcoop{padding:0}#scr-campcoop .topbar{display:none}' +
+      '.cc-stage{position:relative;height:100dvh;min-height:560px;margin:0;overflow:hidden;background:linear-gradient(180deg,#11506e,#0a2438)}' +      '.cc-stage svg.cc-map{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;touch-action:none;cursor:grab}' +      '.cc-stage svg.cc-map:active{cursor:grabbing}' +      '.cc-hud{position:absolute;z-index:5;inset-inline:10px;top:10px;display:flex;flex-direction:column;gap:8px;pointer-events:none}' +      '.cc-hud>*{pointer-events:auto}' +      '.cc-glass{background:rgba(13,16,22,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(217,164,65,.35);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff}' +      '.cc-titlebar{display:flex;align-items:center;gap:8px;padding:9px 12px}' +      '.cc-titlebar b{font-size:16px;flex:1}' +      '.cc-searchrow{display:flex;gap:8px;padding:8px}' +      '.cc-searchrow input,.cc-searchrow select{flex:1;min-width:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:11px;padding:9px 11px;font-family:inherit;font-weight:700}' +      '.cc-searchrow select{flex:0 0 118px}.cc-searchrow option{color:#111}' +      '.cc-layers{display:flex;gap:6px;flex-wrap:wrap;padding:0 2px}' +      '.cc-layer{border:1px solid rgba(255,255,255,.3);background:rgba(13,16,22,.66);color:#fff;border-radius:99px;padding:6px 11px;font-weight:800;font-size:12.5px;backdrop-filter:blur(10px)}' +      '.cc-layer.off{opacity:.42;text-decoration:line-through}' +      '.cc-zoom{position:absolute;z-index:6;inset-inline-end:10px;top:196px;display:flex;flex-direction:column;gap:7px}' +      '.cc-zoom button{width:42px;height:42px;border-radius:13px;border:1px solid rgba(217,164,65,.4);background:rgba(13,16,22,.74);color:#fff;font-size:19px;font-weight:900;backdrop-filter:blur(10px)}' +      '.cc-sheet{position:absolute;z-index:7;inset-inline:8px;bottom:8px;max-height:52dvh;display:flex;flex-direction:column;overflow:hidden}' +      '.cc-sheet.closed{max-height:104px}' +      '.cc-handle{width:52px;height:5px;border-radius:99px;background:rgba(255,255,255,.45);margin:8px auto 2px;border:0;padding:0}' +      '.cc-tabs{display:flex;gap:5px;padding:7px 8px;overflow-x:auto;scrollbar-width:none}' +      '.cc-tab{flex:1 0 auto;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:11px;padding:8px 9px;font-weight:800;font-size:12.5px;font-family:inherit}' +      '.cc-tab.sel{background:var(--red);border-color:var(--red)}' +      '.cc-sheetbody{overflow-y:auto;padding:2px 10px 14px;-webkit-overflow-scrolling:touch}' +      '.cc-sheetbody .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);margin:8px 0;color:#fff}' +      '.cc-demo-pill{align-self:flex-start;background:rgba(217,164,65,.92);color:#231a05;border-radius:99px;padding:5px 12px;font-weight:900;font-size:12px}' +      '.cc-flag{animation:ccWave 1.1s ease-in-out infinite;transform-origin:left center;transform-box:fill-box}' +      '@keyframes ccWave{0%,100%{transform:skewY(0deg)}50%{transform:skewY(-7deg)}}' +      '.cc-cloud{animation:ccDrift 46s linear infinite}' +      '.cc-cloud2{animation:ccDrift 70s linear infinite reverse}' +      '@keyframes ccDrift{from{transform:translateX(-70px)}to{transform:translateX(70px)}}' +      '.cc-aidline{stroke-dasharray:5 6;animation:ccFlow 1.2s linear infinite}' +      '@keyframes ccFlow{to{stroke-dashoffset:-22}}' +      '.cc-reqpulse{animation:ccPulse 1.3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}' +      '@media (prefers-reduced-motion:reduce){.cc-cloud,.cc-cloud2,.cc-flag,.cc-aidline{animation:none}}';
     document.head.appendChild(st);
   }
   function toast(t) {
@@ -280,44 +282,120 @@
 
   /* ---------- shared map ---------- */
   function mapSvg() {
-    var zoneSeen = {}, zoneTotals = {};
-    DB.camps.forEach(function (c) { zoneTotals[c.zone] = (zoneTotals[c.zone] || 0) + 1; });
-    var pins = DB.camps.map(function (c) {
-      var idx = zoneSeen[c.zone] || 0; zoneSeen[c.zone] = idx + 1;
-      var p = pinPos(c, idx, zoneTotals[c.zone]), mine = c.user_id === uid();
-      return '<g class="cc-pin" data-pin="' + esc(c.user_id) + '">' +
-        '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (mine ? 17 : 14) + '" fill="' + (mine ? '#d9a441' : (c.flag_color || '#e8112d')) + '"' + (mine ? ' class="cc-pulse"' : '') + '/>' +
-        '<text x="' + p.x + '" y="' + (p.y + 5) + '" text-anchor="middle" font-size="14">⛺</text>' +
-        '<text x="' + p.x + '" y="' + (p.y + (mine ? 32 : 28)) + '" text-anchor="middle" font-size="10.5" fill="#fff">' +
-        esc(String(c.camp_name || '').slice(0, 16)) + '</text></g>';
+    var night = isNight();
+    var camps = visibleCamps();
+    /* aid routes between real pins */
+    var aidLines = '';
+    if (LAYERS.aid) {
+      aidLines = DB.aid.slice(0, 14).map(function (a) {
+        var from = DB.camps.filter(function (c) { return c.user_id === a.sender_id; })[0];
+        var to = DB.camps.filter(function (c) { return c.user_id === a.receiver_id; })[0];
+        if (!from || !to || from === to) return '';
+        var p1 = campPos(from), p2 = campPos(to);
+        var mx = (p1.x + p2.x) / 2, my = Math.min(p1.y, p2.y) - 34;
+        var d = 'M' + p1.x + ',' + p1.y + ' Q' + mx + ',' + my + ' ' + p2.x + ',' + p2.y;
+        return '<path d="' + d + '" fill="none" stroke="#ffd166" stroke-width="2" opacity=".85" class="cc-aidline"/>' +
+          '<circle r="3.2" fill="#fff3c4"><animateMotion dur="3.2s" repeatCount="indefinite" path="' + d + '"/></circle>';
+      }).join('');
+    }
+    /* convoy route (cooperative goal) */
+    var convoy = '';
+    if (LAYERS.goal) {
+      var route = 'M104,96 L126,158 L140,206 L166,288 L206,214 L270,264 L290,190';
+      convoy = '<path d="' + route + '" fill="none" stroke="#d9a441" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".9"/>' +
+        '<text font-size="15"><animateMotion dur="16s" repeatCount="indefinite" path="' + route + '"/>🚚</text>';
+    }
+    var reqBy = {};
+    DB.requests.forEach(function (r) { reqBy[r.requester_id] = r; });
+    var pins = '';
+    if (LAYERS.camps) pins = camps.map(function (c) {
+      var p = campPos(c), mine = c.user_id === uid();
+      var col = mine ? '#d9a441' : (c.flag_color || '#e8112d');
+      var req = LAYERS.req && reqBy[c.user_id];
+      return '<g class="cc-pin" data-pin="' + esc(c.user_id) + '" transform="translate(' + p.x + ',' + p.y + ')">' +
+        '<ellipse cx="0" cy="9" rx="15" ry="4.5" fill="rgba(0,0,0,.35)"/>' +
+        (mine ? '<circle r="19" fill="none" stroke="#ffd166" stroke-width="2" class="cc-pulse"/>' : '') +
+        '<circle r="' + (mine ? 16 : 13.5) + '" fill="rgba(10,14,20,.55)" stroke="' + col + '" stroke-width="2.4"/>' +
+        '<path d="M-8,7 L0,-7 L8,7 Z" fill="#f4ead2" stroke="#8a6a35" stroke-width="1.2"/>' +
+        '<path d="M-3.4,7 L0,0.5 L3.4,7 Z" fill="#5d421f"/>' +
+        '<line x1="0" y1="-7" x2="0" y2="-15" stroke="#fff" stroke-width="1.6"/>' +
+        '<path class="cc-flag" d="M0,-15 L10,-12.6 L0,-10 Z" fill="' + col + '"/>' +
+        (req ? '<g class="cc-reqpulse" transform="translate(16,-17)"><circle r="6.5" fill="#e8112d" stroke="#fff" stroke-width="1.6"/>' +
+               '<text y="4" text-anchor="middle" font-size="10" fill="#fff" font-weight="900">!</text></g>' : '') +
+        '<text y="27" text-anchor="middle" font-size="10.5" fill="#fff">' + esc(String(c.camp_name || '').slice(0, 16)) + '</text>' +
+        '<text y="38" text-anchor="middle" font-size="8.6" fill="#ffe1a1">' + esc(c.rank_name || '') + '</text></g>';
     }).join('');
     var cities = ZONES.map(function (z) {
       var east = z.x > 230;
-      return '<circle cx="' + z.x + '" cy="' + z.y + '" r="3" fill="#fff" opacity=".85"/>' +
+      return (night ? '<circle cx="' + z.x + '" cy="' + z.y + '" r="9" fill="url(#ccGlow)"/>' : '') +
+        '<circle cx="' + z.x + '" cy="' + z.y + '" r="2.8" fill="#fff" stroke="rgba(0,0,0,.4)"/>' +
         '<text x="' + (east ? z.x - 7 : z.x + 7) + '" y="' + (z.y - 6) + '" text-anchor="' + (east ? 'end' : 'start') +
-        '" font-size="10.5" fill="#fff" font-weight="800" style="paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:3px">' + z.name + '</text>';
+        '" font-size="10.5" fill="#fff" font-weight="800" style="paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px">' + z.name + '</text>';
     }).join('');
-    return '<svg class="cc-map" viewBox="0 0 400 470" role="img" aria-label="خريطة مخيمات جنوب سيناء">' +
-      '<defs><linearGradient id="ccSea" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#123a52"/><stop offset="1" stop-color="#0a2438"/></linearGradient>' +
+    /* mountain ranges: shaded granite peaks */
+    function peaks(list, base, hi) {
+      return list.map(function (m) {
+        var w = (m[2] || 15) * .72, h = (m[3] || 20) * .72;
+        return '<path d="M' + (m[0] - w) + ',' + (m[1] + h * .55) + ' L' + m[0] + ',' + (m[1] - h) + ' L' + (m[0] + w) + ',' + (m[1] + h * .55) + ' Z" fill="' + base + '"/>' +
+          '<path d="M' + m[0] + ',' + (m[1] - h) + ' L' + (m[0] + w) + ',' + (m[1] + h * .55) + ' L' + m[0] + ',' + (m[1] + h * .55) + ' Z" fill="' + hi + '" opacity=".55"/>';
+      }).join('');
+    }
+    var mtns = peaks([[172,178,20,30],[196,196,24,38],[222,182,20,32],[186,226,22,34],[214,238,20,30],[238,222,16,26],
+                      [158,150,16,24],[246,150,15,24],[256,196,14,22],[230,300,15,24],[206,322,14,22],[150,262,13,20]],
+                     night ? '#3d2c33' : '#8a5a3b', night ? '#241a20' : '#5d3a24') +
+               peaks([[120,120,12,16],[262,120,12,18],[276,240,11,16],[128,320,11,15]],
+                     night ? '#33262c' : '#96684a', night ? '#1f161b' : '#6b452a');
+    var roads = '<g fill="none" stroke="' + (night ? 'rgba(255,214,140,.5)' : 'rgba(255,248,230,.75)') + '" stroke-width="2.4" stroke-linecap="round">' +
+      '<path d="M104,96 L126,158 L140,206 L166,288 L206,352 L240,366"/>' +
+      '<path d="M166,288 L186,250 L206,214 L238,238 L270,264"/>' +
+      '<path d="M270,264 L282,228 L290,190"/><path d="M206,214 L248,202 L290,190"/>' +
+      '<path d="M240,366 L256,316 L270,264"/></g>' +
+      '<g fill="none" stroke="rgba(70,45,20,.55)" stroke-width="1" stroke-dasharray="5 6">' +
+      '<path d="M104,96 L126,158 L140,206 L166,288 L206,352 L240,366"/></g>';
+    var wadis = '<g fill="none" stroke="' + (night ? 'rgba(120,90,60,.5)' : 'rgba(110,76,40,.5)') + '" stroke-width="3.4" stroke-linecap="round">' +
+      '<path d="M206,214 C188,238 176,262 166,288"/><path d="M222,196 C244,214 258,238 270,264"/>' +
+      '<path d="M196,196 C176,176 158,158 140,206"/><path d="M238,222 C258,210 276,200 290,190"/></g>';
+    var reefs = '';
+    [[70,150],[82,210],[98,272],[124,330],[168,392],[300,140],[296,210],[286,286],[258,352],[318,96]].map(function (r) {
+      reefs += '<ellipse cx="' + r[0] + '" cy="' + r[1] + '" rx="13" ry="5" fill="rgba(64,224,208,.28)"/>' +
+               '<ellipse cx="' + r[0] + '" cy="' + r[1] + '" rx="7" ry="2.6" fill="rgba(160,255,240,.35)"/>';
+    });
+    var stars = '';
+    if (night) { for (var i = 0; i < 46; i++) { var sx = (i * 83) % 400, sy = (i * 47) % 300;
+      stars += '<circle cx="' + sx + '" cy="' + sy + '" r="' + (i % 3 ? .9 : 1.5) + '" fill="#fff" opacity="' + (.35 + (i % 5) * .13) + '"/>'; } }
+    var clouds = '<g fill="rgba(255,255,255,' + (night ? .07 : .20) + ')">' +
+      '<g class="cc-cloud"><ellipse cx="110" cy="70" rx="52" ry="13"/><ellipse cx="142" cy="60" rx="34" ry="11"/></g>' +
+      '<g class="cc-cloud2"><ellipse cx="300" cy="130" rx="58" ry="14"/><ellipse cx="268" cy="118" rx="32" ry="10"/></g>' +
+      '<g class="cc-cloud"><ellipse cx="180" cy="392" rx="64" ry="14"/></g></g>';
+    return '<svg class="cc-map" id="ccMapSvg" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" role="img" aria-label="خريطة مخيمات جنوب سيناء">' +
+      '<defs>' +
+      '<linearGradient id="ccSea" x1="0" y1="0" x2="1" y2="1">' +
+      (night ? '<stop offset="0" stop-color="#0a1e33"/><stop offset=".6" stop-color="#071627"/><stop offset="1" stop-color="#04101e"/>'
+             : '<stop offset="0" stop-color="#1b6f8e"/><stop offset=".55" stop-color="#11506e"/><stop offset="1" stop-color="#0a3550"/>') + '</linearGradient>' +
       '<linearGradient id="ccLand" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#c9a15f"/><stop offset=".55" stop-color="#a97e42"/><stop offset="1" stop-color="#7d5a2e"/></linearGradient></defs>' +
-      '<rect width="400" height="470" fill="url(#ccSea)"/>' +
-      '<path d="M66,48 L334,48 L326,86 L312,128 L300,176 L290,228 L280,282 L264,338 L242,392 L219,433 L206,440 L192,398 L172,344 L150,288 L128,232 L108,176 L90,122 L76,84 Z" fill="url(#ccLand)" stroke="#5d421f" stroke-width="2"/>' +
-      '<path d="M120,90 L170,150 L205,215 L190,290 L205,360" fill="none" stroke="rgba(93,66,31,.5)" stroke-width="6" stroke-linecap="round"/>' +
-      '<path d="M252,96 L272,180 L258,280 L240,360" fill="none" stroke="rgba(93,66,31,.38)" stroke-width="5" stroke-linecap="round"/>' +
-      '<g fill="rgba(93,66,31,.5)">' +
-      [[186,196],[206,214],[226,196],[196,238],[218,252],[160,150],[248,150],[238,318]].map(function(m){
-        return '<path d="M'+(m[0]-13)+','+(m[1]+10)+' L'+m[0]+','+(m[1]-14)+' L'+(m[0]+13)+','+(m[1]+10)+' Z"/>';
-      }).join('') + '</g>' +
-      '<g fill="rgba(255,235,190,.35)">' +
-      [[110,120],[150,260],[230,140],[180,330],[260,320],[130,330],[215,90]].map(function(m){
-        return '<circle cx="'+m[0]+'" cy="'+m[1]+'" r="3"/>';
-      }).join('') + '</g>' +
-      '<text x="42" y="250" font-size="12" fill="rgba(255,255,255,.65)" font-weight="800" transform="rotate(-72 42 250)">خليج السويس</text>' +
-      '<text x="362" y="230" font-size="12" fill="rgba(255,255,255,.65)" font-weight="800" transform="rotate(72 362 230)">خليج العقبة</text>' +
-      '<text x="200" y="30" text-anchor="middle" font-size="13" fill="#fff" font-weight="900">جنوب سيناء — مخيمات المتطوعين</text>' +
-      cities + pins + '</svg>';
+      (night ? '<stop offset="0" stop-color="#4a3826"/><stop offset=".55" stop-color="#3a2b1d"/><stop offset="1" stop-color="#2a1f15"/>'
+             : '<stop offset="0" stop-color="#dcb877"/><stop offset=".5" stop-color="#c49a58"/><stop offset="1" stop-color="#9a743e"/>') + '</linearGradient>' +
+      '<radialGradient id="ccGlow"><stop offset="0" stop-color="rgba(255,205,110,.85)"/><stop offset="1" stop-color="rgba(255,205,110,0)"/></radialGradient>' +
+      '<filter id="ccTex"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/>' +
+      '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.1 0 0 0 .16 0"/></filter>' +
+      '<clipPath id="ccLandClip"><path d="M70,44 C130,36 250,36 330,46 C326,72 318,98 310,128 C302,160 296,196 290,228 C284,262 276,300 264,338 C254,368 238,404 219,433 C212,443 202,443 194,400 C182,356 164,316 150,288 C134,256 120,216 108,176 C96,136 84,92 70,44 Z"/></clipPath>' +
+      '</defs>' +
+      '<g id="ccWorld" transform="translate(' + VIEW.x + ',' + VIEW.y + ') scale(' + VIEW.k + ')"><g transform="translate(0,195)">' +
+      '<rect x="-400" y="-500" width="1200" height="1500" fill="url(#ccSea)"/>' +
+      '<g fill="none" stroke="rgba(140,220,235,.16)" stroke-width="7">' +
+      '<path d="M60,60 C90,160 130,300 190,430"/><path d="M340,60 C320,180 290,320 235,430"/></g>' +
+      reefs +
+      '<path d="M70,44 C130,36 250,36 330,46 C326,72 318,98 310,128 C302,160 296,196 290,228 C284,262 276,300 264,338 C254,368 238,404 219,433 C212,443 202,443 194,400 C182,356 164,316 150,288 C134,256 120,216 108,176 C96,136 84,92 70,44 Z" fill="url(#ccLand)"/>' +
+      '<g clip-path="url(#ccLandClip)"><rect x="40" y="30" width="320" height="430" filter="url(#ccTex)"/>' +
+      '<ellipse cx="150" cy="130" rx="70" ry="46" fill="rgba(255,232,180,.20)"/>' +
+      '<ellipse cx="240" cy="330" rx="66" ry="52" fill="rgba(120,74,34,.22)"/>' +
+      wadis + mtns + roads + '</g>' +
+      '<path d="M70,44 C130,36 250,36 330,46 C326,72 318,98 310,128 C302,160 296,196 290,228 C284,262 276,300 264,338 C254,368 238,404 219,433 C212,443 202,443 194,400 C182,356 164,316 150,288 C134,256 120,216 108,176 C96,136 84,92 70,44 Z" fill="none" stroke="' + (night ? 'rgba(255,220,160,.35)' : 'rgba(255,246,220,.8)') + '" stroke-width="2"/>' +
+      stars + convoy + aidLines + cities + pins + clouds +
+      '<text x="34" y="260" font-size="12.5" fill="rgba(255,255,255,.75)" font-weight="800" transform="rotate(-72 34 260)">خليج السويس</text>' +
+      '<text x="370" y="240" font-size="12.5" fill="rgba(255,255,255,.75)" font-weight="800" transform="rotate(72 370 240)">خليج العقبة</text>' +
+      '<text x="200" y="458" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.7)" font-weight="800">البحر الأحمر · رأس محمد</text>' +
+      '</g></g></svg>';
   }
 
   function indBars(c) {
@@ -346,6 +424,23 @@
   var SEL = { aidTo: null, aidRes: 'water', aidAmt: 500, aidArmed: false,
               reqRes: 'blankets', reqAmt: 20, goalRes: 'water', goalAmt: 500, goalArmed: false };
   var visiting = null;
+  /* v57 immersive fullscreen map state */
+  var VIEW = { x: 0, y: 0, k: 1 };
+  var LAYERS = { camps: true, aid: true, req: true, goal: true };
+  var QUERY = '', RANKF = '', SHEET = 'list', SHEET_OPEN = false;
+  var NIGHT = null; /* null = auto by player local time */
+  function isNight() { if (NIGHT !== null) return NIGHT; var h = new Date().getHours(); return h < 6 || h >= 19; }
+  function campPos(c) {
+    var same = DB.camps.filter(function (x) { return x.zone === c.zone; });
+    return pinPos(c, same.indexOf(c), same.length);
+  }
+  function visibleCamps() {
+    return DB.camps.filter(function (c) {
+      if (RANKF && c.rank_name !== RANKF) return false;
+      if (QUERY && (String(c.camp_name)+' '+String(c.display_name)+' '+zoneOf(c.zone).name).indexOf(QUERY) === -1) return false;
+      return true;
+    });
+  }
 
   function campNameOf(id) {
     var c = DB.camps.filter(function (x) { return x.user_id === id; })[0];
@@ -448,13 +543,9 @@
     var inbox = DB.aid.filter(function (a) { return a.receiver_id === uid() && !a.claimed; });
     var goalPct = Math.round(100 * (DB.goal.water / GOAL.target.water + DB.goal.food / GOAL.target.food +
       DB.goal.blankets / GOAL.target.blankets) / 3);
+    var panels = {};
 
-    var html = '';
-    if (!DB.live) html += '<div class="card" style="border-color:var(--gold)"><b>وضع تجريبي محلي</b>' +
-      '<p class="cc-note">المخيمات اللي شايفها تجريبية للعرض على جهازك بس. التعاون الحقيقي بين المستخدمين يشتغل أول ما جداول قاعدة البيانات تتفعل مرة واحدة.</p></div>';
-
-    /* cooperative goal */
-    var goalHtml = '<div class="card" id="ccGoal"><h3 style="margin:0">🚚 ' + GOAL.title + '</h3><p class="cc-note">' + GOAL.text + '</p>' +
+    panels.goal = '<div class="card" id="ccGoal"><h3 style="margin:0">🚚 ' + GOAL.title + '</h3><p class="cc-note">' + GOAL.text + '</p>' +
       '<div class="cc-bar"><i style="width:' + Math.min(100, goalPct) + '%"></i></div>' +
       '<p class="cc-note">تقدم القافلة ' + ar(goalPct) + '% · 💧 <span dir="ltr">' + DB.goal.water + '/' + GOAL.target.water +
       '</span> · 🍞 <span dir="ltr">' + DB.goal.food + '/' + GOAL.target.food + '</span> · 🧣 <span dir="ltr">' +
@@ -464,17 +555,12 @@
         ? 'تأكيد المساهمة: ' + ar(SEL.goalAmt) + ' ' + RES[SEL.goalRes].unit + ' ' + RES[SEL.goalRes].name + '؟'
         : 'ساهم في القافلة من مواردك') + '</button></div>';
 
-    /* shared map */
-    html += '<div class="card"><h3 style="margin:0 0 10px">🗺️ مخيمات المتطوعين على الخريطة</h3>' + mapSvg() +
-      '<p class="cc-note">دوس على أي خيمة عشان تزور مخيم صاحبها. موقع الخيمة على خريطة اللعبة بس — لا موقع حقيقي ولا بيانات خاصة.</p></div>';
-
-    /* my camp / publish */
-    html += '<div class="card"><h3 style="margin:0">⛺ مخيمك على الخريطة</h3>';
+    var mineHtml = '<div class="card"><h3 style="margin:0">⛺ مخيمك على الخريطة</h3>';
     if (DB.hidden) {
-      html += '<p class="cc-note">مخيمك مخفي دلوقتي ومحدش شايفه.</p>' +
+      mineHtml += '<p class="cc-note">مخيمك مخفي دلوقتي ومحدش شايفه.</p>' +
         '<button class="btn btn-red" data-cc="show-mine">اظهر مخيمي على الخريطة</button>';
     } else {
-      html += '<p class="cc-note">' + (myCamp ? '«' + esc(myCamp.camp_name) + '» ظاهر قرب ' + zoneOf(DB.myZone).name +
+      mineHtml += '<p class="cc-note">' + (myCamp ? '«' + esc(myCamp.camp_name) + '» ظاهر قرب ' + zoneOf(DB.myZone).name +
         ' برتبة ' + esc(myCamp.rank_name) + '.' : 'لسه ما ظهرش — اختار منطقته وهيظهر فورًا.') +
         ' اختار المنطقة الأقرب لمخيمك:</p><div class="cc-chips">' +
         ZONES.map(function (z) {
@@ -483,78 +569,169 @@
         '<div class="cc-row"><button class="btn btn-red" data-cc="publish">حدّث مخيمي على الخريطة</button>' +
         '<button class="btn" data-cc="hide-mine">اخفي مخيمي</button></div>';
     }
-    html += '<p class="cc-note">مواردك المتاحة للمساعدة: 💧 ' + ar(mine.res.water || 0) + ' · 🍞 ' + ar(mine.res.food || 0) +
+    mineHtml += '<p class="cc-note">مواردك المتاحة للمساعدة: 💧 ' + ar(mine.res.water || 0) + ' · 🍞 ' + ar(mine.res.food || 0) +
       ' · 🧣 ' + ar(mine.res.blankets || 0) + ' · 🧑‍🤝‍🧑 ' + ar(mine.res.volunteers || 0) +
       (mine.live ? ' (من مخيمك الشغال دلوقتي)' : '') +
       '<br>مساعدات بعتها النهاردة: ' + ar(sendsToday()) + ' من ' + ar(DAILY_SENDS) + ' — النقاط ما بتتحولش بين اللاعبين.</p></div>';
+    panels.mine = mineHtml;
 
-    /* visit panel */
-    if (visiting) {
-      var vc = DB.camps.filter(function (c) { return c.user_id === visiting; })[0];
-      if (vc) html += campCard(vc, vc.user_id === uid());
-    }
+    var vc = visiting ? DB.camps.filter(function (c) { return c.user_id === visiting; })[0] : null;
+    panels.visit = vc ? campCard(vc, vc.user_id === uid())
+      : '<div class="card"><h3 style="margin:0">🏕️ زيارة مخيم</h3><p class="cc-note">دوس على أي خيمة على الخريطة عشان تزور مخيم صاحبها وتشوف رتبته ومؤشراته، من غير ما تسيب الخريطة.</p></div>';
 
-    /* aid composer */
-    if (SEL.aidTo) {
-      html += '<div class="card" id="ccAid"><h3 style="margin:0">🤝 مساعدة لـ«' + esc(campNameOf(SEL.aidTo)) + '»</h3>' +
+    panels.aid = SEL.aidTo
+      ? '<div class="card" id="ccAid"><h3 style="margin:0">🤝 مساعدة لـ«' + esc(campNameOf(SEL.aidTo)) + '»</h3>' +
         resChips('aidRes', 'aidAmt', ['water', 'food', 'blankets', 'volunteers']) +
         '<button class="btn btn-red" data-cc="aid-send">' + (SEL.aidArmed
           ? 'تأكيد الإرسال: ' + ar(SEL.aidAmt) + ' ' + RES[SEL.aidRes].unit + ' ' + RES[SEL.aidRes].name + '؟'
           : 'ابعت المساعدة') + '</button>' +
-        '<button class="btn" data-cc="aid-cancel">إلغاء</button></div>';
-    }
+        '<button class="btn" data-cc="aid-cancel">إلغاء</button></div>'
+      : '<div class="card"><h3 style="margin:0">🤝 إرسال مساعدة</h3><p class="cc-note">زور مخيم جار من الخريطة ودوس «ابعت مساعدة»، وهتظهر هنا بلمستين: معاينة ثم تأكيد.</p></div>';
 
-    html += goalHtml;
-
-    /* requests board */
-    html += '<div class="card"><h3 style="margin:0">🙋 لوحة طلبات المساعدة</h3>';
-    if (!DB.requests.length) html += '<p class="cc-note">مفيش طلبات مفتوحة دلوقتي.</p>';
-    else html += '<ul class="cc-log">' + DB.requests.map(function (r) {
+    var reqHtml = '<div class="card"><h3 style="margin:0">🙋 لوحة طلبات المساعدة</h3>';
+    if (!DB.requests.length) reqHtml += '<p class="cc-note">مفيش طلبات مفتوحة دلوقتي.</p>';
+    else reqHtml += '<ul class="cc-log">' + DB.requests.map(function (r) {
       var mineReq = r.requester_id === uid();
       return '<li>' + RES[r.resource].icon + ' «' + esc(campNameOf(r.requester_id)) + '» محتاج ' + ar(r.amount) + ' ' +
         RES[r.resource].unit + ' ' + RES[r.resource].name + (r.note ? ' — ' + esc(r.note) : '') +
         (mineReq ? ' <span class="cc-badge">طلبك</span>'
                  : ' <button class="cc-chip" data-cc="fulfil" data-id="' + esc(r.id) + '">لبّي الطلب</button>') + '</li>';
     }).join('') + '</ul>';
-    html += '<p class="cc-note">اطلب مساعدة لمخيمك:</p>' + resChips('reqRes', 'reqAmt', ['water', 'food', 'blankets', 'volunteers']) +
+    reqHtml += '<p class="cc-note">اطلب مساعدة لمخيمك:</p>' + resChips('reqRes', 'reqAmt', ['water', 'food', 'blankets', 'volunteers']) +
       '<button class="btn btn-red" data-cc="request">انشر طلب المساعدة</button></div>';
+    panels.req = reqHtml;
 
-    /* inbox + aid log */
-    html += '<div class="card"><h3 style="margin:0">🎁 صندوق الوارد وسجل المساعدات</h3>';
-    if (inbox.length) html += '<ul class="cc-log">' + inbox.map(function (a) {
+    var inboxHtml = '<div class="card"><h3 style="margin:0">🎁 صندوق الوارد وسجل المساعدات</h3>';
+    if (inbox.length) inboxHtml += '<ul class="cc-log">' + inbox.map(function (a) {
       return '<li>' + RES[a.resource].icon + ' من «' + esc(campNameOf(a.sender_id)) + '»: ' + ar(a.amount) + ' ' +
         RES[a.resource].unit + ' ' + RES[a.resource].name +
         ' <button class="cc-chip" data-cc="claim" data-id="' + esc(a.id) + '">استلم</button></li>';
     }).join('') + '</ul>';
-    else html += '<p class="cc-note">مفيش مساعدات مستنية الاستلام.</p>';
+    else inboxHtml += '<p class="cc-note">مفيش مساعدات مستنية الاستلام.</p>';
     var log = DB.aid.slice(0, 8);
-    if (log.length) html += '<ul class="cc-log">' + log.map(function (a) {
+    if (log.length) inboxHtml += '<ul class="cc-log">' + log.map(function (a) {
       var out = a.sender_id === uid();
       return '<li>' + (out ? '↗️ بعت' : '↙️ جالك') + ' ' + RES[a.resource].icon + ' ' + ar(a.amount) + ' ' +
         RES[a.resource].unit + ' ' + RES[a.resource].name + (out ? ' لـ«' + esc(campNameOf(a.receiver_id)) + '»'
         : ' من «' + esc(campNameOf(a.sender_id)) + '»') + (a.claimed ? ' · اتستلمت ✓' : '') + '</li>';
     }).join('') + '</ul>';
-    html += '</div>';
+    panels.inbox = inboxHtml + '</div>';
 
-    /* neighbours list (tap-friendly alternative to pins) */
-    html += '<div class="card"><h3 style="margin:0">🏕️ كل المخيمات (' + ar(DB.camps.length) + ')</h3><div class="cc-chips">' +
-      DB.camps.map(function (c) {
+    panels.list = '<div class="card"><h3 style="margin:0">🏕️ كل المخيمات (' + ar(visibleCamps().length) + ')</h3><div class="cc-chips">' +
+      visibleCamps().map(function (c) {
         return '<button class="cc-chip' + (visiting === c.user_id ? ' sel' : '') + '" data-cc="visit" data-to="' + esc(c.user_id) + '">⛺ ' +
           esc(c.camp_name) + ' · ' + esc(c.rank_name) + '</button>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div>' +
+      '<p class="cc-note">اسحب الخريطة وقرّب بإصبعين أو بأزرار الزوم. موقع الخيمة على خريطة اللعبة بس — لا موقع حقيقي ولا بيانات خاصة.</p></div>';
 
-    body.innerHTML = html;
+    var tabs = [['list', '🏕️ المخيمات'], ['visit', '👀 زيارة'], ['aid', '🤝 مساعدة'], ['req', '🙋 طلبات'],
+                ['goal', '🚚 القافلة'], ['inbox', '🎁 الوارد' + (inbox.length ? ' (' + ar(inbox.length) + ')' : '')], ['mine', '⛺ مخيمي']];
+    var layers = [['camps', '⛺ مخيمات'], ['aid', '🤝 خطوط مساعدات'], ['req', '❗ طلبات'], ['goal', '🚚 قافلة']];
+
+    body.innerHTML =
+      '<div class="cc-stage" id="ccStage">' + mapSvg() +
+      '<div class="cc-hud">' +
+        '<div class="cc-glass cc-titlebar"><button class="cc-layer" data-cc="quit" title="رجوع">✕</button><b>🗺️ خريطة مخيمات جنوب سيناء</b>' +
+        '<button class="cc-layer" data-cc="night" title="ليل/نهار">' + (isNight() ? '☀️' : '🌙') + '</button>' +
+        '<button class="cc-layer" data-cc="fs" title="شاشة كاملة">⛶</button></div>' +
+        (!DB.live ? '<span class="cc-demo-pill">وضع تجريبي محلي — مخيمات تجريبية للعرض</span>' : '') +
+        '<div class="cc-glass cc-searchrow"><input id="ccSearch" type="search" placeholder="🔍 دور على مخيم أو مدينة…" value="' + esc(QUERY) + '">' +
+        '<select id="ccRank"><option value="">كل الرتب</option>' + RANK_NAMES.map(function (r) {
+          return '<option' + (RANKF === r ? ' selected' : '') + '>' + r + '</option>';
+        }).join('') + '</select></div>' +
+        '<div class="cc-layers">' + layers.map(function (l) {
+          return '<button class="cc-layer' + (LAYERS[l[0]] ? '' : ' off') + '" data-cc="layer" data-l="' + l[0] + '">' + l[1] + '</button>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="cc-zoom"><button data-cc="zin" title="تقريب">＋</button>' +
+      '<button data-cc="zout" title="إبعاد">－</button>' +
+      '<button data-cc="zreset" title="إعادة ضبط">⌂</button></div>' +
+      '<div class="cc-glass cc-sheet' + (SHEET_OPEN ? '' : ' closed') + '">' +
+        '<button class="cc-handle" data-cc="sheet" aria-label="فتح وقفل اللوحة"></button>' +
+        '<div class="cc-tabs">' + tabs.map(function (t) {
+          return '<button class="cc-tab' + (SHEET === t[0] ? ' sel' : '') + '" data-cc="tab" data-t="' + t[0] + '">' + t[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="cc-sheetbody">' + (panels[SHEET] || panels.list) + '</div>' +
+      '</div></div>';
     wire(body);
+    wireMap();
+  }
+
+  function applyView() {
+    var g = $('ccWorld');
+    if (g) g.setAttribute('transform', 'translate(' + VIEW.x + ',' + VIEW.y + ') scale(' + VIEW.k + ')');
+  }
+  function clampView() {
+    VIEW.k = Math.max(0.85, Math.min(4.2, VIEW.k));
+    VIEW.x = Math.max(-340 * VIEW.k, Math.min(180, VIEW.x));
+    VIEW.y = Math.max(-420 * VIEW.k, Math.min(220, VIEW.y));
+  }
+  function wireMap() {
+    var svg = $('ccMapSvg'); if (!svg) return;
+    var pts = {}, moved = 0, lastDist = 0;
+    function toMap(e) {
+      var r = svg.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width * 400, y: (e.clientY - r.top) / r.height * 860 };
+    }
+    svg.addEventListener('pointerdown', function (e) {
+      pts[e.pointerId] = toMap(e); moved = 0;
+      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!pts[e.pointerId]) return;
+      var now = toMap(e), prev = pts[e.pointerId];
+      var ids = Object.keys(pts);
+      if (ids.length === 2) {
+        pts[e.pointerId] = now;
+        var a = pts[ids[0]], b = pts[ids[1]];
+        var dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (lastDist) { VIEW.k *= dist / lastDist; clampView(); applyView(); }
+        lastDist = dist; moved += 4;
+      } else {
+        VIEW.x += now.x - prev.x; VIEW.y += now.y - prev.y;
+        moved += Math.abs(now.x - prev.x) + Math.abs(now.y - prev.y);
+        pts[e.pointerId] = now; clampView(); applyView();
+      }
+    });
+    function end(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) lastDist = 0; }
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+    svg.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      VIEW.k *= e.deltaY < 0 ? 1.12 : 0.9; clampView(); applyView();
+    }, { passive: false });
+    /* suppress pin tap after a drag */
+    svg.addEventListener('click', function (e) {
+      if (moved > 7) { e.stopPropagation(); e.preventDefault(); moved = 0; }
+    }, true);
+    var search = $('ccSearch');
+    if (search) search.addEventListener('input', function () {
+      QUERY = search.value.trim();
+      var pos = search.selectionStart;
+      render();
+      var s2 = $('ccSearch'); if (s2) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (err) {} }
+    });
+    var rank = $('ccRank');
+    if (rank) rank.addEventListener('change', function () { RANKF = rank.value; render(); });
   }
 
   function wire(body) {
     body.querySelectorAll('[data-pin]').forEach(function (p) {
-      p.addEventListener('click', function () { click(); visiting = p.getAttribute('data-pin'); render(); scrollVisit(); });
+      p.addEventListener('click', function () { click(); visiting = p.getAttribute('data-pin'); SHEET = 'visit'; SHEET_OPEN = true; render(); });
     });
     body.querySelectorAll('[data-cc]').forEach(function (b) {
       b.addEventListener('click', function () {
         var act = b.getAttribute('data-cc'); click();
-        if (act === 'visit') { visiting = b.getAttribute('data-to'); render(); scrollVisit(); }
+        if (act === 'visit') { visiting = b.getAttribute('data-to'); SHEET = 'visit'; SHEET_OPEN = true; render(); }
+        else if (act === 'quit') { try { renderHome(); } catch (e) {} try { show('scr-home'); } catch (e) {} }
+        else if (act === 'tab') { SHEET = b.getAttribute('data-t'); SHEET_OPEN = true; render(); }
+        else if (act === 'sheet') { SHEET_OPEN = !SHEET_OPEN; render(); }
+        else if (act === 'layer') { var lk = b.getAttribute('data-l'); LAYERS[lk] = !LAYERS[lk]; render(); }
+        else if (act === 'night') { NIGHT = !isNight(); render(); }
+        else if (act === 'fs') { var stg = $('ccStage'); try { if (document.fullscreenElement) document.exitFullscreen(); else if (stg && stg.requestFullscreen) stg.requestFullscreen(); } catch (e) {} }
+        else if (act === 'zin') { VIEW.k *= 1.3; clampView(); applyView(); }
+        else if (act === 'zout') { VIEW.k /= 1.3; clampView(); applyView(); }
+        else if (act === 'zreset') { VIEW = { x: 0, y: 0, k: 1 }; applyView(); }
         else if (act === 'zone') {
           DB.myZone = b.getAttribute('data-z'); lsSet('code7-coop-zone-' + uid(), DB.myZone);
           publishMine(render);
@@ -570,10 +747,10 @@
           SEL.aidArmed = SEL.goalArmed = false; render();
         }
         else if (act === 'amt') { SEL[b.getAttribute('data-amt')] = +b.getAttribute('data-n'); SEL.aidArmed = SEL.goalArmed = false; render(); }
-        else if (act === 'aid-open') { SEL.aidTo = b.getAttribute('data-to'); SEL.aidArmed = false; render(); scrollAid(); }
+        else if (act === 'aid-open') { SEL.aidTo = b.getAttribute('data-to'); SEL.aidArmed = false; SHEET = 'aid'; SHEET_OPEN = true; render(); }
         else if (act === 'aid-cancel') { SEL.aidTo = null; SEL.aidArmed = false; render(); }
         else if (act === 'aid-send') {
-          if (!SEL.aidArmed) { SEL.aidArmed = true; render(); scrollAid(); }
+          if (!SEL.aidArmed) { SEL.aidArmed = true; render(); }
           else { var to = SEL.aidTo; SEL.aidTo = null; SEL.aidArmed = false; sendAid(to, SEL.aidRes, SEL.aidAmt, 'gift', render); }
         }
         else if (act === 'ask-neighbour') askNeighbour(b.getAttribute('data-to'));
@@ -587,8 +764,8 @@
       });
     });
   }
-  function scrollVisit() { var v = $('ccVisit'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  function scrollAid() { var v = $('ccAid'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function scrollVisit() { SHEET = 'visit'; SHEET_OPEN = true; }
+  function scrollAid() { SHEET = 'aid'; SHEET_OPEN = true; }
 
   function openCoop() {
     try { show('scr-campcoop'); } catch (e) {}
@@ -605,7 +782,7 @@
   } catch (e) {}
   try { window.c7OpenCampCoop = openCoop; } catch (e) {}
   try {
-    window.__coopTest = { db: function () { return DB; }, open: openCoop, render: render,
+    window.__coopTest = { db: function () { return DB; }, open: openCoop, render: render, view: function () { return VIEW; }, setNight: function (v) { NIGHT = v; render(); }, setSheet: function (t) { SHEET = t; SHEET_OPEN = true; render(); },
                           sendAid: sendAid, contributeGoal: contributeGoal };
   } catch (e) {}
 })();
