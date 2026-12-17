@@ -6,7 +6,7 @@
    (two-tap: preview then confirm) + nightly resource/indicator simulation.
    Voice: NO AI volunteer voice. Reaction slots are ready (CAMP_VOICE map, empty)
    for the real camp-leader volunteer to record later; text reactions show meanwhile.
-   City: pan/zoom isometric canvas, tappable buildings, build/upgrade timers,
+   City: pan/zoom painted isometric world (generated day/sunset/night plates + sprite overlays), tappable buildings, build/upgrade timers,
    production collection, quests, region-map expeditions, incoming events. Points via window.c7Award (improvement over best only). */
 (function () {
   'use strict';
@@ -169,6 +169,52 @@
       ] }
   ];
 
+  /* Endless-mode side events (after the core 6 days / 12 decisions). */
+  var EXTRA_EVENTS = [
+    { id:'official-visit', day:0, img:'assets/safe-scene-briefing.webp', title:'زيارة مسؤول',
+      text:'مسؤول جاي يزور المخيم بعد ساعة، واللجان عايزة تعرض الاحتياجات.',
+      opts:[
+        { t:'جولة مع ممثلي البلوك واللجان', fx:{morale:5,safety:3,privacy:2,health:1}, react:'صوت الأسر وصل بنفسه، والاحتياجات اتسجلت بترتيب واضح.', good:true },
+        { t:'تجهيز واجهة جميلة وإخفاء المشاكل مؤقتًا', fx:{morale:-6,safety:-3,privacy:-2,health:0}, react:'الصورة الحلوة ما بتصلحش حمام ولا بتجيب مياه.' },
+        { t:'منع الأسر من الكلام أثناء الزيارة خالص', fx:{morale:-8,safety:-4,privacy:-3,health:0}, react:'إسكات الناس كسر الثقة وخلى الشكاوى تكبر.' }
+      ] },
+    { id:'aid-convoy', day:0, img:'assets/safe-scene-convoy.webp', title:'قافلة مساعدات',
+      text:'وصلت قافلة فيها أكل وبطاطين ومواد بناء، والمخزن قرب يمتلئ.',
+      opts:[
+        { t:'جرد وتوزيع حسب قوائم الاحتياج', fx:{health:3,morale:6,safety:4,privacy:1}, res:{food:350,blankets:60,materials:45}, react:'الجرد منع الازدواج، وكل بلوك خد نصيبه المعلن.', good:true },
+        { t:'توزيع فوري من العربية لأي حد واقف قريب', fx:{health:-2,morale:-5,safety:-6,privacy:0}, res:{food:200,blankets:30}, react:'الزحمة حول العربية ضيعت حق الأسر البعيدة.' },
+        { t:'تخزين كل حاجة لحد ما تيجي تعليمات جديدة', fx:{health:-3,morale:-7,safety:-2,privacy:0}, res:{food:350,blankets:60,materials:45}, react:'المخزن مليان والناس محتاجة — التأخير نفسه قرار غلط.' }
+      ] },
+    { id:'generator', day:0, img:'assets/safe-scene-incident.webp', title:'عطل مولد',
+      text:'المولد وقف، وإضاءة الحمامات والطريق للعزل انقطعت.',
+      opts:[
+        { t:'كشافات مؤقتة وفني صيانة فورًا', fx:{health:2,morale:3,safety:8,privacy:5}, res:{materials:-25}, react:'الإضاءة رجعت للحمامات والعزل قبل الليل.', good:true },
+        { t:'الاكتفاء بضوء القمر لحد الصبح بدري', fx:{health:-2,morale:-5,safety:-9,privacy:-6}, react:'الطريق المظلم خطر حماية حقيقي، خصوصًا للنساء.' },
+        { t:'تشغيل كل الأحمال على مولد صغير احتياطي', fx:{health:-3,morale:-2,safety:-7,privacy:-2}, react:'الحمل الزائد وقّع المولد الاحتياطي كمان.' }
+      ] },
+    { id:'heatwave', day:0, img:'assets/safe-scene-crowd.webp', title:'موجة حر',
+      text:'الحرارة عدت ٤٢، والخيام سخنة جدًا وقت الظهر.',
+      opts:[
+        { t:'ظل ومياه إضافية وفحص المسنين', fx:{health:7,morale:5,safety:4,privacy:1}, res:{water:-700}, react:'الظل والترطيب والمتابعة منعوا ضربات الشمس.', good:true },
+        { t:'إلغاء نقاط المياه الظهر لتوفير المخزون', fx:{health:-9,morale:-6,safety:-4,privacy:0}, react:'تقليل المياه في الحر خطر مباشر على الحياة.' },
+        { t:'تجميع الكل تحت أكبر خيمة طول اليوم', fx:{health:-5,morale:-4,safety:-3,privacy:-7}, react:'الزحمة رفعت الحرارة وانتشار العدوى.' }
+      ] },
+    { id:'committee-dispute', day:0, img:'assets/safe-scene-briefing.webp', title:'خلاف لجان',
+      text:'لجنة المياه ولجنة الشكاوى مختلفين على أولوية الإصلاحات.',
+      opts:[
+        { t:'اجتماع بلوك وترتيب أولويات معلن', fx:{health:2,morale:7,safety:4,privacy:2}, react:'القرار المشترك قلل الشكاوى وخلى التنفيذ أسرع.', good:true },
+        { t:'فرض قرارك من غير سماع أي لجنة خالص', fx:{health:0,morale:-7,safety:-3,privacy:-2}, react:'القيادة من فوق كسرت مشاركة الأسر.' },
+        { t:'تأجيل كل الإصلاحات لحد ما يتفقوا لوحدهم', fx:{health:-4,morale:-5,safety:-4,privacy:-1}, react:'التأجيل خلى العطل الصغير يكبر.' }
+      ] },
+    { id:'school-day', day:0, img:'assets/safe-scene-crowd.webp', title:'مساحة الأطفال',
+      text:'الأطفال مالهمش مكان لعب آمن، وبيجروا بين العربيات.',
+      opts:[
+        { t:'ركن لعب مسيّج بعيد عن الطريق', fx:{health:3,morale:7,safety:8,privacy:2}, res:{materials:-30}, react:'مساحة صديقة للطفل بعيد عن الحركة — أمان وبهجة.', good:true },
+        { t:'منع اللعب بره الخيام طول اليوم كله', fx:{health:-2,morale:-7,safety:1,privacy:-3}, react:'المنع الكلي خنق الأطفال وما حلش الخطر.' },
+        { t:'ترك اللعب في الطريق مع تنبيه السائقين', fx:{health:-3,morale:1,safety:-9,privacy:0}, react:'التنبيه ما بيغنيش عن فصل الأطفال عن العربيات.' }
+      ] }
+  ];
+
   /* ================= EMPIRE-STYLE CAMP CITY =================
      Original Red Crescent content and canvas-drawn buildings. The camp is the
      player's city: pan/zoom, tap buildings, build/upgrade with timers, collect
@@ -200,7 +246,11 @@
     { id:'toilets14', icon:'🚻', name:'وصّل الحمامات إلى حمام لكل ٢٠', reward:{food:180}, rewardText:'+١٨٠ حصة أكل' },
     { id:'expedition1', icon:'🚚', name:'ابعت أول فريق على خريطة المنطقة', reward:{materials:45}, rewardText:'+٤٥ مواد بناء' },
     { id:'good4', icon:'✅', name:'خد ٤ قرارات صح في الأحداث', reward:{volunteers:2}, rewardText:'+٢ متطوع' },
-    { id:'gate2', icon:'🚧', name:'رقّي البوابة والسور للمستوى ٢', reward:{materials:35}, rewardText:'+٣٥ مواد بناء' }
+    { id:'gate2', icon:'🚧', name:'رقّي البوابة والسور للمستوى ٢', reward:{materials:35}, rewardText:'+٣٥ مواد بناء' },
+    { id:'collect8', icon:'🧺', name:'اجمع إنتاج ٨ مبانٍ', reward:{materials:55}, rewardText:'+٥٥ مواد بناء' },
+    { id:'expedition3', icon:'🚚', name:'ابعت ٣ فرق على خريطة المنطقة', reward:{blankets:45}, rewardText:'+٤٥ بطانية' },
+    { id:'rankblock', icon:'🏘️', name:'اوصل لرتبة قائد بلوك', reward:{volunteers:2}, rewardText:'+٢ متطوع' },
+    { id:'sphereall', icon:'✅', name:'حقّق كل معايير سفير في يوم واحد', reward:{food:260}, rewardText:'+٢٦٠ حصة أكل' }
   ];
   var RES_META = {
     people:{icon:'👥',label:'نازحون'}, water:{icon:'💧',label:'مياه'}, food:{icon:'🍲',label:'أكل'},
@@ -212,10 +262,36 @@
   var camera = { x:-35, y:6, zoom:0.54 };
   var walkers = [], smoke = [], rainDrops = [], confetti = [], flash = 0, nextFlash = 0;
   var imgDay = new Image(); imgDay.src = 'assets/camp-map-day.webp';
+  var imgNight = new Image(), imgSunset = new Image(), artRequested = {};
+  var SPRITES = {};
+  function loadArt(key,src){ if(artRequested[key])return; artRequested[key]=true; var im=new Image(); im.decoding='async'; im.src=src; SPRITES[key]=im; }
+  function ensureCampArt(night,sunset){
+    loadArt('tanker-day','assets/camp-sprite-tanker-day.webp');
+    loadArt('pickup-day','assets/camp-sprite-pickup-day.webp');
+    loadArt('palm-day','assets/camp-sprite-palm-day.webp');
+    loadArt('tent-day','assets/camp-sprite-tent-day.webp');
+    loadArt('crates-day','assets/camp-sprite-crates-day.webp');
+    if(sunset&&!imgSunset.src) imgSunset.src='assets/camp-map-sunset.webp';
+    if(night){
+      if(!imgNight.src) imgNight.src='assets/camp-map-night.webp';
+      loadArt('tanker-night','assets/camp-sprite-tanker-night.webp');
+      loadArt('pickup-night','assets/camp-sprite-pickup-night.webp');
+      loadArt('palm-night','assets/camp-sprite-palm-night.webp');
+      loadArt('tent-night','assets/camp-sprite-tent-night.webp');
+      loadArt('crates-night','assets/camp-sprite-crates-night.webp');
+    }
+  }
+  function spriteReady(key){var im=SPRITES[key];return im&&im.complete&&im.naturalWidth?im:null;}
 
   function nowMs(){ return Date.now(); }
   function defOf(id){ return BUILDINGS.filter(function(b){return b.id===id;})[0]; }
   function bState(id){ return S.buildings[id]; }
+  function campPrefs(){
+    try{return JSON.parse(localStorage.getItem('code7-camp-prefs-'+userId())||'{}');}catch(e){return {};}
+  }
+  function snapshot(day){
+    return {day:day,health:Math.round(S.ind.health),morale:Math.round(S.ind.morale),safety:Math.round(S.ind.safety),privacy:Math.round(S.ind.privacy),people:S.people};
+  }
   function newGame(){
     var buildings = {};
     BUILDINGS.forEach(function(b){
@@ -227,7 +303,9 @@
       res:{water:3600,food:900,blankets:220,volunteers:14,materials:170},
       weather:'clear', phase:'city', decisions:[], score:0, goodCount:0, log:[],
       buildings:buildings, dayQueue:[], dayStarted:false, eventDueAt:0, nightReady:false,
-      expedition:null, questsClaimed:{}, stats:{collected:0,built:0,expeditions:0}, rankSeen:0 };
+      expedition:null, questsClaimed:{}, stats:{collected:0,built:0,expeditions:0}, rankSeen:0,
+      endless:false, history:[], committeeDay:0, committeeSel:-1, visualHour:8,
+      campName:(campPrefs().name||'مخيم الهلال الأحمر'), flagColor:(campPrefs().flag||'#e8112d') };
   }
   /* Modular layout: community (وحدة) = 16 families ~80 people, own latrines
      (1/20 = 4) + tap stand; housing starts with 2 communities, every housing
@@ -284,6 +362,10 @@
     if(q.id==='expedition1') return S.stats.expeditions>=1;
     if(q.id==='good4') return S.goodCount>=4;
     if(q.id==='gate2') return bState('gate').level>=2;
+    if(q.id==='collect8') return S.stats.collected>=8;
+    if(q.id==='expedition3') return S.stats.expeditions>=3;
+    if(q.id==='rankblock') return rankIndex()>=2;
+    if(q.id==='sphereall'){var c=sphereCheck();return c.coveredOk&&c.waterOk&&c.toiletsOk&&c.blanketsOk&&c.foodOk;}
     return false;
   }
   function claimableQuests(){ return QUESTS.filter(function(q){return questDone(q)&&!S.questsClaimed[q.id];}).length; }
@@ -354,6 +436,10 @@
   '.emp-fly{position:absolute;z-index:45;font-size:30px;pointer-events:none;filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}' +
   '.emp-stars{font-size:58px;color:#e8a91c;text-shadow:0 3px 0 #8a6424,0 0 24px rgba(232,184,75,.75);letter-spacing:5px;text-align:center}.emp-stars .off{color:#cbb27c;text-shadow:none}' +
   '.emp-log{line-height:1.9;font-size:13.5px;padding-inline-start:18px}.emp-sphere{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}.emp-sphere td{padding:8px;border-bottom:1px solid #d8c493}.emp-ok{color:#177245;font-weight:900}.emp-bad{color:#b30d25;font-weight:900}' +
+  '.emp-input{width:100%;box-sizing:border-box;padding:12px;border-radius:13px;border:1.5px solid #a8843a;background:#fffaf0;color:#34220c;font:inherit;font-weight:800}' +
+  '.emp-swatches{display:flex;gap:9px;margin-top:9px}.emp-swatch{flex:1;height:42px;border-radius:13px;border:2.5px solid #8a6424;color:#fff;font-weight:900;text-shadow:0 1px 3px #0008}.emp-swatch.sel{outline:3px solid #e8112d;outline-offset:2px}' +
+  '.emp-chart{width:100%;height:150px;background:rgba(255,255,255,.55);border:1.5px solid #c9a24b;border-radius:15px;margin-top:8px}' +
+  '.emp-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:900;margin-top:5px}' +
   '@media(max-width:430px){.emp-tool{width:52px;height:52px}.emp-tool.main{width:62px;height:62px}.emp-toolbar{gap:6px;padding:6px 8px}.emp-inds{width:98px}}' +
   '</style>';
 
@@ -393,7 +479,7 @@
       var v=clamp(Math.round(S.ind[i[0]]),0,100);
       return '<div class="emp-ind">'+i[1]+' '+ar(v)+'<div class="bar"><div class="fill" style="width:'+v+'%;background:'+i[2]+'"></div></div></div>';
     }).join('');
-    elG('campDay').textContent=rankOf().icon+' '+rankOf().name+' · اليوم '+ar(S.day)+' من '+ar(S.maxDay);
+    elG('campDay').textContent=rankOf().icon+' '+rankOf().name+' · '+(S.endless?'اليوم '+ar(S.day)+' · وضع مفتوح':'اليوم '+ar(S.day)+' من '+ar(S.maxDay));
     var eb=elG('campEventBtn'), main=elG('campMainBtn');
     if(S.phase==='result'){ eb.style.display='none'; main.innerHTML='<span>🏁</span>النتيجة'; }
     else if(S.nightReady){ eb.style.display=''; eb.className='emp-event night'; eb.textContent='🌙 خلصت أحداث اليوم — اضغط لإنهاء اليوم'; main.innerHTML='<span>🌙</span>إنهاء اليوم'; }
@@ -493,6 +579,46 @@
     out.push('مجموعات النساء والشباب وذوي الإعاقة: بيطلبوا مساحة آمنة للنساء ومساحة صديقة للطفل ومداخل مهيأة.');
     return out;
   }
+
+  var COMMITTEE_OPTS=[
+    {id:'water',icon:'💧',t:'لجنة المياه: إصلاح حنفيات وتقليل الطوابير',cost:{materials:25},fx:{health:4,morale:2},react:'الطوابير قلت والمياه بقت أعدل بين الوحدات.'},
+    {id:'safety',icon:'🛡️',t:'لجنة الأمان: إضاءة طرق وحمامات إضافية',cost:{materials:20},fx:{safety:5,privacy:2},react:'الطرق والحمامات بقت أأمن بالليل.'},
+    {id:'complaints',icon:'📣',t:'لجنة الشكاوى: اجتماع بلوك وردود معلنة',cost:{food:80},fx:{morale:6,safety:2},react:'الناس سمعت الردود بنفسها والثقة رجعت.'}
+  ];
+  function historyChart(){
+    var h=S.history.length?S.history:[snapshot(S.day)];
+    var keys=[['health','#e8112d','الصحة'],['morale','#e8a91c','الرضا'],['safety','#2787b8','الأمان'],['privacy','#4d9b47','الخصوصية']];
+    var W=320,H=140,pad=18,maxDay=Math.max(6,h[h.length-1].day);
+    function X(d){return pad+(W-pad*2)*((d-1)/Math.max(1,maxDay-1));}
+    function Y(v){return H-pad-(H-pad*2)*(v/100);}
+    var grid=[0,25,50,75,100].map(function(v){return '<line x1="'+pad+'" y1="'+Y(v)+'" x2="'+(W-pad)+'" y2="'+Y(v)+'" stroke="#c9a24b" stroke-opacity=".35"/><text x="2" y="'+(Y(v)+4)+'" font-size="9" fill="#72552a">'+ar(v)+'</text>';}).join('');
+    var lines=keys.map(function(k){
+      var pts=h.map(function(x){return X(x.day)+','+Y(x[k[0]]);}).join(' ');
+      var dots=h.map(function(x){return '<circle cx="'+X(x.day)+'" cy="'+Y(x[k[0]])+'" r="3" fill="'+k[1]+'"/>';}).join('');
+      return '<polyline points="'+pts+'" fill="none" stroke="'+k[1]+'" stroke-width="2.6" stroke-linejoin="round"/>'+dots;
+    }).join('');
+    return '<svg class="emp-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="رسم بياني للمؤشرات عبر الأيام">'+grid+lines+'</svg>'+
+      '<div class="emp-legend">'+keys.map(function(k){return '<span style="color:'+k[1]+'">● '+k[2]+'</span>';}).join('')+'</div>';
+  }
+  function committeeHtml(){
+    if(S.phase!=='city') return '';
+    if(S.committeeDay===S.day) return '<h3 style="margin-top:16px;font-size:16px">🧭 قرار لجان اليوم</h3><p class="sub">اتاخد قرار لجان النهاردة. بكرة اللجان هترفع أولوية جديدة.</p>';
+    return '<h3 style="margin-top:16px;font-size:16px">🧭 قرار لجان اليوم</h3><p class="sub">ممثلو البلوك واللجان رفعوا ٣ أولويات. اختار مرة للمعاينة ومرة للتأكيد — قرار واحد كل يوم وله تكلفة.</p>'+
+      COMMITTEE_OPTS.map(function(o,i){
+        var cost=Object.keys(o.cost).map(function(k){return ar(o.cost[k])+' '+RES_META[k].label;}).join(' · ');
+        var fx=Object.keys(o.fx).map(function(k){return {health:'الصحة',morale:'الرضا',safety:'الأمان',privacy:'الخصوصية'}[k]+' +'+ar(o.fx[k]);}).join(' · ');
+        return '<button class="emp-opt'+(S.committeeSel===i?' sel':'')+'" data-action="committee-opt" data-i="'+i+'">'+o.icon+' '+escG(o.t)+'<span class="prev">التكلفة: '+cost+' · الأثر: '+fx+' — دوس تاني للتأكيد</span></button>';
+      }).join('');
+  }
+  function applyCommittee(i){
+    var o=COMMITTEE_OPTS[i]; if(!o||S.committeeDay===S.day) return;
+    var lack=Object.keys(o.cost).filter(function(k){return (S.res[k]||0)<o.cost[k];});
+    if(lack.length){toast('الموارد مش كفاية لقرار اللجنة');return;}
+    Object.keys(o.cost).forEach(function(k){S.res[k]-=o.cost[k];});
+    Object.keys(o.fx).forEach(function(k){S.ind[k]=clamp(S.ind[k]+o.fx[k],0,100);});
+    S.committeeDay=S.day; S.committeeSel=-1;
+    addLog('قرار لجان: '+o.t+'.'); playSnd('good'); toast(o.icon+' '+o.react); updateUI(); openReports();
+  }
   function openReports(){
     var c=sphereCheck();
     function row(name,val,ok){ return '<tr><td>'+name+'</td><td>'+val+'</td><td class="'+(ok?'emp-ok':'emp-bad')+'">'+(ok?'متحقق ✓':'ناقص ⚠️')+'</td></tr>'; }
@@ -507,6 +633,10 @@
       '<p class="sub">رتبتك دلوقتي: <b>'+rankOf().icon+' '+rankOf().name+'</b> ('+rankOf().scope+') — '+rankOf().services+'<br>'+
       'السلم: أسرة ٤–٦ ← وحدة ١٦ أسرة ≈٨٠ فرد ← بلوك ١٦ وحدة ≈١٢٥٠ ← قطاع ٤ بلوك ≈٥٠٠٠ ← مخيم ٤ قطاعات بحد أقصى ٢٠٠٠٠. '+
       'وحداتك المبنية: '+ar(c.cap.communities)+' وحدة ('+ar(c.cap.communities*16)+' أسرة). مساحة شاملة ٤٥م²/فرد، مغطاة ٣.٥م²، فاصل حريق ٣٠م كل ٣٠٠م، ميل الأرض المثالي ٢–٤٪.</p>'+
+            committeeHtml()+
+      '<h3 style="margin-top:16px;font-size:16px">📈 المؤشرات عبر الأيام</h3>'+historyChart()+
+      '<div class="emp-statgrid"><div class="emp-stat"><span>قرارات صح</span><b>'+ar(S.goodCount)+' / '+ar(S.decisions.length)+'</b></div><div class="emp-stat"><span>وحدات مبنية</span><b>'+ar(c.cap.communities)+' وحدة</b>'+ar(c.cap.communities*16)+' أسرة</div><div class="emp-stat"><span>جمع إنتاج</span><b>'+ar(S.stats.collected)+' مرة</b></div><div class="emp-stat"><span>رحلات منطقة</span><b>'+ar(S.stats.expeditions)+' رحلة</b></div></div>'+
+      (S.endless?'<button class="emp-btn dark" data-action="finish-endless">🏁 إنهاء الوضع المفتوح والنتيجة</button>':'')+
       '<h3 style="margin-top:14px;font-size:16px">👥 قادة البلوك واللجان تبلغك</h3><ul class="emp-log">'+governanceReports().map(function(l){return '<li>'+escG(l)+'</li>';}).join('')+'</ul>'+
       '<h3 style="margin-top:16px;font-size:16px">📋 سجل القيادة</h3>'+(S.log.length?'<ul class="emp-log">'+S.log.map(function(l){return '<li>'+escG(l)+'</li>';}).join('')+'</ul>':'<p class="sub">لسه مفيش تقارير.</p>'),
       'reports');
@@ -585,7 +715,8 @@
 
   function dayEvents(){ return EVENTS.filter(function(e){return e.day===S.day;}); }
   function startDay(){
-    S.dayStarted=true; S.nightReady=false; S.dayQueue=sh(dayEvents());
+    S.dayStarted=true; S.nightReady=false; S.visualHour=8; S.committeeSel=-1;
+    S.dayQueue=S.endless?sh(EXTRA_EVENTS).slice(0,2):sh(dayEvents());
     prepareNextEvent();
   }
   function prepareNextEvent(){
@@ -622,7 +753,7 @@
     var names={health:'الصحة',morale:'الرضا',safety:'الأمان',privacy:'الخصوصية'};
     var deltas=Object.keys(o.fx||{}).map(function(k){var d=o.fx[k];return names[k]+' '+(d>=0?'+':'')+ar(d);}).join(' · ');
     addLog('قرار «'+currentEvent.title+'»: '+(o.good?'صح':'غلط')+'.');
-    S.dayQueue.shift();
+    S.dayQueue.shift(); S.visualHour=S.dayQueue.length?13:18;
     var react=elG('campReact');
     react.innerHTML='<div class="emp-react">'+(o.good?'✅ ':'⚠️ ')+escG(o.react)+
       (shortVolunteers?'<div style="color:#b30d25;font-weight:900;margin-top:5px">المتطوعون الفاضيون كانوا أقل من المطلوب، فالتنفيذ اتأخر.</div>':'')+
@@ -632,7 +763,7 @@
     currentEvent=null; updateUI();
   }
   function endDay(){
-    S.phase='night'; S.weather='clear'; currentEvent=null;
+    S.phase='night'; S.weather='clear'; currentEvent=null; S.visualHour=21;
     var c=sphereCheck(), notes=[];
     S.res.water=Math.max(0,S.res.water-c.need.waterDay);
     S.res.food=Math.max(0,S.res.food-c.need.foodDay);
@@ -658,11 +789,12 @@
     if(bState('kitchen').level>=2){S.ind.morale=clamp(S.ind.morale+1,0,100);notes.push('المطبخ المطور رفع رضا الأسر.');}
     /* overnight staff production */
     applyReward({water:220*bState('water').level,food:70*bState('kitchen').level,blankets:8*bState('store').level,materials:18*bState('hq').level});
-    var arrivals=[20,0,40,60,0,0][S.day-1]||0;
+    var arrivals=S.endless?(S.day%3===0?40:S.day%3===1?20:0):([20,0,40,60,0,0][S.day-1]||0);
     if(arrivals){S.people+=arrivals;S.families+=Math.round(arrivals/4);notes.push('وصل '+ar(arrivals)+' نازح جديد بالليل.');}
     if(S.day%2===0){applyReward({water:1500,food:350});notes.push('وصلت إمدادات مجدولة: تانكر مياه وحصص أكل.');}
+    S.history.push(snapshot(S.day));
     addLog('انتهى اليوم '+ar(S.day)+'.');
-    var finished=S.day>=S.maxDay;
+    var finished=!S.endless&&S.day>=S.maxDay;
     openPanel(panelHead('🌙','نهاية اليوم '+ar(S.day),'تقرير الليل بعد استهلاك المياه والأكل وفحص معايير سفير.')+
       (notes.length?'<ul class="emp-log">'+notes.map(function(n){return '<li>'+escG(n)+'</li>';}).join('')+'</ul>':'<p>ليلة هادية، والمعايير متحققة. المخيم بينام بأمان.</p>')+
       '<button class="emp-btn" data-action="night-next">'+(finished?'النتيجة النهائية 🏁':'▶ ابدأ اليوم اللي بعده')+'</button>','night');
@@ -681,19 +813,23 @@
     if(gained>0&&typeof window.c7Award==='function'&&typeof P!=='undefined'&&P){try{window.c7Award(gained);}catch(e){}}
     var built=BUILDINGS.filter(function(b){return bState(b.id).level>0;}).length;
     openPanel('<div class="emp-stars">'+[0,1,2].map(function(i){return '<span class="'+(i<stars?'':'off')+'">★</span>';}).join('')+'</div>'+
-      '<h3 style="text-align:center">'+title+'</h3><p style="text-align:center">أدرت مدينة مخيم فيها '+ar(S.people)+' نازح لمدة '+ar(S.maxDay)+' أيام.<br>'+
+      '<h3 style="text-align:center">'+title+'</h3><p style="text-align:center">أدرت «'+escG(S.campName)+'» وفيه '+ar(S.people)+' نازح لمدة '+ar(S.maxDay)+' أيام.<br>'+
       'رتبتك النهائية: '+rankOf().icon+' '+rankOf().name+' · قرارات صح: '+ar(S.goodCount)+' من '+ar(S.decisions.length)+' · متوسط المؤشرات: '+ar(avg)+'%'+(gained?'<br>+'+ar(gained)+' نقطة':'')+'<br>'+
       'مبانٍ شغالة: '+ar(built)+' · ترقيات وبناء: '+ar(S.stats.built)+' · رحلات منطقة: '+ar(S.stats.expeditions)+'</p>'+
       '<p class="sub" style="text-align:center">السطر الذهبي: المخيم الناجح مش خيام كتير — تسجيل ومياه نظيفة وعزل وخصوصية من أول يوم.</p>'+
+            (S.endless?'':'<button class="emp-btn gold" data-action="endless">♾️ كمّل في وضع مفتوح: أيام وأحداث جديدة</button>')+
       '<button class="emp-btn" data-action="again">العب تاني</button><button class="emp-btn dark" data-action="home">رجوع</button>','result');
     updateUI();
   }
   function renderIntro(){
-    S=newGame(); selectedBuilding=null; currentEvent=null; camera={x:-35,y:6,zoom:0.54};
+    S=newGame(); S.history=[snapshot(1)]; selectedBuilding=null; currentEvent=null; camera={x:35,y:0,zoom:0.54};
     renderCity(); startDay();
     openPanel(panelHead('⛺','انت قائد مدينة المخيم','سيول ضربت المنطقة و٤٠ أسرة وصلت. دي مدينتك: اسحب للتحريك، قرّب وبعّد، ودوس على أي مبنى.')+
       '<p>ابنِ ورقّي المباني، اجمع الإنتاج من الفقاعات، نفذ المهام، وابعت فرق على خريطة المنطقة. عندك ٦ أيام و١٢ حدثًا، وقواعد سفير بتحكم السعة: <b>٣.٥م² للفرد · ١٥ لتر مياه · حمام لكل ٢٠ · عزل منفصل</b>.</p>'+'<p>سلم قيادتك: <b>قائد خيمة (٤ خيام) ← قائد وحدة (١٦) ← قائد بلوك (١٦×١٦) ← قائد قطاع (٤ بلوك) ← قائد مخيم</b>. كل ترقية سكن تضيف وحدة ١٦ أسرة بحماماتها ونقطة مياهها وترفع رتبتك وخدمات مستواك.</p>'+
-      '<button class="emp-btn" data-action="close-panel">▶ ابدأ القيادة</button>','intro');
+      '<label style="display:block;margin-top:12px;font-weight:900">اسم مخيمك</label><input class="emp-input" id="campNameInput" maxlength="28" value="'+escG(S.campName)+'">'+
+      '<label style="display:block;margin-top:10px;font-weight:900">لون أعلام المخيم</label><div class="emp-swatches">'+
+      [['#e8112d','أحمر'],['#2787b8','أزرق'],['#2e8b57','أخضر'],['#e8a91c','ذهبي']].map(function(c){return '<button class="emp-swatch'+(S.flagColor===c[0]?' sel':'')+'" data-action="flag-color" data-color="'+c[0]+'" style="background:'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>'+
+      '<button class="emp-btn" data-action="start-camp">▶ ابدأ القيادة</button>','intro');
   }
   function completeTimers(){
     var changed=false;
@@ -761,6 +897,23 @@
   function project(cv,gx,gy){
     var p=iso(gx,gy), r=cv.getBoundingClientRect();
     return [r.width/2+camera.x+p[0]*camera.zoom, r.height*0.47+camera.y+(p[1]-230)*camera.zoom];
+  }
+  /* Painted-world hotspots in the generated 1280x794 camp plate. */
+  var IMG_POS={
+    hq:[535,302],housing:[205,405],water:[675,438],kitchen:[812,358],medical:[438,462],store:[882,208],
+    housing2:[1118,500],toilets:[1052,288],toilets2:[1012,548],isolation:[1048,612],gate:[1082,398]
+  };
+  var IMG_SIZE={hq:190,housing:300,water:190,kitchen:190,medical:170,store:230,housing2:230,toilets:150,toilets2:150,isolation:190,gate:150};
+  function photoReady(){return !!(imgDay.complete&&imgDay.naturalWidth);}
+  function photoTransform(cv){
+    var r=cv.getBoundingClientRect(), w=r.width,h=r.height;
+    var base=Math.max(w/1280,h/794), scale=base*clamp(camera.zoom/.54,1,2.5);
+    return {w:w,h:h,scale:scale,ox:w/2+camera.x-640*scale,oy:h*.52+camera.y-430*scale};
+  }
+  function imgPoint(cv,x,y){var t=photoTransform(cv);return [t.ox+x*t.scale,t.oy+y*t.scale,t.scale];}
+  function projectBuilding(cv,b){
+    if(photoReady()&&IMG_POS[b.id])return imgPoint(cv,IMG_POS[b.id][0],IMG_POS[b.id][1]);
+    return project(cv,b.gx,b.gy);
   }
   /* deterministic texture scatter */
   var TEX=[];(function(){var s=1234567;function rnd(){s=(s*1103515245+12345)%2147483648;return s/2147483648;}
@@ -838,7 +991,8 @@
     ctx.quadraticCurveTo(p[0]+18*scale,p[1]-h+20*scale+wave,p[0],p[1]-h+19*scale);
     ctx.closePath();ctx.fillStyle=grad(ctx,p[0],p[1]-h,p[0]+36*scale,p[1]-h+24*scale,'#ffffff','#e8e2d2');ctx.fill();
     ctx.strokeStyle='#c9a24b';ctx.lineWidth=1.4;ctx.stroke();
-    crescent(ctx,p[0]+16*scale,p[1]-h+12*scale+wave*.6,7.4*scale,'#e8112d','#f7f2e4');
+    ctx.fillStyle=(S&&S.flagColor)||'#e8112d';ctx.fillRect(p[0]+2*scale,p[1]-h+18*scale+wave*.5,33*scale,4*scale);
+    crescent(ctx,p[0]+16*scale,p[1]-h+11*scale+wave*.6,7.4*scale,'#e8112d','#f7f2e4');
   }
   function window_(ctx,x,y,w,h,night){
     ctx.fillStyle=night?'#ffd76a':'#9fd3e8';ctx.fillRect(x-w/2,y-h/2,w,h);
@@ -1209,12 +1363,320 @@
     else{ctx.fillStyle='#2e2118';ctx.beginPath();ctx.arc(q[0],q[1]-35*s-bob,6.2*s,Math.PI,6.29);ctx.fill();}
     if(p.c==='#d81b35')crescent(ctx,q[0],q[1]-19*s-bob,4.4*s,'#ffffff','#d81b35');
   }
+  function drawCityOverlays(ctx,cv,ts,w,h,night,sunset){
+    /* labels, collect bubbles, construction bars */
+    ctx.textAlign='center';
+    BUILDINGS.forEach(function(b,i){
+      var st=bState(b.id),p=projectBuilding(cv,b);
+      if(p[0]<-100||p[0]>w+100||p[1]<-80||p[1]>h+80)return;
+      var SHORT={hq:'القيادة',housing:'بلوك أ',housing2:'بلوك ب',water:'المياه',kitchen:'المطبخ',medical:'الطبية',store:'المخزن',toilets:'الحمامات',toilets2:'حمامات جديدة',isolation:'العزل',gate:'البوابة'};
+      var label=b.icon+' '+(SHORT[b.id]||b.name)+(st.level?' '+'★'.repeat(st.level):'');
+      ctx.font='800 11.5px Almarai,sans-serif';
+      var tw=ctx.measureText(label).width+18;
+      var ly=p[1]-(photoReady()?66:86*camera.zoom+20);
+      ctx.fillStyle='rgba(43,28,10,.86)';
+      ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-tw/2,ly,tw,22,11):ctx.rect(p[0]-tw/2,ly,tw,22);ctx.fill();
+      ctx.strokeStyle='rgba(255,215,106,.95)';ctx.lineWidth=1.3;ctx.stroke();
+      ctx.fillStyle='#ffe9b0';ctx.fillText(label,p[0],ly+15);
+      if(collectReady(b)){
+        var by=p[1]-(photoReady()?104:Math.max(70,132*camera.zoom))+Math.sin(ts/260+i)*4.5;
+        var bg2=ctx.createRadialGradient(p[0],by,0,p[0],by,30);
+        bg2.addColorStop(0,'rgba(255,215,106,.65)');bg2.addColorStop(1,'rgba(255,215,106,0)');
+        ctx.fillStyle=bg2;ctx.beginPath();ctx.arc(p[0],by,30,0,6.29);ctx.fill();
+        ctx.fillStyle='#fff7df';ctx.beginPath();ctx.arc(p[0],by,18,0,6.29);ctx.fill();
+        ctx.strokeStyle='#c99635';ctx.lineWidth=2.6;ctx.stroke();
+        ctx.font='18px sans-serif';ctx.fillText(RES_META[b.prod].icon,p[0],by+6.5);
+        b._bubble=[p[0],by];
+      } else b._bubble=null;
+      if(st.constructUntil>nowMs()){
+        var remain=Math.ceil((st.constructUntil-nowMs())/1000);
+        var prog=clamp(1-(st.constructUntil-nowMs())/(st.constructTotal*1000),0,1);
+        ctx.fillStyle='rgba(35,23,10,.9)';ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-50,ly-30,100,25,12):ctx.rect(p[0]-50,ly-30,100,25);ctx.fill();
+        ctx.fillStyle='#e8b84b';ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-46,ly-26,92*prog,17,8):ctx.rect(p[0]-46,ly-26,92*prog,17);ctx.fill();
+        ctx.fillStyle='#34220c';ctx.font='900 11.5px Almarai,sans-serif';ctx.fillText('🔨 '+ar(remain)+' ث',p[0],ly-13);
+      }
+    });
+    /* weather */
+    if(S&&S.weather==='cold'){ctx.fillStyle='rgba(120,165,225,.2)';ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='rgba(255,255,255,.85)';
+      for(var fi=0;fi<60;fi++){var fx=(fi*167+ts*.02)%w,fy=(fi*89+ts*.05)%h;ctx.beginPath();ctx.arc(fx,fy,2.2,0,6.29);ctx.fill();}}
+    if(S&&S.weather==='wind'){ctx.strokeStyle='rgba(232,205,160,.55)';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();
+      for(var d=0;d<28;d++){var dx=((d*173+ts*.16)%(w+120))-60,dy=70+(d*37)%(h-160);ctx.moveTo(dx,dy);ctx.lineTo(dx+58,dy-9);}ctx.stroke();}
+    if(S&&S.weather==='rain'){
+      ctx.fillStyle='rgba(34,50,74,.3)';ctx.fillRect(0,0,w,h);
+      /* puddles */
+      ctx.fillStyle='rgba(150,195,230,.4)';
+      for(var pu=0;pu<(photoReady()?0:14);pu++){var px=(pu*211)%w,py=h*.45+(pu*97)%(h*.5);
+        ctx.beginPath();ctx.ellipse(px,py,34+(pu%4)*12,9+(pu%3)*3,0,0,6.29);ctx.fill();
+        ctx.strokeStyle='rgba(210,235,255,.6)';ctx.lineWidth=1.4;
+        var rip=((ts/9+pu*40)%26);
+        ctx.beginPath();ctx.ellipse(px,py,rip,rip*.3,0,0,6.29);ctx.stroke();}
+      ctx.strokeStyle='rgba(198,228,255,.8)';ctx.lineWidth=1.7;ctx.lineCap='round';ctx.beginPath();
+      rainDrops.forEach(function(d){d.y+=.02*d.s;d.x+=.0025;if(d.y>1){d.y=0;d.x=Math.random();}
+        ctx.moveTo(d.x*w,d.y*h);ctx.lineTo(d.x*w-5,d.y*h+16*d.s);});
+      ctx.stroke();
+      if(ts>nextFlash){flash=1;nextFlash=ts+2600+Math.random()*4200;}
+      if(flash>.55){ /* lightning bolt */
+        ctx.strokeStyle='rgba(240,248,255,.95)';ctx.lineWidth=3.4;ctx.beginPath();
+        var lx=w*.72;ctx.moveTo(lx,0);ctx.lineTo(lx-16,h*.1);ctx.lineTo(lx+8,h*.1);ctx.lineTo(lx-24,h*.24);ctx.stroke();
+        ctx.strokeStyle='rgba(180,210,255,.5)';ctx.lineWidth=8;ctx.stroke();}
+      if(flash>0){ctx.fillStyle='rgba(220,235,255,'+(flash*.4)+')';ctx.fillRect(0,0,w,h);flash*=.8;}
+    }
+    if(night){ctx.fillStyle='rgba(8,12,35,.2)';ctx.fillRect(0,0,w,h);}
+    if(sunset){ctx.fillStyle='rgba(255,130,60,.1)';ctx.fillRect(0,0,w,h);}
+    if(S&&S.phase==='result'){
+      confetti.forEach(function(c){c.y+=c.vy;c.x+=c.vx;c.r+=c.vr;if(c.y>1.05){c.y=-.05;c.x=Math.random();}
+        ctx.save();ctx.translate(c.x*w,c.y*h);ctx.rotate(c.r);ctx.fillStyle=c.c;ctx.fillRect(-3.4,-2.2,6.8,4.4);ctx.restore();});
+    }
+    var vg=ctx.createRadialGradient(w/2,h/2,h*.38,w/2,h/2,h*.94);
+    vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(35,20,5,.36)');
+    ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+  }
+
+  var photoSmoke=[], backdropCache={key:'',canvas:null};
+  function backdropFor(img,w,h,night){
+    var key=Math.round(w)+'x'+Math.round(h)+'|'+(night?'n':'d')+'|'+(img===imgSunset?'s':'b');
+    if(backdropCache.key===key&&backdropCache.canvas)return backdropCache.canvas;
+    var c=document.createElement('canvas');c.width=Math.max(2,Math.round(w/2));c.height=Math.max(2,Math.round(h/2));
+    var x=c.getContext('2d');var bs=Math.max(c.width/1280,c.height/794)*1.08;
+    try{x.filter='blur(8px) brightness('+(night?.72:.9)+') saturate(1.08)';}catch(e){}
+    x.drawImage(img,(c.width-1280*bs)/2,(c.height-794*bs)/2,1280*bs,794*bs);
+    backdropCache={key:key,canvas:c};return c;
+  }
+  function drawSprite(ctx,key,x,y,width,alpha,flip){
+    var im=spriteReady(key); if(!im)return false;
+    var height=width*im.naturalHeight/im.naturalWidth;
+    ctx.fillStyle='rgba(45,28,10,.28)';ctx.beginPath();ctx.ellipse(x,y+3,width*.42,width*.11,0,0,6.29);ctx.fill();
+    ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+    if(flip){ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(im,-width/2,-height,width,height);}
+    else ctx.drawImage(im,x-width/2,y-height,width,height);
+    ctx.restore();return true;
+  }
+  function flagScreen(ctx,x,y,s,ts){
+    var wind=S&&S.weather==='wind'?2.2:S&&S.weather==='rain'?1.5:1;
+    var wave=Math.sin(ts/240+x*.05)*4*s*wind, wave2=Math.sin(ts/240+x*.05+1.2)*5*s*wind;
+    ctx.strokeStyle='#5e4212';ctx.lineWidth=3*s;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-62*s);ctx.stroke();
+    ctx.fillStyle='#e8b84b';ctx.beginPath();ctx.arc(x,y-65*s,3.4*s,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x,y-62*s);
+    ctx.quadraticCurveTo(x+20*s,y-60*s+wave,x+42*s,y-55*s+wave2);
+    ctx.lineTo(x+42*s,y-35*s+wave2);
+    ctx.quadraticCurveTo(x+20*s,y-39*s+wave,x,y-41*s);
+    ctx.closePath();ctx.fillStyle='#ffffff';ctx.fill();ctx.strokeStyle='#c9a24b';ctx.lineWidth=1.3;ctx.stroke();
+    ctx.fillStyle=(S&&S.flagColor)||'#e8112d';ctx.fillRect(x+2*s,y-40*s+wave*.5,38*s,4*s);
+    crescent(ctx,x+19*s,y-50*s+wave*.6,7.6*s,'#e8112d','#ffffff');
+  }
+  function personPhoto(ctx,x,y,s,color,ts,phase,prop,seated){
+    var bob=seated?Math.sin(ts/420+phase)*1.2*s:Math.abs(Math.sin(ts/150+phase))*3*s;
+    var swing=seated?0:Math.sin(ts/150+phase)*5*s;
+    ctx.fillStyle='rgba(45,28,10,.34)';ctx.beginPath();ctx.ellipse(x,y+2,10*s,3.6*s,0,0,6.29);ctx.fill();
+    ctx.strokeStyle='#343a45';ctx.lineWidth=4*s;ctx.lineCap='round';
+    if(seated){
+      ctx.beginPath();ctx.moveTo(x-3*s,y-9*s);ctx.lineTo(x-10*s,y-1*s);ctx.moveTo(x+3*s,y-9*s);ctx.lineTo(x+10*s,y-1*s);ctx.stroke();
+    }else{
+      ctx.beginPath();ctx.moveTo(x-2*s,y-11*s-bob);ctx.lineTo(x-2*s+swing,y);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x+2*s,y-11*s-bob);ctx.lineTo(x+2*s-swing,y);ctx.stroke();
+    }
+    ctx.fillStyle=color;ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x-7*s,y-28*s-bob,14*s,19*s,6*s);else ctx.rect(x-7*s,y-28*s-bob,14*s,19*s);
+    ctx.fill();
+    ctx.strokeStyle=color;ctx.lineWidth=3.6*s;
+    ctx.beginPath();ctx.moveTo(x-6*s,y-24*s-bob);ctx.lineTo(x-10*s-swing*.6,y-13*s-bob);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+6*s,y-24*s-bob);ctx.lineTo(x+10*s+swing*.6,y-13*s-bob);ctx.stroke();
+    ctx.fillStyle='#d9a878';ctx.beginPath();ctx.arc(x,y-34*s-bob,6.4*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#2e2118';ctx.beginPath();ctx.arc(x,y-36*s-bob,6.1*s,Math.PI,6.29);ctx.fill();
+    if(color==='#d81b35')crescent(ctx,x,y-19*s-bob,4.3*s,'#ffffff','#d81b35');
+    if(prop==='bucket'){
+      ctx.fillStyle='#2f87b3';ctx.fillRect(x+9*s,y-15*s-bob,10*s,12*s);
+      ctx.fillStyle='#9fd3e8';ctx.fillRect(x+9*s,y-15*s-bob,10*s,3*s);
+    }
+    if(prop==='ball'){
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+13*s,y-5*s-Math.abs(Math.sin(ts/220+phase))*13*s,6*s,0,6.29);ctx.fill();
+      ctx.strokeStyle='#e8112d';ctx.lineWidth=1.6;ctx.stroke();
+    }
+  }
+  function routePoint(points,t){
+    var total=0,segs=[];
+    for(var i=0;i<points.length-1;i++){var d=Math.hypot(points[i+1][0]-points[i][0],points[i+1][1]-points[i][1]);segs.push(d);total+=d;}
+    var dist=t*total;
+    for(var j=0;j<segs.length;j++){
+      if(dist<=segs[j]){var f=segs[j]?dist/segs[j]:0;return [points[j][0]+(points[j+1][0]-points[j][0])*f,points[j][1]+(points[j+1][1]-points[j][1])*f,points[j+1][0]<points[j][0]];}
+      dist-=segs[j];
+    }
+    var last=points[points.length-1];return [last[0],last[1],false];
+  }
+  function drawPhotoWorld(ctx,cv,ts,w,h,night,sunset){
+    ensureCampArt(night,sunset);
+    var t=photoTransform(cv),scale=t.scale;
+    var driftX=Math.sin(ts/9000)*3,driftY=Math.cos(ts/11000)*2;
+    var ox=t.ox+driftX,oy=t.oy+driftY;
+    function P(x,y){return [ox+x*scale,oy+y*scale];}
+    var img=night&&imgNight.complete&&imgNight.naturalWidth?imgNight:(sunset&&imgSunset.complete&&imgSunset.naturalWidth?imgSunset:imgDay);
+    /* blurred cover backdrop when zoomed out, then the painted plate */
+    ctx.fillStyle=night?'#101a38':'#d9a960';ctx.fillRect(0,0,w,h);
+    ctx.drawImage(backdropFor(img,w,h,night),0,0,w,h);
+    ctx.save();
+    if(S&&S.weather==='rain')ctx.filter='saturate(.82) brightness(.88)';
+    else if(S&&S.weather==='cold')ctx.filter='saturate(.9) brightness(1.02) hue-rotate(8deg)';
+    ctx.drawImage(img,ox,oy,1280*scale,794*scale);
+    ctx.restore();
+    /* dynamic sun/moon light + long shadows by visual hour */
+    var hour=S?S.visualHour:8;
+    var sunF=clamp((hour-6)/13,0,1),sunX=w*(.12+.76*sunF),sunY=h*(.34-.24*Math.sin(sunF*Math.PI));
+    if(!night){
+      var sg=ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,150);
+      sg.addColorStop(0,sunset?'rgba(255,150,70,.5)':'rgba(255,242,168,.42)');sg.addColorStop(1,'rgba(255,220,130,0)');
+      ctx.fillStyle=sg;ctx.fillRect(0,0,w,h);
+    }
+    var shadowDx=(sunF-.5)*54,shadowAlpha=night?.18:.24;
+    BUILDINGS.forEach(function(b){
+      var pos=IMG_POS[b.id],p=P(pos[0],pos[1]),bw=IMG_SIZE[b.id]*scale;
+      ctx.fillStyle='rgba(50,30,8,'+shadowAlpha+')';
+      ctx.beginPath();ctx.ellipse(p[0]+shadowDx*scale,p[1]+bw*.16,bw*.52,bw*.14,0,0,6.29);ctx.fill();
+    });
+    /* rain puddle reflections on roads/plaza */
+    if(S&&S.weather==='rain'){
+      [[640,560,82],[850,455,66],[430,610,72],[1010,520,58],[560,430,52]].forEach(function(q,i){
+        var p=P(q[0],q[1]),rw=q[2]*scale;
+        var rg=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],rw);
+        rg.addColorStop(0,'rgba(185,225,255,.34)');rg.addColorStop(.65,'rgba(120,180,225,.18)');rg.addColorStop(1,'rgba(120,180,225,0)');
+        ctx.fillStyle=rg;ctx.beginPath();ctx.ellipse(p[0],p[1],rw,rw*.24,0,0,6.29);ctx.fill();
+        ctx.strokeStyle='rgba(235,248,255,.65)';ctx.lineWidth=1.4;
+        var rip=((ts/8+i*37)%Math.max(18,rw*.7));
+        ctx.beginPath();ctx.ellipse(p[0],p[1],rip,rip*.25,0,0,6.29);ctx.stroke();
+        ctx.fillStyle='rgba(255,215,106,.28)';ctx.fillRect(p[0]-3,p[1]-rw*.22,6,rw*.42);
+      });
+    }
+    /* building state: unbuilt plots, construction, level glow/flags/bunting */
+    BUILDINGS.forEach(function(b){
+      var st=bState(b.id),pos=IMG_POS[b.id],p=P(pos[0],pos[1]),bw=IMG_SIZE[b.id]*scale;
+      if(!st.level&&st.constructUntil<=nowMs()){
+        ctx.fillStyle='rgba(35,23,10,.48)';
+        ctx.beginPath();ctx.ellipse(p[0],p[1],bw*.55,bw*.3,0,0,6.29);ctx.fill();
+        ctx.save();ctx.setLineDash([8,7]);ctx.strokeStyle='#ffd76a';ctx.lineWidth=2.4;
+        ctx.beginPath();ctx.ellipse(p[0],p[1],bw*.55,bw*.3,0,0,6.29);ctx.stroke();ctx.restore();
+        drawSprite(ctx,night?'crates-night':'crates-day',p[0]-bw*.22,p[1]+bw*.18,bw*.55,.92,false);
+        ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🔨',p[0]+bw*.18,p[1]-6);
+      }
+      if(st.level>=2){
+        var glow=ctx.createRadialGradient(p[0],p[1]-bw*.22,0,p[0],p[1]-bw*.22,bw*.72);
+        glow.addColorStop(0,'rgba(255,215,106,'+(st.level>=3?.34:.22)+')');glow.addColorStop(1,'rgba(255,215,106,0)');
+        ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p[0],p[1]-bw*.22,bw*.72,0,6.29);ctx.fill();
+        flagScreen(ctx,p[0]-bw*.42,p[1]+bw*.12,Math.max(.55,scale),ts);
+      }
+      if(st.level>=3){
+        var a=[p[0]-bw*.55,p[1]-bw*.42],bb=[p[0]+bw*.55,p[1]-bw*.42];
+        ctx.strokeStyle='rgba(90,60,25,.75)';ctx.lineWidth=1.8;
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(p[0],p[1]-bw*.24,bb[0],bb[1]);ctx.stroke();
+        ['#e8112d','#e8b84b','#4db3dd','#7fc94f','#ffffff'].forEach(function(c,j){
+          var f=(j+1)/6,x=a[0]+(bb[0]-a[0])*f,y=a[1]+(bb[1]-a[1])*f+Math.sin(f*Math.PI)*bw*.16+Math.sin(ts/300+j)*2;
+          ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x+7,y);ctx.lineTo(x,y+13);ctx.closePath();ctx.fill();});
+      }
+      if(st.constructUntil>nowMs()){
+        ctx.strokeStyle='rgba(122,82,37,.96)';ctx.lineWidth=3;
+        [-.5,.5].forEach(function(off){
+          ctx.beginPath();ctx.moveTo(p[0]+off*bw,p[1]+bw*.22);ctx.lineTo(p[0]+off*bw*.72,p[1]-bw*.62);ctx.stroke();
+          ctx.beginPath();ctx.moveTo(p[0]+off*bw,p[1]+bw*.22);ctx.lineTo(p[0]-off*bw*.2,p[1]-bw*.2);ctx.stroke();});
+        ctx.beginPath();ctx.moveTo(p[0]-bw*.42,p[1]-bw*.62);ctx.lineTo(p[0]+bw*.62,p[1]-bw*.7);ctx.stroke();
+        var hookY=p[1]-bw*.38+Math.sin(ts/550)*6;
+        ctx.beginPath();ctx.moveTo(p[0]+bw*.3,p[1]-bw*.67);ctx.lineTo(p[0]+bw*.3,hookY);ctx.stroke();
+        drawSprite(ctx,night?'crates-night':'crates-day',p[0]+bw*.3,hookY+24,bw*.42,.96,false);
+        personPhoto(ctx,p[0]-bw*.24,p[1]+bw*.28,.68,'#d81b35',ts,1,null,false);
+        personPhoto(ctx,p[0]+bw*.18,p[1]+bw*.3,.68,'#e8a91c',ts,3,null,false);
+      }
+      if(selectedBuilding===b.id){
+        ctx.strokeStyle='#ffd76a';ctx.lineWidth=3.4;
+        ctx.beginPath();ctx.ellipse(p[0],p[1]+bw*.14,bw*.58,bw*.3,0,0,6.29);ctx.stroke();
+        ctx.strokeStyle='rgba(255,215,106,.4)';ctx.lineWidth=8;
+        ctx.beginPath();ctx.ellipse(p[0],p[1]+bw*.14,bw*.62,bw*.33,0,0,6.29);ctx.stroke();
+      }
+      if(night){
+        var flick=.72+Math.sin(ts/180+pos[0])*.08+Math.sin(ts/47+pos[1])*.05;
+        var lg=ctx.createRadialGradient(p[0],p[1]-bw*.18,0,p[0],p[1]-bw*.18,bw*.62);
+        lg.addColorStop(0,'rgba(255,205,105,'+(.34*flick)+')');lg.addColorStop(1,'rgba(255,205,105,0)');
+        ctx.fillStyle=lg;ctx.beginPath();ctx.arc(p[0],p[1]-bw*.18,bw*.62,0,6.29);ctx.fill();
+      }
+    });
+    /* camp name sign at gate + HQ flag */
+    var gate=P(IMG_POS.gate[0],IMG_POS.gate[1]);
+    ctx.font='900 '+Math.max(12,17*scale)+'px Almarai,sans-serif';ctx.textAlign='center';
+    var name=(S&&S.campName)||'مخيم الهلال الأحمر',tw=ctx.measureText(name).width+34;
+    ctx.fillStyle='rgba(255,248,230,.94)';
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(gate[0]-tw/2,gate[1]-92*scale,tw,30,10);else ctx.rect(gate[0]-tw/2,gate[1]-92*scale,tw,30);ctx.fill();
+    ctx.strokeStyle=(S&&S.flagColor)||'#e8112d';ctx.lineWidth=2.4;ctx.stroke();
+    ctx.fillStyle='#7a0a1c';ctx.fillText(name,gate[0]+8,gate[1]-92*scale+21);
+    crescent(ctx,gate[0]-tw/2+15,gate[1]-92*scale+15,8,'#e8112d','#fff8e6');
+    var hq=P(IMG_POS.hq[0],IMG_POS.hq[1]);flagScreen(ctx,hq[0]-70*scale,hq[1]-58*scale,Math.max(.55,scale*.82),ts);
+    /* kitchen smoke */
+    if(Math.random()<.35)photoSmoke.push({x:812,y:282,r:7,a:.34,vx:.12+Math.random()*.2});
+    photoSmoke=photoSmoke.filter(function(q){return q.a>.02;});
+    photoSmoke.forEach(function(q){q.y-=.55;q.x+=q.vx+(S&&S.weather==='wind'?1.1:0);q.r+=.24;q.a*=.97;
+      var p=P(q.x,q.y),rg=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],q.r*2.2*scale);
+      rg.addColorStop(0,'rgba(250,250,250,'+q.a+')');rg.addColorStop(1,'rgba(250,250,250,0)');
+      ctx.fillStyle=rg;ctx.beginPath();ctx.arc(p[0],p[1],q.r*2.2*scale,0,6.29);ctx.fill();});
+    /* animated vehicles on the painted road */
+    var tankerT=(Math.sin(ts/15000)*.5+.5),pickupT=(Math.sin(ts/12000+2.4)*.5+.5);
+    var tp=routePoint([[350,712],[560,618],[705,548],[875,462],[1045,405]],tankerT);
+    var pp=routePoint([[1045,405],[875,462],[705,548],[560,618],[350,712]],pickupT);
+    var tScreen=P(tp[0],tp[1]),pScreen=P(pp[0],pp[1]);
+    if(night){
+      [[tScreen,tp[2]],[pScreen,pp[2]]].forEach(function(v){
+        var dir=v[1]?-1:1,lg2=ctx.createLinearGradient(v[0][0],v[0][1]-18,v[0][0]+dir*150*scale,v[0][1]+18);
+        lg2.addColorStop(0,'rgba(255,230,160,.55)');lg2.addColorStop(1,'rgba(255,230,160,0)');
+        ctx.fillStyle=lg2;ctx.beginPath();ctx.moveTo(v[0][0]+dir*34*scale,v[0][1]-18);
+        ctx.lineTo(v[0][0]+dir*170*scale,v[0][1]-2);ctx.lineTo(v[0][0]+dir*170*scale,v[0][1]+34);ctx.closePath();ctx.fill();});
+    }
+    drawSprite(ctx,night?'tanker-night':'tanker-day',tScreen[0],tScreen[1]+8,178*scale,.98,tp[2]);
+    drawSprite(ctx,night?'pickup-night':'pickup-day',pScreen[0],pScreen[1]+6,128*scale,.98,pp[2]);
+    /* living activities: queues, children, meeting, bucket carriers */
+    var cols=['#f2ead8','#4f7fc9','#e8b84b','#7fc94f','#c96a9b','#d81b35'];
+    for(var qi=0;qi<6;qi++){var qp=P(748+qi*17,430+qi*7);personPhoto(ctx,qp[0],qp[1],.52,cols[qi%6],ts,qi*1.3,null,false);}
+    for(var wi=0;wi<5;wi++){var wp=P(612+wi*18,500+wi*6);personPhoto(ctx,wp[0],wp[1],.52,cols[(wi+2)%6],ts,wi*1.7,wi%2?'bucket':null,false);}
+    for(var ki=0;ki<6;ki++){
+      var ang=ts/2600+ki*Math.PI/3,kp=P(150+Math.cos(ang)*54,512+Math.sin(ang)*24);
+      personPhoto(ctx,kp[0],kp[1],.42,cols[ki%6],ts,ki*2.1,ki===0?'ball':null,false);
+    }
+    for(var mi=0;mi<8;mi++){
+      var ma=Math.PI*(.12+.76*mi/7),mp=P(505+Math.cos(ma)*72,402+Math.sin(ma)*30);
+      personPhoto(ctx,mp[0],mp[1],.5,mi<2?'#d81b35':cols[mi%6],ts,mi*1.1,null,mi>=2);
+    }
+    var carrierT=(Math.sin(ts/9000)*.5+.5);
+    var cp=routePoint([[650,505],[520,520],[360,500],[245,462]],carrierT),cs=P(cp[0],cp[1]);
+    personPhoto(ctx,cs[0],cs[1],.62,'#d81b35',ts,2,'bucket',false);
+    var cp2=routePoint([[245,462],[360,500],[520,520],[650,505]],carrierT),cs2=P(cp2[0],cp2[1]+18);
+    personPhoto(ctx,cs2[0],cs2[1],.58,'#4f7fc9',ts,5,'bucket',false);
+    /* foreground palm framing with wind sway */
+    var sway=Math.sin(ts/850)*.025*(S&&S.weather==='wind'?2.4:1);
+    [[-18,h+18,165],[w+22,h+20,150]].forEach(function(q,i){
+      var im=spriteReady(night?'palm-night':'palm-day');if(!im)return;
+      ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(sway*(i?-1:1));ctx.globalAlpha=.58;
+      var pw=q[2],ph=pw*im.naturalHeight/im.naturalWidth;
+      ctx.drawImage(im,-pw/2,-ph,pw,ph);ctx.restore();});
+    /* birds + ambient dust */
+    if(!night&&!(S&&S.weather==='rain')){
+      ctx.strokeStyle='rgba(50,60,80,.72)';ctx.lineWidth=2;ctx.lineCap='round';
+      birds.forEach(function(bd){bd.x+=bd.v;if(bd.x>1.1){bd.x=-.1;bd.y=.08+Math.random()*.14;}
+        var bx=bd.x*w,by=bd.y*h+Math.sin(ts/500+bd.ph)*5,fl=Math.sin(ts/130+bd.ph)*5;
+        ctx.beginPath();ctx.moveTo(bx-9,by+fl);ctx.quadraticCurveTo(bx-3,by-4,bx,by);ctx.quadraticCurveTo(bx+3,by-4,bx+9,by+fl);ctx.stroke();});
+    }
+    ctx.fillStyle=night?'rgba(255,230,170,.35)':'rgba(255,240,200,.42)';
+    for(var di=0;di<34;di++){
+      var dx=(di*173+ts*.012*(S&&S.weather==='wind'?5:1))%(w+40)-20;
+      var dy=h*.28+((di*97+Math.sin(ts/900+di)*18)%(h*.62));
+      ctx.beginPath();ctx.arc(dx,dy,1.4+(di%3),0,6.29);ctx.fill();
+    }
+    if(S&&S.weather==='wind'){
+      ctx.strokeStyle='rgba(238,214,170,.5)';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();
+      for(var d=0;d<26;d++){var wx=((d*173+ts*.18)%(w+140))-70,wy=80+(d*43)%(h-180);ctx.moveTo(wx,wy);ctx.lineTo(wx+64,wy-10);}
+      ctx.stroke();
+    }
+  }
   function drawCity(cv,ts){
     var ctx=cv.getContext('2d');if(!ctx)return;
     var W=cv.width,H=cv.height,dpr=cv._dpr||1;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     var w=W/dpr,h=H/dpr,night=S&&(S.phase==='night'||S.phase==='result');
     var sunset=S&&S.day>=5&&!night;
+    if(photoReady()){drawPhotoWorld(ctx,cv,ts,w,h,night,sunset);drawCityOverlays(ctx,cv,ts,w,h,night,sunset);return;}
     var sky=ctx.createLinearGradient(0,0,0,h);
     if(night){sky.addColorStop(0,'#0b1330');sky.addColorStop(.55,'#22305c');sky.addColorStop(1,'#4a3a2c');}
     else if(S&&S.weather==='rain'){sky.addColorStop(0,'#4d6a86');sky.addColorStop(.55,'#8fa8a4');sky.addColorStop(1,'#c2ab80');}
@@ -1320,73 +1782,7 @@
       person(ctx,p,ts);
     });
     ctx.restore();
-    /* labels, collect bubbles, construction bars */
-    ctx.textAlign='center';
-    BUILDINGS.forEach(function(b,i){
-      var st=bState(b.id),p=project(cv,b.gx,b.gy);
-      if(p[0]<-100||p[0]>w+100||p[1]<-80||p[1]>h+80)return;
-      var SHORT={hq:'القيادة',housing:'بلوك أ',housing2:'بلوك ب',water:'المياه',kitchen:'المطبخ',medical:'الطبية',store:'المخزن',toilets:'الحمامات',toilets2:'حمامات جديدة',isolation:'العزل',gate:'البوابة'};
-      var label=b.icon+' '+(SHORT[b.id]||b.name)+(st.level?' '+'★'.repeat(st.level):'');
-      ctx.font='800 11.5px Almarai,sans-serif';
-      var tw=ctx.measureText(label).width+18;
-      var ly=p[1]-86*camera.zoom-20;
-      ctx.fillStyle='rgba(43,28,10,.86)';
-      ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-tw/2,ly,tw,22,11):ctx.rect(p[0]-tw/2,ly,tw,22);ctx.fill();
-      ctx.strokeStyle='rgba(255,215,106,.95)';ctx.lineWidth=1.3;ctx.stroke();
-      ctx.fillStyle='#ffe9b0';ctx.fillText(label,p[0],ly+15);
-      if(collectReady(b)){
-        var by=p[1]-Math.max(70,132*camera.zoom)+Math.sin(ts/260+i)*4.5;
-        var bg2=ctx.createRadialGradient(p[0],by,0,p[0],by,30);
-        bg2.addColorStop(0,'rgba(255,215,106,.65)');bg2.addColorStop(1,'rgba(255,215,106,0)');
-        ctx.fillStyle=bg2;ctx.beginPath();ctx.arc(p[0],by,30,0,6.29);ctx.fill();
-        ctx.fillStyle='#fff7df';ctx.beginPath();ctx.arc(p[0],by,18,0,6.29);ctx.fill();
-        ctx.strokeStyle='#c99635';ctx.lineWidth=2.6;ctx.stroke();
-        ctx.font='18px sans-serif';ctx.fillText(RES_META[b.prod].icon,p[0],by+6.5);
-        b._bubble=[p[0],by];
-      } else b._bubble=null;
-      if(st.constructUntil>nowMs()){
-        var remain=Math.ceil((st.constructUntil-nowMs())/1000);
-        var prog=clamp(1-(st.constructUntil-nowMs())/(st.constructTotal*1000),0,1);
-        ctx.fillStyle='rgba(35,23,10,.9)';ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-50,ly-30,100,25,12):ctx.rect(p[0]-50,ly-30,100,25);ctx.fill();
-        ctx.fillStyle='#e8b84b';ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-46,ly-26,92*prog,17,8):ctx.rect(p[0]-46,ly-26,92*prog,17);ctx.fill();
-        ctx.fillStyle='#34220c';ctx.font='900 11.5px Almarai,sans-serif';ctx.fillText('🔨 '+ar(remain)+' ث',p[0],ly-13);
-      }
-    });
-    /* weather */
-    if(S&&S.weather==='cold'){ctx.fillStyle='rgba(120,165,225,.2)';ctx.fillRect(0,0,w,h);
-      ctx.fillStyle='rgba(255,255,255,.85)';
-      for(var fi=0;fi<60;fi++){var fx=(fi*167+ts*.02)%w,fy=(fi*89+ts*.05)%h;ctx.beginPath();ctx.arc(fx,fy,2.2,0,6.29);ctx.fill();}}
-    if(S&&S.weather==='wind'){ctx.strokeStyle='rgba(232,205,160,.55)';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();
-      for(var d=0;d<28;d++){var dx=((d*173+ts*.16)%(w+120))-60,dy=70+(d*37)%(h-160);ctx.moveTo(dx,dy);ctx.lineTo(dx+58,dy-9);}ctx.stroke();}
-    if(S&&S.weather==='rain'){
-      ctx.fillStyle='rgba(34,50,74,.3)';ctx.fillRect(0,0,w,h);
-      /* puddles */
-      ctx.fillStyle='rgba(150,195,230,.4)';
-      for(var pu=0;pu<14;pu++){var px=(pu*211)%w,py=h*.45+(pu*97)%(h*.5);
-        ctx.beginPath();ctx.ellipse(px,py,34+(pu%4)*12,9+(pu%3)*3,0,0,6.29);ctx.fill();
-        ctx.strokeStyle='rgba(210,235,255,.6)';ctx.lineWidth=1.4;
-        var rip=((ts/9+pu*40)%26);
-        ctx.beginPath();ctx.ellipse(px,py,rip,rip*.3,0,0,6.29);ctx.stroke();}
-      ctx.strokeStyle='rgba(198,228,255,.8)';ctx.lineWidth=1.7;ctx.lineCap='round';ctx.beginPath();
-      rainDrops.forEach(function(d){d.y+=.02*d.s;d.x+=.0025;if(d.y>1){d.y=0;d.x=Math.random();}
-        ctx.moveTo(d.x*w,d.y*h);ctx.lineTo(d.x*w-5,d.y*h+16*d.s);});
-      ctx.stroke();
-      if(ts>nextFlash){flash=1;nextFlash=ts+2600+Math.random()*4200;}
-      if(flash>.55){ /* lightning bolt */
-        ctx.strokeStyle='rgba(240,248,255,.95)';ctx.lineWidth=3.4;ctx.beginPath();
-        var lx=w*.72;ctx.moveTo(lx,0);ctx.lineTo(lx-16,h*.1);ctx.lineTo(lx+8,h*.1);ctx.lineTo(lx-24,h*.24);ctx.stroke();
-        ctx.strokeStyle='rgba(180,210,255,.5)';ctx.lineWidth=8;ctx.stroke();}
-      if(flash>0){ctx.fillStyle='rgba(220,235,255,'+(flash*.4)+')';ctx.fillRect(0,0,w,h);flash*=.8;}
-    }
-    if(night){ctx.fillStyle='rgba(8,12,35,.2)';ctx.fillRect(0,0,w,h);}
-    if(sunset){ctx.fillStyle='rgba(255,130,60,.1)';ctx.fillRect(0,0,w,h);}
-    if(S&&S.phase==='result'){
-      confetti.forEach(function(c){c.y+=c.vy;c.x+=c.vx;c.r+=c.vr;if(c.y>1.05){c.y=-.05;c.x=Math.random();}
-        ctx.save();ctx.translate(c.x*w,c.y*h);ctx.rotate(c.r);ctx.fillStyle=c.c;ctx.fillRect(-3.4,-2.2,6.8,4.4);ctx.restore();});
-    }
-    var vg=ctx.createRadialGradient(w/2,h/2,h*.38,w/2,h/2,h*.94);
-    vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(35,20,5,.36)');
-    ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+    drawCityOverlays(ctx,cv,ts,w,h,night,sunset);
   }
   function startMap(){
     if(raf)cancelAnimationFrame(raf);
@@ -1400,7 +1796,7 @@
     var last=0;
     function loop(ts){
       raf=requestAnimationFrame(loop);
-      if(ts-last<33)return;last=ts;
+      if(ts-last<(photoReady()?50:33))return;last=ts;
       if(!document.body.contains(cv)){stopMap();return;}
       if(cv.clientWidth&&Math.abs(cv.width/cv._dpr-cv.clientWidth)>2)fit();
       drawCity(cv,ts);
@@ -1424,11 +1820,32 @@
         else if(action==='upgrade')startConstruction(id);
         else if(action==='collect')collectBuilding(id,btn);
         else if(action==='claim')claimQuest(id);
+        else if(action==='committee-opt'){
+          var ci=+btn.dataset.i;
+          if(S.committeeSel!==ci){S.committeeSel=ci;openReports();}
+          else applyCommittee(ci);
+        }
+        else if(action==='flag-color'){
+          S.flagColor=btn.dataset.color;
+          Array.prototype.forEach.call(document.querySelectorAll('.emp-swatch'),function(b){b.classList.toggle('sel',b.dataset.color===S.flagColor);});
+        }
+        else if(action==='start-camp'){
+          var inp=elG('campNameInput');
+          var nm=inp?inp.value.trim().slice(0,28):'';
+          if(nm)S.campName=nm;
+          try{localStorage.setItem('code7-camp-prefs-'+userId(),JSON.stringify({name:S.campName,flag:S.flagColor}));}catch(err){}
+          closePanel(); toast('🏳️ أهلًا بيك في '+S.campName);
+        }
+        else if(action==='endless'){
+          S.endless=true; S.day=7; S.phase='city'; closePanel(); startDay();
+          toast('♾️ الوضع المفتوح: أحداث جديدة كل يوم');
+        }
+        else if(action==='finish-endless'){closePanel();renderResult();}
         else if(action==='expedition')sendExpedition(id);
         else if(action==='main-action'){ if(S.phase==='result')return; if(S.nightReady)endDay(); else openEvent(); }
         else if(action==='zoom-in')camera.zoom=clamp(camera.zoom*1.18,.38,1.35);
         else if(action==='zoom-out')camera.zoom=clamp(camera.zoom/1.18,.38,1.35);
-        else if(action==='center'){camera={x:-35,y:6,zoom:.54};}
+        else if(action==='center'){camera={x:35,y:0,zoom:.54};}
         else if(action==='opt'){
           if(decisionLocked)return;
           var i=+btn.dataset.i;
@@ -1440,7 +1857,7 @@
         else if(action==='decision-next'){closePanel();prepareNextEvent();}
         else if(action==='night-next'){
           closePanel();
-          if(S.day>=S.maxDay)renderResult();
+          if(!S.endless&&S.day>=S.maxDay)renderResult();
           else{S.day++;S.phase='city';startDay();}
         }
         else if(action==='again')renderIntro();
@@ -1489,11 +1906,11 @@
         var hit=null,best=1e9;
         BUILDINGS.forEach(function(b){
           if(b._bubble&&Math.hypot(x-b._bubble[0],y-b._bubble[1])<30){hit={collect:b.id};best=-1;return;}
-          var p=project(cv,b.gx,b.gy),d=Math.hypot(x-p[0],y-(p[1]-28*camera.zoom));
+          var p=projectBuilding(cv,b),d=Math.hypot(x-p[0],y-(p[1]-(photoReady()?8:28*camera.zoom)));
           if(d<best){best=d;hit={building:b.id};}
         });
         if(hit&&hit.collect){click();collectBuilding(hit.collect,{getBoundingClientRect:function(){return {left:e.clientX-15,top:e.clientY-15,width:30,height:30};}});}
-        else if(hit&&best<64){click();openBuilding(hit.building);}
+        else if(hit&&best<(photoReady()?86:64)){click();openBuilding(hit.building);}
         else closePanel();
       }
       drag=null;
@@ -1520,7 +1937,7 @@
   /* test hooks (adversarial playtest) */
   try{
     window.__campTest={
-      events:EVENTS,buildings:BUILDINGS,
+      events:EVENTS,extraEvents:EXTRA_EVENTS,buildings:BUILDINGS,photoReady:photoReady,
       state:function(){return S;},
       camera:function(){return camera;},
       setCamera:function(x,y,z){camera={x:x,y:y,zoom:z};},
