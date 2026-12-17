@@ -292,6 +292,18 @@
   function snapshot(day){
     return {day:day,health:Math.round(S.ind.health),morale:Math.round(S.ind.morale),safety:Math.round(S.ind.safety),privacy:Math.round(S.ind.privacy),people:S.people};
   }
+  /* Public camp snapshot for the shared map/cooperation module (campcoop.js):
+     camp name, rank, people, indicators only — no personal data. */
+  function saveCampPublic(){
+    try{
+      if(!S||!S.buildings) return;
+      var avg=Math.round((S.ind.health+S.ind.morale+S.ind.safety+S.ind.privacy)/4);
+      localStorage.setItem('code7-camp-public-'+userId(),JSON.stringify({
+        camp_name:S.campName,rank_name:rankOf().name,people:S.people,housing:housingTotal(),
+        flag_color:S.flagColor,health:Math.round(S.ind.health),morale:Math.round(S.ind.morale),
+        safety:Math.round(S.ind.safety),privacy:Math.round(S.ind.privacy),avg_ind:avg}));
+    }catch(e){}
+  }
   function newGame(){
     var buildings = {};
     BUILDINGS.forEach(function(b){
@@ -794,6 +806,7 @@
     if(S.day%2===0){applyReward({water:1500,food:350});notes.push('وصلت إمدادات مجدولة: تانكر مياه وحصص أكل.');}
     S.history.push(snapshot(S.day));
     addLog('انتهى اليوم '+ar(S.day)+'.');
+    saveCampPublic();
     var finished=!S.endless&&S.day>=S.maxDay;
     openPanel(panelHead('🌙','نهاية اليوم '+ar(S.day),'تقرير الليل بعد استهلاك المياه والأكل وفحص معايير سفير.')+
       (notes.length?'<ul class="emp-log">'+notes.map(function(n){return '<li>'+escG(n)+'</li>';}).join('')+'</ul>':'<p>ليلة هادية، والمعايير متحققة. المخيم بينام بأمان.</p>')+
@@ -811,6 +824,7 @@
     var gained=Math.max(0,avg-prev);
     try{localStorage.setItem(key,JSON.stringify({best:Math.max(prev,avg),stars:stars}));}catch(e){}
     if(gained>0&&typeof window.c7Award==='function'&&typeof P!=='undefined'&&P){try{window.c7Award(gained);}catch(e){}}
+    saveCampPublic();
     var built=BUILDINGS.filter(function(b){return bState(b.id).level>0;}).length;
     openPanel('<div class="emp-stars">'+[0,1,2].map(function(i){return '<span class="'+(i<stars?'':'off')+'">★</span>';}).join('')+'</div>'+
       '<h3 style="text-align:center">'+title+'</h3><p style="text-align:center">أدرت «'+escG(S.campName)+'» وفيه '+ar(S.people)+' نازح لمدة '+ar(S.maxDay)+' أيام.<br>'+
@@ -864,7 +878,7 @@
         toast('🚚 رجع فريق '+d.name+': '+rewardText(d.reward)); playSnd('good');}
       if(currentPanel&&currentPanel.type==='world') openWorld();
     }
-    if(changed) updateUI();
+    if(changed){updateUI();saveCampPublic();}
   }
   function startTick(){
     stopTick();
