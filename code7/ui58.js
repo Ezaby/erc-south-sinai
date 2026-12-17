@@ -1,4 +1,6 @@
-/* CODE 7 v58 — unified game design system.
+/* CODE 7 v58/v59 — unified game design system + v59 surface fixes
+   (home stats/avatar, seasons/journey emptiness, drawn SVG icons,
+   camp-map tile removal).
    Mohamed: «عايزها كلها نفس النظام ده زي الألعاب العالمية» — every section
    wears the camp-leader interface system: gold resource cards on top, side
    indicators, circular bottom toolbar, full-screen painted scenes, event
@@ -93,10 +95,148 @@
     '.footer-note{color:#cbb27c}',
     '#voiceSkip{border:1.5px solid var(--gold-hi);border-bottom:4px solid #650716;background:linear-gradient(180deg,#f21c35,#a50d21);border-radius:99px;color:#fff;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.5)}',
     '::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#c99635,#8a6424);border-radius:99px}::-webkit-scrollbar-track{background:rgba(22,14,5,.6)}',
+    /* ================= v59 surface fixes ================= */
+    /* home: avatar must not eat the screen; name/rank never clipped */
+    '.medallion-wrap,.ring8{width:72px!important;height:72px!important;flex:none}',
+    '.medallion{font-size:26px!important;overflow:hidden}',
+    '.medallion img{width:100%;height:100%;object-fit:cover;display:block}',
+    '.hero8-player{gap:12px;align-items:center}',
+    '.pc-id{min-width:0;flex:1}.pc-id .nm{font-size:20px;line-height:1.35;overflow-wrap:anywhere;white-space:normal}',
+    '.pc-id .meta{white-space:normal;line-height:1.6}.rank-chip{white-space:normal;line-height:1.6;display:inline-block}',
+    /* home stats: real, readable numbers (app.js renders western digits
+       here so 0 is 0, not an Arabic-Indic dot) */
+    '.stat{min-width:0}.stat b{font-size:20px;min-height:24px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}',
+    '.stat .lbl{white-space:nowrap}',
+    /* nothing clipped under the floating bottom bar */
+    '#scr-home,.screen{padding-bottom:calc(122px + env(safe-area-inset-bottom))}',
+    '#scr-camp,#scr-campcoop{padding-bottom:0}',
+    '.footer-note{margin-bottom:8px;line-height:1.9}',
+    '#tabbar{max-width:calc(100vw - 14px)}',
+    '#tabbar button{width:min(56px,15.5vw);height:min(56px,15.5vw);flex:none}',
+    '#tabbar button.on{width:min(66px,17.5vw);height:min(66px,17.5vw)}',
+    /* seasons: content from first glance, no dark void */
+    '#panel-seasons .diff-card{padding:12px 14px;margin-top:10px}',
+    '#panel-seasons .season-banner{margin-top:14px;min-height:104px}',
+    '#panel-seasons #journey:empty::after{content:"المواسم بتتجهز… لو فضلت فاضية ارجع للرئيسية وادخل تاني";display:block;margin-top:14px;padding:20px 16px;text-align:center;font-weight:800;line-height:1.9;color:#f5ead2;background:linear-gradient(180deg,rgba(43,29,12,.96),rgba(26,18,8,.97));border:1.5px solid var(--gold-line);border-radius:20px}',
+    '.jcard{min-width:0}.jcard .t{min-width:0}.jcard .t b{overflow-wrap:anywhere}',
+    '.sb-title{overflow-wrap:anywhere}.sb-meta{line-height:1.7}',
+    /* journey screen content always visible */
+    '#scr-journey #journeyBody{width:100%}',
+    /* drawn icons everywhere on main surfaces */
+    '.v59-ic{display:inline-flex;vertical-align:-3px;line-height:0;color:var(--gold-hi)}',
+    '.v59-ic svg{width:19px;height:19px}',
+    '#tabbar .ti .v59-ic svg{width:23px;height:23px}#tabbar button.on .v59-ic{color:#fff}',
+    '.stat .si .v59-ic svg{width:16px;height:16px}.stat .si{color:#7a5a1e}',
+    '.feat-title .v59-ic svg,.tr-tile .ttl .v59-ic svg{width:20px;height:20px}',
+    '.menu-grid .mi .v59-ic svg{width:23px;height:23px}',
+    '#btnMute .v59-ic svg{width:21px;height:21px}.diff-row .v59-ic svg{width:17px;height:17px}',
+    '.feat-title,.feat-hook{overflow-wrap:anywhere}',
+    '.diff-row button::before{content:none!important}',
     '@media (prefers-reduced-motion: reduce){.btn,.feat,.tr-tile,#tabbar button{transition:none}}'
   ].join('\n');
   var style = document.createElement('style');
   style.id = 'ui58-style';
   style.textContent = css;
   document.head.appendChild(style);
+
+  /* ================= v59 drawn icons (no emoji on main surfaces) =================
+     Replaces emoji glyphs in the bottom bar, home stats, feature/training
+     tiles, profile menu and mute/difficulty buttons with inline SVG.
+     Idempotent + re-run on an interval for tiles other modules inject.
+     Text and click handlers are untouched. */
+  var P59 = {
+    home: 'M4 11 L12 4 l8 7 M6.5 9.5 V20 h11 V9.5 M10 20 v-5 h4 v5',
+    clapper: 'M3.5 9.5 h17 V20 h-17 Z M3.5 9.5 L5 4 h15.5 L19 9.5 M8 4.2 L10 9.5 M13 4.2 L15 9.5',
+    target: 'M12 21 a9 9 0 1 0 0-18 9 9 0 0 0 0 18 Z M12 16.5 a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9 Z M12 12.8 a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6 Z',
+    trophy: 'M7 4 h10 v5 a5 5 0 0 1-10 0 Z M7 5.5 H4 a3.5 3.5 0 0 0 3.6 5 M17 5.5 h3 a3.5 3.5 0 0 1-3.6 5 M12 14 v3.5 M8.5 20.5 h7 M10 17.5 h4 l.6 3 H9.4 Z',
+    user: 'M12 11.5 a4 4 0 1 0 0-8 4 4 0 0 0 0 8 Z M4.5 20.5 c1-3.8 3.9-5.7 7.5-5.7 s6.5 1.9 7.5 5.7',
+    star: 'M12 3.5 l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8 Z',
+    flame: 'M12 3 c1 3.2 5.5 5.6 5.5 10 a5.5 5.5 0 0 1-11 0 c0-2 1-3.6 2.2-5 .3 1.2 1 2 2 2.4 C10.4 8 10.8 5.4 12 3 Z',
+    map: 'M9 4 L3 6 v14 l6-2 6 2 6-2 V4 l-6 2 Z M9 4 v14 M15 6 v14',
+    calendar: 'M4 6 h16 v14 H4 Z M4 10.5 h16 M8 3.5 V7 M16 3.5 V7',
+    satellite: 'M13 7 a6.5 6.5 0 0 1 6 6.5 M13.5 3.5 a10 10 0 0 1 7 7 M5 19 L15.5 8.5 M9.5 5.5 l4 4-2.5 2.5-4-4 Z M14.5 10.5 l4 4-2.5 2.5-4-4 Z',
+    hand: 'M7 11.5 V6 a1.6 1.6 0 0 1 3.2 0 V5 a1.6 1.6 0 0 1 3.2 0 v1 a1.6 1.6 0 0 1 3.2 0 v6.5 c0 4.5-2.6 8-6.6 8 S4 17.8 3.2 14 L2 9.6 C1.8 8.4 3.4 7.8 4.2 8.8 L7 12',
+    tent: 'M12 4 L22 20 H2 Z M12 12 L16.5 20 H7.5 Z',
+    flask: 'M10 3 h4 M10.8 3 v5.2 L5.6 18 a2.2 2.2 0 0 0 2 3.2 h8.8 a2.2 2.2 0 0 0 2-3.2 L13.2 8.2 V3 M7.8 14.5 h8.4',
+    bolt: 'M13 2.5 L5 13.5 h5 L9.5 21.5 L19 10 h-5.5 Z',
+    gamepad: 'M7 8 h10 a5 5 0 0 1 5 5 c0 2.4-1.7 4-3.6 4-1.3 0-2.2-.7-3-1.6 H8.6 C7.8 16.3 6.9 17 5.6 17 3.7 17 2 15.4 2 13 a5 5 0 0 1 5-5 Z M7.5 11 v4 M5.5 13 h4 M16 11.2 v.4 M18.2 13.4 v.4',
+    book: 'M5 4 h13 a1.5 1.5 0 0 1 1.5 1.5 V20 H6.5 A1.5 1.5 0 0 1 5 18.5 Z M5 16.5 A1.5 1.5 0 0 1 6.5 15 H19.5',
+    compass: 'M12 21 a9 9 0 1 0 0-18 9 9 0 0 0 0 18 Z M15.5 8.5 L13.4 13.4 8.5 15.5 l2.1-4.9 Z',
+    card: 'M4 5.5 h16 V19 H4 Z M4 10 h16 M7 15.5 h4',
+    door: 'M6 21 V4 a1.5 1.5 0 0 1 1.5-1.5 h8 A1.5 1.5 0 0 1 17 4 v17 M3.5 21 h17 M14 12.5 v.4',
+    speaker: 'M4 10 v4 h3.5 L12 18.5 v-13 L7.5 10 Z M15.5 9.5 a4 4 0 0 1 0 5 M18 7 a7.5 7.5 0 0 1 0 10',
+    mute: 'M4 10 v4 h3.5 L12 18.5 v-13 L7.5 10 Z M16 10 l5 5 M21 10 l-5 5',
+    moon: 'M20 14.5 A8.5 8.5 0 1 1 9.5 4 a7 7 0 0 0 10.5 10.5 Z',
+    gauge: 'M4.5 19 a9 9 0 1 1 15 0 M12 15 L15.5 9.5 M12 15.8 a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8 Z',
+    clock: 'M12 21 a9 9 0 1 0 0-18 9 9 0 0 0 0 18 Z M12 7 v5 l3.5 2',
+    refresh: 'M20 12 a8 8 0 1 1-2.3-5.6 M20 3.5 V8 h-4.5'
+  };
+  function ic59(name) {
+    return '<span class="v59-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + (P59[name] || P59.map) + '"/></svg></span>';
+  }
+  var EMOJI_LEAD = /^[\s\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+/u;
+  function stripLead(el, iconName) {
+    if (!el || el.dataset.v59ic) return;
+    var first = el.firstChild;
+    if (first && first.nodeType === 3) {
+      var t = first.textContent.replace(EMOJI_LEAD, '');
+      if (t !== first.textContent || iconName) {
+        first.textContent = t;
+        if (iconName) el.insertAdjacentHTML('afterbegin', ic59(iconName) + ' ');
+        el.dataset.v59ic = '1';
+      }
+    } else if (iconName && !el.querySelector('.v59-ic')) {
+      el.insertAdjacentHTML('afterbegin', ic59(iconName) + ' ');
+      el.dataset.v59ic = '1';
+    }
+  }
+  function iconify() {
+    try {
+      /* camp-map menu tile is gone for good (opened from camp leader) */
+      var stale = document.getElementById('btnCampCoop');
+      if (stale) stale.remove();
+      var tabIcons = { home: 'home', seasons: 'clapper', training: 'target', board: 'trophy', profile: 'user' };
+      document.querySelectorAll('#tabbar [data-tab]').forEach(function (b) {
+        var ti = b.querySelector('.ti');
+        if (ti && !ti.dataset.v59ic) { ti.innerHTML = ic59(tabIcons[b.dataset.tab] || 'map'); ti.dataset.v59ic = '1'; }
+      });
+      var statIcons = { pcPoints: 'target', pcStars: 'star', pcStreak: 'flame' };
+      Object.keys(statIcons).forEach(function (id) {
+        var v = document.getElementById(id);
+        var si = v && v.parentNode && v.parentNode.querySelector('.si');
+        if (si && !si.dataset.v59ic) { si.innerHTML = ic59(statIcons[id]); si.dataset.v59ic = '1'; }
+      });
+      var tileIcons = { btnShift: 'map', btnWeekly: 'calendar', btnOps: 'satellite', btnCoop: 'hand',
+                        btnCamp: 'tent', btnAvatar: 'user', btnSim: 'bolt', btnLab: 'flask',
+                        btnGames: 'gamepad', btnFree: 'target', btnLibrary: 'book' };
+      document.querySelectorAll('.feat, .tr-tile').forEach(function (tile) {
+        var name = tileIcons[tile.id];
+        stripLead(tile.querySelector('.feat-title'), name);
+        stripLead(tile.querySelector('.ttl'), name);
+        stripLead(tile.querySelector('.feat-chip'), null);
+      });
+      var menuIcons = { btnCareer: 'compass', btnCard: 'card', btnLogout: 'door' };
+      document.querySelectorAll('.menu-grid > button').forEach(function (b) {
+        var mi = b.querySelector('.mi');
+        if (mi && !mi.dataset.v59ic && !mi.querySelector('svg')) {
+          mi.innerHTML = ic59(menuIcons[b.id] || 'map'); mi.dataset.v59ic = '1';
+        }
+      });
+      var diffIcons = { calm: 'moon', pressure: 'clock', nightmare: 'flame' };
+      document.querySelectorAll('#diffRow button').forEach(function (b) {
+        stripLead(b, diffIcons[b.dataset.diff] || 'gauge');
+      });
+      var mute = document.getElementById('btnMute');
+      if (mute && /🔇|🔊/.test(mute.textContent)) {
+        /* app.js writes the emoji on toggle; swap it for a drawn icon.
+           Once swapped, textContent is empty and we leave it alone. */
+        var want = /🔇/.test(mute.textContent) ? 'mute' : 'speaker';
+        mute.innerHTML = ic59(want); mute.dataset.v59ic = want;
+      }
+      stripLead(document.querySelector('#reviewSlot .card h3'), 'refresh');
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iconify);
+  else iconify();
+  setInterval(iconify, 1500);
 })();

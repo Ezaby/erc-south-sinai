@@ -17,6 +17,31 @@
   var ar = function (n) { return (typeof AR === 'function') ? AR(n) : String(n); };
   var escJ = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function uid() { try { return (typeof ME !== 'undefined' && ME) ? ME.userId : ''; } catch (e) { return ''; } }
+  /* v59 drawn icons (SVG paths, currentColor) — no emoji on main surfaces */
+  var JR_ICONS = {
+    target: 'M12 21 a9 9 0 1 0 0-18 9 9 0 0 0 0 18 Z M12 16.5 a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9 Z M12 12.8 a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6 Z',
+    bolt: 'M13 2.5 L5 13.5 h5 L9.5 21.5 L19 10 h-5.5 Z',
+    clapper: 'M3.5 9.5 h17 V20 h-17 Z M3.5 9.5 L5 4 h15.5 L19 9.5 M8 4.2 L10 9.5 M13 4.2 L15 9.5',
+    flask: 'M10 3 h4 M10.8 3 v5.2 L5.6 18 a2.2 2.2 0 0 0 2 3.2 h8.8 a2.2 2.2 0 0 0 2-3.2 L13.2 8.2 V3 M7.8 14.5 h8.4',
+    calendar: 'M4 6 h16 v14 H4 Z M4 10.5 h16 M8 3.5 V7 M16 3.5 V7',
+    tent: 'M12 4 L22 20 H2 Z M12 12 L16.5 20 H7.5 Z',
+    heart: 'M12 20 C6 16 3 12.6 3 9.2 A4.6 4.6 0 0 1 12 6.4 a4.6 4.6 0 0 1 9 2.8 C21 12.6 18 16 12 20 Z',
+    drop: 'M12 3 C12 3 5.5 11 5.5 15.5 a6.5 6.5 0 0 0 13 0 C18.5 11 12 3 12 3 Z',
+    shield: 'M12 3 L20 6 v6 c0 4.8-3.4 7.8-8 9 c-4.6-1.2-8-4.2-8-9 V6 Z M8.8 12 l2.2 2.2 4.2-4.4',
+    lock: 'M6 11 h12 v9 H6 Z M9 11 V8 a3 3 0 0 1 6 0 v3 M12 14.5 v2',
+    medal: 'M12 15.5 a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11 Z M8.8 14.8 L7 21 l5-2.6 L17 21 l-1.8-6.2',
+    trophy: 'M7 4 h10 v5 a5 5 0 0 1-10 0 Z M7 5.5 H4 a3.5 3.5 0 0 0 3.6 5 M17 5.5 h3 a3.5 3.5 0 0 1-3.6 5 M12 14 v3.5 M8.5 20.5 h7 M10 17.5 h4 l.6 3 H9.4 Z',
+    map: 'M9 4 L3 6 v14 l6-2 6 2 6-2 V4 l-6 2 Z M9 4 v14 M15 6 v14',
+    star: 'M12 3.5 l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8 Z',
+    play: 'M7 4.5 L19 12 L7 19.5 Z'
+  };
+  function jic(name) {
+    return '<span class="jr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + (JR_ICONS[name] || JR_ICONS.map) + '"/></svg></span>';
+  }
+  /* station glyph drawn inside the map pin circle */
+  function jGlyph(name, x, y) {
+    return '<g transform="translate(' + (x - 9) + ',' + (y - 9) + ') scale(0.75)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="' + (JR_ICONS[name] || JR_ICONS.map) + '"/></g>';
+  }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function ready() {
     try {
@@ -35,22 +60,22 @@
 
   /* ---------- stations ---------- */
   var ST = [
-    { id: 'free',    icon: '🎯', name: 'التدريب الحر',    city: 'الطور',        x: 196, y: 339, lx: 148, ly: 334, la: 'middle', face: 'hassan-approve.webp',  who: 'حسن — متطوع التدريب الحر',
+    { id: 'free',    icon: 'target', name: 'التدريب الحر',    city: 'الطور',        x: 196, y: 339, lx: 148, ly: 334, la: 'middle', face: 'hassan-approve.webp',  who: 'حسن — متطوع التدريب الحر',
       desc: 'الأساس قبل الميدان: مواقف سريعة من بنك التدريب مع حسن، والغلط هنا للتعلم بس.',
       goal: 'أكمل جولة تدريب حر واحدة', badge: 'أساس ثابت' },
-    { id: 'sim',     icon: '⚡', name: 'مواقف سريعة',     city: 'رأس سدر',      x: 68, y: 70, lx: 126, ly: 54, la: 'middle', face: 'reema-approve.webp',   who: 'ريما — متطوعة المواقف السريعة',
+    { id: 'sim',     icon: 'bolt', name: 'مواقف سريعة',     city: 'رأس سدر',      x: 68, y: 70, lx: 126, ly: 54, la: 'middle', face: 'reema-approve.webp',   who: 'ريما — متطوعة المواقف السريعة',
       desc: 'قرار تحت ضغط الوقت مع ريما — ١٤ موقفًا ورد فعل سريع، وسطر ذهبي في الآخر.',
       goal: 'أكمل جولة مواقف سريعة', badge: 'رد فعل سريع' },
-    { id: 'seasons', icon: '🎬', name: 'المواسم',         city: 'سانت كاترين',  x: 249, y: 274, lx: 249, ly: 316, la: 'middle', face: 'haneen-welcome.webp',  who: 'القائدة حنين — قائدة المهمة',
+    { id: 'seasons', icon: 'clapper', name: 'المواسم',         city: 'سانت كاترين',  x: 249, y: 274, lx: 249, ly: 316, la: 'middle', face: 'haneen-welcome.webp',  who: 'القائدة حنين — قائدة المهمة',
       desc: 'مهمات حقيقية متدرجة في حلقات ومواسم، وكل قرار له تبعة باينة في المشهد.',
       goal: 'أكمل الموسم الأول', badge: 'رجل ميدان' },
-    { id: 'lab',     icon: '🧪', name: 'مختبر المهارات',  city: 'دهب',          x: 322, y: 284, lx: 292, ly: 256, la: 'middle', face: 'weekly-approve.webp',  who: 'متطوعة المهمة الأسبوعية',
+    { id: 'lab',     icon: 'flask', name: 'مختبر المهارات',  city: 'دهب',          x: 322, y: 284, lx: 292, ly: 256, la: 'middle', face: 'weekly-approve.webp',  who: 'متطوعة المهمة الأسبوعية',
       desc: 'تخصصات بإيدك: إنعاش قلبي، وقف نزيف، سلامة ووصول آمن — وكل مهارة تخلصها بتتميز في قرارات المواسم.',
       goal: 'اخلص مهارة واحدة في المختبر', badge: 'إيد متخصصة' },
-    { id: 'weekly',  icon: '📅', name: 'مهمة الأسبوع',    city: 'نويبع',        x: 343, y: 178, lx: 298, ly: 162, la: 'middle', face: 'weekly-approve.webp',  who: 'متطوعة المهمة الأسبوعية',
+    { id: 'weekly',  icon: 'calendar', name: 'مهمة الأسبوع',    city: 'نويبع',        x: 343, y: 178, lx: 298, ly: 162, la: 'middle', face: 'weekly-approve.webp',  who: 'متطوعة المهمة الأسبوعية',
       desc: 'شغل الفرع الجاري: سيناريو جديد كل أسبوع من واقعة حقيقية موثقة، وبترد عليك بصوتها.',
       goal: 'أكمل مهمة أسبوع واحدة', badge: 'ابن الفرع' },
-    { id: 'camp',    icon: '⛺', name: 'قائد مخيم',       city: 'شرم الشيخ',    x: 297, y: 402, lx: 250, ly: 390, la: 'middle', face: 'camp-map-day.webp',    who: 'قمة الرحلة — قائد فريق',
+    { id: 'camp',    icon: 'tent', name: 'قائد مخيم',       city: 'شرم الشيخ',    x: 297, y: 402, lx: 250, ly: 390, la: 'middle', face: 'camp-map-day.webp',    who: 'قمة الرحلة — قائد فريق',
       desc: 'قمة الهرم: انت قائد مخيم إيواء، تبني وترقي وتدير موارد وناس على قواعد سفير، ونتيجتك بترفع رتبتك.',
       goal: 'أكمل إدارة مخيم واحدة', badge: 'قائد مخيم' }
   ];
@@ -58,9 +83,9 @@
     { n: 'أبو زنيمة', x: 124, y: 174 }, { n: 'أبو رديس', x: 136, y: 206 }, { n: 'طابا', x: 374, y: 94 }
   ];
   var SKILLS = [
-    { id: 'cpr',   icon: '❤️', name: 'الإنعاش القلبي',   re: /إنعاش|ضغطات الصدر|فاقد الوعي|مش بيتنفس|لا يتنفس|توقف القلب/ },
-    { id: 'bleed', icon: '🩸', name: 'وقف النزيف',       re: /نزيف|بينزف|نازف|الدم بي/ },
-    { id: 'safe',  icon: '🛡️', name: 'الوصول الآمن',     re: /كمين|توزيع المساعدات|قافلة|نقطة تفتيش|حاجز/ }
+    { id: 'cpr',   icon: 'heart', name: 'الإنعاش القلبي',   re: /إنعاش|ضغطات الصدر|فاقد الوعي|مش بيتنفس|لا يتنفس|توقف القلب/ },
+    { id: 'bleed', icon: 'drop', name: 'وقف النزيف',       re: /نزيف|بينزف|نازف|الدم بي/ },
+    { id: 'safe',  icon: 'shield', name: 'الوصول الآمن',     re: /كمين|توزيع المساعدات|قافلة|نقطة تفتيش|حاجز/ }
   ];
 
   /* ---------- achievement: read from each section's own store ---------- */
@@ -177,7 +202,14 @@
       '.jr-rankup .stars{font-size:44px;color:var(--gold);letter-spacing:6px;text-shadow:0 0 24px rgba(217,164,65,.8)}',
       '.jr-rankup h3{margin:6px 0 0;font-size:25px;font-weight:900}',
       '.jr-rankup p{line-height:1.95;font-size:15.5px}',
-      '.jr-rankup .seal{position:absolute;top:14px;inset-inline-end:14px;width:46px;height:58px;object-fit:cover;object-position:top center;border-radius:10px;border:2px solid rgba(255,110,125,.7)}'
+      '.jr-rankup .seal{position:absolute;top:14px;inset-inline-end:14px;width:46px;height:58px;object-fit:cover;object-position:top center;border-radius:10px;border:2px solid rgba(255,110,125,.7)}',
+      /* v59: journey screen must always show its content; drawn icons */
+      '#scr-journey{padding-bottom:calc(118px + env(safe-area-inset-bottom))}',
+      '#journeyBody{width:100%;max-width:520px;margin:0 auto}',
+      '.jr-ic{display:inline-flex;vertical-align:-3px;line-height:0}.jr-ic svg{width:18px;height:18px}',
+      '.jr-badge .bi .jr-ic svg{width:26px;height:26px}.jr-head .jr-ic svg{width:21px;height:21px}',
+      '.jr-sheet h3 .jr-ic svg{width:21px;height:21px}.menu-grid .mi .jr-ic svg{width:23px;height:23px}',
+      '.jr-empty{border:1.5px solid var(--gold-line,#d8ad55);border-radius:20px;padding:22px 18px;text-align:center;line-height:2;font-weight:800;background:linear-gradient(180deg,rgba(43,29,12,.96),rgba(26,18,8,.97));color:#f5ead2}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -304,13 +336,15 @@
       var state = st[s.id], cur = nx && nx.id === s.id;
       var fill = state === 'done' ? 'url(#' + u + 'Gold)' : state === 'open' ? 'url(#' + u + 'Red)' : '#3a3a42';
       var ring = state === 'done' ? '#ffe9a8' : state === 'open' ? '#ffd3da' : '#6a6a76';
-      var glyph = state === 'done' ? '✓' : state === 'locked' ? '🔒' : s.icon;
+      var glyph = state === 'done'
+        ? '<text x="' + s.x + '" y="' + (s.y + 7) + '" font-size="17" font-weight="900" fill="#fff" text-anchor="middle">✓</text>'
+        : jGlyph(state === 'locked' ? 'lock' : s.icon, s.x, s.y);
       return '<g class="jr-st' + (cur ? ' cur' : '') + '" data-jr-st="' + s.id + '" role="button" aria-label="' + escJ(s.name) + '">' +
         (cur ? '<circle class="halo" cx="' + s.x + '" cy="' + s.y + '" r="18"/>' : '') +
         '<ellipse cx="' + s.x + '" cy="' + (s.y + 15) + '" rx="13" ry="4.5" fill="rgba(30,16,2,.4)"/>' +
         '<circle cx="' + s.x + '" cy="' + s.y + '" r="16.5" fill="' + fill + '" stroke="' + ring + '" stroke-width="3"/>' +
         '<ellipse cx="' + (s.x - 6) + '" cy="' + (s.y - 8) + '" rx="8" ry="5" fill="rgba(255,255,255,.35)"/>' +
-        '<text x="' + s.x + '" y="' + (s.y + 7) + '" font-size="' + (state === 'locked' ? 13 : 16) + '" font-weight="900" fill="#fff" text-anchor="middle">' + glyph + '</text>' +
+        glyph +
         '<circle cx="' + (s.x + 13) + '" cy="' + (s.y - 13) + '" r="8" fill="#fff7e0" stroke="#7a5a16" stroke-width="1.6"/>' +
         '<text x="' + (s.x + 13) + '" y="' + (s.y - 9) + '" font-size="11" font-weight="900" fill="#5a3c08" text-anchor="middle">' + ar(idx + 1) + '</text>' +
         '<text x="' + s.lx + '" y="' + s.ly + '" font-size="14.5" font-weight="900" fill="#fff" text-anchor="' + s.la +
@@ -372,20 +406,21 @@
     try { ri = rankInfo(pts); } catch (e) {}
     var doneN = ST.filter(function (s) { return st[s.id] === 'done'; }).length;
     var sk = skillsDone();
-    return '<div class="jr-prof"><div class="ava">' + escJ((ME.name || '؟').trim().charAt(0)) + '</div>' +
-      '<div style="flex:1;min-width:0"><div class="nm">' + escJ(ME.name || 'متطوع') + '</div>' +
+    var myName = (typeof ME !== 'undefined' && ME && ME.name) ? ME.name : 'متطوع';
+    return '<div class="jr-prof"><div class="ava">' + escJ(myName.trim().charAt(0) || 'م') + '</div>' +
+      '<div style="flex:1;min-width:0"><div class="nm">' + escJ(myName) + '</div>' +
       '<div class="rk">' + '★'.repeat(ri.level) + (ri.level ? ' ' : '') + 'الرتبة: ' + escJ(ri.cur.name) + '</div>' +
-      '<div class="pts">🎯 ' + ar(pts) + ' نقطة · ⭐ ' + ar(stars) + ' نجمة · 🗺️ محطات ' + ar(doneN) + '/' + ar(ST.length) +
-      (sk.length ? '<br>مهارات مفعّلة: ' + sk.map(function (s) { return s.icon + ' ' + s.name; }).join(' · ') : '') + '</div>' +
+      '<div class="pts">' + jic('target') + ' ' + ar(pts) + ' نقطة · ' + jic('star') + ' ' + ar(stars) + ' نجمة · ' + jic('map') + ' محطات ' + ar(doneN) + '/' + ar(ST.length) +
+      (sk.length ? '<br>مهارات مفعّلة: ' + sk.map(function (s) { return jic(s.icon) + ' ' + s.name; }).join(' · ') : '') + '</div>' +
       '<div class="jr-bar"><i style="width:' + ri.pct + '%"></i></div>' +
-      '<div class="pts">' + (ri.next ? 'باقي ' + ar(ri.next.at - pts) + ' نقطة على رتبة «' + escJ(ri.next.name) + '»' : '🏆 أعلى رتبة — قائد فريق') + '</div>' +
+      '<div class="pts">' + (ri.next ? 'باقي ' + ar(ri.next.at - pts) + ' نقطة على رتبة «' + escJ(ri.next.name) + '»' : jic('trophy') + ' أعلى رتبة — قائد فريق') + '</div>' +
       '</div></div>';
   }
   function badgesHtml(st) {
     return '<div class="jr-badges">' + ST.map(function (s) {
       var on = st[s.id] === 'done';
-      return '<div class="jr-badge' + (on ? ' on' : '') + '"><span class="bi">' + s.icon + '</span><span class="bn">' +
-        escJ(s.badge) + '<br>' + (on ? '🏅 اتحققت' : escJ(s.city)) + '</span></div>';
+      return '<div class="jr-badge' + (on ? ' on' : '') + '"><span class="bi">' + jic(s.icon) + '</span><span class="bn">' +
+        escJ(s.badge) + '<br>' + (on ? jic('medal') + ' اتحققت' : escJ(s.city)) + '</span></div>';
     }).join('') + '</div>';
   }
 
@@ -394,15 +429,15 @@
   function sheetHtml(s, st) {
     var state = st[s.id], idx = ST.indexOf(s);
     var prev = idx > 0 ? ST[idx - 1] : null;
-    var chip = state === 'done' ? '<span class="jr-chip done">🏅 محطة خلصت — شارة «' + escJ(s.badge) + '» معاك</span>'
+    var chip = state === 'done' ? '<span class="jr-chip done">' + jic('medal') + ' محطة خلصت — شارة «' + escJ(s.badge) + '» معاك</span>'
       : state === 'open' ? '<span class="jr-chip">المحطة مفتوحة — الهدف: ' + escJ(s.goal) + '</span>'
-      : '<span class="jr-chip lock">🔒 مقفولة — بتفتح لما تخلص «' + escJ(prev.name) + '» في ' + escJ(prev.city) + '</span>';
+      : '<span class="jr-chip lock">' + jic('lock') + ' مقفولة — بتفتح لما تخلص «' + escJ(prev.name) + '» في ' + escJ(prev.city) + '</span>';
     var btn = state === 'locked'
       ? '<button class="btn btn-gold" data-jr-go="' + prev.id + '">روح لمحطة «' + escJ(prev.name) + '» الأول</button>'
-      : '<button class="btn btn-red" data-jr-go="' + s.id + '">' + (state === 'done' ? '▶ العبها تاني' : '▶ ادخل المحطة') + '</button>';
+      : '<button class="btn btn-red" data-jr-go="' + s.id + '">' + jic('play') + ' ' + (state === 'done' ? 'العبها تاني' : 'ادخل المحطة') + '</button>';
     return '<div class="jr-sheet" id="jrSheet"><div class="row">' +
       '<img class="face" src="assets/' + s.face + '" alt="' + escJ(s.who) + '" onerror="this.remove()">' +
-      '<div><h3>' + s.icon + ' ' + escJ(s.name) + ' — ' + escJ(s.city) + '</h3><div class="who">' + escJ(s.who) + '</div>' + chip + '</div></div>' +
+      '<div><h3>' + jic(s.icon) + ' ' + escJ(s.name) + ' — ' + escJ(s.city) + '</h3><div class="who">' + escJ(s.who) + '</div>' + chip + '</div></div>' +
       '<p>' + escJ(s.desc) + '</p>' + btn + '</div>';
   }
 
@@ -430,9 +465,13 @@
       sec.id = 'scr-journey'; sec.className = 'screen hidden';
       sec.innerHTML = '<div class="topbar"><div class="brand"><img src="assets/logo.png" alt=""> رحلة المتطوع</div>' +
         '<button class="icon-btn" id="jrExit">✕</button></div><div id="journeyBody"></div>';
-      $('app').appendChild(sec);
+      var host = $('app') || document.body;
+      host.appendChild(sec);
       $('jrExit').onclick = function () {
-        try { if (typeof renderHome === 'function') renderHome(); if (typeof show === 'function') show('scr-home'); } catch (e) {}
+        try { if (typeof renderHome === 'function') renderHome(); } catch (e) {}
+        try { if (typeof show === 'function') show('scr-home'); } catch (e) {}
+        var home = $('scr-home');
+        if (home && home.classList.contains('hidden')) { home.classList.remove('hidden'); sec.classList.add('hidden'); }
       };
     }
   }
@@ -461,9 +500,9 @@
     var nx = nextStation(st);
     var rank = ''; try { rank = rankFor(totalPoints()); } catch (e) {}
     card.innerHTML = '<div class="jr-card" style="margin-top:2px">' +
-      '<div class="jr-head"><b>🗺️ رحلة المتطوع</b><span class="jr-prog">' + ar(doneN) + '/' + ar(ST.length) + ' محطات · ' + escJ(rank) + '</span></div>' +
-      '<div class="jr-next">' + (nx ? 'محطتك الجاية: ' + nx.icon + ' <b>' + escJ(nx.name) + '</b> في ' + escJ(nx.city) + ' — ' + escJ(nx.goal)
-        : '🏆 خلصت الرحلة كلها يا قائد فريق — كل المحطات مفتوحة للعب تاني') + '</div>' +
+      '<div class="jr-head"><b>' + jic('map') + ' رحلة المتطوع</b><span class="jr-prog">' + ar(doneN) + '/' + ar(ST.length) + ' محطات · ' + escJ(rank) + '</span></div>' +
+      '<div class="jr-next">' + (nx ? 'محطتك الجاية: ' + jic(nx.icon) + ' <b>' + escJ(nx.name) + '</b> في ' + escJ(nx.city) + ' — ' + escJ(nx.goal)
+        : jic('trophy') + ' خلصت الرحلة كلها يا قائد فريق — كل المحطات مفتوحة للعب تاني') + '</div>' +
       mapSvg(st, false) +
       '<button class="btn btn-red jr-open" id="jrOpenBtn">افتح خريطة الرحلة وملفك</button></div>';
     wireJourney(card);
@@ -484,15 +523,34 @@
     });
   }
   function openJourney(stationId) {
-    if (!ready()) return;
-    css(); loadStore();
+    css(); ensureScreen();
+    if (!ready()) {
+      /* v59: never a dark empty screen — show why + a way back, and keep
+         retrying in the background (refresh loop re-renders when ready). */
+      var body0 = $('journeyBody');
+      if (body0) body0.innerHTML = '<div class="jr-empty">' + jic('map') +
+        '<br>رحلة المتطوع بتتجهز…<br><span style="font-weight:700">لو الشاشة دي فضلت ظاهرة، سجل دخولك الأول وارجع افتح الرحلة من الرئيسية.</span></div>';
+      forceShowJourney();
+      return;
+    }
+    loadStore();
     sheetId = stationId || sheetId;
     var st = states().st;
     renderJourney(st);
     sig = signature(st);
-    try { if (typeof show === 'function') show('scr-journey'); } catch (e) {}
+    forceShowJourney();
     var sh = $('jrSheet');
     if (sh) setTimeout(function () { sh.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+  }
+  function forceShowJourney() {
+    try { if (typeof show === 'function') show('scr-journey'); } catch (e) {}
+    var sec = $('scr-journey');
+    if (sec && sec.classList.contains('hidden')) {
+      /* show() failed or another module re-hid us: enforce visibility */
+      document.querySelectorAll('.screen').forEach(function (x) { x.classList.toggle('hidden', x !== sec); });
+    }
+    var tb = $('tabbar'); if (tb) tb.classList.add('hidden');
+    window.scrollTo(0, 0);
   }
 
   /* ---------- celebrations: station done / rank up ---------- */
@@ -525,9 +583,9 @@
           store.awarded[s.id] = true;
           var award = (typeof window.c7Award === 'function') ? window.c7Award(15) : Promise.resolve(0);
           Promise.resolve(award).catch(function () {}).then(function (g) {
-            toast('🏅 محطة «' + escJ(s.name) + '» خلصت — شارة «' + escJ(s.badge) + '»' +
+            toast('محطة «' + escJ(s.name) + '» خلصت — شارة «' + escJ(s.badge) + '»' +
               (g > 0 ? ' و+' + ar(g) + ' نقطة' : '') +
-              (nx ? '<br>اتفتحت محطة «' + escJ(nx.name) + '» في ' + escJ(nx.city) : '<br>🏆 دي كانت آخر محطة يا قائد فريق'));
+              (nx ? '<br>اتفتحت محطة «' + escJ(nx.name) + '» في ' + escJ(nx.city) : '<br>دي كانت آخر محطة يا قائد فريق'));
           });
         }
       }
@@ -573,7 +631,7 @@
     var hit = skillsDone().filter(function (s) { return s.re.test(text); })[0];
     if (!hit) return;
     var d = document.createElement('div'); d.className = 'jr-skill';
-    d.innerHTML = '<span>' + hit.icon + '</span><span>مهارة مختبر مفعّلة: ' + escJ(hit.name) + ' — انت متدرب عليها بإيدك، قرارك هنا له وزن.</span>';
+    d.innerHTML = jic(hit.icon) + '<span>مهارة مختبر مفعّلة: ' + escJ(hit.name) + ' — انت متدرب عليها بإيدك، قرارك هنا له وزن.</span>';
     var prompt = body.querySelector('.dec-prompt');
     if (prompt && prompt.parentNode) prompt.parentNode.insertBefore(d, prompt);
     else body.insertBefore(d, body.firstChild);
@@ -587,7 +645,8 @@
     var st = states().st, s2 = signature(st);
     var homeVisible = $('scr-home') && !$('scr-home').classList.contains('hidden');
     var journeyVisible = $('scr-journey') && !$('scr-journey').classList.contains('hidden');
-    if (s2 !== sig || (homeVisible && !$('jrHomeCard'))) {
+    var journeyEmpty = journeyVisible && (!$('journeyBody') || !$('journeyBody').querySelector('.jr-map'));
+    if (s2 !== sig || (homeVisible && !$('jrHomeCard')) || journeyEmpty) {
       sig = s2;
       renderHomeCard(st);
       if (journeyVisible) renderJourney(st);
@@ -602,7 +661,7 @@
     if (!panel || $('jrProfileBtn') || !ready()) return;
     var grid = panel.querySelector('.menu-grid'); if (!grid) return;
     var b = document.createElement('button'); b.id = 'jrProfileBtn';
-    b.innerHTML = '<span class="mi">🗺️</span><span class="mt">رحلة المتطوع<small>خريطة جنوب سيناء · محطاتك وشاراتك ورتبتك</small></span><span class="chev">‹</span>';
+    b.innerHTML = '<span class="mi">' + jic('map') + '</span><span class="mt">رحلة المتطوع<small>خريطة جنوب سيناء · محطاتك وشاراتك ورتبتك</small></span><span class="chev">‹</span>';
     b.onclick = function () { openJourney(); };
     grid.insertBefore(b, grid.firstChild);
   }, 1500);

@@ -38,8 +38,8 @@
         tile.className = 'feat'; tile.id = 'btnCamp';
         tile.innerHTML = '<img class="feat-art" src="assets/camp-map-day.webp" alt="" loading="lazy" onerror="this.remove()">' +
           '<span class="feat-shade"></span><span class="feat-chip">محاكاة إدارة</span>' +
-          '<span class="feat-body"><span class="feat-title">⛺ قائد مخيم</span>' +
-          '<span class="feat-hook">انت قائد مخيم إيواء — خريطة حية وموارد وقرارات كل يوم بمعايير سفير</span></span>';
+          '<span class="feat-body"><span class="feat-title">قائد مخيم</span>' +
+          '<span class="feat-hook">أرض فاضية و٤٠ أسرة وصلت — ابنِ المخيم خيمة خيمة ومبنى مبنى بمعايير سفير</span></span>';
         list.appendChild(tile);
       }
     }
@@ -63,6 +63,41 @@
   function body() { return elG('campBody'); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function sh(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* Drawn SVG icons (no emoji on camp surfaces): one stroke style, currentColor. */
+  var ICONS={
+    tent:'<path d="M3 20 12 5l9 15"/><path d="M12 12 8.6 20M12 12l3.4 8"/><path d="M2 20h20"/>',
+    flag:'<path d="M6 21V4"/><path d="M6 5h11l-3 4 3 4H6"/>',
+    drop:'<path d="M12 3.5c0 0-6 6.6-6 10.4a6 6 0 0 0 12 0C18 10.1 12 3.5 12 3.5Z"/>',
+    bowl:'<path d="M3.5 13h17c-.4 4-4 7-8.5 7S3.9 17 3.5 13Z"/><path d="M8.5 9.5c0-2 2-2.2 2-4.5M13.5 9.5c0-2 2-2.2 2-4.5"/>',
+    cross:'<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6Z"/>',
+    box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4Z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+    toilet:'<circle cx="12" cy="5" r="2.2"/><path d="M12 8v6M8.5 21l2-7M15.5 21l-2-7M8 11h8"/>',
+    shield:'<path d="M12 3l7 2.6V12c0 4.2-3 7.2-7 9-4-1.8-7-4.8-7-9V5.6Z"/>',
+    hammer:'<path d="m13.5 4.5 6 6M11 7l6 6-2.8 2.8-6-6Z"/><path d="m10.6 11.4-6.4 6.4 2.4 2.4 6.4-6.4"/>',
+    scroll:'<path d="M7 4h11v16H7z"/><path d="M10 8.5h5M10 12h5M10 15.5h3.5"/>',
+    alert:'<path d="M12 4 2.8 20h18.4Z"/><path d="M12 10v4.6M12 17.6h.01"/>',
+    chart:'<path d="M4 4v16h16"/><path d="M8.5 16v-5M12.5 16V8M16.5 16v-3"/>',
+    map:'<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/>',
+    people:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 20c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 15.2c2.2.2 3.7 1.7 4.1 4.3"/>',
+    bed:'<path d="M3 18v-7M3 15h18v3M3 15v3"/><path d="M3 13.5h18"/><path d="M6 13.5V11h5v2.5"/>',
+    vest:'<path d="M9 4 5 7l2 3v10h10V10l2-3-4-3a3 3 0 0 1-6 0Z"/><path d="M12 7.2V20M7.5 14h9"/>',
+    brick:'<rect x="3" y="7" width="18" height="10" rx="1"/><path d="M3 12h18M9 7v5M15 12v5M15 7v5M9 12v5"/>',
+    heart:'<path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.4A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.4c0 3.8-3.5 7.1-8.5 11.1Z"/>',
+    smile:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/>',
+    lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2"/>',
+    check:'<path d="m4.5 12.5 5 5L19.5 6.5"/>',
+    truck:'<path d="M3 7h11v10H3zM14 10h4l3 3.5V17h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+    basket:'<path d="M5 10h14l-1.6 9.5H6.6Z"/><path d="M8.5 10 12 4l3.5 6M9.5 13.5v3.5M14.5 13.5v3.5"/>',
+    trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 5.5H5a3 3 0 0 0 3.2 4M16 5.5h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20h7M12 17v3"/>',
+    moon:'<path d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5Z"/>',
+    home:'<path d="m4 11 8-7 8 7"/><path d="M6.5 9.5V20h11V9.5M10 20v-5h4v5"/>',
+    store:'<path d="M4.5 10 6 4.5h12L19.5 10"/><path d="M4.5 10a2.4 2.4 0 0 0 5 0 2.4 2.4 0 0 0 5 0 2.4 2.4 0 0 0 5 0"/><path d="M6 13v7h12v-7M10 20v-4h4v4"/>',
+    pin:'<path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/>',
+    mega:'<path d="m4 11 13-5v12L4 13Z"/><path d="M7 13.5V19a1.8 1.8 0 0 0 3.6 0v-4.2M20 9.5a4 4 0 0 1 0 5"/>',
+    compass:'<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>'
+  };
+  function ic(name){return '<svg class="emp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.tent)+'</svg>';}
 
   /* Voice slots for the real camp-leader volunteer (record later, never AI).
      Fill with audio paths when recordings arrive: {good:'audio/camp-good.mp3', ...} */
@@ -220,46 +255,66 @@
      player's city: pan/zoom, tap buildings, build/upgrade with timers, collect
      production, complete quests, send expeditions on a region map, and answer
      the six days / twelve two-tap decisions inside the same world. */
+  /* Founding order is the array order: the camp starts as EMPTY LAND and the
+     player builds one structure at a time (see prereqs()). Nothing stands
+     before it is built; housing tents appear one by one while building. */
   var BUILDINGS = [
-    { id:'hq', name:'مقر القيادة', icon:'🏳️', gx:4.6, gy:0.5, size:1.55, start:1, prod:'materials', prodBase:45, desc:'تنسيق الفرق وخطط التوزيع وطلبات الفرع.', stat:'إنتاج مواد بناء ومهام قيادة' },
-    { id:'housing', name:'بلوك أ — السكن', icon:'⛺', gx:1.3, gy:1.6, size:1.8, start:1, desc:'بلوك سكني من وحدات (مجتمعات): كل وحدة ١٦ أسرة حول حمامات ونقطة مياه. كل ترقية تضيف وحدة كاملة بخدماتها.', stat:'مساحة مغطاة' },
-    { id:'water', name:'خزانات المياه', icon:'💧', gx:9.2, gy:0.8, size:1.45, start:1, prod:'water', prodBase:550, desc:'تخزين وتوزيع مياه نظيفة بمعدل سفير.', stat:'سعة تخزين وإنتاج مياه' },
-    { id:'kitchen', name:'المطبخ الميداني', icon:'🍲', gx:7.4, gy:2.7, size:1.45, start:1, prod:'food', prodBase:240, desc:'وجبات ساخنة وحصص يومية منظمة.', stat:'إنتاج حصص أكل' },
-    { id:'medical', name:'النقطة الطبية', icon:'✚', gx:4.2, gy:3.2, size:1.35, start:1, desc:'فرز وعلاج أولي وإحالة آمنة.', stat:'دعم صحة المخيم' },
-    { id:'store', name:'مخزن الإغاثة', icon:'📦', gx:9.1, gy:4.6, size:1.45, start:1, prod:'blankets', prodBase:30, desc:'بطاطين ومستلزمات أسر جاهزة للتوزيع.', stat:'إنتاج بطاطين ومستلزمات' },
-    { id:'housing2', name:'بلوك ب — سكن جديد', icon:'🏕️', gx:1.2, gy:4.5, size:1.65, start:0, desc:'أرض بلوك ثانٍ: ابنِه ليبدأ بوحدة ١٦ أسرة، وكل ترقية تضيف وحدة كاملة بحماماتها ونقطة مياهها.', stat:'وحدات سكنية إضافية' },
-    { id:'toilets', name:'الحمامات والغسيل', icon:'🚻', gx:1.6, gy:7.0, size:1.55, start:1, desc:'حمامات منفصلة مضيئة أسفل الانحدار وبعيد عن المياه.', stat:'عدد الحمامات' },
-    { id:'toilets2', name:'بلوك حمامات جديد', icon:'🚿', gx:3.8, gy:7.2, size:1.35, start:0, desc:'أرض لبلوك حمامات وغسيل إضافي.', stat:'حمامات إضافية' },
-    { id:'isolation', name:'منطقة العزل', icon:'🏥', gx:8.6, gy:6.8, size:1.55, start:1, desc:'عزل منفصل بحمامات خاصة ومسار دخول مستقل.', stat:'احتواء العدوى' },
-    { id:'gate', name:'البوابة والسور', icon:'🚧', gx:5.5, gy:7.8, size:1.55, start:1, desc:'بوابة تسجيل وحركة منظمة وسور يحمي حدود المخيم.', stat:'أمان وتوسيع حدود المخيم' }
+    { id:'hq', name:'مقر القيادة والتسجيل', icon:'flag', gx:4.6, gy:0.5, size:1.55, start:0, prod:'materials', prodBase:45, desc:'أول حاجة على الأرض الفاضية: نقطة قيادة وتسجيل الأسر وتنسيق الفرق وطلبات الفرع.', stat:'إنتاج مواد بناء ومهام قيادة' },
+    { id:'water', name:'خزانات المياه', icon:'drop', gx:9.2, gy:0.8, size:1.45, start:0, prod:'water', prodBase:550, desc:'مياه نظيفة قبل السكن: تخزين وتوزيع بمعدل سفير ١٥ لتر للفرد في اليوم.', stat:'سعة تخزين وإنتاج مياه' },
+    { id:'toilets', name:'الحمامات والغسيل', icon:'toilet', gx:1.6, gy:7.0, size:1.55, start:0, desc:'حمامات منفصلة مضيئة أسفل الانحدار وبعيد ٣٠ متر على الأقل عن مصدر المياه — قبل ما الأسر تسكن.', stat:'عدد الحمامات' },
+    { id:'housing', name:'بلوك أ — خيام السكن', icon:'tent', gx:1.3, gy:1.6, size:1.8, start:0, desc:'الخيام بتقوم خيمة خيمة: كل مستوى وحدة (مجتمع) ١٦ أسرة حول حماماتها ونقطة مياهها، وكل ترقية تضيف وحدة كاملة.', stat:'مساحة مغطاة' },
+    { id:'kitchen', name:'المطبخ الميداني', icon:'bowl', gx:7.4, gy:2.7, size:1.45, start:0, prod:'food', prodBase:240, desc:'وجبات ساخنة وحصص يومية منظمة بعيد عن السكن بمسافة أمان حريق.', stat:'إنتاج حصص أكل' },
+    { id:'medical', name:'النقطة الطبية', icon:'cross', gx:4.2, gy:3.2, size:1.35, start:0, desc:'فرز وعلاج أولي وإحالة آمنة.', stat:'دعم صحة المخيم' },
+    { id:'store', name:'مخزن الإغاثة', icon:'box', gx:9.1, gy:4.6, size:1.45, start:0, prod:'blankets', prodBase:30, desc:'بطاطين ومستلزمات أسر جاهزة للتوزيع المنظم.', stat:'إنتاج بطاطين ومستلزمات' },
+    { id:'isolation', name:'منطقة العزل', icon:'shield', gx:8.6, gy:6.8, size:1.55, start:0, desc:'عزل منفصل بحمامات خاصة ومسار دخول مستقل، جنب النقطة الطبية.', stat:'احتواء العدوى' },
+    { id:'gate', name:'البوابة والسور', icon:'home', gx:5.5, gy:7.8, size:1.55, start:0, desc:'بوابة تسجيل وحركة منظمة وسور يحمي حدود المخيم.', stat:'أمان وتوسيع حدود المخيم' },
+    { id:'housing2', name:'بلوك ب — سكن جديد', icon:'tent', gx:1.2, gy:4.5, size:1.65, start:0, desc:'أرض بلوك ثانٍ بعد ما بلوك أ يكبر: ابنِه ليبدأ بوحدة ١٦ أسرة، وكل ترقية تضيف وحدة كاملة بخدماتها.', stat:'وحدات سكنية إضافية' },
+    { id:'toilets2', name:'بلوك حمامات جديد', icon:'toilet', gx:3.8, gy:7.2, size:1.35, start:0, desc:'حمامات وغسيل إضافي لخدمة بلوك ب، أسفل الانحدار وبعيد عن المياه.', stat:'حمامات إضافية' }
   ];
-  var BUILD_COST = { hq:[0,70,115], housing:[0,55,95], water:[0,50,90], kitchen:[0,55,95], medical:[0,60,105], store:[0,50,90], housing2:[80,65,105], toilets:[0,40,75], toilets2:[55,60,95], isolation:[0,60,105], gate:[0,65,110] };
+  var BUILD_COST = { hq:[25,70,115], water:[30,50,90], toilets:[25,40,75], housing:[40,55,95], kitchen:[30,55,95], medical:[35,60,105], store:[25,50,90], isolation:[35,60,105], gate:[25,65,110], housing2:[80,65,105], toilets2:[55,60,95] };
+  var BUILD_TIME = { hq:8, water:10, toilets:8, housing:14, kitchen:10, medical:12, store:9, isolation:11, gate:9, housing2:16, toilets2:10 };
+  function buildTime(id,target){ return BUILD_TIME[id]+(target-1)*5; }
+  /* Logical prerequisites: coordination -> water -> sanitation downhill ->
+     shelter -> food/medical -> isolation; expansion only after block A grows. */
+  function prereqs(id,target){
+    if(target>1) return [];
+    var map={ hq:[], water:[['hq',1]], toilets:[['water',1]], housing:[['water',1],['toilets',1]],
+      kitchen:[['housing',1]], medical:[['housing',1]], store:[['hq',1]], isolation:[['medical',1]],
+      gate:[['hq',1]], housing2:[['housing',2],['toilets',1]], toilets2:[['housing2',1]] };
+    return map[id]||[];
+  }
+  function missingPrereqs(id,target){
+    return prereqs(id,target).filter(function(r){return bState(r[0]).level<r[1];})
+      .map(function(r){return defOf(r[0]).name+(r[1]>1?' مستوى '+ar(r[1]):'');});
+  }
+  var MAX_BUILD_TEAMS=2;
+  function constructingCount(){ return BUILDINGS.filter(function(b){return bState(b.id).constructUntil>nowMs();}).length; }
   var DESTINATIONS = [
-    { id:'branch', name:'مخزن الفرع', icon:'🏬', x:82, y:18, mins:12, costFood:40, reward:{materials:90,blankets:40}, text:'تانكر وفريق يجلب مواد بناء وبطاطين.' },
-    { id:'waterstation', name:'محطة المياه', icon:'💧', x:18, y:22, mins:10, costFood:30, reward:{water:1800}, text:'تانكر يملأ من محطة المياه ويرجع للمخيم.' },
-    { id:'hospital', name:'المستشفى', icon:'🏥', x:76, y:78, mins:14, costFood:40, reward:{food:120}, health:4, text:'إحالة حالات وجلب مستلزمات طبية.' },
-    { id:'village', name:'قرية قريبة', icon:'🏘️', x:16, y:76, mins:12, costFood:20, reward:{food:450,blankets:25}, text:'فريق تواصل يجلب دعمًا غذائيًا من الأهالي.' }
+    { id:'branch', name:'مخزن الفرع', icon:'store', x:82, y:18, mins:12, costFood:40, reward:{materials:90,blankets:40}, text:'تانكر وفريق يجلب مواد بناء وبطاطين.' },
+    { id:'waterstation', name:'محطة المياه', icon:'drop', x:18, y:22, mins:10, costFood:30, reward:{water:1800}, text:'تانكر يملأ من محطة المياه ويرجع للمخيم.' },
+    { id:'hospital', name:'المستشفى', icon:'cross', x:76, y:78, mins:14, costFood:40, reward:{food:120}, health:4, text:'إحالة حالات وجلب مستلزمات طبية.' },
+    { id:'village', name:'قرية قريبة', icon:'home', x:16, y:76, mins:12, costFood:20, reward:{food:450,blankets:25}, text:'فريق تواصل يجلب دعمًا غذائيًا من الأهالي.' }
   ];
   var QUESTS = [
-    { id:'collect3', icon:'🧺', name:'اجمع إنتاج ٣ مبانٍ', reward:{materials:30}, rewardText:'+٣٠ مواد بناء' },
-    { id:'housing2lvl', icon:'⛺', name:'ابنِ وحدة سكن جديدة قبل وصول الأسر', reward:{blankets:30}, rewardText:'+٣٠ بطانية' },
-    { id:'toilets14', icon:'🚻', name:'وصّل الحمامات إلى حمام لكل ٢٠', reward:{food:180}, rewardText:'+١٨٠ حصة أكل' },
-    { id:'expedition1', icon:'🚚', name:'ابعت أول فريق على خريطة المنطقة', reward:{materials:45}, rewardText:'+٤٥ مواد بناء' },
-    { id:'good4', icon:'✅', name:'خد ٤ قرارات صح في الأحداث', reward:{volunteers:2}, rewardText:'+٢ متطوع' },
-    { id:'gate2', icon:'🚧', name:'رقّي البوابة والسور للمستوى ٢', reward:{materials:35}, rewardText:'+٣٥ مواد بناء' },
-    { id:'collect8', icon:'🧺', name:'اجمع إنتاج ٨ مبانٍ', reward:{materials:55}, rewardText:'+٥٥ مواد بناء' },
-    { id:'expedition3', icon:'🚚', name:'ابعت ٣ فرق على خريطة المنطقة', reward:{blankets:45}, rewardText:'+٤٥ بطانية' },
-    { id:'rankblock', icon:'🏘️', name:'اوصل لرتبة قائد بلوك', reward:{volunteers:2}, rewardText:'+٢ متطوع' },
-    { id:'sphereall', icon:'✅', name:'حقّق كل معايير سفير في يوم واحد', reward:{food:260}, rewardText:'+٢٦٠ حصة أكل' }
+    { id:'collect3', icon:'basket', name:'اجمع إنتاج ٣ مبانٍ', reward:{materials:30}, rewardText:'+٣٠ مواد بناء' },
+    { id:'housing2lvl', icon:'tent', name:'ابنِ وحدة سكن جديدة قبل وصول الأسر', reward:{blankets:30}, rewardText:'+٣٠ بطانية' },
+    { id:'toilets14', icon:'toilet', name:'وصّل الحمامات إلى حمام لكل ٢٠', reward:{food:180}, rewardText:'+١٨٠ حصة أكل' },
+    { id:'expedition1', icon:'truck', name:'ابعت أول فريق على خريطة المنطقة', reward:{materials:45}, rewardText:'+٤٥ مواد بناء' },
+    { id:'good4', icon:'check', name:'خد ٤ قرارات صح في الأحداث', reward:{volunteers:2}, rewardText:'+٢ متطوع' },
+    { id:'gate2', icon:'shield', name:'رقّي البوابة والسور للمستوى ٢', reward:{materials:35}, rewardText:'+٣٥ مواد بناء' },
+    { id:'collect8', icon:'basket', name:'اجمع إنتاج ٨ مبانٍ', reward:{materials:55}, rewardText:'+٥٥ مواد بناء' },
+    { id:'expedition3', icon:'truck', name:'ابعت ٣ فرق على خريطة المنطقة', reward:{blankets:45}, rewardText:'+٤٥ بطانية' },
+    { id:'rankblock', icon:'home', name:'اوصل لرتبة قائد بلوك', reward:{volunteers:2}, rewardText:'+٢ متطوع' },
+    { id:'sphereall', icon:'check', name:'حقّق كل معايير سفير في يوم واحد', reward:{food:260}, rewardText:'+٢٦٠ حصة أكل' }
   ];
   var RES_META = {
-    people:{icon:'👥',label:'نازحون'}, water:{icon:'💧',label:'مياه'}, food:{icon:'🍲',label:'أكل'},
-    blankets:{icon:'🛏️',label:'بطاطين'}, volunteers:{icon:'🦺',label:'متطوع'}, materials:{icon:'🧱',label:'مواد'}
+    people:{icon:'people',label:'نازحون'}, water:{icon:'drop',label:'مياه'}, food:{icon:'bowl',label:'أكل'},
+    blankets:{icon:'bed',label:'بطاطين'}, volunteers:{icon:'vest',label:'متطوعون'}, materials:{icon:'brick',label:'مواد'}
   };
 
   var S = null, raf = null, tickTimer = null, selectedBuilding = null, currentPanel = null;
   var currentEvent = null, decisionOpts = [], decisionSel = -1, decisionLocked = false;
-  var camera = { x:-35, y:6, zoom:0.54 };
+  var camera = { x:-42, y:115, zoom:0.5 };
   var walkers = [], smoke = [], rainDrops = [], confetti = [], flash = 0, nextFlash = 0;
   var imgDay = new Image(); imgDay.src = 'assets/camp-map-day.webp';
   var imgNight = new Image(), imgSunset = new Image(), artRequested = {};
@@ -300,7 +355,7 @@
       var avg=Math.round((S.ind.health+S.ind.morale+S.ind.safety+S.ind.privacy)/4);
       localStorage.setItem('code7-camp-public-'+userId(),JSON.stringify({
         camp_name:S.campName,rank_name:rankOf().name,people:S.people,housing:housingTotal(),
-        flag_color:S.flagColor,health:Math.round(S.ind.health),morale:Math.round(S.ind.morale),
+        flag_color:S.flagColor,day:S.day,built:BUILDINGS.filter(function(b){return bState(b.id).level>0;}).length,communities:communities(),health:Math.round(S.ind.health),morale:Math.round(S.ind.morale),
         safety:Math.round(S.ind.safety),privacy:Math.round(S.ind.privacy),avg_ind:avg}));
     }catch(e){}
   }
@@ -312,7 +367,7 @@
     });
     return { day:1, maxDay:6, people:160, families:40,
       ind:{health:70,morale:65,safety:68,privacy:60},
-      res:{water:3600,food:900,blankets:220,volunteers:14,materials:170},
+      res:{water:3600,food:900,blankets:220,volunteers:14,materials:220},
       weather:'clear', phase:'city', decisions:[], score:0, goodCount:0, log:[],
       buildings:buildings, dayQueue:[], dayStarted:false, eventDueAt:0, nightReady:false,
       expedition:null, questsClaimed:{}, stats:{collected:0,built:0,expeditions:0}, rankSeen:0,
@@ -320,16 +375,16 @@
       campName:(campPrefs().name||'مخيم الهلال الأحمر'), flagColor:(campPrefs().flag||'#e8112d') };
   }
   /* Modular layout: community (وحدة) = 16 families ~80 people, own latrines
-     (1/20 = 4) + tap stand; housing starts with 2 communities, every housing
-     upgrade adds one full community. Block = 16 communities in the reference;
-     the game compresses the ladder into playable ranks (see RANKS). */
-  function communities(){ return (bState('housing').level+1)+bState('housing2').level; }
+     (1/20 = 4) + tap stand. The camp starts EMPTY: zero communities and zero
+     toilets until the player builds them. Block = 16 communities in the
+     reference; the game compresses the ladder into playable ranks. */
+  function communities(){ return bState('housing').level+bState('housing2').level; }
   function capacities(){
     var t=bState('toilets').level, t2=bState('toilets2').level, w=bState('water').level, comm=communities();
     return {
       communities:comm,
       covered:comm*310,
-      toilets:[0,8,14,20][t]+[0,6,10,14][t2]+Math.max(0,comm-2)*4,
+      toilets:[0,8,14,20][t]+[0,6,10,14][t2],
       waterCap:[0,4200,6500,9000][w]
     };
   }
@@ -337,11 +392,12 @@
      sector 4 blocks -> camp. Rank grows with housing built; each rank unlocks
      its level's services and a short educational card. */
   var RANKS=[
-    {min:1,icon:'⛺',name:'قائد خيمة',scope:'٤ خيام',services:'تعرف أسرك بالاسم، وترفع احتياجاتهم لقائد الوحدة.',lesson:'أصغر وحدة تخطيط هي الأسرة: ٤–٦ أفراد في خيمة/قطعة، و٣.٥م² مغطاة للفرد على الأقل.'},
-    {min:2,icon:'🏕️',name:'قائد وحدة',scope:'وحدة ١٦ خيمة',services:'حمامات ودشات مضيئة أقل من ٥٠م ونقطة مياه للوحدة.',lesson:'الوحدة (المجتمع) ١٦ أسرة حوالي ٨٠ فرد حول حمامات ونقطة مياه مشتركة، وبين الخيام مترين على الأقل ويفضل ضعف الارتفاع.'},
-    {min:3,icon:'🏘️',name:'قائد بلوك',scope:'بلوك ١٦×١٦',services:'حنفيات أكثر ومساحة اجتماع وممثلا بلوك (رجل وامرأة).',lesson:'البلوك ١٦ وحدة حوالي ١٢٥٠ فرد. لكل بلوك ممثلان منتخبان أو بالتوافق، ومساحة اجتماع، وفاصل حريق ٣٠م كل ٣٠٠م.'},
-    {min:5,icon:'🗺️',name:'قائد قطاع',scope:'قطاع ٤ بلوك',services:'مدرسة ومساحة صديقة للطفل ومساحة آمنة للنساء ونقطة صحية ونقطة توزيع.',lesson:'القطاع ٤ بلوكات حوالي ٥٠٠٠ فرد: مدرسة لكل قطاع، ومساحات آمنة للنساء والأطفال، ونقطة صحية وتوزيع قريبة.'},
-    {min:6,icon:'🏳️',name:'قائد مخيم',scope:'المخيم كله',services:'مركز صحي وإدارة وسوق واستقبال ومخازن ولجان قطاعية.',lesson:'المخيم ٤ قطاعات بحد أقصى ٢٠٠٠٠ فرد و٤٥م² للفرد شاملة الخدمات. مدير موقع ولجنة مركزية ولجان (مياه، صحة، أمان، شكاوى) ومدونة سلوك.'}
+    {min:0,icon:'pin',name:'مؤسس المخيم',scope:'أرض فاضية',services:'تسجيل الأسر وتخطيط الأرض: مياه وحمامات أسفل الانحدار قبل السكن.',lesson:'المخيم بيبدأ من أرض فاضية وتخطيط: ٤٥م² للفرد شاملة الخدمات، وميل ٢–٤٪، والحمامات أسفل مصدر المياه وبعيد ٣٠ متر على الأقل.'},
+    {min:1,icon:'tent',name:'قائد خيمة',scope:'٤ خيام',services:'تعرف أسرك بالاسم، وترفع احتياجاتهم لقائد الوحدة.',lesson:'أصغر وحدة تخطيط هي الأسرة: ٤–٦ أفراد في خيمة/قطعة، و٣.٥م² مغطاة للفرد على الأقل.'},
+    {min:2,icon:'tent',name:'قائد وحدة',scope:'وحدة ١٦ خيمة',services:'حمامات ودشات مضيئة أقل من ٥٠م ونقطة مياه للوحدة.',lesson:'الوحدة (المجتمع) ١٦ أسرة حوالي ٨٠ فرد حول حمامات ونقطة مياه مشتركة، وبين الخيام مترين على الأقل ويفضل ضعف الارتفاع.'},
+    {min:3,icon:'home',name:'قائد بلوك',scope:'بلوك ١٦×١٦',services:'حنفيات أكثر ومساحة اجتماع وممثلا بلوك (رجل وامرأة).',lesson:'البلوك ١٦ وحدة حوالي ١٢٥٠ فرد. لكل بلوك ممثلان منتخبان أو بالتوافق، ومساحة اجتماع، وفاصل حريق ٣٠م كل ٣٠٠م.'},
+    {min:5,icon:'map',name:'قائد قطاع',scope:'قطاع ٤ بلوك',services:'مدرسة ومساحة صديقة للطفل ومساحة آمنة للنساء ونقطة صحية ونقطة توزيع.',lesson:'القطاع ٤ بلوكات حوالي ٥٠٠٠ فرد: مدرسة لكل قطاع، ومساحات آمنة للنساء والأطفال، ونقطة صحية وتوزيع قريبة.'},
+    {min:6,icon:'flag',name:'قائد مخيم',scope:'المخيم كله',services:'مركز صحي وإدارة وسوق واستقبال ومخازن ولجان قطاعية.',lesson:'المخيم ٤ قطاعات بحد أقصى ٢٠٠٠٠ فرد و٤٥م² للفرد شاملة الخدمات. مدير موقع ولجنة مركزية ولجان (مياه، صحة، أمان، شكاوى) ومدونة سلوك.'}
   ];
   function housingTotal(){ return bState('housing').level+bState('housing2').level; }
   function rankOf(){ var r=RANKS[0]; RANKS.forEach(function(x){ if(housingTotal()>=x.min) r=x; }); return r; }
@@ -369,14 +425,14 @@
   }
   function questDone(q){
     if(q.id==='collect3') return S.stats.collected>=3;
-    if(q.id==='housing2lvl') return bState('housing').level>=2 || bState('housing2').level>=1;
+    if(q.id==='housing2lvl') return bState('housing').level>=2 || bState('housing2').level>=1; /* first expansion beyond the founding unit */
     if(q.id==='toilets14') return capacities().toilets>=Math.ceil(S.people/SPHERE.perToilet) && capacities().toilets>=14;
     if(q.id==='expedition1') return S.stats.expeditions>=1;
     if(q.id==='good4') return S.goodCount>=4;
     if(q.id==='gate2') return bState('gate').level>=2;
     if(q.id==='collect8') return S.stats.collected>=8;
     if(q.id==='expedition3') return S.stats.expeditions>=3;
-    if(q.id==='rankblock') return rankIndex()>=2;
+    if(q.id==='rankblock') return rankIndex()>=3;
     if(q.id==='sphereall'){var c=sphereCheck();return c.coveredOk&&c.waterOk&&c.toiletsOk&&c.blanketsOk&&c.foodOk;}
     return false;
   }
@@ -388,37 +444,38 @@
   function applyReward(r){
     Object.keys(r).forEach(function(k){
       S.res[k]=(S.res[k]||0)+r[k];
-      if(k==='water') S.res.water=Math.min(capacities().waterCap,S.res.water);
+      if(k==='water'&&capacities().waterCap>0) S.res.water=Math.min(capacities().waterCap,S.res.water);
     });
   }
 
   var CSS = '<style>' +
+  '.emp-ic{width:1.05em;height:1.05em;vertical-align:-.16em;flex:0 0 auto}.emp-panel h3 .emp-ic{width:22px;height:22px;color:#8f0d22}.emp-card .emp-ic{width:17px;height:17px;color:#8f0d22}.emp-quest .qi .emp-ic{width:27px;height:27px;color:#8f0d22}.emp-node .pin .emp-ic{width:26px;height:26px;color:#5e4212}.emp-node.camp .pin .emp-ic{color:#fff}.emp-ind .emp-ic{width:13px;height:13px}.emp-day .emp-ic{width:14px;height:14px}.emp-event .emp-ic{width:16px;height:16px}.emp-btn .emp-ic{width:18px;height:18px}.emp-fly .emp-ic{width:30px;height:30px;color:#e8a91c;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}' +
   '#scr-camp{padding:0!important;overflow:hidden;background:#1b1208}' +
   '#scr-camp .topbar{margin:0;border-radius:0;padding:12px 14px 10px}' +
   '#campBody{height:calc(100dvh - 76px);min-height:540px}' +
   '.emp-stage{position:relative;height:100%;overflow:hidden;background:linear-gradient(#8fd3f4,#f7d99a 48%,#d9a960);font-family:Almarai,system-ui,sans-serif}' +
   '#campMap{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}' +
   '#campMap:active{cursor:grabbing}' +
-  '.emp-resbar{position:absolute;top:8px;inset-inline:8px;z-index:12;display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none}' +
+  '.emp-resbar{position:absolute;top:8px;inset-inline:6px;z-index:12;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:2px}' +
   '.emp-resbar::-webkit-scrollbar{display:none}' +
-  '.emp-res{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;background:linear-gradient(180deg,rgba(74,48,18,.96),rgba(43,28,10,.96));border:1.5px solid #d8ad55;border-bottom:3px solid #6e4c12;border-radius:13px;padding:5px 4px;color:#ffe9b0;box-shadow:0 4px 12px rgba(0,0,0,.4)}' +
-  '.emp-res .ic{width:20px;height:20px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff2bd,#c99635);font-size:11px;border:1px solid #ffe9b0}' +
-  '.emp-res small{display:block;font-size:7.5px;line-height:1.25;white-space:nowrap;line-height:1;color:#e8d9b0}.emp-res b{font-size:12.5px;white-space:nowrap;line-height:1.25;color:#fff}' +
+  '.emp-res{min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;background:linear-gradient(180deg,rgba(74,48,18,.96),rgba(43,28,10,.96));border:1.5px solid #d8ad55;border-bottom:3px solid #6e4c12;border-radius:13px;padding:4px 1px 5px;color:#ffe9b0;box-shadow:0 4px 12px rgba(0,0,0,.4);text-align:center}' +
+  '.emp-res .ic{width:19px;height:19px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff2bd,#c99635);color:#5e4212;border:1px solid #ffe9b0}.emp-res .ic .emp-ic{width:12px;height:12px}' +
+  '.emp-res small{display:block;font-size:8px;white-space:nowrap;line-height:1.15;color:#e8d9b0}.emp-res b{display:block;font-size:13px;white-space:nowrap;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}' +
   '.emp-res.bad{border-color:#ff4055;animation:empPulse 1s infinite}.emp-res.bad b{color:#ffb3ba}' +
   '@keyframes empPulse{50%{box-shadow:0 0 16px 3px rgba(232,17,45,.65)}}' +
-  '.emp-event{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:11;border:1.5px solid #ffd76a;border-bottom:4px solid #7a0a1c;background:linear-gradient(180deg,#d81b35,#8f0d22);color:#fff;border-radius:99px;padding:8px 15px;font-weight:900;font-size:13.5px;box-shadow:0 8px 20px rgba(0,0,0,.45);white-space:nowrap}' +
+  '.emp-event{position:absolute;top:66px;left:50%;transform:translateX(-50%);z-index:11;border:1.5px solid #ffd76a;border-bottom:4px solid #7a0a1c;background:linear-gradient(180deg,#d81b35,#8f0d22);color:#fff;border-radius:99px;padding:8px 15px;font-weight:900;font-size:13.5px;box-shadow:0 8px 20px rgba(0,0,0,.45);white-space:nowrap}' +
   '.emp-event.ready{animation:empBounce 1s infinite}.emp-event.night{background:linear-gradient(180deg,#35456e,#1c2745);border-bottom-color:#0d1428}' +
   '@keyframes empBounce{50%{transform:translateX(-50%) translateY(-3px)}}' +
-  '.emp-inds{position:absolute;top:104px;inset-inline-start:8px;z-index:10;width:112px;background:rgba(35,23,10,.82);border:1.5px solid rgba(216,173,85,.8);border-radius:14px;padding:8px;color:#ffe9b0;backdrop-filter:blur(4px)}' +
+  '.emp-inds{position:absolute;top:112px;inset-inline-start:8px;z-index:10;width:112px;background:rgba(35,23,10,.82);border:1.5px solid rgba(216,173,85,.8);border-radius:14px;padding:8px;color:#ffe9b0;backdrop-filter:blur(4px)}' +
   '.emp-ind{font-size:10.5px;font-weight:800;margin-top:5px}.emp-ind:first-child{margin-top:0}.emp-ind .bar{height:7px;background:#160e05;border-radius:99px;overflow:hidden;margin-top:2px;border:1px solid #6e4c12}' +
   '.emp-ind .fill{height:100%;border-radius:99px;transition:width .7s}' +
-  '.emp-day{position:absolute;top:104px;inset-inline-end:8px;z-index:10;background:rgba(35,23,10,.86);border:1.5px solid #d8ad55;color:#ffe9b0;border-radius:99px;padding:6px 12px;font-weight:900;font-size:12.5px}' +
+  '.emp-day{position:absolute;top:112px;inset-inline-end:8px;z-index:10;background:rgba(35,23,10,.86);border:1.5px solid #d8ad55;color:#ffe9b0;border-radius:99px;padding:6px 12px;font-weight:900;font-size:12.5px}' +
   '.emp-zoom{position:absolute;inset-inline-end:9px;bottom:96px;z-index:11;display:flex;flex-direction:column;gap:7px}' +
   '.emp-zoom button{width:42px;height:42px;border-radius:50%;border:1.5px solid #d8ad55;border-bottom:3.5px solid #6e4c12;background:linear-gradient(180deg,#5a3d16,#2e2108);color:#ffe9b0;font-size:19px;font-weight:900;box-shadow:0 5px 13px rgba(0,0,0,.45)}' +
-  '.emp-toolbar{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:13;display:flex;align-items:flex-end;gap:9px;padding:7px 10px;background:rgba(35,23,10,.72);border:1.5px solid rgba(216,173,85,.75);border-radius:99px;backdrop-filter:blur(6px);box-shadow:0 12px 28px rgba(0,0,0,.5)}' +
-  '.emp-tool{position:relative;width:57px;height:57px;border-radius:50%;border:2px solid #e7c36d;border-bottom:5px solid #6e4c12;background:radial-gradient(circle at 35% 25%,#8a6424,#3a2810 72%);color:#fff;font-size:10.5px;font-weight:900;line-height:1.1;box-shadow:0 7px 16px rgba(0,0,0,.5)}' +
-  '.emp-tool span{display:block;font-size:22px;line-height:1.05}.emp-tool:active{transform:translateY(3px);border-bottom-width:2px}' +
-  '.emp-tool.main{width:68px;height:68px;background:radial-gradient(circle at 35% 25%,#ff6072,#b30d25 72%);border-color:#ffd76a;border-bottom-color:#650716}' +
+  '.emp-toolbar{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:13;display:flex;align-items:flex-end;gap:5px;padding:6px 7px;max-width:calc(100% - 10px);box-sizing:border-box;background:rgba(35,23,10,.72);border:1.5px solid rgba(216,173,85,.75);border-radius:99px;backdrop-filter:blur(6px);box-shadow:0 12px 28px rgba(0,0,0,.5)}' +
+  '.emp-tool{position:relative;width:52px;height:52px;flex:0 0 auto;border-radius:50%;border:2px solid #e7c36d;border-bottom:5px solid #6e4c12;background:radial-gradient(circle at 35% 25%,#8a6424,#3a2810 72%);color:#fff;font-size:10.5px;font-weight:900;line-height:1.1;box-shadow:0 7px 16px rgba(0,0,0,.5)}' +
+  '.emp-tool span{display:block;line-height:1.05}.emp-tool .emp-ic{width:21px;height:21px}.emp-tool .tl{display:block;font-size:9.5px;line-height:1.15}.emp-tool .tl2{font-size:8.5px;line-height:1.1}.emp-tool:active{transform:translateY(3px);border-bottom-width:2px}' +
+  '.emp-tool.main{width:60px;height:60px;background:radial-gradient(circle at 35% 25%,#ff6072,#b30d25 72%);border-color:#ffd76a;border-bottom-color:#650716}' +
   '.emp-badge{position:absolute;top:-5px;inset-inline-end:-3px;min-width:21px;height:21px;border-radius:99px;background:#e8112d;border:2px solid #fff;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 4px}' +
   '.emp-panel{position:absolute;z-index:30;inset-inline:10px;bottom:88px;max-height:calc(100% - 158px);overflow-y:auto;background-color:#f7e7bd;background-image:linear-gradient(180deg,#fff7df,#f3dfae);color:#34220c;border:2.5px solid #8a6424;border-bottom:6px solid #5e4212;border-radius:22px;padding:16px;box-shadow:0 24px 55px rgba(0,0,0,.62);animation:empIn .28s cubic-bezier(.2,1.25,.35,1)}' +
   '@keyframes empIn{from{transform:translateY(28px) scale(.97)}to{transform:none}}' +
@@ -444,7 +501,7 @@
   '.emp-opt .prev{display:none;margin-top:7px;color:#a50d21;font-size:13px}.emp-opt.sel .prev{display:block}' +
   '.emp-evimg{width:100%;height:150px;object-fit:cover;border-radius:16px;border:2px solid #a8843a;margin-bottom:12px}' +
   '.emp-react{margin-top:12px;background:#fff8e6;border:1.5px solid #c9a24b;border-radius:15px;padding:12px;line-height:1.8}' +
-  '.emp-toast{position:absolute;z-index:40;top:100px;left:50%;transform:translateX(-50%);max-width:88%;background:rgba(35,23,10,.94);border:1.5px solid #ffd76a;color:#ffe9b0;border-radius:99px;padding:9px 16px;font-weight:900;font-size:13.5px;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.5);animation:empIn .25s}' +
+  '.emp-toast{position:absolute;z-index:40;bottom:94px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(300px,calc(100% - 132px));background:rgba(35,23,10,.94);border:1.5px solid #ffd76a;color:#ffe9b0;border-radius:16px;padding:7px 12px;font-weight:900;font-size:12.5px;line-height:1.55;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.5);animation:empToastIn .25s}@keyframes empToastIn{from{transform:translate(-50%,8px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}' +
   '.emp-fly{position:absolute;z-index:45;font-size:30px;pointer-events:none;filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}' +
   '.emp-stars{font-size:58px;color:#e8a91c;text-shadow:0 3px 0 #8a6424,0 0 24px rgba(232,184,75,.75);letter-spacing:5px;text-align:center}.emp-stars .off{color:#cbb27c;text-shadow:none}' +
   '.emp-log{line-height:1.9;font-size:13.5px;padding-inline-start:18px}.emp-sphere{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}.emp-sphere td{padding:8px;border-bottom:1px solid #d8c493}.emp-ok{color:#177245;font-weight:900}.emp-bad{color:#b30d25;font-weight:900}' +
@@ -452,12 +509,12 @@
   '.emp-swatches{display:flex;gap:9px;margin-top:9px}.emp-swatch{flex:1;height:42px;border-radius:13px;border:2.5px solid #8a6424;color:#fff;font-weight:900;text-shadow:0 1px 3px #0008}.emp-swatch.sel{outline:3px solid #e8112d;outline-offset:2px}' +
   '.emp-chart{width:100%;height:150px;background:rgba(255,255,255,.55);border:1.5px solid #c9a24b;border-radius:15px;margin-top:8px}' +
   '.emp-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:900;margin-top:5px}' +
-  '@media(max-width:430px){.emp-tool{width:52px;height:52px}.emp-tool.main{width:62px;height:62px}.emp-toolbar{gap:6px;padding:6px 8px}.emp-inds{width:98px}}' +
+  '@media(max-width:430px){.emp-tool{width:50px;height:50px}.emp-tool.main{width:58px;height:58px}.emp-toolbar{gap:4px;padding:6px}.emp-inds{width:98px}.emp-day{font-size:11.5px;padding:6px 9px}}' +
   '</style>';
 
   function resPill(key,val,bad,rate){
     var m=RES_META[key];
-    return '<div class="emp-res'+(bad?' bad':'')+'" data-respill="'+key+'"><span class="ic">'+m.icon+'</span><span><small>'+m.label+(rate?' · '+rate:'')+'</small><b>'+ar(val)+'</b></span></div>';
+    return '<div class="emp-res'+(bad?' bad':'')+'" data-respill="'+key+'"><span class="ic">'+ic(m.icon)+'</span><small>'+m.label+(rate?' · '+rate:'')+'</small><b>'+ar(val)+'</b></div>';
   }
   function renderCity(){
     body().innerHTML = CSS + '<div class="emp-stage" id="campStage">' +
@@ -468,11 +525,12 @@
       '<div class="emp-zoom"><button data-action="zoom-in" title="تقريب">＋</button><button data-action="zoom-out" title="إبعاد">−</button><button data-action="center" title="توسيط">⌖</button></div>' +
       '<div id="campPanelHost"></div><div id="campToastHost"></div>' +
       '<div class="emp-toolbar">' +
-        '<button class="emp-tool" data-action="build-menu"><span>🔨</span>بناء</button>' +
-        '<button class="emp-tool" data-action="quests"><span>📜</span>مهام<span class="emp-badge" id="questBadge" style="display:none"></span></button>' +
-        '<button class="emp-tool main" data-action="main-action" id="campMainBtn"><span>⚠️</span>حدث</button>' +
-        '<button class="emp-tool" data-action="reports"><span>📊</span>تقارير</button>' +
-        '<button class="emp-tool" data-action="world"><span>🗺️</span>المنطقة</button>' +
+        '<button class="emp-tool" data-action="build-menu"><span>'+ic('hammer')+'</span><span class="tl">بناء</span></button>' +
+        '<button class="emp-tool" data-action="quests"><span>'+ic('scroll')+'</span><span class="tl">مهام</span><span class="emp-badge" id="questBadge" style="display:none"></span></button>' +
+        '<button class="emp-tool main" data-action="main-action" id="campMainBtn"><span>'+ic('alert')+'</span><span class="tl">حدث</span></button>' +
+        '<button class="emp-tool" data-action="reports"><span>'+ic('chart')+'</span><span class="tl">تقارير</span></button>' +
+        '<button class="emp-tool" data-action="world"><span>'+ic('map')+'</span><span class="tl">المنطقة</span></button>' +
+        '<button class="emp-tool" data-action="camp-coop" title="خريطة المخيمات" aria-label="خريطة المخيمات"><span>'+ic('pin')+'</span><span class="tl tl2">خريطة<br>المخيمات</span></button>' +
       '</div></div>';
     bindStage(); startMap(); startTick(); updateUI();
   }
@@ -486,21 +544,21 @@
       resPill('blankets',S.res.blankets,S.phase!=='result'&&!c.blanketsOk,'') +
       resPill('volunteers',availableVolunteers()+'/'+S.res.volunteers,availableVolunteers()===0,'') +
       resPill('materials',S.res.materials,S.res.materials<40,'');
-    var inds=[['health','❤️ الصحة','#e8112d'],['morale','😊 الرضا','#e8a91c'],['safety','🛡️ الأمان','#2787b8'],['privacy','🔒 الخصوصية','#4d9b47']];
+    var inds=[['health','heart','الصحة','#e8112d'],['morale','smile','الرضا','#e8a91c'],['safety','shield','الأمان','#2787b8'],['privacy','lock','الخصوصية','#4d9b47']];
     elG('campInds').innerHTML=inds.map(function(i){
       var v=clamp(Math.round(S.ind[i[0]]),0,100);
-      return '<div class="emp-ind">'+i[1]+' '+ar(v)+'<div class="bar"><div class="fill" style="width:'+v+'%;background:'+i[2]+'"></div></div></div>';
+      return '<div class="emp-ind">'+ic(i[1])+' '+i[2]+' '+ar(v)+'<div class="bar"><div class="fill" style="width:'+v+'%;background:'+i[3]+'"></div></div></div>';
     }).join('');
-    elG('campDay').textContent=rankOf().icon+' '+rankOf().name+' · '+(S.endless?'اليوم '+ar(S.day)+' · وضع مفتوح':'اليوم '+ar(S.day)+' من '+ar(S.maxDay));
+    elG('campDay').innerHTML=ic(rankOf().icon)+' '+rankOf().name+' · '+(S.endless?'اليوم '+ar(S.day)+' · وضع مفتوح':'اليوم '+ar(S.day)+' من '+ar(S.maxDay));
     var eb=elG('campEventBtn'), main=elG('campMainBtn');
-    if(S.phase==='result'){ eb.style.display='none'; main.innerHTML='<span>🏁</span>النتيجة'; }
-    else if(S.nightReady){ eb.style.display=''; eb.className='emp-event night'; eb.textContent='🌙 خلصت أحداث اليوم — اضغط لإنهاء اليوم'; main.innerHTML='<span>🌙</span>إنهاء اليوم'; }
+    if(S.phase==='result'){ eb.style.display='none'; main.innerHTML='<span>'+ic('trophy')+'</span><span class="tl">النتيجة</span>'; }
+    else if(S.nightReady){ eb.style.display=''; eb.className='emp-event night'; eb.innerHTML=ic('moon')+' خلصت أحداث اليوم — اضغط لإنهاء اليوم'; main.innerHTML='<span>'+ic('moon')+'</span><span class="tl">إنهاء اليوم</span>'; }
     else if(currentEvent){
       var secs=Math.max(0,Math.ceil((S.eventDueAt-nowMs())/1000));
       eb.style.display=''; eb.className='emp-event'+(secs<=10?' ready':'');
-      eb.textContent='⚠️ حدث وارد: '+currentEvent.title+' · '+ar(secs)+' ث';
-      main.innerHTML='<span>⚠️</span>الحدث';
-    } else { eb.style.display='none'; main.innerHTML='<span>🏕️</span>المخيم'; }
+      eb.innerHTML=ic('alert')+' حدث وارد: '+escG(currentEvent.title)+' · '+ar(secs)+' ث';
+      main.innerHTML='<span>'+ic('alert')+'</span><span class="tl">الحدث</span>';
+    } else { eb.style.display='none'; main.innerHTML='<span>'+ic('tent')+'</span><span class="tl">المخيم</span>'; }
     var qb=elG('questBadge'), n=claimableQuests();
     if(qb){ qb.style.display=n?'flex':'none'; qb.textContent=ar(n); }
   }
@@ -522,7 +580,7 @@
   function buildingStatText(b){
     var st=bState(b.id), cap=capacities(), c=sphereCheck();
     if(b.id==='housing'||b.id==='housing2'){
-      var comms=b.id==='housing'?st.level+1:st.level;
+      var comms=st.level;
       return 'وحدات: '+ar(comms)+' × ١٦ أسرة = '+ar(comms*16)+' أسرة ≈ '+ar(comms*80)+' فرد · مساحة مغطاة إجمالية '+ar(cap.covered)+' م² / مطلوب '+ar(c.need.covered)+' م²';
     }
     if(b.id==='toilets'||b.id==='toilets2') return 'حمامات إجمالية: '+ar(cap.toilets)+' / مطلوب '+ar(c.need.toilets);
@@ -542,39 +600,42 @@
     var remain=constructing?Math.ceil((st.constructUntil-nowMs())/1000):0;
     var prog=constructing?clamp(100-(st.constructUntil-nowMs())/(st.constructTotal*10),0,100):0;
     var cost=target<=3?BUILD_COST[id][target-1]:0;
-    var canBuild=!constructing && target<=3 && S.res.materials>=cost && availableVolunteers()>=2;
-    var reason=constructing?'البناء شغال دلوقتي':target>3?'وصل لأعلى مستوى':S.res.materials<cost?'مواد البناء مش كفاية':availableVolunteers()<2?'مفيش متطوعين فاضيين للبناء':'';
+    var missing=target<=3?missingPrereqs(id,target):[];
+    var teamsFull=constructingCount()>=MAX_BUILD_TEAMS;
+    var canBuild=!constructing && target<=3 && !missing.length && !teamsFull && S.res.materials>=cost && availableVolunteers()>=2;
+    var reason=constructing?'البناء شغال دلوقتي':target>3?'وصل لأعلى مستوى':missing.length?'لازم تبني قبلها: '+missing.join(' + '):teamsFull?'فريقا البناء مشغولين دلوقتي — استنى مبنى يخلص':S.res.materials<cost?'مواد البناء مش كفاية':availableVolunteers()<2?'مفيش متطوعين فاضيين للبناء':'';
     var prodHtml='';
     if(b.prod && st.level>0){
       var ready=collectReady(b), wait=Math.max(0,Math.ceil((st.collectReadyAt-nowMs())/1000));
-      prodHtml='<div class="emp-stat"><span>الإنتاج الجاهز</span><b>'+RES_META[b.prod].icon+' +'+ar(productionAmount(b))+' '+RES_META[b.prod].label+'</b>'+(ready?'جاهز للجمع دلوقتي':'جاهز بعد '+ar(wait)+' ثانية')+'</div>';
+      prodHtml='<div class="emp-stat"><span>الإنتاج الجاهز</span><b>'+ic(RES_META[b.prod].icon)+' +'+ar(productionAmount(b))+' '+RES_META[b.prod].label+'</b>'+(ready?'جاهز للجمع دلوقتي':'جاهز بعد '+ar(wait)+' ثانية')+'</div>';
     }
-    openPanel(panelHead(b.icon,b.name,escG(b.desc))+
-      '<div class="emp-statgrid"><div class="emp-stat"><span>المستوى</span><b>'+levelStars(st.level)+'</b>'+(st.level?'مستوى '+ar(st.level):'أرض فاضية')+'</div>'+
+    openPanel(panelHead(ic(b.icon),b.name,escG(b.desc))+
+      '<div class="emp-statgrid"><div class="emp-stat"><span>المستوى</span><b>'+levelStars(st.level)+'</b>'+(st.level?'مستوى '+ar(st.level):missing.length?'لسه ما اتبنتش — مقفولة':'أرض فاضية جاهزة للبناء')+'</div>'+
       '<div class="emp-stat"><span>'+escG(b.stat)+'</span><b>'+escG(buildingStatText(b))+'</b></div>'+prodHtml+
       '<div class="emp-stat"><span>فريق البناء</span><b>٢ متطوع</b>متاح الآن: '+ar(availableVolunteers())+'</div></div>'+
-      (constructing?'<p><b>🔨 جارٍ '+(st.level?'الترقية':'البناء')+' للمستوى '+ar(st.targetLevel)+'</b> — باقي <span id="campConstructText">'+ar(remain)+'</span> ثانية</p><div class="emp-progress"><i id="campConstructBar" style="width:'+prog+'%"></i></div>':'')+
-      (b.prod&&st.level>0?'<button class="emp-btn gold" data-action="collect" data-id="'+id+'" '+(collectReady(b)?'':'disabled')+'>🧺 اجمع الإنتاج</button>':'')+
-      (target<=3?'<button class="emp-btn" data-action="upgrade" data-id="'+id+'" '+(canBuild?'':'disabled')+'>'+(st.level?'⬆️ ترقية للمستوى '+ar(target):'🔨 ابني المبنى')+' · 🧱 '+ar(cost)+' مواد · '+ar(6+target*3)+' ثوانٍ</button>'+(reason?'<div class="sub" style="text-align:center;margin-top:7px">'+reason+'</div>':'')
-        :'<button class="emp-btn gold" disabled>🏆 أعلى مستوى</button>'),
+      (constructing?'<p><b>'+ic('hammer')+' جارٍ '+(st.level?'الترقية':'البناء')+' للمستوى '+ar(st.targetLevel)+'</b> — باقي <span id="campConstructText">'+ar(remain)+'</span> ثانية</p><div class="emp-progress"><i id="campConstructBar" style="width:'+prog+'%"></i></div>':'')+
+      (b.prod&&st.level>0?'<button class="emp-btn gold" data-action="collect" data-id="'+id+'" '+(collectReady(b)?'':'disabled')+'>'+ic('basket')+' اجمع الإنتاج</button>':'')+
+      (target<=3?'<button class="emp-btn" data-action="upgrade" data-id="'+id+'" '+(canBuild?'':'disabled')+'>'+ic('hammer')+' '+(st.level?'ترقية للمستوى '+ar(target):'ابني '+escG(b.name))+' · '+ar(cost)+' مواد · '+ar(buildTime(id,target))+' ثوانٍ</button>'+(reason?'<div class="sub" style="text-align:center;margin-top:7px">'+reason+'</div>':'')
+        :'<button class="emp-btn gold" disabled>'+ic('trophy')+' أعلى مستوى</button>'),
       'building',id);
   }
   function openBuildMenu(){
-    var cards=BUILDINGS.map(function(b){
+    var cards=BUILDINGS.map(function(b,idx){
       var st=bState(b.id), target=st.level+1, constructing=st.constructUntil>nowMs();
       var cost=target<=3?BUILD_COST[b.id][target-1]:0;
-      var state=constructing?'🔨 بيتبني…':st.level===0?'أرض فاضية':'مستوى '+ar(st.level);
-      var action=target<=3&&!constructing?(st.level?'ترقية':'بناء')+' · 🧱 '+ar(cost):constructing?'جارٍ التنفيذ':'أعلى مستوى';
-      return '<button class="emp-card" data-action="open-building" data-id="'+b.id+'"><b>'+b.icon+' '+escG(b.name)+'</b><small>'+state+' · '+escG(b.stat)+'</small><small class="cost">'+action+'</small></button>';
+      var missing=target<=3?missingPrereqs(b.id,target):[];
+      var state=constructing?'بيتبني دلوقتي…':st.level===0?(missing.length?'مقفول — يحتاج: '+missing.join(' + '):'أرض فاضية جاهزة'):'مستوى '+ar(st.level);
+      var action=target<=3&&!constructing?(st.level?'ترقية':'بناء')+' · '+ar(cost)+' مواد · '+ar(buildTime(b.id,target))+' ث':constructing?'جارٍ التنفيذ':'أعلى مستوى';
+      return '<button class="emp-card" data-action="open-building" data-id="'+b.id+'"'+(missing.length&&!st.level?' style="opacity:.62"':'')+'><b>'+ar(idx+1)+' · '+ic(b.icon)+' '+escG(b.name)+'</b><small>'+state+' · '+escG(b.stat)+'</small><small class="cost">'+action+'</small></button>';
     }).join('');
-    openPanel(panelHead('🔨','قائمة البناء','اختار مبنى تبنيه أو ترقيه. البناء بيستهلك مواد و٢ متطوع طول مدة التنفيذ، والسعات بتتغير فور اكتماله.')+
+    openPanel(panelHead(ic('hammer'),'قائمة البناء — ترتيب التأسيس','المخيم بيتبني مبنى مبنى بترتيب منطقي: قيادة وتسجيل، مياه، حمامات أسفل الانحدار، وبعدين الخيام خيمة خيمة. فريقا بناء بس في نفس الوقت، وكل بناء بيستهلك مواد و٢ متطوع طول مدة التنفيذ.')+
       '<div class="emp-grid">'+cards+'</div>','build');
   }
   function openQuests(){
-    openPanel(panelHead('📜','مهام قائد المخيم','مهام جانبية بمكافآت فورية تساعدك تبني وتوسع المخيم.')+
+    openPanel(panelHead(ic('scroll'),'مهام قائد المخيم','مهام جانبية بمكافآت فورية تساعدك تبني وتوسع المخيم.')+
       QUESTS.map(function(q){
         var done=questDone(q), claimed=S.questsClaimed[q.id];
-        return '<div class="emp-quest"><div class="qi">'+q.icon+'</div><div class="qt"><b>'+escG(q.name)+'</b><small>المكافأة: '+escG(q.rewardText)+'</small></div>'+
+        return '<div class="emp-quest"><div class="qi">'+ic(q.icon)+'</div><div class="qt"><b>'+escG(q.name)+'</b><small>المكافأة: '+escG(q.rewardText)+'</small></div>'+
           '<button class="emp-claim" data-action="claim" data-id="'+q.id+'" '+(done&&!claimed?'':'disabled')+'>'+(claimed?'اتجمعت ✓':done?'اجمع':'لسه')+'</button></div>';
       }).join(''),'quests');
   }
@@ -582,7 +643,8 @@
      committees report live problems derived from the Sphere check. */
   function governanceReports(){
     var c=sphereCheck(), out=[];
-    out.push('ممثلا بلوك أ (رجل وامرأة): '+(c.coveredOk?'السكن مستقر، والأسر بتطلب إضاءة أكثر بين الخيام.':'الزحمة زايدة — الأسر بتشتكي من الخصوصية وبتطلب وحدة جديدة.'));
+    if(bState('housing').level===0) out.push('الأسر عند نقطة التسجيل على الأرض الفاضية: مستنيين المياه والحمامات وبعدين الخيام تقوم خيمة خيمة.');
+    else out.push('ممثلا بلوك أ (رجل وامرأة): '+(c.coveredOk?'السكن مستقر، والأسر بتطلب إضاءة أكثر بين الخيام.':'الزحمة زايدة — الأسر بتشتكي من الخصوصية وبتطلب وحدة جديدة.'));
     if(bState('housing2').level>0) out.push('ممثلا بلوك ب: الوحدة الجديدة استقرت، وبيطلبوا نقطة مياه أقرب وحنفية إضافية.');
     out.push('لجنة المياه: '+(c.waterOk?'المياه مكفية معيار ١٥ لتر للفرد.':'المياه أقل من ١٥ لتر للفرد — محتاجين تانكر أو ترقية خزانات.'));
     out.push('لجنة الصحة: '+(c.toiletsOk?'الحمامات عند معيار حمام لكل ٢٠.':'الحمامات أقل من حمام لكل ٢٠ — طوابير وخطر أوبئة، رقّي الحمامات أو ابنِ وحدة.'));
@@ -593,9 +655,9 @@
   }
 
   var COMMITTEE_OPTS=[
-    {id:'water',icon:'💧',t:'لجنة المياه: إصلاح حنفيات وتقليل الطوابير',cost:{materials:25},fx:{health:4,morale:2},react:'الطوابير قلت والمياه بقت أعدل بين الوحدات.'},
-    {id:'safety',icon:'🛡️',t:'لجنة الأمان: إضاءة طرق وحمامات إضافية',cost:{materials:20},fx:{safety:5,privacy:2},react:'الطرق والحمامات بقت أأمن بالليل.'},
-    {id:'complaints',icon:'📣',t:'لجنة الشكاوى: اجتماع بلوك وردود معلنة',cost:{food:80},fx:{morale:6,safety:2},react:'الناس سمعت الردود بنفسها والثقة رجعت.'}
+    {id:'water',icon:'drop',t:'لجنة المياه: إصلاح حنفيات وتقليل الطوابير',cost:{materials:25},fx:{health:4,morale:2},react:'الطوابير قلت والمياه بقت أعدل بين الوحدات.'},
+    {id:'safety',icon:'shield',t:'لجنة الأمان: إضاءة طرق وحمامات إضافية',cost:{materials:20},fx:{safety:5,privacy:2},react:'الطرق والحمامات بقت أأمن بالليل.'},
+    {id:'complaints',icon:'mega',t:'لجنة الشكاوى: اجتماع بلوك وردود معلنة',cost:{food:80},fx:{morale:6,safety:2},react:'الناس سمعت الردود بنفسها والثقة رجعت.'}
   ];
   function historyChart(){
     var h=S.history.length?S.history:[snapshot(S.day)];
@@ -614,12 +676,13 @@
   }
   function committeeHtml(){
     if(S.phase!=='city') return '';
-    if(S.committeeDay===S.day) return '<h3 style="margin-top:16px;font-size:16px">🧭 قرار لجان اليوم</h3><p class="sub">اتاخد قرار لجان النهاردة. بكرة اللجان هترفع أولوية جديدة.</p>';
-    return '<h3 style="margin-top:16px;font-size:16px">🧭 قرار لجان اليوم</h3><p class="sub">ممثلو البلوك واللجان رفعوا ٣ أولويات. اختار مرة للمعاينة ومرة للتأكيد — قرار واحد كل يوم وله تكلفة.</p>'+
+    if(bState('housing').level===0) return '<h3 style="margin-top:16px;font-size:16px">'+ic('compass')+' قرار لجان اليوم</h3><p class="sub">اللجان بتتكون بعد ما أول وحدة سكن تقف والأسر تسكن — كمّل التأسيس الأول.</p>';
+    if(S.committeeDay===S.day) return '<h3 style="margin-top:16px;font-size:16px">'+ic('compass')+' قرار لجان اليوم</h3><p class="sub">اتاخد قرار لجان النهاردة. بكرة اللجان هترفع أولوية جديدة.</p>';
+    return '<h3 style="margin-top:16px;font-size:16px">'+ic('compass')+' قرار لجان اليوم</h3><p class="sub">ممثلو البلوك واللجان رفعوا ٣ أولويات. اختار مرة للمعاينة ومرة للتأكيد — قرار واحد كل يوم وله تكلفة.</p>'+
       COMMITTEE_OPTS.map(function(o,i){
         var cost=Object.keys(o.cost).map(function(k){return ar(o.cost[k])+' '+RES_META[k].label;}).join(' · ');
         var fx=Object.keys(o.fx).map(function(k){return {health:'الصحة',morale:'الرضا',safety:'الأمان',privacy:'الخصوصية'}[k]+' +'+ar(o.fx[k]);}).join(' · ');
-        return '<button class="emp-opt'+(S.committeeSel===i?' sel':'')+'" data-action="committee-opt" data-i="'+i+'">'+o.icon+' '+escG(o.t)+'<span class="prev">التكلفة: '+cost+' · الأثر: '+fx+' — دوس تاني للتأكيد</span></button>';
+        return '<button class="emp-opt'+(S.committeeSel===i?' sel':'')+'" data-action="committee-opt" data-i="'+i+'">'+ic(o.icon)+' '+escG(o.t)+'<span class="prev">التكلفة: '+cost+' · الأثر: '+fx+' — دوس تاني للتأكيد</span></button>';
       }).join('');
   }
   function applyCommittee(i){
@@ -629,55 +692,58 @@
     Object.keys(o.cost).forEach(function(k){S.res[k]-=o.cost[k];});
     Object.keys(o.fx).forEach(function(k){S.ind[k]=clamp(S.ind[k]+o.fx[k],0,100);});
     S.committeeDay=S.day; S.committeeSel=-1;
-    addLog('قرار لجان: '+o.t+'.'); playSnd('good'); toast(o.icon+' '+o.react); updateUI(); openReports();
+    addLog('قرار لجان: '+o.t+'.'); playSnd('good'); toast(o.react); updateUI(); openReports();
   }
   function openReports(){
     var c=sphereCheck();
-    function row(name,val,ok){ return '<tr><td>'+name+'</td><td>'+val+'</td><td class="'+(ok?'emp-ok':'emp-bad')+'">'+(ok?'متحقق ✓':'ناقص ⚠️')+'</td></tr>'; }
-    openPanel(panelHead('📊','تقارير المخيم','معايير سفير هي قواعد المدينة: ٣.٥م² للفرد، ١٥ لتر مياه، وحمام لكل ٢٠.')+
+    function row(name,val,ok){ return '<tr><td>'+name+'</td><td>'+val+'</td><td class="'+(ok?'emp-ok':'emp-bad')+'">'+(ok?'متحقق ✓':'ناقص')+'</td></tr>'; }
+    openPanel(panelHead(ic('chart'),'تقارير المخيم','معايير سفير هي قواعد المدينة: ٣.٥م² للفرد، ١٥ لتر مياه، وحمام لكل ٢٠.')+
       '<table class="emp-sphere">'+
       row('المساحة المغطاة',ar(c.cap.covered)+' / '+ar(c.need.covered)+' م²',c.coveredOk)+
       row('مياه اليوم',ar(S.res.water)+' / '+ar(c.need.waterDay)+' لتر',c.waterOk)+
       row('الحمامات',ar(c.cap.toilets)+' / '+ar(c.need.toilets),c.toiletsOk)+
       row('البطاطين',ar(S.res.blankets)+' / '+ar(S.people),c.blanketsOk)+
       row('حصص الأكل',ar(S.res.food)+' / '+ar(c.need.foodDay),c.foodOk)+'</table>'+
-      '<h3 style="margin-top:16px;font-size:16px">🧭 تقسيمة المخيم ورتبتك</h3>'+
-      '<p class="sub">رتبتك دلوقتي: <b>'+rankOf().icon+' '+rankOf().name+'</b> ('+rankOf().scope+') — '+rankOf().services+'<br>'+
+      '<h3 style="margin-top:16px;font-size:16px">'+ic('compass')+' تقسيمة المخيم ورتبتك</h3>'+
+      '<p class="sub">رتبتك دلوقتي: <b>'+ic(rankOf().icon)+' '+rankOf().name+'</b> ('+rankOf().scope+') — '+rankOf().services+'<br>'+
       'السلم: أسرة ٤–٦ ← وحدة ١٦ أسرة ≈٨٠ فرد ← بلوك ١٦ وحدة ≈١٢٥٠ ← قطاع ٤ بلوك ≈٥٠٠٠ ← مخيم ٤ قطاعات بحد أقصى ٢٠٠٠٠. '+
       'وحداتك المبنية: '+ar(c.cap.communities)+' وحدة ('+ar(c.cap.communities*16)+' أسرة). مساحة شاملة ٤٥م²/فرد، مغطاة ٣.٥م²، فاصل حريق ٣٠م كل ٣٠٠م، ميل الأرض المثالي ٢–٤٪.</p>'+
             committeeHtml()+
-      '<h3 style="margin-top:16px;font-size:16px">📈 المؤشرات عبر الأيام</h3>'+historyChart()+
+      '<h3 style="margin-top:16px;font-size:16px">'+ic('chart')+' المؤشرات عبر الأيام</h3>'+historyChart()+
       '<div class="emp-statgrid"><div class="emp-stat"><span>قرارات صح</span><b>'+ar(S.goodCount)+' / '+ar(S.decisions.length)+'</b></div><div class="emp-stat"><span>وحدات مبنية</span><b>'+ar(c.cap.communities)+' وحدة</b>'+ar(c.cap.communities*16)+' أسرة</div><div class="emp-stat"><span>جمع إنتاج</span><b>'+ar(S.stats.collected)+' مرة</b></div><div class="emp-stat"><span>رحلات منطقة</span><b>'+ar(S.stats.expeditions)+' رحلة</b></div></div>'+
-      (S.endless?'<button class="emp-btn dark" data-action="finish-endless">🏁 إنهاء الوضع المفتوح والنتيجة</button>':'')+
-      '<h3 style="margin-top:14px;font-size:16px">👥 قادة البلوك واللجان تبلغك</h3><ul class="emp-log">'+governanceReports().map(function(l){return '<li>'+escG(l)+'</li>';}).join('')+'</ul>'+
-      '<h3 style="margin-top:16px;font-size:16px">📋 سجل القيادة</h3>'+(S.log.length?'<ul class="emp-log">'+S.log.map(function(l){return '<li>'+escG(l)+'</li>';}).join('')+'</ul>':'<p class="sub">لسه مفيش تقارير.</p>'),
+      (S.endless?'<button class="emp-btn dark" data-action="finish-endless">إنهاء الوضع المفتوح والنتيجة</button>':'')+
+      '<h3 style="margin-top:14px;font-size:16px">'+ic('people')+' قادة البلوك واللجان تبلغك</h3><ul class="emp-log">'+governanceReports().map(function(l){return '<li>'+escG(l)+'</li>';}).join('')+'</ul>'+
+      '<h3 style="margin-top:16px;font-size:16px">'+ic('scroll')+' سجل القيادة</h3>'+(S.log.length?'<ul class="emp-log">'+S.log.map(function(l){return '<li>'+escG(l)+'</li>';}).join('')+'</ul>':'<p class="sub">لسه مفيش تقارير.</p>'),
       'reports');
   }
   function openWorld(){
     var ex=S.expedition, remain=ex?Math.ceil((ex.endsAt-nowMs())/1000):0;
     var prog=ex?clamp(100-(ex.endsAt-nowMs())/(ex.total*10),0,100):0;
     var nodes=DESTINATIONS.map(function(d){
-      return '<button class="emp-node" style="left:'+d.x+'%;top:'+d.y+'%" data-action="expedition" data-id="'+d.id+'"><span class="pin">'+d.icon+'</span>'+escG(d.name)+'</button>';
+      return '<button class="emp-node" style="left:'+d.x+'%;top:'+d.y+'%" data-action="expedition" data-id="'+d.id+'"><span class="pin">'+ic(d.icon)+'</span>'+escG(d.name)+'</button>';
     }).join('');
     var cards=DESTINATIONS.map(function(d){
       var reward=rewardText(d.reward)+(d.health?' · صحة +'+ar(d.health):'');
-      var can=!ex&&availableVolunteers()>=3&&S.res.food>=d.costFood;
-      return '<div class="emp-card"><b>'+d.icon+' '+escG(d.name)+'</b><small>'+escG(d.text)+'</small><small>الفريق: ٣ متطوعين · '+ar(d.mins)+' ثوانٍ · تكلفة '+ar(d.costFood)+' حصة</small><small class="cost">العودة: '+reward+'</small><button class="emp-btn gold" style="padding:10px;margin-top:8px" data-action="expedition" data-id="'+d.id+'" '+(can?'':'disabled')+'>🚚 ابعت الفريق</button></div>';
+      var can=!ex&&bState('hq').level>0&&availableVolunteers()>=3&&S.res.food>=d.costFood;
+      return '<div class="emp-card"><b>'+ic(d.icon)+' '+escG(d.name)+'</b><small>'+escG(d.text)+'</small><small>الفريق: ٣ متطوعين · '+ar(d.mins)+' ثوانٍ · تكلفة '+ar(d.costFood)+' حصة</small><small class="cost">العودة: '+reward+'</small><button class="emp-btn gold" style="padding:10px;margin-top:8px" data-action="expedition" data-id="'+d.id+'" '+(can?'':'disabled')+'>'+ic('truck')+' ابعت الفريق</button></div>';
     }).join('');
-    openPanel(panelHead('🗺️','خريطة المنطقة','ابعت فريق أو تانكر لنقطة حول المخيم، وهيعود بموارد بعد وقت الرحلة. فريق واحد بس في الطريق.')+
+    openPanel(panelHead(ic('map'),'خريطة المنطقة','ابعت فريق أو تانكر لنقطة حول المخيم، وهيعود بموارد بعد وقت الرحلة. فريق واحد بس في الطريق.')+
       '<div class="emp-world"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 50 L82 18 M50 50 L18 22 M50 50 L76 78 M50 50 L16 76" stroke="#8a6424" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/></svg>'+
-      '<button class="emp-node camp" style="left:50%;top:50%" data-action="close-panel"><span class="pin">⛺</span>مخيمنا</button>'+nodes+'</div>'+
-      (ex?'<p><b>🚚 فريق في الطريق إلى '+escG(ex.name)+'</b> — العودة بعد <span id="campExpText">'+ar(remain)+'</span> ثانية</p><div class="emp-progress"><i id="campExpBar" style="width:'+prog+'%"></i></div>':'')+
+      '<button class="emp-node camp" style="left:50%;top:50%" data-action="close-panel"><span class="pin">'+ic('tent')+'</span>مخيمنا</button>'+nodes+'</div>'+
+      (ex?'<p><b>فريق في الطريق إلى '+escG(ex.name)+'</b> — العودة بعد <span id="campExpText">'+ar(remain)+'</span> ثانية</p><div class="emp-progress"><i id="campExpBar" style="width:'+prog+'%"></i></div>':'')+
       '<div class="emp-grid">'+cards+'</div>','world');
   }
   function startConstruction(id){
     var b=defOf(id), st=bState(id), target=st.level+1;
     if(target>3||st.constructUntil>nowMs()) return;
+    var missing=missingPrereqs(id,target);
+    if(missing.length){ toast('لازم تبني قبلها: '+missing.join(' + ')); return; }
+    if(constructingCount()>=MAX_BUILD_TEAMS){ toast('فريقا البناء مشغولين — استنى مبنى يخلص'); return; }
     var cost=BUILD_COST[id][target-1];
-    if(S.res.materials<cost){ toast('🧱 مواد البناء مش كفاية'); return; }
-    if(availableVolunteers()<2){ toast('🦺 مفيش ٢ متطوع فاضيين للبناء'); return; }
+    if(S.res.materials<cost){ toast('مواد البناء مش كفاية'); return; }
+    if(availableVolunteers()<2){ toast('مفيش ٢ متطوع فاضيين للبناء'); return; }
     S.res.materials-=cost;
-    st.targetLevel=target; st.constructTotal=6+target*3; st.constructUntil=nowMs()+st.constructTotal*1000;
+    st.targetLevel=target; st.constructTotal=buildTime(id,target); st.constructUntil=nowMs()+st.constructTotal*1000;
     addLog('بدأ '+(st.level?'ترقية':'بناء')+' '+b.name+' للمستوى '+ar(target)+'.');
     playSnd('click'); updateUI(); openBuilding(id);
   }
@@ -689,7 +755,7 @@
     st.collectReadyAt=nowMs()+26000; st.notified=false;
     addLog('جمعت '+rewardText(reward)+' من '+b.name+'.');
     playSnd('good'); flyResource(b.prod,fromEl); updateUI();
-    toast(RES_META[b.prod].icon+' +'+ar(amount)+' '+RES_META[b.prod].label);
+    toast('+'+ar(amount)+' '+RES_META[b.prod].label+' من '+b.name);
     if(currentPanel&&currentPanel.type==='building'&&currentPanel.id===id) openBuilding(id);
   }
   function flyResource(key,fromEl){
@@ -697,7 +763,7 @@
     if(!stage||!target) return;
     var sr=stage.getBoundingClientRect(), tr=target.getBoundingClientRect();
     var fr=fromEl&&fromEl.getBoundingClientRect?fromEl.getBoundingClientRect():{left:sr.left+sr.width/2,top:sr.top+sr.height/2,width:0,height:0};
-    var s=document.createElement('div'); s.className='emp-fly'; s.textContent=RES_META[key].icon;
+    var s=document.createElement('div'); s.className='emp-fly'; s.innerHTML=ic(RES_META[key].icon);
     s.style.left=(fr.left-sr.left+fr.width/2-15)+'px'; s.style.top=(fr.top-sr.top+fr.height/2-15)+'px';
     stage.appendChild(s);
     if(s.animate){
@@ -712,13 +778,14 @@
     if(!q||!questDone(q)||S.questsClaimed[id]) return;
     S.questsClaimed[id]=true; applyReward(q.reward);
     addLog('أنجزت مهمة «'+q.name+'» وجمعت '+q.rewardText+'.');
-    playSnd('good'); toast('📜 مكافأة المهمة: '+q.rewardText); updateUI(); openQuests();
+    playSnd('good'); toast('مكافأة المهمة: '+q.rewardText); updateUI(); openQuests();
   }
   function sendExpedition(id){
     var d=DESTINATIONS.filter(function(x){return x.id===id;})[0];
     if(!d||S.expedition) return;
-    if(availableVolunteers()<3){ toast('🦺 محتاج ٣ متطوعين فاضيين'); return; }
-    if(S.res.food<d.costFood){ toast('🍲 حصص الأكل مش كفاية للرحلة'); return; }
+    if(bState('hq').level===0){ toast('ابنِ مقر القيادة والتسجيل الأول عشان تنسق خروج الفرق'); return; }
+    if(availableVolunteers()<3){ toast('محتاج ٣ متطوعين فاضيين'); return; }
+    if(S.res.food<d.costFood){ toast('حصص الأكل مش كفاية للرحلة'); return; }
     S.res.food-=d.costFood;
     S.expedition={id:d.id,name:d.name,endsAt:nowMs()+d.mins*1000,total:d.mins};
     addLog('خرج فريق إلى '+d.name+'.');
@@ -742,7 +809,7 @@
   function openEvent(){
     if(!currentEvent){ if(S.nightReady) endDay(); return; }
     decisionOpts=sh(currentEvent.opts); decisionSel=-1; decisionLocked=false;
-    openPanel(panelHead('⚠️','حدث وارد — '+currentEvent.title,'اليوم '+ar(S.day)+' · اختار مرة للمعاينة ومرة تانية للتأكيد.')+
+    openPanel(panelHead(ic('alert'),'حدث وارد — '+currentEvent.title,'اليوم '+ar(S.day)+' · اختار مرة للمعاينة ومرة تانية للتأكيد.')+
       '<img class="emp-evimg" src="'+currentEvent.img+'" alt="" loading="lazy" onerror="this.remove()">'+
       '<p style="font-size:16px;margin:0">'+escG(currentEvent.text)+'</p><div id="campOpts">'+
       decisionOpts.map(function(o,i){
@@ -756,7 +823,7 @@
     Object.keys(o.res||{}).forEach(function(k){
       if(k==='volunteers') return; /* assigned for the task, not lost from the camp */
       S.res[k]=Math.max(0,(S.res[k]||0)+o.res[k]);
-      if(k==='water') S.res.water=Math.min(capacities().waterCap,S.res.water);
+      if(k==='water'&&capacities().waterCap>0) S.res.water=Math.min(capacities().waterCap,S.res.water);
     });
     if(shortVolunteers){ S.ind.morale=clamp(S.ind.morale-3,0,100); S.ind.safety=clamp(S.ind.safety-3,0,100); }
     if(o.good){S.goodCount++;S.score+=10;}else S.score+=2;
@@ -767,10 +834,10 @@
     addLog('قرار «'+currentEvent.title+'»: '+(o.good?'صح':'غلط')+'.');
     S.dayQueue.shift(); S.visualHour=S.dayQueue.length?13:18;
     var react=elG('campReact');
-    react.innerHTML='<div class="emp-react">'+(o.good?'✅ ':'⚠️ ')+escG(o.react)+
+    react.innerHTML='<div class="emp-react">'+ic(o.good?'check':'alert')+' '+escG(o.react)+
       (shortVolunteers?'<div style="color:#b30d25;font-weight:900;margin-top:5px">المتطوعون الفاضيون كانوا أقل من المطلوب، فالتنفيذ اتأخر.</div>':'')+
       '<div style="margin-top:6px;color:#8f0d22;font-weight:900">'+deltas+'</div></div>'+
-      '<button class="emp-btn" data-action="decision-next">ارجع للمخيم ▶</button>';
+      '<button class="emp-btn" data-action="decision-next">ارجع للمخيم</button>';
     Array.prototype.forEach.call(document.querySelectorAll('#campOpts .emp-opt'),function(b){b.disabled=true;});
     currentEvent=null; updateUI();
   }
@@ -808,16 +875,16 @@
     addLog('انتهى اليوم '+ar(S.day)+'.');
     saveCampPublic();
     var finished=!S.endless&&S.day>=S.maxDay;
-    openPanel(panelHead('🌙','نهاية اليوم '+ar(S.day),'تقرير الليل بعد استهلاك المياه والأكل وفحص معايير سفير.')+
+    openPanel(panelHead(ic('moon'),'نهاية اليوم '+ar(S.day),'تقرير الليل بعد استهلاك المياه والأكل وفحص معايير سفير.')+
       (notes.length?'<ul class="emp-log">'+notes.map(function(n){return '<li>'+escG(n)+'</li>';}).join('')+'</ul>':'<p>ليلة هادية، والمعايير متحققة. المخيم بينام بأمان.</p>')+
-      '<button class="emp-btn" data-action="night-next">'+(finished?'النتيجة النهائية 🏁':'▶ ابدأ اليوم اللي بعده')+'</button>','night');
+      '<button class="emp-btn" data-action="night-next">'+(finished?'النتيجة النهائية':'ابدأ اليوم اللي بعده')+'</button>','night');
     updateUI();
   }
   function renderResult(){
     S.phase='result'; S.weather='clear'; currentEvent=null;
     var avg=Math.round((S.ind.health+S.ind.morale+S.ind.safety+S.ind.privacy)/4);
     var stars=(avg>=75&&S.goodCount>=10)?3:(avg>=58&&S.goodCount>=8)?2:(avg>=42&&S.goodCount>=5)?1:0;
-    var title=stars===3?'قائد مخيم من الطراز الأول 🏆':stars===2?'مخيم صمد بكرامة':stars===1?'نجاة بصعوبة':'المخيم محتاج قائد أهدى';
+    var title=stars===3?'قائد مخيم من الطراز الأول':stars===2?'مخيم صمد بكرامة':stars===1?'نجاة بصعوبة':'المخيم محتاج قائد أهدى';
     campVoice(stars>=2?'win':'warn');
     var key='code7-camp-'+userId(), prev=0;
     try{prev=(JSON.parse(localStorage.getItem(key)||'{}').best)||0;}catch(e){}
@@ -828,22 +895,23 @@
     var built=BUILDINGS.filter(function(b){return bState(b.id).level>0;}).length;
     openPanel('<div class="emp-stars">'+[0,1,2].map(function(i){return '<span class="'+(i<stars?'':'off')+'">★</span>';}).join('')+'</div>'+
       '<h3 style="text-align:center">'+title+'</h3><p style="text-align:center">أدرت «'+escG(S.campName)+'» وفيه '+ar(S.people)+' نازح لمدة '+ar(S.maxDay)+' أيام.<br>'+
-      'رتبتك النهائية: '+rankOf().icon+' '+rankOf().name+' · قرارات صح: '+ar(S.goodCount)+' من '+ar(S.decisions.length)+' · متوسط المؤشرات: '+ar(avg)+'%'+(gained?'<br>+'+ar(gained)+' نقطة':'')+'<br>'+
+      'رتبتك النهائية: '+rankOf().name+' · قرارات صح: '+ar(S.goodCount)+' من '+ar(S.decisions.length)+' · متوسط المؤشرات: '+ar(avg)+'%'+(gained?'<br>+'+ar(gained)+' نقطة':'')+'<br>'+
       'مبانٍ شغالة: '+ar(built)+' · ترقيات وبناء: '+ar(S.stats.built)+' · رحلات منطقة: '+ar(S.stats.expeditions)+'</p>'+
       '<p class="sub" style="text-align:center">السطر الذهبي: المخيم الناجح مش خيام كتير — تسجيل ومياه نظيفة وعزل وخصوصية من أول يوم.</p>'+
-            (S.endless?'':'<button class="emp-btn gold" data-action="endless">♾️ كمّل في وضع مفتوح: أيام وأحداث جديدة</button>')+
+            (S.endless?'':'<button class="emp-btn gold" data-action="endless">كمّل في وضع مفتوح: أيام وأحداث جديدة</button>')+
       '<button class="emp-btn" data-action="again">العب تاني</button><button class="emp-btn dark" data-action="home">رجوع</button>','result');
     updateUI();
   }
   function renderIntro(){
-    S=newGame(); S.history=[snapshot(1)]; selectedBuilding=null; currentEvent=null; camera={x:35,y:0,zoom:0.54};
+    S=newGame(); S.history=[snapshot(1)]; selectedBuilding=null; currentEvent=null; camera={x:-42,y:115,zoom:0.5};
     renderCity(); startDay();
-    openPanel(panelHead('⛺','انت قائد مدينة المخيم','سيول ضربت المنطقة و٤٠ أسرة وصلت. دي مدينتك: اسحب للتحريك، قرّب وبعّد، ودوس على أي مبنى.')+
-      '<p>ابنِ ورقّي المباني، اجمع الإنتاج من الفقاعات، نفذ المهام، وابعت فرق على خريطة المنطقة. عندك ٦ أيام و١٢ حدثًا، وقواعد سفير بتحكم السعة: <b>٣.٥م² للفرد · ١٥ لتر مياه · حمام لكل ٢٠ · عزل منفصل</b>.</p>'+'<p>سلم قيادتك: <b>قائد خيمة (٤ خيام) ← قائد وحدة (١٦) ← قائد بلوك (١٦×١٦) ← قائد قطاع (٤ بلوك) ← قائد مخيم</b>. كل ترقية سكن تضيف وحدة ١٦ أسرة بحماماتها ونقطة مياهها وترفع رتبتك وخدمات مستواك.</p>'+
+    openPanel(panelHead(ic('tent'),'أرض فاضية — و٤٠ أسرة وصلت','سيول ضربت المنطقة، والأرض قدامك فاضية تمامًا: مفيش مخيم جاهز ولا خيمة واحدة منصوبة. انت اللي هتبنيه من الصفر.')+
+      '<p>ابنِ بالترتيب المنطقي من زر <b>بناء</b>: <b>مقر قيادة وتسجيل ← خزانات مياه ← حمامات أسفل الانحدار ← خيام السكن خيمة خيمة</b>، وبعدها المطبخ والنقطة الطبية والمخزن والعزل والبوابة. كل مبنى له تكلفة مواد ووقت بناء وفريق من ٢ متطوع، وفريقا بناء بس بيشتغلوا في نفس الوقت.</p>'+
+      '<p>عندك ٦ أيام و١٢ حدثًا بلمستين (معاينة ثم تأكيد)، وقواعد سفير بتحكم السعة: <b>٣.٥م² للفرد · ١٥ لتر مياه · حمام لكل ٢٠ · عزل منفصل</b>. اسحب لتحريك الأرض، قرّب وبعّد، ودوس على أي قطعة أرض أو مبنى.</p>'+'<p>سلم قيادتك: <b>مؤسس المخيم (أرض فاضية) ← قائد خيمة (٤ خيام) ← قائد وحدة (١٦) ← قائد بلوك (١٦×١٦) ← قائد قطاع (٤ بلوك) ← قائد مخيم</b>. كل مستوى سكن يضيف وحدة ١٦ أسرة بحماماتها ونقطة مياهها.</p>'+
       '<label style="display:block;margin-top:12px;font-weight:900">اسم مخيمك</label><input class="emp-input" id="campNameInput" maxlength="28" value="'+escG(S.campName)+'">'+
       '<label style="display:block;margin-top:10px;font-weight:900">لون أعلام المخيم</label><div class="emp-swatches">'+
       [['#e8112d','أحمر'],['#2787b8','أزرق'],['#2e8b57','أخضر'],['#e8a91c','ذهبي']].map(function(c){return '<button class="emp-swatch'+(S.flagColor===c[0]?' sel':'')+'" data-action="flag-color" data-color="'+c[0]+'" style="background:'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>'+
-      '<button class="emp-btn" data-action="start-camp">▶ ابدأ القيادة</button>','intro');
+      '<button class="emp-btn" data-action="start-camp">ابدأ التأسيس من الأرض الفاضية</button>','intro');
   }
   function completeTimers(){
     var changed=false;
@@ -853,15 +921,15 @@
         st.level=st.targetLevel; st.constructUntil=0; S.stats.built++; changed=true;
         if(b.prod) st.collectReadyAt=nowMs()+6000;
         addLog('اكتمل '+(st.level===1?'بناء':'ترقية')+' '+b.name+' للمستوى '+ar(st.level)+'.');
-        toast(b.icon+' '+b.name+' بقى مستوى '+ar(st.level));
+        toast(b.name+' اكتمل — بقى مستوى '+ar(st.level));
         if((b.id==='housing'||b.id==='housing2')&&rankIndex()>S.rankSeen){
           S.rankSeen=rankIndex(); var r=rankOf();
           addLog('ترقية قيادة: بقيت '+r.name+' ('+r.scope+').');
           setTimeout(function(){
-            openPanel(panelHead(r.icon,'ترقية: بقيت '+r.name,'نطاقك دلوقتي: '+r.scope)+
+            openPanel(panelHead(ic(r.icon),'ترقية: بقيت '+r.name,'نطاقك دلوقتي: '+r.scope)+
               '<p>'+escG(r.lesson)+'</p><p><b>مسؤوليات وخدمات مستواك:</b> '+escG(r.services)+'</p>'+
               '<p class="sub">السلم: قائد خيمة (٤ خيام) ← قائد وحدة (١٦) ← قائد بلوك (١٦×١٦) ← قائد قطاع (٤ بلوك) ← قائد مخيم.</p>'+
-              '<button class="emp-btn" data-action="close-panel">▶ أكمل القيادة</button>','rankup');
+              '<button class="emp-btn" data-action="close-panel">أكمل القيادة</button>','rankup');
           },650);
         }
         playSnd('good');
@@ -875,7 +943,7 @@
       S.expedition=null; S.stats.expeditions++; changed=true;
       if(d){applyReward(d.reward); if(d.health)S.ind.health=clamp(S.ind.health+d.health,0,100);
         addLog('رجع فريق '+d.name+' بـ '+rewardText(d.reward)+'.');
-        toast('🚚 رجع فريق '+d.name+': '+rewardText(d.reward)); playSnd('good');}
+        toast('رجع فريق '+d.name+': '+rewardText(d.reward)); playSnd('good');}
       if(currentPanel&&currentPanel.type==='world') openWorld();
     }
     if(changed){updateUI();saveCampPublic();}
@@ -926,7 +994,6 @@
   }
   function imgPoint(cv,x,y){var t=photoTransform(cv);return [t.ox+x*t.scale,t.oy+y*t.scale,t.scale];}
   function projectBuilding(cv,b){
-    if(photoReady()&&IMG_POS[b.id])return imgPoint(cv,IMG_POS[b.id][0],IMG_POS[b.id][1]);
     return project(cv,b.gx,b.gy);
   }
   /* deterministic texture scatter */
@@ -1133,11 +1200,13 @@
     ctx.fillStyle='#7a0a1c';ctx.fillText(text,p[0],p[1]-42*s);
   }
   /* one community = 16 families around shared latrine + tap stand (drawn cluster) */
-  function community(ctx,cx,cy,s,label,night,ts){
+  function community(ctx,cx,cy,s,label,night,ts,frac){
     diamond(ctx,cx,cy,1.72*s,1.34*s,'rgba(255,240,200,.34)','rgba(138,100,36,.5)');
     var cols=['#f4ead2','#dfe9ef','#f7e8d2','#e9f0e2'];
     var offs=[[-.62,-.34],[-.2,-.44],[.24,-.44],[.64,-.32],[-.66,.08],[.68,.1],[-.6,.5],[-.16,.58],[.3,.58],[.66,.48]];
-    offs.forEach(function(o,i){tent(ctx,cx+o[0]*s,cy+o[1]*s,.6*s,cols[i%4],night);});
+    var tentN=frac==null?offs.length:Math.max(0,Math.ceil(frac*offs.length));
+    offs.slice(0,tentN).forEach(function(o,i){tent(ctx,cx+o[0]*s,cy+o[1]*s,.6*s,cols[i%4],night);});
+    if(frac!=null&&frac<.55)return;
     /* shared tap stand + queue */
     var tp=iso(cx,cy+.02*s);
     ctx.strokeStyle='#5d7d99';ctx.lineWidth=4*s;ctx.beginPath();ctx.moveTo(tp[0],tp[1]);ctx.lineTo(tp[0],tp[1]-30*s);ctx.lineTo(tp[0]+12*s,tp[1]-30*s);ctx.stroke();
@@ -1146,7 +1215,55 @@
     /* shared latrine mini-block (separate, lit) */
     isoBox(ctx,cx+.52*s,cy-.02*s,.3*s,.34*s,40*s,'#4d8f6a','#69b985','#2f6b4a');
     lamp(ctx,cx-.44*s,cy-.08*s,.72*s,night);
-    signPost(ctx,cx-.72*s,cy+.62*s,label,.66*s);
+    if(frac==null||frac>=.9)signPost(ctx,cx-.72*s,cy+.62*s,label,.66*s);
+  }
+
+  /* A building under construction from empty land: foundation, scaffold frame
+     rising with progress, and for housing the tents themselves going up one
+     by one. The finished structure never shows before completion. */
+  function drawConstructionSite(ctx,b,ts,night){
+    var st=bState(b.id);
+    var prog=clamp(1-(st.constructUntil-nowMs())/(st.constructTotal*1000),0,1);
+    var scale=b.size/1.5, cp=iso(b.gx,b.gy);
+    diamond(ctx,b.gx,b.gy,b.size*1.16,b.size*.96,'rgba(226,204,160,.85)','rgba(138,100,36,.7)');
+    if(b.id==='housing'||b.id==='housing2'){
+      var blockName=b.id==='housing'?'بلوك أ':'بلوك ب';
+      community(ctx,b.gx,b.gy,.86*scale,blockName+' · وحدة ١',night,ts,prog);
+    } else if(b.id==='water'){
+      cylinder(ctx,b.gx-.42*scale,b.gy,36*scale,Math.max(8,72*scale*prog),'#3d9bc4');
+      if(prog>.45)cylinder(ctx,b.gx+.46*scale,b.gy+.14*scale,30*scale,Math.max(8,58*scale*(prog-.45)/.55),'#57b7d9');
+    } else if(b.id==='toilets'||b.id==='toilets2'){
+      var cabins=Math.ceil(prog*6);
+      for(var t2=0;t2<cabins;t2++){
+        var gx=b.gx-.78*scale+(t2%5)*.39*scale, gy=b.gy-.2*scale+Math.floor(t2/5)*.52*scale;
+        isoBox(ctx,gx,gy,.32*scale,.36*scale,52*scale,t2%2?'#47855f':'#4d8f6a',t2%2?'#5da878':'#69b985','#2f6b4a');
+      }
+    } else {
+      /* foundation slab + walls rising with progress */
+      isoBox(ctx,b.gx,b.gy,1.24*scale,.96*scale,Math.max(7,54*scale*prog),'#d8c9a8','#f2e5c4','#c9b183');
+    }
+    /* scaffold frame + crane arm + workers */
+    var w=b.size*58, topY=cp[1]-(34+66*prog)*scale;
+    ctx.strokeStyle='rgba(122,82,37,.95)';ctx.lineWidth=3.2;
+    [-w,w].forEach(function(dx){
+      ctx.beginPath();ctx.moveTo(cp[0]+dx,cp[1]+18);ctx.lineTo(cp[0]+dx*.72,topY);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(cp[0]+dx,cp[1]+18);ctx.lineTo(cp[0]+dx*.15,cp[1]-30*scale);ctx.stroke();
+    });
+    ctx.beginPath();ctx.moveTo(cp[0]-w*.72,topY);ctx.lineTo(cp[0]+w*1.02,topY-9*scale);ctx.stroke();
+    var hookY=topY+34*scale+Math.sin(ts/550)*5;
+    ctx.beginPath();ctx.moveTo(cp[0]+w*.5,topY-5*scale);ctx.lineTo(cp[0]+w*.5,hookY);ctx.stroke();
+    crate(ctx,b.gx+.52,b.gy-.42,.8*scale,'#c98d4b');
+    crate(ctx,b.gx-.62*scale,b.gy+.58*scale,.75*scale,'#b98245');
+    barrel(ctx,b.gx+.68*scale,b.gy+.5*scale,.8*scale,'#8a97a5');
+    [.18,-.34].forEach(function(off,wi){
+      var wp=iso(b.gx+off,b.gy+.78),bob=Math.abs(Math.sin(ts/180+wi*2))*2;
+      ctx.fillStyle='rgba(60,35,10,.3)';ctx.beginPath();ctx.ellipse(wp[0],wp[1]+2,8,3,0,0,6.29);ctx.fill();
+      ctx.strokeStyle='#3a3f4a';ctx.lineWidth=3.6;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(wp[0]-2,wp[1]-11-bob);ctx.lineTo(wp[0]-5,wp[1]);ctx.moveTo(wp[0]+2,wp[1]-11-bob);ctx.lineTo(wp[0]+5,wp[1]);ctx.stroke();
+      ctx.fillStyle=wi?'#e8a91c':'#d81b35';ctx.fillRect(wp[0]-6,wp[1]-26-bob,12,16);
+      ctx.fillStyle='#d9a878';ctx.beginPath();ctx.arc(wp[0],wp[1]-31-bob,5.6,0,6.29);ctx.fill();
+      ctx.fillStyle='#e8b84b';ctx.beginPath();ctx.arc(wp[0],wp[1]-33-bob,6,Math.PI,6.29);ctx.fill();
+    });
   }
   function drawBuilding(ctx,b,ts,night){
     var st=bState(b.id), lvl=st.level, constructing=st.constructUntil>nowMs();
@@ -1159,11 +1276,28 @@
       ctx.beginPath();ctx.ellipse(sp[0],sp[1]+8,b.size*66,b.size*29,0,0,6.29);ctx.stroke();
     }
     if(!lvl&&!constructing){
-      ctx.save();ctx.setLineDash([9,7]);diamond(ctx,b.gx,b.gy,b.size,b.size*.84,'rgba(255,248,225,.35)','#8a6424');ctx.restore();
-      crate(ctx,b.gx-.4*scale,b.gy+.3*scale,.8*scale,'#c98d4b');barrel(ctx,b.gx+.42*scale,b.gy+.34*scale,.85*scale,'#8a97a5');
-      var pp=iso(b.gx,b.gy);ctx.font='36px sans-serif';ctx.textAlign='center';ctx.fillText('🔨',pp[0],pp[1]-10);
+      var available=missingPrereqs(b.id,1).length===0;
+      ctx.save();ctx.setLineDash([9,7]);
+      diamond(ctx,b.gx,b.gy,b.size,b.size*.84,available?'rgba(255,240,200,.42)':'rgba(255,248,225,.14)',available?'#b8860b':'rgba(138,100,36,.45)');
+      ctx.restore();
+      var pp=iso(b.gx,b.gy);
+      /* survey stakes at the corners */
+      ctx.strokeStyle='rgba(122,82,37,.8)';ctx.lineWidth=2.4;
+      [[-.5,-.42],[.5,-.42],[.5,.42],[-.5,.42]].forEach(function(o){
+        var sp2=iso(b.gx+o[0]*b.size,b.gy+o[1]*b.size);
+        ctx.beginPath();ctx.moveTo(sp2[0],sp2[1]);ctx.lineTo(sp2[0],sp2[1]-13);ctx.stroke();
+      });
+      if(available){
+        var pulse=1+Math.sin(ts/320)*.08;
+        ctx.fillStyle='rgba(255,247,223,.95)';ctx.beginPath();ctx.arc(pp[0],pp[1]-16,15*pulse,0,6.29);ctx.fill();
+        ctx.strokeStyle='#b8860b';ctx.lineWidth=2.6;ctx.stroke();
+        ctx.strokeStyle='#8f0d22';ctx.lineWidth=3.4;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(pp[0]-7,pp[1]-16);ctx.lineTo(pp[0]+7,pp[1]-16);
+        ctx.moveTo(pp[0],pp[1]-23);ctx.lineTo(pp[0],pp[1]-9);ctx.stroke();
+      }
       return;
     }
+    if(!lvl&&constructing){ drawConstructionSite(ctx,b,ts,night); return; }
     var L=Math.max(1,lvl);
     if(b.id==='hq'){
       softShadow(ctx,b.gx,b.gy,86*scale,30*scale,.34);
@@ -1189,11 +1323,13 @@
     } else if(b.id==='housing'||b.id==='housing2'){
       /* block = communities; each level adds one full community with services */
       var blockName=b.id==='housing'?'بلوك أ':'بلوك ب';
-      var comms=b.id==='housing'?L+1:L; /* housing starts with 2 communities */
+      var comms=constructing?st.targetLevel:L; /* each level = one community of 16 families */
       var spots=comms===1?[[0,0]]:comms===2?[[-.52,-.18],[.52,.22]]:comms===3?[[-.58,-.3],[.56,-.22],[0,.46]]:[[-.58,-.34],[.56,-.3],[-.54,.42],[.58,.46]];
       var cs=comms<=2?.86:.68;
+      var progH=constructing?clamp(1-(st.constructUntil-nowMs())/(st.constructTotal*1000),0,1):1;
       spots.forEach(function(o,i){
-        community(ctx,b.gx+o[0]*scale,b.gy+o[1]*scale,cs*scale,blockName+' · وحدة '+ar(i+1),night,ts);
+        var isNew=constructing&&i===spots.length-1;
+        community(ctx,b.gx+o[0]*scale,b.gy+o[1]*scale,cs*scale,blockName+' · وحدة '+ar(i+1),night,ts,isNew?progH:null);
       });
       flag(ctx,b.gx+.86*scale,b.gy-.62*scale,80*scale,scale*.82);
       /* laundry line */
@@ -1343,7 +1479,9 @@
     }
   }
   function drawFence(ctx,night){
-    var lvl=bState('gate').level, expand=(lvl-1)*.4;
+    var lvl=bState('gate').level;
+    if(!lvl)return; /* no fence on empty land before the gate is built */
+    var expand=(lvl-1)*.4;
     var min=-.2-expand,max=11.2+expand,minY=-.2-expand,maxY=9.2+expand;
     var corners=[iso(min,minY),iso(max,minY),iso(max,maxY),iso(min,maxY)];
     corners.forEach(function(p,i){
@@ -1383,37 +1521,53 @@
     else{ctx.fillStyle='#2e2118';ctx.beginPath();ctx.arc(q[0],q[1]-35*s-bob,6.2*s,Math.PI,6.29);ctx.fill();}
     if(p.c==='#d81b35')crescent(ctx,q[0],q[1]-19*s-bob,4.4*s,'#ffffff','#d81b35');
   }
+  /* small drawn resource glyph for the collect bubble (canvas, no emoji) */
+  function drawResGlyph(ctx,key,x,y){
+    ctx.save();ctx.strokeStyle='#8f0d22';ctx.fillStyle='#8f0d22';ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
+    if(key==='water'){ctx.beginPath();ctx.moveTo(x,y-9);ctx.quadraticCurveTo(x-7,y-1,x-6,y+3);ctx.quadraticCurveTo(x-5,y+9,x,y+9);ctx.quadraticCurveTo(x+5,y+9,x+6,y+3);ctx.quadraticCurveTo(x+7,y-1,x,y-9);ctx.fill();}
+    else if(key==='food'){ctx.beginPath();ctx.arc(x,y-1,8,0,Math.PI);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x-4,y-6);ctx.quadraticCurveTo(x-2,y-10,x-4,y-12);ctx.moveTo(x+3,y-6);ctx.quadraticCurveTo(x+5,y-10,x+3,y-12);ctx.stroke();}
+    else if(key==='blankets'){ctx.strokeRect(x-9,y-5,18,10);ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x+9,y);ctx.stroke();}
+    else{ctx.strokeRect(x-9,y-6,18,12);ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x+9,y);ctx.moveTo(x-3,y-6);ctx.lineTo(x-3,y);ctx.moveTo(x+3,y);ctx.lineTo(x+3,y+6);ctx.stroke();}
+    ctx.restore();
+  }
   function drawCityOverlays(ctx,cv,ts,w,h,night,sunset){
-    /* labels, collect bubbles, construction bars */
+    /* labels, collect bubbles, construction bars — labels only for what
+       stands, what is building, or the next plot the player can build;
+       every label is clamped fully inside the screen. */
     ctx.textAlign='center';
     BUILDINGS.forEach(function(b,i){
       var st=bState(b.id),p=projectBuilding(cv,b);
-      if(p[0]<-100||p[0]>w+100||p[1]<-80||p[1]>h+80)return;
+      var constructing=st.constructUntil>nowMs();
+      var available=!st.level&&!constructing&&missingPrereqs(b.id,1).length===0;
+      if(!st.level&&!constructing&&!available){b._bubble=null;return;}
       var SHORT={hq:'القيادة',housing:'بلوك أ',housing2:'بلوك ب',water:'المياه',kitchen:'المطبخ',medical:'الطبية',store:'المخزن',toilets:'الحمامات',toilets2:'حمامات جديدة',isolation:'العزل',gate:'البوابة'};
-      var label=b.icon+' '+(SHORT[b.id]||b.name)+(st.level?' '+'★'.repeat(st.level):'');
+      var label=(SHORT[b.id]||b.name)+(st.level?' '+'★'.repeat(st.level):available?' — ابنِ هنا':'');
       ctx.font='800 11.5px Almarai,sans-serif';
       var tw=ctx.measureText(label).width+18;
-      var ly=p[1]-(photoReady()?66:86*camera.zoom+20);
-      ctx.fillStyle='rgba(43,28,10,.86)';
-      ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-tw/2,ly,tw,22,11):ctx.rect(p[0]-tw/2,ly,tw,22);ctx.fill();
+      var lx=clamp(p[0],tw/2+4,Math.max(tw/2+4,w-tw/2-4));
+      var ly=clamp(p[1]-(86*camera.zoom+20),150,Math.max(150,h-118));
+      ctx.fillStyle=available?'rgba(122,74,10,.92)':'rgba(43,28,10,.86)';
+      ctx.beginPath();ctx.roundRect?ctx.roundRect(lx-tw/2,ly,tw,22,11):ctx.rect(lx-tw/2,ly,tw,22);ctx.fill();
       ctx.strokeStyle='rgba(255,215,106,.95)';ctx.lineWidth=1.3;ctx.stroke();
-      ctx.fillStyle='#ffe9b0';ctx.fillText(label,p[0],ly+15);
+      ctx.fillStyle='#ffe9b0';ctx.fillText(label,lx,ly+15);
       if(collectReady(b)){
-        var by=p[1]-(photoReady()?104:Math.max(70,132*camera.zoom))+Math.sin(ts/260+i)*4.5;
-        var bg2=ctx.createRadialGradient(p[0],by,0,p[0],by,30);
+        var bx=clamp(p[0],24,w-24);
+        var by=clamp(p[1]-112+Math.sin(ts/260+i)*4.5,176,h-128);
+        var bg2=ctx.createRadialGradient(bx,by,0,bx,by,30);
         bg2.addColorStop(0,'rgba(255,215,106,.65)');bg2.addColorStop(1,'rgba(255,215,106,0)');
-        ctx.fillStyle=bg2;ctx.beginPath();ctx.arc(p[0],by,30,0,6.29);ctx.fill();
-        ctx.fillStyle='#fff7df';ctx.beginPath();ctx.arc(p[0],by,18,0,6.29);ctx.fill();
+        ctx.fillStyle=bg2;ctx.beginPath();ctx.arc(bx,by,30,0,6.29);ctx.fill();
+        ctx.fillStyle='#fff7df';ctx.beginPath();ctx.arc(bx,by,18,0,6.29);ctx.fill();
         ctx.strokeStyle='#c99635';ctx.lineWidth=2.6;ctx.stroke();
-        ctx.font='18px sans-serif';ctx.fillText(RES_META[b.prod].icon,p[0],by+6.5);
-        b._bubble=[p[0],by];
+        drawResGlyph(ctx,b.prod,bx,by+1);
+        b._bubble=[bx,by];
       } else b._bubble=null;
-      if(st.constructUntil>nowMs()){
+      if(constructing){
         var remain=Math.ceil((st.constructUntil-nowMs())/1000);
         var prog=clamp(1-(st.constructUntil-nowMs())/(st.constructTotal*1000),0,1);
-        ctx.fillStyle='rgba(35,23,10,.9)';ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-50,ly-30,100,25,12):ctx.rect(p[0]-50,ly-30,100,25);ctx.fill();
-        ctx.fillStyle='#e8b84b';ctx.beginPath();ctx.roundRect?ctx.roundRect(p[0]-46,ly-26,92*prog,17,8):ctx.rect(p[0]-46,ly-26,92*prog,17);ctx.fill();
-        ctx.fillStyle='#34220c';ctx.font='900 11.5px Almarai,sans-serif';ctx.fillText('🔨 '+ar(remain)+' ث',p[0],ly-13);
+        var cx2=clamp(p[0],54,w-54), cy2=clamp(ly-30,120,h-150);
+        ctx.fillStyle='rgba(35,23,10,.9)';ctx.beginPath();ctx.roundRect?ctx.roundRect(cx2-50,cy2,100,25,12):ctx.rect(cx2-50,cy2,100,25);ctx.fill();
+        ctx.fillStyle='#e8b84b';ctx.beginPath();ctx.roundRect?ctx.roundRect(cx2-46,cy2+4,92*prog,17,8):ctx.rect(cx2-46,cy2+4,92*prog,17);ctx.fill();
+        ctx.fillStyle='#fff7df';ctx.font='900 11.5px Almarai,sans-serif';ctx.fillText('بيتبني · '+ar(remain)+' ث',cx2,cy2+17);
       }
     });
     /* weather */
@@ -1520,12 +1674,6 @@
         var ph=((ts/620+sp*.618)%1);
         ctx.strokeStyle='rgba(220,240,252,'+(.3*(1-ph))+')';ctx.lineWidth=.9;
         ctx.beginPath();ctx.ellipse(sx2,sy2,1.5+4.5*ph,(1.5+4.5*ph)*.3,0,0,6.29);ctx.stroke();
-      }
-      /* people running for cover */
-      for(var rn=0;rn<7;rn++){
-        var rt=((ts/2600+rn*.17)%1);
-        var rx=w*(.12+.72*rt), ry=h*(.58+.2*((rn*37)%10)/10)+Math.sin(ts/90+rn)*2;
-        personPhoto(ctx,rx,ry,.55,['#d81b35','#4f7fc9','#e8b84b','#f2ead8'][rn%4],ts*2.1,rn*1.9,null,false);
       }
       /* drifting mist bands */
       for(var mi2=0;mi2<3;mi2++){
@@ -1688,7 +1836,7 @@
         ctx.save();ctx.setLineDash([8,7]);ctx.strokeStyle='#ffd76a';ctx.lineWidth=2.4;
         ctx.beginPath();ctx.ellipse(p[0],p[1],bw*.55,bw*.3,0,0,6.29);ctx.stroke();ctx.restore();
         drawSprite(ctx,night?'crates-night':'crates-day',p[0]-bw*.22,p[1]+bw*.18,bw*.55,.92,false);
-        ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🔨',p[0]+bw*.18,p[1]-6);
+        
       }
       if(st.level>=2){
         var glow=ctx.createRadialGradient(p[0],p[1]-bw*.22,0,p[0],p[1]-bw*.22,bw*.72);
@@ -1809,7 +1957,6 @@
     ctx.setTransform(dpr,0,0,dpr,0,0);
     var w=W/dpr,h=H/dpr,night=S&&(S.phase==='night'||S.phase==='result');
     var sunset=S&&S.day>=5&&!night;
-    if(photoReady()){drawPhotoWorld(ctx,cv,ts,w,h,night,sunset);drawCityOverlays(ctx,cv,ts,w,h,night,sunset);return;}
     var sky=ctx.createLinearGradient(0,0,0,h);
     if(night){sky.addColorStop(0,'#0b1330');sky.addColorStop(.55,'#22305c');sky.addColorStop(1,'#4a3a2c');}
     else if(S&&S.weather==='rain'){sky.addColorStop(0,'#4d6a86');sky.addColorStop(.55,'#8fa8a4');sky.addColorStop(1,'#c2ab80');}
@@ -1875,8 +2022,12 @@
     ctx.beginPath();var wpts=[[-6,13],[-2,11.5],[2,12.5],[6,11],[10,12],[14,10.5]];
     wpts.forEach(function(p,i){var q=iso(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.stroke();
     /* roads with edges + tire tracks */
-    var roads=[[5,1.4,5,8.6],[1.2,3,8.9,3],[1.2,6.8,8.9,6.8],[5,4.8,1.4,2],[5,4.8,8.7,1.5],[5,4.8,8.7,6.8],[5,8.6,5,12]];
+    var roads=[[5,1.4,5,8.6,'hq'],[1.2,3,8.9,3,'housing'],[1.2,6.8,8.9,6.8,'toilets'],[5,4.8,1.4,2,'housing'],[5,4.8,8.7,1.5,'water'],[5,4.8,8.7,6.8,'isolation'],[5,8.6,5,12,'gate']];
+    /* faint dirt access track to the empty land */
+    ctx.strokeStyle='rgba(150,110,60,.35)';ctx.lineWidth=15;ctx.lineCap='round';
+    ctx.beginPath();var at1=iso(5.5,12.5),at2=iso(5.5,8.2);ctx.moveTo(at1[0],at1[1]);ctx.lineTo(at2[0],at2[1]);ctx.stroke();
     roads.forEach(function(r){
+      if(!(bState(r[4]).level>0||bState(r[4]).constructUntil>nowMs()))return;
       var a=iso(r[0],r[1]),b=iso(r[2],r[3]);
       ctx.strokeStyle='rgba(120,84,42,.9)';ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
       ctx.strokeStyle=night?'#8a734e':'#c9a05e';ctx.lineWidth=24;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
@@ -1886,22 +2037,27 @@
       ctx.strokeStyle='rgba(255,238,190,.6)';ctx.lineWidth=2;ctx.setLineDash([11,13]);
       ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
     });
-    /* central plaza */
-    diamond(ctx,5,4.8,1.7,1.25,night?'rgba(150,125,85,.75)':'rgba(240,214,160,.85)','rgba(138,100,36,.6)');
-    flag(ctx,5,4.55,86,1);
+    /* central plaza + flag only once HQ stands */
+    if(bState('hq').level>0){
+      diamond(ctx,5,4.8,1.7,1.25,night?'rgba(150,125,85,.75)':'rgba(240,214,160,.85)','rgba(138,100,36,.6)');
+      flag(ctx,5,4.55,86,1);
+    }
     drawFence(ctx,night);
     /* decorations */
     palm(ctx,.1,3.4,.95,ts);palm(ctx,10.4,3,1,ts);palm(ctx,3.2,-.1,.85,ts);palm(ctx,7.8,8.6,.9,ts);
     palm(ctx,.1,8.7,.85,ts);palm(ctx,-1.8,11,1,ts);palm(ctx,11.8,10.5,.95,ts);palm(ctx,8.8,13.2,.9,ts);palm(ctx,1,13.6,.85,ts);palm(ctx,12.6,6,.9,ts);palm(ctx,-2.4,6.2,.9,ts);
     [[2.8,5.9,.9],[6.5,1.7,.8],[9.9,5.9,1],[4,8.6,.85],[-1.2,9.5,1.1],[11.6,8.2,1],[6.8,10.8,.9]].forEach(function(p){rock(ctx,p[0],p[1],p[2]);});
-    lamp(ctx,5,3.1,.9,night);lamp(ctx,5,6.4,.9,night);lamp(ctx,2.6,4.8,.85,night);lamp(ctx,7.6,4.8,.85,night);
+    if(bState('hq').level>0){lamp(ctx,5,3.1,.9,night);lamp(ctx,5,6.4,.9,night);lamp(ctx,2.6,4.8,.85,night);lamp(ctx,7.6,4.8,.85,night);}
     var sorted=BUILDINGS.slice().sort(function(a,b){return (a.gx+a.gy)-(b.gx+b.gy);});
     sorted.forEach(function(b){drawBuilding(ctx,b,ts,night);});
-    /* moving support pickup on main road */
-    truck.t+=.0016*truck.dir;if(truck.t>1){truck.t=1;truck.dir=-1;}if(truck.t<0){truck.t=0;truck.dir=1;}
-    var tgx=5.45,tgy=1.8+(8.2-1.8)*truck.t;
-    pickup(ctx,tgx,tgy,.8,truck.dir<0);
-    if(Math.random()<.5)smoke.push({gx:tgx,gy:tgy+.4,y:-6,r:6,a:.18,dust:true});
+    /* moving support pickup on main road — only once the camp has a
+       store or gate for it to serve; never on empty land */
+    if(bState('store').level>0||bState('gate').level>0){
+      truck.t+=.0016*truck.dir;if(truck.t>1){truck.t=1;truck.dir=-1;}if(truck.t<0){truck.t=0;truck.dir=1;}
+      var tgx=5.45,tgy=1.8+(8.2-1.8)*truck.t;
+      pickup(ctx,tgx,tgy,.8,truck.dir<0);
+      if(Math.random()<.5)smoke.push({gx:tgx,gy:tgy+.4,y:-6,r:6,a:.18,dust:true});
+    }
     /* smoke / dust */
     smoke=smoke.filter(function(p){return p.a>.015;});
     smoke.forEach(function(p){p.y+=.75;p.r+=.28;p.a*=.968;var q=iso(p.gx,p.gy);
@@ -1909,8 +2065,10 @@
       var rg=ctx.createRadialGradient(q[0],baseY,0,q[0],baseY,p.r*2);
       rg.addColorStop(0,p.dust?'rgba(216,190,150,'+p.a+')':'rgba(248,248,248,'+p.a+')');rg.addColorStop(1,'rgba(248,248,248,0)');
       ctx.fillStyle=rg;ctx.beginPath();ctx.arc(q[0],baseY,p.r*2,0,6.29);ctx.fill();});
-    /* people */
-    walkers.forEach(function(p){
+    /* people: nobody wanders empty land; once tents stand, a capped number
+       walks the camp paths in the same drawn style as the world */
+    var walkerN=housingTotal()>0?Math.min(14,4+housingTotal()*4):0;
+    walkers.slice(0,walkerN).forEach(function(p){
       p.t+=p.sp*p.dir/28;if(p.t>1){p.t=1;p.dir=-1;}if(p.t<0){p.t=0;p.dir=1;}
       person(ctx,p,ts);
     });
@@ -1929,7 +2087,7 @@
     var last=0;
     function loop(ts){
       raf=requestAnimationFrame(loop);
-      if(ts-last<(photoReady()?50:33))return;last=ts;
+      if(ts-last<33)return;last=ts;
       if(!document.body.contains(cv)){stopMap();return;}
       if(cv.clientWidth&&Math.abs(cv.width/cv._dpr-cv.clientWidth)>2)fit();
       drawCity(cv,ts);
@@ -1949,6 +2107,12 @@
         else if(action==='quests')openQuests();
         else if(action==='reports')openReports();
         else if(action==='world')openWorld();
+        else if(action==='camp-coop'){
+          saveCampPublic();
+          var openCoop=(typeof window!=='undefined'&&(window.openCampCoop||window.c7OpenCampCoop))||null;
+          if(openCoop){ stopMap(); openCoop(); }
+          else toast('خريطة المخيمات مش متاحة دلوقتي');
+        }
         else if(action==='open-building')openBuilding(id);
         else if(action==='upgrade')startConstruction(id);
         else if(action==='collect')collectBuilding(id,btn);
@@ -1967,18 +2131,18 @@
           var nm=inp?inp.value.trim().slice(0,28):'';
           if(nm)S.campName=nm;
           try{localStorage.setItem('code7-camp-prefs-'+userId(),JSON.stringify({name:S.campName,flag:S.flagColor}));}catch(err){}
-          closePanel(); toast('🏳️ أهلًا بيك في '+S.campName);
+          closePanel(); if(currentEvent)S.eventDueAt=nowMs()+90000; saveCampPublic(); toast('أهلًا بيك في '+S.campName+' — ابدأ بمقر القيادة والتسجيل');
         }
         else if(action==='endless'){
           S.endless=true; S.day=7; S.phase='city'; closePanel(); startDay();
-          toast('♾️ الوضع المفتوح: أحداث جديدة كل يوم');
+          toast('الوضع المفتوح: أحداث جديدة كل يوم');
         }
         else if(action==='finish-endless'){closePanel();renderResult();}
         else if(action==='expedition')sendExpedition(id);
         else if(action==='main-action'){ if(S.phase==='result')return; if(S.nightReady)endDay(); else openEvent(); }
         else if(action==='zoom-in')camera.zoom=clamp(camera.zoom*1.18,.38,1.35);
         else if(action==='zoom-out')camera.zoom=clamp(camera.zoom/1.18,.38,1.35);
-        else if(action==='center'){camera={x:35,y:0,zoom:.54};}
+        else if(action==='center'){camera={x:-42,y:115,zoom:.5};}
         else if(action==='opt'){
           if(decisionLocked)return;
           var i=+btn.dataset.i;
@@ -2039,11 +2203,11 @@
         var hit=null,best=1e9;
         BUILDINGS.forEach(function(b){
           if(b._bubble&&Math.hypot(x-b._bubble[0],y-b._bubble[1])<30){hit={collect:b.id};best=-1;return;}
-          var p=projectBuilding(cv,b),d=Math.hypot(x-p[0],y-(p[1]-(photoReady()?8:28*camera.zoom)));
+          var p=projectBuilding(cv,b),d=Math.hypot(x-p[0],y-(p[1]-28*camera.zoom));
           if(d<best){best=d;hit={building:b.id};}
         });
         if(hit&&hit.collect){click();collectBuilding(hit.collect,{getBoundingClientRect:function(){return {left:e.clientX-15,top:e.clientY-15,width:30,height:30};}});}
-        else if(hit&&best<(photoReady()?86:64)){click();openBuilding(hit.building);}
+        else if(hit&&best<72){click();openBuilding(hit.building);}
         else closePanel();
       }
       drag=null;
@@ -2071,6 +2235,8 @@
   try{
     window.__campTest={
       events:EVENTS,extraEvents:EXTRA_EVENTS,buildings:BUILDINGS,photoReady:photoReady,
+      missingPrereqs:missingPrereqs,buildTime:buildTime,constructingCount:constructingCount,
+      capacities:capacities,sphereCheck:sphereCheck,rankOf:rankOf,startConstruction:startConstruction,communities:communities,
       state:function(){return S;},
       camera:function(){return camera;},
       setCamera:function(x,y,z){camera={x:x,y:y,zoom:z};},

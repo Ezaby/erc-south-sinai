@@ -1,13 +1,15 @@
-/* CODE 7 — الملف الشخصي الاحترافي (v10): صورة اللاعب + الألقاب + الأوسمة.
+/* CODE 7 — حسابي: الصورة الشخصية + الألقاب + الأوسمة (v59).
    Module: profile.js — self-contained IIFE, loads AFTER app.js.
-   STORAGE VERDICT (same as the WS4 learning store): game_progress has a FIXED
-   column set and profiles' known columns are identity-only (full_name /
-   membership_no / phone) — there is no verified avatar column, so the photo
-   lives in a dedicated localStorage store keyed by userId
-   ('code7-photo-<userId>', a ≤256px JPEG data URL, ~15–30 KB). A best-effort
-   Supabase profiles.avatar_url update is attempted for volunteers inside
-   try/catch — if the column does not exist it fails silently and the local
-   copy stands; login can NEVER break because of the photo. Titles + the
+   الصورة الشخصية نفسها هي أفاتار اللاعب في حسابه والرئيسية والنقاش:
+   بتتعرض زي ما هي بإطار نظيف بس، من غير أي رسم فوقها. الرفع والحذف
+   من «حسابي» فقط، وبموافقة صريحة قبل اختيار الصورة.
+   STORAGE: localStorage only, keyed by userId ('code7-photo-<userId>',
+   a ≤640px JPEG data URL, aspect preserved). The photo NEVER leaves the
+   device — no upload, no cloud mirror. The pre-v59 composited image
+   (720×900, drawn-over) may still sit in 'code7-avatar-<userId>' and/or
+   mirrored into the photo key: that data is PRESERVED untouched until the
+   player replaces or deletes it, but it is never displayed — only a clean
+   original photo is. Titles + the
    badge-seen set are localStorage too ('code7-title-<userId>',
    'code7-badges-seen-<userId>'). Badges themselves are COMPUTED from existing
    progress data on every read — nothing extra is persisted for them. */
@@ -29,19 +31,54 @@
   var LEADER_NO = 573, LEADER_NAME = 'ق. حنين المنجي', LEADER_TITLE = 'قائدة المهمة';
   function isLeaderUser() { try { return (typeof ME !== 'undefined' && ME && ME.type === 'volunteer' && +ME.membership === LEADER_NO); } catch (e) { return false; } }
 
-  /* ---------- photo ---------- */
+  /* ---------- photo (حسابي only; local only; clean original only) ---------- */
   var photoKey = function () { return 'code7-photo-' + uid(); };
-  function getPhoto() { var u = uid(); if (!u) return null; var v = lsGet(photoKey()); return (v && v.indexOf('data:image/') === 0) ? v : null; }
-  function setPhoto(dataUrl) {
-    if (!uid()) return false;
-    if (!dataUrl) { lsDel(photoKey()); return true; }
-    var ok = lsSet(photoKey(), dataUrl);
-    /* best-effort cloud mirror for volunteers — NEVER blocks or breaks anything */
+  var legacyKey = function () { return 'code7-avatar-' + uid(); };
+  function rawPhoto() { var u = uid(); if (!u) return null; var v = lsGet(photoKey()); return (v && v.indexOf('data:image/') === 0) ? v : null; }
+  /* Synchronous JPEG size from the data URL header (SOF marker). The old
+     drawn-over composite was always exactly 720×900; a clean photo stored
+     here is ≤640px on its long side, so the size tells them apart. */
+  function jpegSize(dataUrl) {
     try {
-      if (typeof ME !== 'undefined' && ME && ME.type === 'volunteer' && typeof sb !== 'undefined' && sb) {
-        Promise.resolve(sb.from('profiles').update({ avatar_url: dataUrl }).eq('id', ME.userId)).catch(function () {});
+      var b64 = String(dataUrl).split(',')[1] || '';
+      var bin = atob(b64.slice(0, 65536));
+      if (bin.length < 4 || bin.charCodeAt(0) !== 0xFF || bin.charCodeAt(1) !== 0xD8) return null;
+      var i = 2;
+      while (i + 9 < bin.length) {
+        if (bin.charCodeAt(i) !== 0xFF) return null;
+        var marker = bin.charCodeAt(i + 1);
+        if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+          return { h: (bin.charCodeAt(i + 5) << 8) + bin.charCodeAt(i + 6),
+                   w: (bin.charCodeAt(i + 7) << 8) + bin.charCodeAt(i + 8) };
+        }
+        var len = (bin.charCodeAt(i + 2) << 8) + bin.charCodeAt(i + 3);
+        if (len < 2) return null;
+        i += 2 + len;
       }
     } catch (e) {}
+    return null;
+  }
+  function isLegacyComposite(dataUrl) {
+    var sz = dataUrl ? jpegSize(dataUrl) : null;
+    return !!(sz && sz.w === 720 && sz.h === 900);
+  }
+  /* a preserved pre-v59 composite exists (in either key) but is never shown */
+  function hasLegacyPhoto() {
+    if (!uid()) return false;
+    if (isLegacyComposite(rawPhoto())) return true;
+    var v = lsGet(legacyKey());
+    return !!(v && v.indexOf('data:image/') === 0);
+  }
+  /* the clean original photo — the only thing ever displayed anywhere */
+  function getPhoto() {
+    var v = rawPhoto();
+    return (v && !isLegacyComposite(v)) ? v : null;
+  }
+  function setPhoto(dataUrl) {
+    if (!uid()) return false;
+    if (!dataUrl) { lsDel(photoKey()); lsDel(legacyKey()); return true; }
+    var ok = lsSet(photoKey(), dataUrl);
+    if (ok) lsDel(legacyKey());   /* replaced by the clean original the player just chose */
     return ok;
   }
   function fileToPhoto(file, done) {
@@ -49,13 +86,13 @@
     var img = new Image();
     img.onload = function () {
       try {
-        var S = 256, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var S = 640, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
         var sc = Math.min(1, S / Math.max(w, h));
         var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
         var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
         cv.getContext('2d').drawImage(img, 0, 0, cw, ch);
         URL.revokeObjectURL(url);
-        done(cv.toDataURL('image/jpeg', 0.85));
+        done(cv.toDataURL('image/jpeg', 0.88));
       } catch (e) { URL.revokeObjectURL(url); done(null); }
     };
     img.onerror = function () { URL.revokeObjectURL(url); done(null); };
@@ -161,8 +198,11 @@
     /* hero medallion (renderHome has just reset it to the initial letter) */
     var av = $('pcAvatar');
     if (av && photo) {
-      av.innerHTML = '<img src="' + photo + '" alt="">';
+      av.innerHTML = '<img src="' + photo + '" alt="صورتك الشخصية" style="object-position:center 20%">';
       av.classList.add('has-photo');
+    } else if (av && av.classList.contains('has-photo')) {
+      av.classList.remove('has-photo');
+      av.textContent = ((typeof ME !== 'undefined' && ME && ME.name) || '؟').trim().charAt(0) || '؟';
     }
     /* hero meta line gains the chosen title — the leader's meta carries her mission title */
     var meta = $('pcMeta');
@@ -179,7 +219,7 @@
     var photo = getPhoto();
     var initial = '?';
     try { if (typeof ME !== 'undefined' && ME && ME.name) initial = ME.name.trim().charAt(0) || '?'; } catch (e) {}
-    if (photo) return '<div class="pf-avatar" style="width:' + size + 'px;height:' + size + 'px"><img src="' + photo + '" alt=""></div>';
+    if (photo) return '<div class="pf-avatar" style="width:' + size + 'px;height:' + Math.round(size * 1.18) + 'px;border-radius:18px"><img src="' + photo + '" alt="صورتك الشخصية" style="object-position:center 20%"></div>';
     var lvl = 0; try { lvl = rankInfo(points()).level; } catch (e) {}
     return '<div class="pf-avatar medallion r' + lvl + '" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.38) + 'px">' + escH(initial) + '</div>';
   }
@@ -187,6 +227,7 @@
     var slot = $('pfSlot');
     if (!slot || !uid()) return;
     var photo = getPhoto();
+    var legacy = hasLegacyPhoto();
     var title = currentTitle();
     var leader = isLeaderUser();
     var states = badgeStates();
@@ -199,12 +240,16 @@
           '<div class="pf-title-line">اللقب: «' + escH(leader ? LEADER_TITLE : title.name) + '»</div>' +
           '<div class="pf-sub">' + escH((typeof rankFor === 'function') ? rankFor(points()) : '') + ' · ' + ar(points()) + ' نقطة · ⭐ ' + ar(stars()) + '</div></div>' +
         '</div>' +
+        '<label style="display:flex;gap:10px;align-items:flex-start;margin-top:13px;background:rgba(232,17,45,.08);border:1px solid rgba(232,17,45,.4);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.7;cursor:pointer">' +
+          '<input type="checkbox" id="pfPhotoConsent" style="width:22px;height:22px;margin-top:2px;accent-color:#e8112d;flex:none">' +
+          '<span>موافق إن صورتي الشخصية تظهر زي ما هي — بإطار نظيف بس ومن غير أي رسم فوقها — في حسابي والرئيسية ونقاشي مع المتطوعين. الصورة بتتخزن على جهازي بس ومش بتطلع بره، وأقدر أحذفها في أي وقت من هنا.</span></label>' +
         '<div class="pf-photo-btns">' +
-          '<button class="btn btn-red small" id="pfPhotoBtn">📷 ' + (photo ? 'غيّر صورتك' : 'حط صورتك') + '</button>' +
-          (photo ? '<button class="btn btn-dark small" id="pfPhotoDel">🗑 شيل الصورة</button>' : '') +
+          '<button class="btn btn-red small" id="pfPhotoBtn" disabled>📷 ' + (photo ? 'غيّر صورتك' : 'حط صورتك') + '</button>' +
+          ((photo || legacy) ? '<button class="btn btn-dark small" id="pfPhotoDel">🗑 ' + (photo ? 'شيل الصورة' : 'احذف الصورة القديمة') + '</button>' : '') +
           '<input type="file" id="pfPhotoFile" accept="image/*" class="hidden">' +
         '</div>' +
-        '<p class="pf-note">صورتك بتظهر في الواجهة وكارت النتيجة ولوحة الأوائل. بتتخزن على جهازك ده (وبنحاول نرفعها لحسابك لو أنت متطوع).</p>' +
+        (legacy && !photo ? '<p class="pf-note">عندك صورة قديمة محفوظة على الجهاز من نسخة سابقة، وهي مش بتتعرض. ارفع صورتك الأصلية هنا عشان تظهر زي ما هي، أو احذف القديمة.</p>' : '') +
+        '<p class="pf-note">صورتك الشخصية هي أفاتارك: بتظهر في حسابك والرئيسية وكارت النتيجة ولوحة الأوائل ونقاشك مع المتطوعين. بتتخزن على جهازك ده بس.</p>' +
         '<div class="msg" id="pfPhotoMsg"></div>' +
       '</div>' +
       '<div class="card"><h3>🎖 اختار لقبك</h3><div class="pf-titles">' +
@@ -220,21 +265,29 @@
           return '<div class="pf-badge' + (b.unlocked ? '' : ' locked') + '"><span class="pf-bi">' + b.icon + '</span><b>' + escH(b.name) + '</b><small>' + (b.unlocked ? '✅ معاك' : '🔒 ' + escH(b.desc)) + '</small></div>';
         }).join('') +
       '</div></div>';
-    var fb = $('pfPhotoBtn'), fi = $('pfPhotoFile');
-    if (fb && fi) fb.onclick = function () { click(); fi.click(); };
+    var fb = $('pfPhotoBtn'), fi = $('pfPhotoFile'), consent = $('pfPhotoConsent');
+    if (consent && fb) consent.onchange = function () { fb.disabled = !consent.checked; };
+    if (fb && fi) fb.onclick = function () { if (consent && !consent.checked) return; click(); fi.click(); };
     if (fi) fi.onchange = function () {
       var f = fi.files && fi.files[0];
       if (!f) return;
       fileToPhoto(f, function (dataUrl) {
-        var m = $('pfPhotoMsg');
         if (dataUrl && setPhoto(dataUrl)) {
-          if (m) { m.textContent = '✅ اتحفظت صورتك.'; m.className = 'msg ok'; }
-          applyProfileUI();
-        } else if (m) { m.textContent = 'الصورة ما اتحفظتش — جرّب صورة تانية أصغر.'; m.className = 'msg err'; }
+          applyProfileUI();   /* re-renders the panel — set the message after */
+          var m = $('pfPhotoMsg');
+          if (m) { m.textContent = '✅ اتحفظت صورتك الشخصية على جهازك، وهتظهر زي ما هي.'; m.className = 'msg ok'; }
+        } else {
+          var m2 = $('pfPhotoMsg');
+          if (m2) { m2.textContent = 'الصورة ما اتحفظتش — جرّب صورة تانية أصغر.'; m2.className = 'msg err'; }
+        }
       });
     };
     var del = $('pfPhotoDel');
-    if (del) del.onclick = function () { click(); setPhoto(null); applyProfileUI(); };
+    if (del) del.onclick = function () {
+      click(); setPhoto(null); applyProfileUI();
+      var m = $('pfPhotoMsg');
+      if (m) { m.textContent = '🗑 اتحذفت صورتك من الجهاز.'; m.className = 'msg ok'; }
+    };
     slot.querySelectorAll('[data-title]').forEach(function (btn) {
       btn.onclick = function () {
         click();
@@ -247,6 +300,8 @@
   /* ---------- public API (used by the result card + leaderboard) ---------- */
   window.C7Profile = {
     photo: getPhoto,
+    hasLegacyPhoto: hasLegacyPhoto,
+    deletePhoto: function () { var ok = setPhoto(null); applyProfileUI(); return ok; },
     title: function () { return isLeaderUser() ? LEADER_TITLE : currentTitle().name; },
     leader: isLeaderUser,
     badges: badgeStates,

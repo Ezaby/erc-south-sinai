@@ -66,7 +66,7 @@ function rankInfo(pts) {
   return {level, cur, next, pct: next ? Math.min(100, Math.round((pts - cur.at) / (next.at - cur.at) * 100)) : 100};
 }
 function epDone(id) { return !!P.episodes[id]; }
-function seasonDone(snum) { return DATA.seasons[snum - 1].episodes.every(e => epDone(e.id)); }
+function seasonDone(snum) { const s = DATA.seasons[snum - 1]; return !!s && s.episodes.every(e => epDone(e.id)); }
 function allEpisodes() { return DATA.seasons.flatMap(s => s.episodes.map(e => ({...e, season: s}))); }
 /* ---- season 3 branching: one incident, two paths (fire / leak-only) ----
    After s3e2, a first path is drawn at random and stored per user; the other
@@ -382,7 +382,7 @@ function lineById(id) { return DATA.lines[id] || {id, text: ''}; }
 const SCREENS = ['scr-auth', 'scr-leader', 'scr-home', 'scr-play', 'scr-free', 'scr-sim', 'scr-board', 'scr-card', 'scr-library', 'scr-review'];
 function show(id) {
   if (id !== 'scr-play') { sceneOff(); if (window.C7FS) C7FS.exit(); } // leaving the player always tears the living scene down
-  SCREENS.forEach(s => el(s).classList.toggle('hidden', s !== id));
+  SCREENS.forEach(s => { const n = el(s); if (n) n.classList.toggle('hidden', s !== id); });
   stopHeartbeat(); ambStop(); alarm(false); stopSimTimer();
   // v8 shell: keep the tab panels + bottom tab bar in sync with the visible screen
   if (id === 'scr-board') HOME_TAB = 'board';
@@ -532,23 +532,37 @@ function dueReviewItems() {
    only existing accounts may log in. To reopen registration later, flip
    this ONE flag to true — UI entry points and signup handlers follow it. */
 const REGISTRATION_OPEN = false;
+/* Single-number exception (Mohamed, 2026-12-17): «502 خلي التسجيل للعبة
+   متاح للرقم دا» — membership 502 may create a volunteer account while
+   general registration stays frozen. The number must ALSO exist active and
+   unclaimed in membership_registry (check_membership/claim_membership
+   enforce that server-side); this list only lifts the client freeze. */
+const REGISTRATION_ALLOWLIST = ['502'];
 const REGISTRATION_CLOSED_MSG = 'التسجيل مقفول حاليًا — الدخول للحسابات المسجلة فقط';
+function normalizeMembershipNo(v) {
+  return String(v || '').trim()
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/\D/g, '');
+}
+function registrationAllowedFor(no) {
+  return REGISTRATION_OPEN || REGISTRATION_ALLOWLIST.includes(normalizeMembershipNo(no));
+}
 function applyRegistrationFreeze() {
   if (REGISTRATION_OPEN) return;
-  const link = el('linkVolSignup');
-  if (link && link.parentElement) link.parentElement.classList.add('hidden');
-  ['volSignup', 'tabVisNew', 'visNew'].forEach(id => { const n = el(id); if (n) n.classList.add('hidden'); });
+  /* Volunteer signup stays reachable so the allowlisted number can register;
+     the handler rejects every other number. Visitor signup stays closed. */
+  ['tabVisNew', 'visNew'].forEach(id => { const n = el(id); if (n) n.classList.add('hidden'); });
   const visOld = el('visOld'); if (visOld) visOld.classList.remove('hidden');
   const tOld = el('tabVisOld'), tNew = el('tabVisNew');
   if (tOld) tOld.classList.add('on');
   if (tNew) { tNew.classList.remove('on'); tNew.onclick = () => {}; }
-  if (link) link.onclick = () => {};
   ['authMain', 'authVolunteer', 'authVisitor'].forEach(id => {
     const host = el(id);
     if (!host || host.querySelector('.reg-closed-note')) return;
     const note = document.createElement('div');
     note.className = 'reg-closed-note';
-    note.textContent = '🔒 ' + REGISTRATION_CLOSED_MSG;
+    note.textContent = '🔒 التسجيل مقفول حاليًا — متاح فقط لرقم عضوية معتمد من إدارة الفرع، والدخول للحسابات المسجلة.';
     note.style.cssText = 'margin:12px 0 4px;padding:10px 12px;border:1px solid rgba(200,16,46,.55);background:rgba(200,16,46,.12);border-radius:12px;font-weight:800;font-size:14.5px;line-height:1.8;text-align:center';
     host.insertBefore(note, host.children[1] || null);
   });
@@ -670,9 +684,9 @@ function wireAuth() {
     if (r.data && r.data.user) routeAfterLogin(r.data.user);
   };
   el('btnVolSignup').onclick = async () => {
-    if (!REGISTRATION_OPEN) return msg(el('signupMsg'), REGISTRATION_CLOSED_MSG);
     const email = el('sEmail').value.trim(), pass = el('sPass').value,
-          no = el('sMemberNo').value.trim(), phone = el('sPhone').value.trim();
+          no = normalizeMembershipNo(el('sMemberNo').value), phone = el('sPhone').value.trim();
+    if (!registrationAllowedFor(no)) return msg(el('signupMsg'), REGISTRATION_CLOSED_MSG);
     if (!email || pass.length < 6 || !no || !phone) return msg(el('signupMsg'), 'كمّل كل الخانات، وكلمة السر ٦ أحرف على الأقل.');
     const btn = el('btnVolSignup'); btn.disabled = true;
     msg(el('signupMsg'), 'بنتحقق من رقم العضوية…', true);
@@ -759,21 +773,24 @@ function wireAuth() {
 
 /* =============== home =============== */
 function renderHome() {
+  if (!ME) return;
   const ri = rankInfo(totalPoints());
   const av = el('pcAvatar');
-  av.textContent = (ME.name || '؟').trim().charAt(0);
-  av.className = 'medallion r' + ri.level;
+  if (!av.querySelector('img')) av.textContent = (ME.name || 'متطوع').trim().charAt(0) || 'م';
+  av.className = 'medallion r' + ri.level + (av.querySelector('img') ? ' has-photo' : '');
   el('pcRankBadge').textContent = ri.level === 0 ? '☆' : '★'.repeat(ri.level);
-  el('pcName').textContent = ME.name;
+  el('pcName').textContent = ME.name || 'متطوع';
   el('pcMeta').textContent = (ME.type === 'volunteer' ? 'متطوع — الهلال الأحمر' : 'زائر');
   el('pcRankChip').textContent = 'الرتبة: ' + rankFor(totalPoints());
   el('pcRankFill').style.width = ri.pct + '%';
   el('pcRankNext').textContent = ri.next
     ? 'باقي ' + AR(ri.next.at - totalPoints()) + ' نقطة على رتبة «' + ri.next.name + '»'
     : '🏆 وصلت لأعلى رتبة — قائد فريق';
-  el('pcPoints').textContent = AR(totalPoints());
-  el('pcStars').textContent = AR(totalStars()) + ' / ' + AR(allEpisodes().length * 3);
-  el('pcStreak').textContent = AR(P.streak_count || 0);
+  /* v59: western digits on the home stat cards — Arabic-Indic ٠ reads as
+     a dot at card size, so a real 0 looked like a missing value. */
+  el('pcPoints').textContent = String(totalPoints());
+  el('pcStars').textContent = totalStars() + ' / ' + (allEpisodes().length * 3);
+  el('pcStreak').textContent = String(P.streak_count || 0);
   // v8 hero: progress ring around the medallion + backdrop = the current episode's scene
   const ring = el('pcRing'); if (ring) ring.style.setProperty('--p', ri.pct);
   const hart = el('heroArt'); if (hart) { hart.style.opacity = ''; hart.src = 'assets/scenes/' + (P.current_ep || 's1e1') + '.webp'; }
