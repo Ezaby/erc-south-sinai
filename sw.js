@@ -2,8 +2,8 @@
 // Strategy: cache-first for the site shell and static assets so the
 // first-aid section and emergency numbers work offline after first visit.
 // Map tiles and API calls are never cached (always live).
-const CACHE = "erc-ss-v7";
-const CORE = ["/", "/index.html", "/manifest.webmanifest"];
+const CACHE = "erc-ss-v8";
+const CORE = ["/", "/index.html", "/camp.html", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

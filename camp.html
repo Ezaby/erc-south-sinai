@@ -1,0 +1,1618 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>المخيم — خطة الإيواء بمعايير سفير | الهلال الأحمر المصري — فرع جنوب سيناء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --ink:#17202b; --muted:#5d6b7a; --line:#e2e7ee;
+    --red:#c8102e; --red-ink:#a50d26; --red-soft:#fdeef0;
+    --ok:#177245; --ok-soft:#e7f4ec; --warn:#9a6206; --warn-soft:#fdf3e0;
+    --bad:#b3261e; --bad-soft:#fdecea; --chip:#eef1f5; --input:#fbfcfd;
+    --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 24px -18px rgba(20,30,45,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10141a; --card:#181e27; --ink:#eef2f7; --muted:#9fb0c2; --line:#2a3442;
+      --red:#ff4d67; --red-ink:#ff8095; --red-soft:#33161d;
+      --ok:#4cc38a; --ok-soft:#12301f; --warn:#f5b544; --warn-soft:#33270e;
+      --bad:#ff7a70; --bad-soft:#361815; --chip:#222b38; --input:#12171f;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
+    font-size:16px;line-height:1.65;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 76px);
+  }
+  h1,h2,h3{font-family:"Cairo",sans-serif;line-height:1.35;margin:0}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px 16px 8px}
+  header.top{padding:6px 2px 14px}
+  header.top h1{font-size:clamp(26px,5vw,38px);font-weight:900}
+  header.top h1 .accent{color:var(--red)}
+  header.top p{margin:6px 0 0;color:var(--muted);max-width:760px}
+  .top-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  button{font-family:inherit;cursor:pointer}
+  .btn{
+    min-height:44px;padding:9px 18px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-weight:700;font-size:15px;
+  }
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.primary{color:#1a0509}}
+  .btn:active{transform:translateY(1px)}
+
+  /* sticky verdict strip */
+  .strip{
+    position:sticky;top:0;z-index:20;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;margin-bottom:16px;
+    display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;
+  }
+  .strip .verdict{font-family:"Cairo";font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--muted);flex:none}
+  .dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+  .strip .stat{color:var(--muted);font-size:14px}
+  .strip .stat b{color:var(--ink);font-size:17px;font-family:"Cairo"}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+  @media (min-width:1020px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+  .col{display:grid;gap:16px;min-width:0}
+  section.card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);padding:18px;
+  }
+  section.card > h2{font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
+  .step{
+    flex:none;width:30px;height:30px;border-radius:9px;background:var(--red-soft);color:var(--red-ink);
+    display:grid;place-items:center;font-size:15px;font-weight:800;
+  }
+  .hint{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+  .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+  @media (min-width:640px){.fields.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .field{display:grid;gap:5px;min-width:0}
+  .field.wide{grid-column:1/-1}
+  label{font-weight:600;font-size:14px}
+  label .unit{color:var(--muted);font-weight:400;font-size:12.5px}
+  input,select{
+    width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;
+    background:var(--input);color:var(--ink);font-family:inherit;font-size:16px;
+  }
+  input:focus,select:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
+  input[type=number]{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* toggle chips */
+  .toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .tgl{
+    min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--chip);color:var(--muted);font-weight:600;font-size:14px;
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .tgl .mark{width:18px;height:18px;border-radius:6px;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:12px;color:transparent;flex:none}
+  .tgl[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ink)}
+  .tgl[aria-pressed="true"] .mark{background:var(--ok);border-color:var(--ok);color:#fff}
+
+  /* spaces */
+  .space-row{
+    border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;background:var(--input);
+  }
+  .space-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (min-width:640px){.space-grid{grid-template-columns:1.6fr .7fr .9fr 1fr 1fr auto}}
+  .space-cap{margin-top:9px;font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .space-cap b{color:var(--ink)}
+  .del{
+    min-width:44px;min-height:46px;border-radius:11px;border:1px solid var(--line);
+    background:var(--card);color:var(--bad);font-size:18px;align-self:end;
+  }
+  .add-space{margin-top:12px;width:100%;border-style:dashed}
+  .steps-tool{margin-top:14px;border:1px dashed var(--line);border-radius:14px;padding:12px}
+  .steps-tool h3{font-size:15px;font-weight:700}
+  .steps-out{margin-top:8px;font-size:14px;color:var(--muted)}
+  .steps-out b{color:var(--ink)}
+
+  /* plan output */
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+  @media (min-width:640px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .kpi{background:var(--input);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .kpi .v{font-family:"Cairo";font-weight:900;font-size:24px;line-height:1.2}
+  .kpi .l{color:var(--muted);font-size:13px}
+  .kpi.bad .v{color:var(--bad)} .kpi.ok .v{color:var(--ok)} .kpi.warn .v{color:var(--warn)}
+
+  table{width:100%;max-width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px;table-layout:auto}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;overflow-wrap:anywhere}
+  th{color:var(--muted);font-weight:600;font-size:13px}
+  td.num,th.num{font-variant-numeric:tabular-nums}
+  table.standards td:first-child,table.standards th:first-child{width:34%}
+  section.card{overflow:hidden}
+  .bottombar .btn{flex:none}
+  .pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+  .pill.ok{background:var(--ok-soft);color:var(--ok)}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .pill.bad{background:var(--bad-soft);color:var(--bad)}
+  .pill.na{background:var(--chip);color:var(--muted)}
+  .bar{height:6px;border-radius:99px;background:var(--chip);margin-top:6px;overflow:hidden;min-width:70px}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--ok)}
+  .bar i.warn{background:var(--warn)} .bar i.bad{background:var(--bad)}
+  .sub{color:var(--muted);font-size:12.5px;display:block}
+  @media (max-width:560px){
+    table.gaps th:nth-child(2),table.gaps td:nth-child(2){display:none}
+    th,td{padding:8px 5px}
+  }
+
+  ul.actions{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+  ul.actions li{display:flex;gap:10px;align-items:flex-start}
+  ul.actions .n{
+    flex:none;width:24px;height:24px;border-radius:8px;background:var(--chip);color:var(--muted);
+    display:grid;place-items:center;font-size:12.5px;font-weight:800;margin-top:2px;
+  }
+  ul.alerts{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+  ul.alerts li{
+    border-radius:12px;padding:10px 13px;font-size:14.5px;display:flex;gap:9px;align-items:flex-start;
+  }
+  ul.alerts li.bad{background:var(--bad-soft)}
+  ul.alerts li.warn{background:var(--warn-soft)}
+  ul.alerts li.ok{background:var(--ok-soft)}
+  .phase{margin-top:16px}
+  .phase h3{font-size:16px;font-weight:800}
+  .phase h3 span{color:var(--red-ink)}
+  .empty{color:var(--muted);text-align:center;padding:26px 10px}
+  .empty .big{font-family:"Cairo";font-weight:800;font-size:19px;color:var(--ink)}
+  .plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .toast{
+    position:fixed;inset-inline:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 84px);
+    z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;
+    text-align:center;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;
+    max-width:520px;margin-inline:auto;
+  }
+  .toast.show{opacity:1}
+  .bottombar{
+    position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--card);
+    border-top:1px solid var(--line);padding:10px 16px;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);
+    display:flex;gap:10px;align-items:center;
+  }
+  .bottombar .info{flex:1;min-width:0;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bottombar .info b{color:var(--ink)}
+  @media (min-width:1020px){.bottombar{display:none} body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}}
+  footer{color:var(--muted);font-size:13px;padding:18px 4px 6px}
+  details.sub{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;background:var(--input)}
+  details.sub summary{cursor:pointer;font-family:"Cairo";font-weight:800;font-size:16px;padding:12px 0 2px;min-height:44px}
+  details.sub .hint{margin-top:2px}
+  .mapbox{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f7f9fb}
+  .mapbox svg{display:block;width:100%;height:auto}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-inline-end:5px;vertical-align:-2px;border:1px solid rgba(0,0,0,.18)}
+  .score{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .meter{flex:1;min-width:140px;height:10px;border-radius:99px;background:var(--chip);overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--ok)}
+  .camps{display:grid;gap:12px;margin-top:14px}
+  .camp{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--input)}
+  .camp h3{font-size:16px;font-weight:800}
+  .camp p{margin:5px 0 0;font-size:14px;color:var(--muted)}
+  .camp p b{color:var(--ink)}
+  header.top{border-bottom:3px solid var(--red);margin-bottom:16px}
+  .weatherbox{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--input);font-size:14.5px}
+  .weatherbox .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:10px}
+  .weatherbox .day{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px;text-align:center;font-size:13px;color:var(--muted)}
+  .weatherbox .day b{display:block;color:var(--ink);font-family:"Cairo";font-size:16px}
+  .layers{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .layers button{min-height:40px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--muted);font-weight:700;font-size:13.5px}
+  .layers button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .floorplan{display:grid;gap:10px;margin-top:12px}
+  .floorplan h4{margin:0;font-family:"Cairo";font-size:15px}
+  .rooms{display:flex;flex-wrap:wrap;gap:7px}
+  .room{flex:1 1 104px;max-width:190px;border:1.5px solid var(--line);border-radius:11px;padding:8px;font-size:12.5px;background:var(--input)}
+  .room b{display:block;font-size:13px}
+  .room.full{border-color:var(--warn);background:var(--warn-soft)}
+  .room.iso{border-color:var(--bad);background:var(--bad-soft)}
+  .room.free{border-color:var(--ok);background:var(--ok-soft)}
+  @media print{.layers{display:none}}
+  @media print{
+    .bottombar,.top-actions,.plan-actions,.toast{display:none}
+    body{background:#fff;padding:0}
+    section.card{box-shadow:none;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p style="margin:0 0 8px"><a href="./" style="color:var(--red);font-weight:800;text-decoration:none">← الهلال الأحمر المصري — فرع جنوب سيناء</a></p>
+    <h1><span class="accent">المخيم</span> — خطة الإيواء بمعايير سفير</h1>
+    <p>جاوب على أسئلة المكان والأرض والنازحين والإمكانيات، وهتطلع لك خطة كاملة وخريطة توزيع مرسومة على أبعاد أرضك: مين ينام فين، المياه والحمامات والعزل يتحطوا فين حسب الانحدار والرياح، إيه الناقص بالظبط، وتعمل إيه أول ٢٤ ساعة وبعدها. كل سؤال تجاوبه بيخلي الخريطة أدق، واللي مش عارفه سيبه فاضي وهيظهر لك في قائمة البيانات الناقصة — مش هيتحسب صفر. الحساب بقواعد ثابتة من دليل سفير وخبرة المخيمات، مش ذكاء اصطناعي.</p>
+    <div class="top-actions">
+      <button class="btn primary" id="btnExample" type="button">جرّب بمثال: معسكر الكشافة بالسويس</button>
+      <button class="btn" id="btnReset" type="button">تصفير النموذج</button>
+    </div>
+  </header>
+
+  <div class="strip" aria-live="polite">
+    <div class="verdict"><span class="dot" id="stripDot"></span><span id="stripVerdict">لسه مفيش بيانات</span></div>
+    <div class="stat">الأفراد <b id="stripPeople">٠</b></div>
+    <div class="stat">سعة النوم <b id="stripCap">٠</b></div>
+    <div class="stat">الفرق <b id="stripDiff">—</b></div>
+  </div>
+
+  <div class="grid">
+    <!-- ============ FORM ============ -->
+    <div class="col" id="formCol">
+      <section class="card">
+        <h2><span class="step">١</span> المكان والأرض — أسئلة الخريطة</h2>
+        <p class="hint">الأسئلة دي هي اللي بترسم الخريطة: الأبعاد والشكل والزوايا والانحدار وطبيعة الأرض. اللي مش عارفه سيبه فاضي.</p>
+        <div class="fields">
+          <div class="field wide">
+            <label for="siteName">اسم المكان</label>
+            <input id="siteName" type="text" placeholder="مثال: معسكر الكشافة — السويس">
+          </div>
+          <div class="field">
+            <label for="siteType">طبيعة المكان</label>
+            <select id="siteType">
+              <option value="building">مبنى قائم (نزل / مدرسة / مركز شباب)</option>
+              <option value="camp">مخيم / أرض مفتوحة بخيام</option>
+              <option value="campExt">مخيم، وبعض الخدمات برّه الموقع</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="climate">الجو والطبخ</label>
+            <select id="climate">
+              <option value="3.5">دافئ — ٣٫٥ م² للفرد</option>
+              <option value="4.5">بارد أو طبخ داخل المأوى — ٤٫٥ م²</option>
+              <option value="5.5">بارد جدًا / إقامة طويلة — ٥٫٥ م²</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="siteArea">مساحة الأرض الكلية <span class="unit">م² — سيبها صفر لو مش عارف</span></label>
+            <input id="siteArea" type="number" min="0" inputmode="numeric" value="0">
+          </div>
+          <div class="field">
+            <label for="days">مدة الإيواء المتوقعة <span class="unit">يوم</span></label>
+            <input id="days" type="number" min="1" inputmode="numeric" value="7">
+          </div>
+        </div>
+        <div class="toggles" id="siteToggles">
+          <button type="button" class="tgl" data-k="separation" aria-pressed="true"><span class="mark">✓</span>ينفع نفصل نوم الرجال عن النساء</button>
+          <button type="button" class="tgl" data-k="lighting" aria-pressed="false"><span class="mark">✓</span>إضاءة ليلية شغالة</button>
+          <button type="button" class="tgl" data-k="access" aria-pressed="false"><span class="mark">✓</span>مدخل مهيأ للكراسي المتحركة</button>
+          <button type="button" class="tgl" data-k="lift" aria-pressed="false"><span class="mark">✓</span>في مصعد شغال</button>
+          <button type="button" class="tgl" data-k="isolationRoom" aria-pressed="false"><span class="mark">✓</span>في مكان عزل منفصل</button>
+          <button type="button" class="tgl" data-k="sewage" aria-pressed="true"><span class="mark">✓</span>الصرف الصحي شغال</button>
+          <button type="button" class="tgl" data-k="kitchenDay2" aria-pressed="false"><span class="mark">✓</span>المطبخ هيشتغل من اليوم الثاني</button>
+        </div>
+      
+        <details class="sub" open>
+          <summary>هندسة الموقع: الأبعاد والشكل والزوايا</summary>
+          <p class="hint">قيس بالمتر أو بالخطوات (حاسبة الخطوات تحت). الطول هو الواجهة اللي عليها المدخل غالبًا، والعرض هو العمق.</p>
+          <div class="fields c3">
+            <div class="field"><label for="siteLen">طول الأرض (الواجهة) <span class="unit">متر</span></label><input id="siteLen" type="number" min="0" inputmode="decimal" placeholder="؟"></div>
+            <div class="field"><label for="siteWid">عرض الأرض (العمق) <span class="unit">متر</span></label><input id="siteWid" type="number" min="0" inputmode="decimal" placeholder="؟"></div>
+            <div class="field"><label for="farWidth">عرض الطرف البعيد <span class="unit">متر — لو الشكل مش مستطيل</span></label><input id="farWidth" type="number" min="0" inputmode="decimal" placeholder="؟"></div>
+            <div class="field"><label for="siteShape">شكل الأرض وزواياها</label>
+              <select id="siteShape">
+                <option value="">مش عارف / لسه ما اتقاسش</option>
+                <option value="rect">مستطيلة — زوايا قائمة تقريبًا</option>
+                <option value="trap">شبه منحرف — طرف أضيق من طرف</option>
+                <option value="tri">مثلثة أو زاوية حادة كبيرة</option>
+                <option value="lshape">على شكل حرف L أو فيها قصّة</option>
+                <option value="irreg">غير منتظمة الحدود</option>
+              </select></div>
+            <div class="field"><label for="gateSide">المدخل الرئيسي في جهة</label>
+              <select id="gateSide">
+                <option value="south">الجنوب (أسفل الخريطة)</option><option value="north">الشمال (أعلى الخريطة)</option>
+                <option value="east">الشرق</option><option value="west">الغرب</option>
+              </select></div>
+            <div class="field"><label for="unusablePct">نسبة أرض غير قابلة للاستخدام <span class="unit">٪ — مباني، شجر، صخر، زوايا ميتة</span></label><input id="unusablePct" type="number" min="0" max="90" inputmode="numeric" placeholder="؟"></div>
+            <div class="field"><label for="gateWidth">عرض أوسع مدخل <span class="unit">متر</span></label><input id="gateWidth" type="number" min="0" inputmode="decimal" placeholder="؟"></div>
+            <div class="field"><label for="fenceState">السور والبوابات</label>
+              <select id="fenceState"><option value="">مش عارف</option><option value="full">سور كامل وبوابة بتقفل</option><option value="partial">سور جزئي / فتحات</option><option value="none">مفيش سور</option></select></div>
+            <div class="field"><label for="expansion">في أرض جنب الموقع للتوسع؟</label>
+              <select id="expansion"><option value="">مش عارف</option><option value="yes">أيوه، متاحة</option><option value="no">لا، الموقع مقفول على كده</option></select></div>
+          </div>
+        </details>
+
+        <details class="sub" open>
+          <summary>الأرض والمياه والجو: الانحدار والتربة والتصريف</summary>
+          <p class="hint">الانحدار المثالي للمخيم ٢–٤٪: أقل من ١٪ المياه بتقف، وأكتر من ٥٪ صعب، وفوق ١٠٪ الأرض ما تنفعش مخيم. الانحدار = فرق الارتفاع ÷ المسافة × ١٠٠.</p>
+          <div class="fields c3">
+            <div class="field"><label for="slopePct">الانحدار <span class="unit">٪ — صفر = مستوية تمامًا</span></label><input id="slopePct" type="number" min="0" max="60" inputmode="decimal" placeholder="؟"></div>
+            <div class="field"><label for="slopeDir">الأرض بتنزل ناحية</label>
+              <select id="slopeDir"><option value="">مش عارف / مستوية</option><option value="south">الجنوب</option><option value="north">الشمال</option><option value="east">الشرق</option><option value="west">الغرب</option></select></div>
+            <div class="field"><label for="soil">طبيعة الأرض والتربة</label>
+              <select id="soil"><option value="">مش عارف</option>
+                <option value="sand">رملية — بتشرب المياه بسرعة</option>
+                <option value="loam">طميية / مختلطة — متوسطة</option>
+                <option value="clay">طينية — بتحبس المياه وتزحلق</option>
+                <option value="rock">صخرية — الحفر صعب</option>
+                <option value="salt">سبخة / مالحة — المياه الجوفية قريبة</option>
+                <option value="paved">مبلطة / خرسانة / ملعب</option></select></div>
+            <div class="field"><label for="flood">خطر المياه والسيول</label>
+              <select id="flood"><option value="">مش عارف</option>
+                <option value="none">مفيش خطر معروف، والأرض عالية</option>
+                <option value="pond">مياه بتتجمع وبتقف بعد المطر</option>
+                <option value="wadi">قريب من مجرى سيل / وادي</option>
+                <option value="flooded">المكان غرق قبل كده</option></select></div>
+            <div class="field"><label for="waterTable">عمق المياه الجوفية <span class="unit">متر تحت الأرض</span></label><input id="waterTable" type="number" min="0" inputmode="decimal" placeholder="؟"></div>
+            <div class="field"><label for="windDir">الرياح السائدة جاية من</label>
+              <select id="windDir"><option value="">مش عارف</option><option value="north">الشمال</option><option value="south">الجنوب</option><option value="east">الشرق</option><option value="west">الغرب</option></select></div>
+            <div class="field"><label for="shade">الظل والشجر</label>
+              <select id="shade"><option value="">مش عارف</option><option value="good">في ظل طبيعي كويس</option><option value="some">ظل بسيط</option><option value="none">مكشوفة للشمس تمامًا</option></select></div>
+            <div class="field"><label for="drainage">تصريف مياه المطر والصرف</label>
+              <select id="drainage"><option value="">مش عارف</option><option value="good">في مصرف / مجرى بيصرف بره الموقع</option><option value="poor">تصريف ضعيف، المياه بتلف جوه</option><option value="none">مفيش أي تصريف</option></select></div>
+          </div>
+        </details>
+
+        <details class="sub">
+          <summary>الموقع والطقس والمخاطر حوالين الموقع — شارك الموقع من هنا</summary>
+          <div class="fields c3">
+            <div class="field"><label for="waterSource">مصدر المياه</label>
+              <select id="waterSource"><option value="">مش عارف</option><option value="network">شبكة مياه شغالة</option><option value="well">بئر / مياه جوفية</option><option value="tanker">تانكر / نقل بالعربيات</option><option value="surface">ترعة / نهر / سطحية</option><option value="none">مفيش مصدر لسه</option></select></div>
+            <div class="field"><label for="waterDist">بعد مصدر المياه <span class="unit">متر</span></label><input id="waterDist" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+            <div class="field"><label for="power">الكهرباء</label>
+              <select id="power"><option value="">مش عارف</option><option value="grid">شبكة شغالة</option><option value="gen">مولد بس</option><option value="solar">طاقة شمسية / بطاريات</option><option value="none">مفيش</option></select></div>
+            <div class="field"><label for="hospitalKm">بعد أقرب مستشفى <span class="unit">كم</span></label><input id="hospitalKm" type="number" min="0" inputmode="decimal" placeholder="؟"></div>
+            <div class="field"><label for="hostDist">بعد أقرب تجمع سكاني / خدمات <span class="unit">كم</span></label><input id="hostDist" type="number" min="0" inputmode="decimal" placeholder="؟"></div>
+          </div>
+          <div class="fields c3">
+            <div class="field"><label for="lat">خط العرض <span class="unit">Latitude</span></label><input id="lat" type="number" step="any" inputmode="decimal" placeholder="مثال: 29.97"></div>
+            <div class="field"><label for="lon">خط الطول <span class="unit">Longitude</span></label><input id="lon" type="number" step="any" inputmode="decimal" placeholder="مثال: 32.55"></div>
+            <div class="field"><label for="tenure">اعتماد الموقع وحيازته</label>
+              <select id="tenure"><option value="">مش عارف</option><option value="approved">معتمد رسميًا / اتفاق استخدام مكتوب</option><option value="verbal">اتفاق شفهي بس</option><option value="none">مش معتمد / ممكن إخلاء</option></select></div>
+            <div class="field"><label for="toiletWaterDist">مسافة الحمامات من مصدر المياه <span class="unit">متر</span></label><input id="toiletWaterDist" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+            <div class="field"><label for="toiletVsWater">الحمامات بالنسبة لمصدر المياه</label>
+              <select id="toiletVsWater"><option value="">مش عارف</option><option value="down">أسفل منه في الانحدار (صح)</option><option value="up">أعلى منه في الانحدار (خطر تلوث)</option><option value="same">نفس المستوى</option></select></div>
+            <div class="field"><label for="priority">أولويتك عند التعارض</label>
+              <select id="priority"><option value="safety">الأمان الصحي والحماية</option><option value="speed">سرعة التسكين</option><option value="privacy">الخصوصية وقرب الأسر</option></select></div>
+            <div class="field wide"><label for="keepAreas">مناطق لازم تفضل زي ما هي / ممنوع البناء فيها <span class="unit">مثال: ملعب، مسجد، حديقة</span></label><input id="keepAreas" type="text" placeholder="اكتبها هنا وهتظهر على الخريطة"></div>
+          </div>
+          <div class="top-actions">
+            <button class="btn primary" id="btnLocate" type="button">شارك موقع المكان وهات الطقس</button>
+            <button class="btn" id="btnWeather" type="button">هات الطقس من الإحداثيات</button>
+          </div>
+          <div class="weatherbox" id="weatherOut">شارك موقع المكان أو دخّل إحداثياته، وهنجيب توقعات الحرارة والمطر والرياح والرطوبة من Open-Meteo ونربطها بالخطة والخريطة. لو الموقع أو النت مش متاح، كمّل يدوي عادي واختار اتجاه الرياح بنفسك فوق.</div>
+          <div class="toggles">
+            <button type="button" class="tgl" data-k="hzWadi" aria-pressed="false"><span class="mark">✓</span>وادي / مجرى سيل قريب</button>
+            <button type="button" class="tgl" data-k="hzRoad" aria-pressed="false"><span class="mark">✓</span>طريق سريع ملاصق</button>
+            <button type="button" class="tgl" data-k="hzPower" aria-pressed="false"><span class="mark">✓</span>خطوط كهرباء ضغط عالٍ فوق الموقع</button>
+            <button type="button" class="tgl" data-k="hzFuel" aria-pressed="false"><span class="mark">✓</span>وقود / غاز / مواد خطرة قريبة</button>
+            <button type="button" class="tgl" data-k="hzSlope" aria-pressed="false"><span class="mark">✓</span>منحدر أو خطر انهيار</button>
+            <button type="button" class="tgl" data-k="hzPollution" aria-pressed="false"><span class="mark">✓</span>تلوث / مقلب قمامة / صرف مكشوف</button>
+            <button type="button" class="tgl" data-k="truckAccess" aria-pressed="false"><span class="mark">✓</span>عربية نقل / تانكر تقدر تدخل</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">٢</span> الأفراد النازحون</h2>
+        <p class="hint">كل فرد يتحسب مرة واحدة بس، في الخانة الأنسب لحالته: المريض المعدي في خانة العزل حتى لو مسن، وذو الإعاقة في خانته حتى لو كبير في السن.</p>
+        <div class="fields c3">
+          <div class="field"><label for="pMen">رجال ١٨–٥٩</label><input id="pMen" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pWomen">نساء ١٨–٥٩</label><input id="pWomen" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pChildren">أطفال ومراهقون أقل من ١٨</label><input id="pChildren" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pInfants">رضع أقل من سنتين</label><input id="pInfants" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pElderly">مسنون ومسنات ٦٠+</label><input id="pElderly" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pDisability">ذوو إعاقة / صعوبة حركة</label><input id="pDisability" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pIsolation">مرضى أمراض معدية (عزل)</label><input id="pIsolation" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pFamilies">عدد الأسر <span class="unit">صفر = تقدير تلقائي</span></label><input id="pFamilies" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pIncoming">متوقع يوصل كمان <span class="unit">فرد — تدفق قادم</span></label><input id="pIncoming" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pUnaccompanied">أطفال غير مصحوبين / منفصلون</label><input id="pUnaccompanied" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pWomenHeaded">أسر تعولها نساء أو أطفال</label><input id="pWomenHeaded" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pChronic">مرضى مزمنون / أجهزة طبية</label><input id="pChronic" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pWheelchairs">كراسي متحركة مستخدمة</label><input id="pWheelchairs" type="number" min="0" inputmode="numeric" value="0"></div>
+          <div class="field"><label for="pPregnant">منهم حوامل ومرضعات <span class="unit">أولوية، مش عدد إضافي</span></label><input id="pPregnant" type="number" min="0" inputmode="numeric" value="0"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">٣</span> أماكن النوم المتاحة</h2>
+        <p class="hint">كل سطر نوع مكان: عدد الغرف ومساحة الغرفة الواحدة بالمتر المربع. الخيام ما تضيفهاش هنا، هتتحسب من قسم الإمكانيات. المكاتب والمخازن حطها «خدمات» عشان ما تتحسبش نوم.</p>
+        <div id="spaces"></div>
+        <button class="btn add-space" id="btnAddSpace" type="button">+ ضيف مكان تاني (قاعة، دور تاني، صالة…)</button>
+
+        <div class="steps-tool">
+          <h3>معكش متر؟ احسبها بخطواتك</h3>
+          <div class="fields c3" style="margin-top:10px">
+            <div class="field"><label for="stepLen">خطوات الطول</label><input id="stepLen" type="number" min="0" inputmode="numeric" value="0"></div>
+            <div class="field"><label for="stepWid">خطوات العرض</label><input id="stepWid" type="number" min="0" inputmode="numeric" value="0"></div>
+            <div class="field"><label for="stepCm">طول خطوتك <span class="unit">سم</span></label><input id="stepCm" type="number" min="30" max="100" inputmode="numeric" value="60"></div>
+          </div>
+          <div class="steps-out" id="stepsOut">امشِ الغرفة طولًا وعرضًا وعدّ خطواتك العادية، وأنا أحوّلها لمتر ومساحة وسعة.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">٤</span> الإمكانيات المتاحة</h2>
+        <p class="hint">الخانة الفاضية معناها «مش عارف» ومش هتتحسب نقص مؤكد. حط صفر بس لو متأكد إن الحاجة مش موجودة فعلًا.</p>
+        <div class="fields c3">
+          <div class="field"><label for="rBeds">سراير</label><input id="rBeds" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rMattresses">مراتب</label><input id="rMattresses" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rBlankets">بطاطين</label><input id="rBlankets" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rTents">خيام</label><input id="rTents" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rTentArea">مساحة الخيمة <span class="unit">م²</span></label><input id="rTentArea" type="number" min="0" inputmode="numeric" value="16"></div>
+          <div class="field"><label for="rTentCap">سعة الخيمة <span class="unit">فرد — صفر = بالمساحة</span></label><input id="rTentCap" type="number" min="0" inputmode="numeric" value="5"></div>
+          <div class="field"><label for="rToilets">حمامات (إجمالي)</label><input id="rToilets" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rToiletsWomen">منها مخصصة للنساء</label><input id="rToiletsWomen" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rToiletsAccess">منها مهيأة لذوي الإعاقة</label><input id="rToiletsAccess" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rShowers">أماكن استحمام / دش</label><input id="rShowers" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rTaps">حنفيات / نقاط مياه</label><input id="rTaps" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rWater">مياه متاحة <span class="unit">لتر/يوم — صفر = غير معروف</span></label><input id="rWater" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rKitchen">سعة المطبخ <span class="unit">فرد/يوم — صفر = لا يوجد</span></label><input id="rKitchen" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rFoodDays">مخزون الأكل يكفي <span class="unit">يوم</span></label><input id="rFoodDays" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rWaste">حاويات قمامة ١٠٠ لتر</label><input id="rWaste" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rKits">أطقم طبخ للأسر</label><input id="rKits" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rJerrycans">جراكن مياه ٢٠ لتر</label><input id="rJerrycans" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+          <div class="field"><label for="rSoap">صابون متوفر <span class="unit">كجم</span></label><input id="rSoap" type="number" min="0" inputmode="numeric" placeholder="؟"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ PLAN ============ -->
+    <div class="col" id="planCol">
+      <section class="card" id="planCard">
+        <h2><span class="step">✓</span> الخطة</h2>
+        <div id="planBody"></div>
+        <div class="plan-actions">
+          <button class="btn primary" id="btnCopy" type="button">انسخ الخطة</button>
+          <button class="btn" id="btnDownload" type="button">نزّلها ملف نصي</button>
+          <button class="btn" id="btnMap" type="button">نزّل الخريطة</button>
+        </div>
+        <p class="hint">النسخ والتنزيل بيطلعوا الخطة كاملة بالأرقام والتوزيع وخطوات التنفيذ، جاهزة للواتساب أو التقرير.</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">§</span> المعايير اللي اتحسبت بيها</h2>
+        <table class="standards">
+          <tr><th>البند</th><th class="num">الحد الأدنى</th></tr>
+          <tr><td>مساحة مغطاة للنوم</td><td class="num">٣٫٥ م² للفرد (٤٫٥–٥٫٥ في البرد أو الطبخ الداخلي)</td></tr>
+          <tr><td>مساحة الموقع كله في المخيم</td><td class="num">٤٥ م² للفرد، أو ٣٠ لو خدمات برّه الموقع</td></tr>
+          <tr><td>مياه شرب وطبخ ونظافة</td><td class="num">١٥ لترًا للفرد يوميًا</td></tr>
+          <tr><td>حمامات</td><td class="num">حمام لكل ٢٠ فردًا كحد أقصى، على بعد ٥٠ مترًا بالكتير، منفصلة رجال/نساء وبنسبة ٣ نساء : ١ رجال في الأماكن العامة</td></tr>
+          <tr><td>استحمام وغسيل</td><td class="num">مكان استحمام لكل ٥٠ فردًا، ومغسلة لكل ١٠٠</td></tr>
+          <tr><td>نقاط المياه</td><td class="num">حنفية لكل ٢٥٠ فردًا، في حدود ٥٠٠ متر وطابور أقل من ٣٠ دقيقة</td></tr>
+          <tr><td>أكل</td><td class="num">٢١٠٠ سعرة للفرد يوميًا كرقم تخطيطي</td></tr>
+          <tr><td>صابون</td><td class="num">٢٥٠ جم استحمام + ٢٠٠ جم غسيل للفرد شهريًا</td></tr>
+          <tr><td>نفايات</td><td class="num">حاوية ١٠٠ لتر لكل ١٠ أسر</td></tr>
+          <tr><td>أمان الحريق</td><td class="num">متران بين كل مأوى والتاني، وفاصل حريق ٣٠ مترًا كل ٣٠٠ متر مبني</td></tr>
+          <tr><td>انحدار أرض المخيم</td><td class="num">١–٥٪، والمثالي ٢–٤٪ لتصريف كويس من غير انجراف؛ فوق ١٠٪ الأرض ما تنفعش</td></tr>
+          <tr><td>الحمامات والمياه الجوفية</td><td class="num">الحمام على بعد ٣٠ مترًا على الأقل من أي مصدر مياه جوفية وأسفل منه في الانحدار، وقاع الحفرة ١٫٥ متر فوق المياه الجوفية على الأقل (يعني المياه الجوفية أعمق من ٣ أمتار)</td></tr>
+          <tr><td>تنظيم المخيم لوحدات</td><td class="num">أسرة ٤–٦ أفراد ← مجتمع ١٦ أسرة (~٨٠ فردًا) حوالين حمامات ونقطة مياه ← بلوك ~١٢٥٠ ← قطاع ~٥٠٠٠ ← مخيم ٢٠٠٠٠ بالكتير، وبعدها مخيم تاني</td></tr>
+          <tr><td>ارتفاع السقف</td><td class="num">متران على الأقل، و٢٫٦ متر في الحر والرطوبة</td></tr>
+        </table>
+        <p class="hint">المصدر: دليل سفير — الميثاق الإنساني والمعايير الدنيا للاستجابة الإنسانية، الطبعة الرابعة ٢٠١٨. دي مؤشرات حد أدنى للتخطيط، بتتكيف مع السياق، والرقم لوحده مش كفاية: مأوى من غير تهوية وخصوصية وباب بيقفل ما حققش المعيار.</p>
+      </section>
+      <section class="card">
+        <h2><span class="step">◉</span> دروس من مخيمات حقيقية</h2>
+        <p class="hint">الخطة دي مبنية على اللي نجح واللي فشل في مخيمات اتعملت فعلًا ولسه شغالة أو خلصت. المخيم آخر حل دايمًا، ولو الإيواء هيطول لازم يتصمم من أول يوم على إنه هيطول.</p>
+        <div class="camps">
+          <div class="camp"><h3>الزعتري — الأردن (٢٠١٢–) · درس السرعة بلا تخطيط</h3>
+            <p><b>اللي فشل:</b> خدمات مركزة في جهة واحدة وحمامات مشتركة بعيدة وغير آمنة ليلًا، فالناس بنت آلاف الحفر الخاصة جنب البيوت، وفيضان شتوي أغرق خيامًا.</p>
+            <p><b>اللي نجح بعد الإصلاح:</b> شبكات مياه وصرف بأنابيب، كرفانات بدل خيام، وإشراك السكان في التخطيط.</p>
+            <p><b>الدرس المطبق هنا:</b> لامركزية الخدمات من أول يوم، وحمام قريب وآمن شرط استخدام مش رفاهية، وصمّم للموسم الأسوأ.</p></div>
+          <div class="camp"><h3>الأزرق — الأردن (٢٠١٤–) · النقيض المخطط</h3>
+            <p><b>المزية:</b> قرى لا مركزية بخدماتها، تجميعات أسرية صغيرة حوالين حمامات منفصلة، وطرق ومدارس قبل الوصول.</p>
+            <p><b>العيب:</b> موقع ناءٍ يعني شغل ودخل أقل واعتماد أكبر، وتكلفة وبطء ما يناسبوش تدفقًا مفاجئًا.</p>
+            <p><b>الدرس:</b> التخطيط المسبق أرخص صحيًا، بس القرب من الخدمات والسوق جزء من جودة الإيواء.</p></div>
+          <div class="camp"><h3>داداب — كينيا (١٩٩١–) · درس تجاوز السعة</h3>
+            <p><b>التحدي:</b> اتصمم لعدد ووصله أضعافه: ازدحام وكوليرا وانعدام أمن وضرر بيئي وتوتر مع المجتمع المضيف، ومواقع مخططة كويس فشلت لما غاب الاعتراف والأمن.</p>
+            <p><b>الدرس:</b> السعة القصوى والاعتراف والحيازة والأمن شروط تخطيط، واحتياطي التوسع يتحجز من الأول.</p></div>
+          <div class="camp"><h3>كوكس بازار — بنجلاديش (٢٠١٧–) · درس الكثافة والتضاريس</h3>
+            <p><b>التحدي:</b> كثافة شديدة على تلال: حريق كبير، انهيارات وسيول موسمية، وحفر حمامات بتفيض على المياه.</p>
+            <p><b>الإصلاح:</b> إعادة بناء بطرق وفواصل حريق وتثبيت منحدرات وشبكات مياه مكلورة وتخطيط قطاعات.</p>
+            <p><b>الدرس:</b> التضاريس والموسم بيرسموا الخريطة قبل الإنسان، والكثافة بلا فواصل حريق ووباء مؤجلان.</p></div>
+          <div class="camp"><h3>غزة والسودان (زمزم) · درس انهيار الحد الأدنى</h3>
+            <p><b>الواقع:</b> مساحات وحمامات ومياه دون الحد الأدنى بأضعاف لما انقطع الإمداد والحماية، وخيام غرقت ومدارس ازدحمت وتوقف تعليمها.</p>
+            <p><b>الدرس:</b> موقع بلا ممر إمداد وحماية بيتحول لفخ. الخطة تعرض الفجوة عن المعيار بالأحمر صراحة مع تخفيف فوري، ما تزوّرش المطابقة.</p></div>
+          <div class="camp"><h3>أوكرانيا (٢٠٢٢–) · درس المباني القائمة</h3>
+            <p><b>المزية:</b> مراكز جماعية في مبانٍ قائمة اتأهلت بسرعة، وحلول متنوعة: استضافة وإيجار ووحدات نمطية قبل المخيم.</p>
+            <p><b>العيب:</b> أغلب المواقع كانت مدارس فتعارضت مع التعليم، ومساعدة شتاء وصلت بعد موسمها.</p>
+            <p><b>الدرس:</b> المبنى القائم حل قصير بخطة خروج، والتوقيت قبل الموسم معيار جودة.</p></div>
+          <div class="camp"><h3>القاعدة الجامعة</h3>
+            <p>ابدأ من الأرض مش من الخيمة: مياه نظيفة من أعلى، صرف وحمامات من أسفل وبعيد عنها، تصريف قبل أول مطرة، فاصل حريق، إضاءة وخصوصية من أول ليلة، تسجيل ولمّ شمل من أول يوم، وصوت للنازحين في إدارة مكانهم. «مؤقت» يعني قابل للفك، مش هش ينهار أول مطر.</p></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer>المخيم — أداة تخطيط إيواء بمعايير سفير ٢٠١٨. الأرقام تقديرات تخطيطية للحد الأدنى، والقرار النهائي بعد معاينة المكان وتسجيل الأسر فعليًا.</footer>
+</div>
+
+<div class="bottombar">
+  <div class="info" id="bottomInfo">دخّل البيانات والخطة هتظهر</div>
+  <button class="btn primary" id="btnGoPlan" type="button">شوف الخطة</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){
+    if (n === null || n === undefined || isNaN(n)) return "—";
+    var r = Math.round(n * 10) / 10;
+    return r.toLocaleString("ar-EG", {maximumFractionDigits: (r % 1 === 0 ? 0 : 1)});
+  };
+  var num = function(id){ var v = parseFloat($(id).value); return isNaN(v) || v < 0 ? 0 : v; };
+  var known = function(id){ return $(id).value.trim() !== ""; };
+  var sel = function(id){ return $(id).value; };
+  var ceil = Math.ceil, floor = Math.floor;
+
+  /* ---------- spaces (dynamic rows) ---------- */
+  var spacesEl = $("spaces");
+  function spaceRow(data){
+    data = data || {name:"غرف نوم", count:1, area:25, floor:"ground", use:"room"};
+    var row = document.createElement("div");
+    row.className = "space-row";
+    row.innerHTML =
+      '<div class="space-grid">' +
+        '<div class="field"><label>اسم المكان</label><input class="sp-name" type="text"></div>' +
+        '<div class="field"><label>العدد</label><input class="sp-count" type="number" min="0" inputmode="numeric"></div>' +
+        '<div class="field"><label>مساحة الوحدة م²</label><input class="sp-area" type="number" min="0" inputmode="decimal"></div>' +
+        '<div class="field"><label>الدور</label><select class="sp-floor">' +
+          '<option value="ground">أرضي</option><option value="upper">علوي</option><option value="outdoor">خارجي / ساحة</option>' +
+        '</select></div>' +
+        '<div class="field"><label>الاستخدام</label><select class="sp-use">' +
+          '<option value="room">غرف نوم</option><option value="hall">قاعة / صالة نوم</option>' +
+          '<option value="isolation">عزل</option><option value="services">خدمات (لا يُحسب نوم)</option>' +
+        '</select></div>' +
+        '<button type="button" class="del" aria-label="احذف المكان">✕</button>' +
+      '</div>' +
+      '<div class="space-cap"><span class="sp-cap-text"></span></div>';
+    row.querySelector(".sp-name").value = data.name;
+    row.querySelector(".sp-count").value = data.count;
+    row.querySelector(".sp-area").value = data.area;
+    row.querySelector(".sp-floor").value = data.floor;
+    row.querySelector(".sp-use").value = data.use;
+    row.querySelector(".del").addEventListener("click", function(){
+      row.remove(); render();
+    });
+    row.addEventListener("input", render);
+    row.addEventListener("change", render);
+    spacesEl.appendChild(row);
+    return row;
+  }
+  function readSpaces(){
+    var out = [];
+    var rows = spacesEl.querySelectorAll(".space-row");
+    for (var i = 0; i < rows.length; i++){
+      var r = rows[i];
+      out.push({
+        name: r.querySelector(".sp-name").value.trim() || "مكان",
+        count: Math.max(0, floor(parseFloat(r.querySelector(".sp-count").value) || 0)),
+        area: Math.max(0, parseFloat(r.querySelector(".sp-area").value) || 0),
+        floor: r.querySelector(".sp-floor").value,
+        use: r.querySelector(".sp-use").value,
+        el: r
+      });
+    }
+    return out;
+  }
+  $("btnAddSpace").addEventListener("click", function(){
+    spaceRow({name:"مكان جديد", count:1, area:20, floor:"ground", use:"room"});
+    render();
+  });
+
+  /* ---------- toggles ---------- */
+  var toggles = {};
+  var tglBtns = document.querySelectorAll("#formCol .tgl");
+  tglBtns.forEach(function(b){
+    toggles[b.dataset.k] = b.getAttribute("aria-pressed") === "true";
+    b.addEventListener("click", function(){
+      var on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      toggles[b.dataset.k] = on;
+      render();
+    });
+  });
+  function setToggle(k, on){
+    toggles[k] = on;
+    tglBtns.forEach(function(b){ if (b.dataset.k === k) b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  }
+
+  /* ---------- core computation ---------- */
+  var lastPlanText = "";
+
+  function compute(){
+    var pp = parseFloat($("climate").value) || 3.5;           // m² covered per person
+    var siteType = $("siteType").value;
+    var days = Math.max(1, floor(num("days")) || 1);
+    var siteLen = num("siteLen"), siteWid = num("siteWid"), farWidth = num("farWidth");
+    var siteArea = (siteLen > 0 && siteWid > 0) ? siteLen * siteWid : num("siteArea");
+    var site = {
+      len:siteLen, wid:siteWid, farWidth:farWidth, shape:sel("siteShape"), gateSide:sel("gateSide"),
+      unusablePct: known("unusablePct") ? Math.min(90, num("unusablePct")) : null,
+      gateWidth: known("gateWidth") ? num("gateWidth") : null,
+      fence:sel("fenceState"), expansion:sel("expansion"),
+      slope: known("slopePct") ? num("slopePct") : null, slopeDir:sel("slopeDir"),
+      soil:sel("soil"), flood:sel("flood"),
+      waterTable: known("waterTable") ? num("waterTable") : null,
+      windDir:sel("windDir"), shade:sel("shade"), drainage:sel("drainage"),
+      waterSource:sel("waterSource"), waterDist: known("waterDist") ? num("waterDist") : null,
+      power:sel("power"), hospitalKm: known("hospitalKm") ? num("hospitalKm") : null,
+      hostDist: known("hostDist") ? num("hostDist") : null
+    };
+    site.usableArea = siteArea > 0 ? siteArea * (1 - (site.unusablePct || 0) / 100) : 0;
+
+    var g = {
+      men: floor(num("pMen")), women: floor(num("pWomen")), children: floor(num("pChildren")),
+      infants: floor(num("pInfants")), elderly: floor(num("pElderly")),
+      disability: floor(num("pDisability")), isolation: floor(num("pIsolation"))
+    };
+    var total = g.men + g.women + g.children + g.infants + g.elderly + g.disability + g.isolation;
+    var familiesIn = floor(num("pFamilies"));
+    var families = familiesIn > 0 ? familiesIn : (total > 0 ? ceil(total / 5) : 0);
+    var pregnant = floor(num("pPregnant"));
+
+    /* expand spaces into units */
+    var spaces = readSpaces();
+    var units = [];
+    spaces.forEach(function(sp){
+      var capEach = sp.use === "services" ? 0 : floor(sp.area / pp);
+      if (sp.el){
+        var t = sp.el.querySelector(".sp-cap-text");
+        if (t) t.innerHTML = sp.use === "services"
+          ? "خدمات — مش هتتحسب في سعة النوم"
+          : "الوحدة تشيل <b>" + fmt(capEach) + " فرد</b> على " + fmt(pp) + " م² للفرد · الإجمالي <b>" + fmt(capEach * sp.count) + " فرد</b> · مساحة مغطاة " + fmt(sp.area * sp.count) + " م²";
+      }
+      for (var i = 0; i < Math.min(sp.count, 300); i++){
+        units.push({
+          name: sp.count > 1 ? sp.name + " " + fmt(i + 1) : sp.name,
+          area: sp.area, floor: sp.floor, use: sp.use, cap: capEach, used: 0, assigned: []
+        });
+      }
+    });
+
+    /* tents as extra sleeping units */
+    var tents = floor(num("rTents")), tentArea = num("rTentArea"), tentCapIn = floor(num("rTentCap"));
+    var tentCap = tentCapIn > 0 ? tentCapIn : floor(tentArea / pp);
+    if (tentArea > 0) tentCap = Math.min(tentCap, floor(tentArea / pp) || tentCap);
+    for (var ti = 0; ti < Math.min(tents, 500); ti++){
+      units.push({name:"خيمة " + fmt(ti + 1), area:tentArea, floor:"outdoor", use:"tent", cap:tentCap, used:0, assigned:[]});
+    }
+
+    var sleepUnits = units.filter(function(u){ return u.cap > 0; });
+    var capacity = sleepUnits.reduce(function(s,u){ return s + u.cap; }, 0);
+    var coveredArea = sleepUnits.reduce(function(s,u){ return s + u.area; }, 0);
+    var coveredReq = total * pp;
+    var perPerson = total > 0 ? coveredArea / total : 0;
+
+    /* allocation: priority groups into best-fit units */
+    function score(group, u){
+      if (group === "isolation"){
+        if (u.use === "isolation") return 0;
+        if (u.floor === "ground" && u.use === "room") return 1;
+        if (u.floor === "outdoor") return 2;
+        if (u.use === "hall") return 3;
+        return 4;
+      }
+      if (u.use === "isolation") return 100; /* keep isolation space reserved */
+      if (group === "disability" || group === "elderly"){
+        if (u.floor === "ground" && u.use === "room") return 0;
+        if (u.floor === "ground" && u.use === "hall") return 1;
+        if (u.use === "tent") return 2;
+        return 50; /* upper floor: last resort */
+      }
+      if (group === "womenInfants" || group === "children"){
+        if (u.floor === "upper" && u.use === "room") return 0;
+        if (u.floor === "ground" && u.use === "room") return 1;
+        if (u.use === "hall") return 2;
+        return 3;
+      }
+      /* men: hall and tents first, keep rooms for families/women */
+      if (u.use === "hall") return 0;
+      if (u.use === "tent") return 1;
+      if (u.floor === "ground" && u.use === "room") return 2;
+      return 3;
+    }
+    var groups = [
+      {key:"isolation",   label:"مرضى العزل",            count:g.isolation},
+      {key:"disability",  label:"ذوو الإعاقة وصعوبة الحركة", count:g.disability},
+      {key:"elderly",     label:"المسنون والمسنات",       count:g.elderly},
+      {key:"womenInfants",label:"النساء والرضع مع أمهاتهم", count:g.women + g.infants},
+      {key:"children",    label:"الأطفال والمراهقون",     count:g.children},
+      {key:"men",         label:"الرجال",                 count:g.men}
+    ];
+    var overflow = [];
+    groups.forEach(function(gr){
+      var left = gr.count;
+      if (left <= 0) return;
+      function effScore(u){
+        var s = score(gr.key, u);
+        var hasWomenKids = u.assigned.some(function(a){ return a.key === "womenInfants" || a.key === "children"; });
+        var hasWomen = u.assigned.some(function(a){ return a.key === "womenInfants"; });
+        /* pack children into the women's partial room first, so adult men
+           are not scattered into women/children rooms by leftover places */
+        if (gr.key === "children" && hasWomen) s -= 10;
+        if (gr.key === "men" && hasWomenKids) s += 20;
+        return s;
+      }
+      var sorted = sleepUnits.slice().sort(function(a,b){
+        var d = effScore(a) - effScore(b);
+        if (d !== 0) return d;
+        return (b.cap - b.used) - (a.cap - a.used);
+      });
+      sorted.forEach(function(u){
+        if (left <= 0) return;
+        if (score(gr.key, u) >= 100) return;
+        /* isolation patients never share a unit with anyone else */
+        if (gr.key !== "isolation" && u.assigned.some(function(a){ return a.key === "isolation"; })) return;
+        if (gr.key === "isolation" && u.assigned.length > 0) return;
+        var free = u.cap - u.used;
+        if (free <= 0) return;
+        var take = Math.min(free, left);
+        u.used += take; left -= take;
+        u.assigned.push({label:gr.label, key:gr.key, n:take});
+      });
+      if (left > 0) overflow.push({label:gr.label, n:left});
+    });
+    var overflowTotal = overflow.reduce(function(s,o){ return s + o.n; }, 0);
+    /* places locked by isolation (or reserved isolation units) cannot serve anyone else */
+    var lockedCap = sleepUnits.reduce(function(s2,u){
+      var isIso = u.use === "isolation" || u.assigned.some(function(a){ return a.key === "isolation"; });
+      return s2 + (isIso ? (u.cap - u.used) : 0);
+    }, 0);
+    var usableCap = capacity - lockedCap;
+    var elderlyUpper = 0, disabilityUpper = 0, menMixed = 0, womenMixed = 0;
+    sleepUnits.forEach(function(u){
+      var hasMen = u.assigned.some(function(a){ return a.key === "men"; });
+      var hasWomenKids = u.assigned.some(function(a){ return a.key === "womenInfants" || a.key === "children"; });
+      u.assigned.forEach(function(a){
+        if (a.key === "elderly" && u.floor === "upper") elderlyUpper += a.n;
+        if (a.key === "disability" && u.floor === "upper") disabilityUpper += a.n;
+        if (a.key === "men" && hasWomenKids) menMixed += a.n;
+        if ((a.key === "womenInfants" || a.key === "children") && hasMen) womenMixed += a.n;
+      });
+    });
+
+    /* requirements vs available */
+    var beds = floor(num("rBeds")), mattresses = floor(num("rMattresses")), blankets = floor(num("rBlankets"));
+    var sleepingPlaces = beds + mattresses;
+    var priorityBeds = g.isolation + g.disability + g.elderly;
+    var blanketReq = total * (pp >= 4.5 ? 2 : 1);
+    var toilets = floor(num("rToilets")), toiletsWomen = floor(num("rToiletsWomen")), toiletsAccess = floor(num("rToiletsAccess"));
+    var toiletsReq = total > 0 ? ceil(total / 20) : 0;
+    var toiletsWomenReq = ceil(toiletsReq * 3 / 4), toiletsMenReq = toiletsReq - toiletsWomenReq;
+    var showers = floor(num("rShowers")), showersReq = total > 0 ? ceil(total / 50) : 0;
+    var taps = floor(num("rTaps")), tapsReq = total > 0 ? ceil(total / 250) : 0;
+    var waterReq = total * 15, waterAvail = num("rWater");
+    var kitchen = floor(num("rKitchen")), foodDays = num("rFoodDays");
+    var waste = floor(num("rWaste")), wasteReq = families > 0 ? ceil(families / 10) : 0;
+    var kits = floor(num("rKits")), jerrycans = floor(num("rJerrycans"));
+    var soapKg = num("rSoap"), months = ceil(days / 30);
+    var soapReqKg = total * 0.45 * months;
+    var siteReqPer = siteType === "camp" ? 45 : (siteType === "campExt" ? 30 : 0);
+    var siteReq = siteReqPer * total;
+    var effTentCap = Math.max(1, tentCap || tentCapIn || 5);
+    var tentsNeeded = overflowTotal > 0 ? ceil(overflowTotal / effTentCap) : 0;
+
+    return {
+      pp:pp, siteType:siteType, days:days, siteArea:siteArea, g:g, total:total,
+      families:families, familiesEstimated:familiesIn <= 0, pregnant:pregnant,
+      units:sleepUnits, capacity:capacity, coveredArea:coveredArea, coveredReq:coveredReq,
+      perPerson:perPerson, overflow:overflow, overflowTotal:overflowTotal,
+      beds:beds, mattresses:mattresses, blankets:blankets, sleepingPlaces:sleepingPlaces,
+      priorityBeds:priorityBeds, blanketReq:blanketReq,
+      toilets:toilets, toiletsWomen:toiletsWomen, toiletsAccess:toiletsAccess,
+      toiletsReq:toiletsReq, toiletsWomenReq:toiletsWomenReq, toiletsMenReq:toiletsMenReq,
+      showers:showers, showersReq:showersReq, taps:taps, tapsReq:tapsReq,
+      waterReq:waterReq, waterAvail:waterAvail, kitchen:kitchen, foodDays:foodDays,
+      waste:waste, wasteReq:wasteReq, kits:kits, jerrycans:jerrycans,
+      soapKg:soapKg, soapReqKg:soapReqKg, months:months,
+      siteReqPer:siteReqPer, siteReq:siteReq, tents:tents, tentsNeeded:tentsNeeded,
+      effTentCap:effTentCap, lockedCap:lockedCap, usableCap:usableCap,
+      elderlyUpper:elderlyUpper, disabilityUpper:disabilityUpper,
+      menMixed:menMixed, womenMixed:womenMixed, site:site,
+      tentArea:tentArea,
+      knownRes:{
+        beds:known("rBeds")&&known("rMattresses"), bedOnly:known("rBeds"),
+        blankets:known("rBlankets"), toilets:known("rToilets"),
+        toiletsWomen:known("rToiletsWomen"), toiletsAccess:known("rToiletsAccess"),
+        showers:known("rShowers"), taps:known("rTaps"), kitchen:known("rKitchen"),
+        waste:known("rWaste"), kits:known("rKits"), jerrycans:known("rJerrycans"),
+        soap:known("rSoap"), foodDays:known("rFoodDays")
+      }
+    };
+  }
+
+  function gapRow(label, standard, req, avail, unit, unknownWhenZero){
+    var status, pill, diffTxt;
+    if (unknownWhenZero && avail < req){
+      /* unknown (or partly unknown) availability is never a confirmed deficit */
+      status = "na"; pill = avail === 0 ? "غير مُدخل" : "غير مكتمل";
+      diffTxt = avail === 0
+        ? "المطلوب " + fmt(req) + " " + unit + "، والمتاح غير مُدخل"
+        : "المعروف " + fmt(avail) + " " + unit + " من المطلوب " + fmt(req) + "، والباقي غير مُدخل فالنقص مش مؤكد";
+    } else if (avail >= req){
+      status = "ok"; pill = "يكفي"; diffTxt = avail > req ? "فائض " + fmt(avail - req) + " " + unit : "على القد بالظبط";
+    } else {
+      var ratio = req > 0 ? avail / req : 0;
+      status = ratio >= 0.8 ? "warn" : "bad";
+      pill = "ناقص " + fmt(req - avail) + " " + unit;
+      diffTxt = "ناقص " + fmt(req - avail) + " " + unit;
+    }
+    var pct = req > 0 ? Math.min(100, Math.round(avail / req * 100)) : 100;
+    return {
+      status:status,
+      html:'<tr><td>' + label + '<span class="sub">' + standard + '</span></td>' +
+        '<td class="num">' + fmt(req) + ' ' + unit + '</td>' +
+        '<td class="num">' + (unknownWhenZero && avail === 0 ? "—" : fmt(avail) + ' ' + unit) +
+          '<div class="bar"><i class="' + (status === "ok" ? "" : status) + '" style="width:' + pct + '%"></i></div></td>' +
+        '<td><span class="pill ' + status + '">' + pill + '</span></td></tr>',
+      text: label + ": " + (status === "na" ? diffTxt :
+        "المطلوب " + fmt(req) + " " + unit + "، المتاح " + fmt(avail) + " " + unit + " — " + diffTxt)
+    };
+  }
+
+  /* ---------- weather (Open-Meteo, no key) ---------- */
+  var weatherData = null;
+  var lastMapSvg = "";
+  function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function cardinal(deg){
+    var dirs = ["north","north","east","east","south","south","west","west"];
+    return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+  }
+  function dirAr(d){ return {north:"الشمال",south:"الجنوب",east:"الشرق",west:"الغرب"}[d] || "غير معروف"; }
+  function opposite(d){ return {north:"south",south:"north",east:"west",west:"east"}[d] || "south"; }
+  function weatherWarnings(){
+    if (!weatherData) return [];
+    var w = weatherData, out = [];
+    if (w.rainProb >= 50 || w.rainSum >= 5)
+      out.push({t:"bad", x:"<b>مطر متوقع</b> (احتمال لحد " + fmt(w.rainProb) + "٪، وكمية لحد " + fmt(w.rainSum) + " مم في اليوم): الخيام على أرض مرتفعة مش في مجرى المياه، قنوات تصريف حوالين كل منطقة قبل المطر، ارفع أرضية النوم والمراتب عن الأرض، وغطِّ المخزن والبطاطين. درس الزعتري وكوكس بازار: الفيضان بييجي في أول موسم."});
+    else if (w.rainProb >= 30)
+      out.push({t:"warn", x:"احتمال مطر " + fmt(w.rainProb) + "٪ في الأيام الجاية: جهّز التصريف ورفع الأرضيات من دلوقتي، ما تستناش أول مطرة."});
+    if (w.windMax >= 40)
+      out.push({t:"bad", x:"<b>رياح قوية</b> لحد " + fmt(w.windMax) + " كم/ساعة جاية من " + dirAr(w.windFrom) + ": ثبّت الخيام بأوتاد وحبال إضافية، ظهر الخيمة للريح وفتحتها بعيد عنها، وبعّد أي حاجة ممكن تطير، وراجع الأسلاك واللافتات."});
+    else if (w.windMax >= 25)
+      out.push({t:"warn", x:"رياح نشطة لحد " + fmt(w.windMax) + " كم/ساعة من " + dirAr(w.windFrom) + ": تثبيت كويس للخيام وفتحات بعيد عن اتجاه الريح."});
+    if (w.tempMax >= 38)
+      out.push({t:"bad", x:"<b>حر شديد</b> لحد " + fmt(w.tempMax) + "°: ظل فوق مناطق النوم والانتظار، مياه شرب زيادة عن الحد الأدنى ومتاحة طول اليوم، وتهوية وارتفاع سقف ٢٫٦ متر على الأقل، ومتابعة كبار السن والرضع من الجفاف وضربة الشمس."});
+    else if (w.tempMax >= 33)
+      out.push({t:"warn", x:"حرارة لحد " + fmt(w.tempMax) + "°: ظل وتهوية ومياه باردة قريبة، خصوصًا للمسنين والأطفال."});
+    if (w.tempMin <= 5)
+      out.push({t:"bad", x:"<b>برد شديد</b> لحد " + fmt(w.tempMin) + "° بالليل: بطانيتين للفرد على الأقل وعزل وفرشة عن الأرض، وتدفئة آمنة بعيد عن مواد قابلة للاشتعال — حريق المواقد داخل الخيام قتل ناس في مخيمات كتير."});
+    else if (w.tempMin <= 12)
+      out.push({t:"warn", x:"ليالي باردة لحد " + fmt(w.tempMin) + "°: بطاطين كافية وفرشة عازلة عن الأرض، خصوصًا للمسنين والرضع."});
+    if (w.humidity >= 80)
+      out.push({t:"warn", x:"رطوبة عالية " + fmt(w.humidity) + "٪: تهوية مستمرة وتجفيف البطاطين والملابس، ومراقبة عفن وأمراض جلد وتنفس في الزحمة."});
+    return out;
+  }
+
+  /* ---------- site assessment ---------- */
+  function assessSite(c){
+    var st = c.site, issues = [], works = [], missing = [];
+    var score = 100, answered = 0, totalQ = 0;
+    function q(cond, label){ totalQ++; if (cond) answered++; else missing.push(label); }
+    q(st.len > 0 && st.wid > 0 || c.siteArea > 0, "أبعاد الأرض طول × عرض (أو مساحتها الكلية)");
+    q(!!st.shape, "شكل الأرض وزواياها");
+    q(st.slope !== null, "نسبة الانحدار واتجاهه");
+    q(!!st.soil, "طبيعة الأرض والتربة");
+    q(!!st.flood, "خطر السيول وتجمع المياه");
+    q(!!st.windDir || !!weatherData, "اتجاه الرياح السائدة (أو شارك الموقع لطقس فعلي)");
+    q(!!st.waterSource, "مصدر المياه وبعده");
+    q(!!st.tenure, "اعتماد الموقع واتفاق استخدامه");
+    q(c.knownRes.toilets, "عدد الحمامات الفعلي");
+    q(c.knownRes.beds, "عدد السراير والمراتب الفعلي");
+    q(c.knownRes.kitchen, "سعة المطبخ الفعلية");
+    if (st.slope !== null){
+      if (st.slope > 10){ score -= 50; issues.push({t:"bad", x:"انحدار " + fmt(st.slope) + "٪ فوق حد ١٠٪: الأرض دي ما تنفعش مخيم — انجراف وانهيار وصعوبة حركة. اختار موقع تاني أو مصاطب هندسية بمختص."}); }
+      else if (st.slope > 5){ score -= 25; issues.push({t:"warn", x:"انحدار " + fmt(st.slope) + "٪ أعلى من المثالي ٢–٤٪: مصاطب للخيام، درجات وممرات آمنة، وحماية من الانجراف، وذوو الإعاقة والمسنون في الجزء الأقل ميلًا."}); works.push("تسوية مصاطب وممرات آمنة على المنحدر وحماية انجراف"); }
+      else if (st.slope >= 1){ issues.push({t:"ok", x:"انحدار " + fmt(st.slope) + "٪ في النطاق المقبول ١–٥٪" + (st.slope >= 2 && st.slope <= 4 ? " وهو المثالي" : "") + ": التصريف الطبيعي شغال لو المصارف اتحفرت على اتجاه الميل."}); }
+      else { score -= 15; issues.push({t:"warn", x:"أرض مستوية تقريبًا (انحدار أقل من ١٪): المياه هتقف وتعمل برك وبعوض ووحل. مصارف بميل صناعي حوالين المناطق ورفع أرضيات النوم."}); works.push("حفر مصارف بميل صناعي ورفع أرضيات النوم عن مستوى التجمع"); }
+    }
+    if (st.flood === "flooded" || st.flood === "wadi" || toggles.hzWadi){ score -= 35; issues.push({t:"bad", x:"خطر سيل/غمر معروف: ممنوع النوم والمخزن والحمامات في مجرى المياه أو المنخفض، وخط إخلاء لأرض عالية معلن من أول يوم. لا مخيم في قاع وادٍ مهما كانت الأرض فاضية."}); works.push("تحديد مجرى السيل كمنطقة ممنوعة على الخريطة وخط إخلاء لأرض عالية"); }
+    else if (st.flood === "pond"){ score -= 15; issues.push({t:"warn", x:"مياه بتتجمع وبتقف: حدد أماكن التجمع وخلّيها ممنوعة للنوم، وصرفها لمخرج أسفل مصدر المياه."}); works.push("مصارف تجميع بمخرج أسفل مصدر المياه قبل أول مطر"); }
+    if (st.soil === "clay"){ score -= 10; issues.push({t:"warn", x:"تربة طينية: بتحبس المياه وتزحلق وتصعّب الحفر وقت المطر. حصى/رمل على الممرات وحول الحمامات، وأرضيات مرفوعة."}); }
+    if (st.soil === "salt"){ score -= 12; issues.push({t:"warn", x:"أرض سبخة/مالحة: مياه جوفية قريبة وملوحة بتاكل الأساسات والخيام. حمامات مرتفعة أو خزانات، مش حفر."}); }
+    if (st.soil === "rock"){ score -= 10; issues.push({t:"warn", x:"أرض صخرية: حفر الحمامات صعب وبطيء، وأوتاد الخيام ما بتثبتش. حمامات مرتفعة/جاهزة وتثبيت بأثقال."}); }
+    if (st.soil === "sand"){ issues.push({t:"warn", x:"تربة رملية: تصريف سريع كويس، بس غبار وحفر الحمامات بتنهار جوانبها — تبطين الحفر وتثبيت رمال حوالين الخيام."}); }
+    if (st.waterTable !== null && st.waterTable < 3){ score -= 20; issues.push({t:"bad", x:"مياه جوفية على عمق " + fmt(st.waterTable) + " متر بس (المطلوب ٣ أمتار على الأقل): حفر الحمامات هتلوث المياه. حمامات مرتفعة أو خزانات محكمة وشفط منتظم."}); works.push("حمامات مرتفعة/خزانات محكمة بدل الحفر، وطريق لعربة الشفط"); }
+    if (toggles.hzPower){ score -= 15; issues.push({t:"bad", x:"خطوط كهرباء ضغط عالٍ فوق الموقع: منطقة حظر تحت الخطوط، ممنوع خيام ومخزن ووقود تحتها."}); }
+    if (toggles.hzFuel){ score -= 12; issues.push({t:"bad", x:"وقود/مواد خطرة قريبة: فاصل أمان كبير، والمطبخ والمخزن بعيد عنها، وخطة إخلاء حريق."}); }
+    if (toggles.hzRoad){ score -= 8; issues.push({t:"warn", x:"طريق سريع ملاصق: خطر على الأطفال، سور وبوابة واحدة متحكم فيها، ومنطقة لعب بعيد عن الطريق."}); }
+    if (toggles.hzSlope){ score -= 15; issues.push({t:"bad", x:"خطر انهيار/منحدر: منطقة حظر عند قاعدة المنحدر وحافته، ومراقبة بعد المطر."}); }
+    if (toggles.hzPollution){ score -= 12; issues.push({t:"warn", x:"تلوث/قمامة/صرف مكشوف قريب: تنظيف وعزل المنطقة، وبعّد النوم والمياه والمطبخ عنها وعكس اتجاه الريح."}); }
+    if (st.gateWidth !== null && st.gateWidth < 3){ score -= 10; issues.push({t:"warn", x:"أوسع مدخل " + fmt(st.gateWidth) + " متر بس: شاحنة وتانكر وإطفاء مش هيدخلوا. وسّع مدخل أو اعمل مدخل خدمة تاني."}); }
+    if (!toggles.truckAccess){ score -= 6; issues.push({t:"warn", x:"دخول عربيات النقل والتانكر مش مؤكد: الإمداد والشفط والإسعاف محتاجين طريق شغال طول السنة."}); }
+    if (st.fence === "none"){ score -= 5; issues.push({t:"warn", x:"مفيش سور: تحكم في الدخول وأمان النساء والأطفال أضعف. بوابة تسجيل ونقطة أمن وإضاءة محيط."}); }
+    if (st.tenure === "none"){ score -= 20; issues.push({t:"bad", x:"الموقع مش معتمد وممكن إخلاؤه: ما تبنيش استثمار ثابت، واتفق كتابةً أو جهّز موقع بديل. درس داداب: غياب الاعتراف بيهدم أحسن تخطيط."}); }
+    else if (st.tenure === "verbal"){ score -= 8; issues.push({t:"warn", x:"اتفاق استخدام شفهي بس: وثّقه كتابةً بالمدة وشروط الخروج قبل ما تستثمر في الموقع."}); }
+    if (st.shade === "none"){ issues.push({t:"warn", x:"موقع مكشوف للشمس: مظلات فوق النوم والانتظار والطبخ، وشجر/ظل صناعي من أول أسبوع."}); works.push("مظلات ظل فوق مناطق النوم والانتظار"); }
+    if (c.siteReqPer > 0 && c.siteArea > 0){
+      var per = st.usableArea / c.total;
+      if (per < 30){ score -= 30; issues.push({t:"bad", x:"مساحة الموقع القابلة للاستخدام " + fmt(per) + " م² للفرد، أقل من حد ٣٠ الحرج: الحمامات وفواصل الحريق والطرق مش هتكفي. موقع تاني أو فك ازدحام، مش حشر."}); }
+      else if (per < 45){ score -= 10; issues.push({t:"warn", x:"مساحة الموقع " + fmt(per) + " م² للفرد، بين ٣٠ و٤٥: تنفع بس لو خدمات حقيقية بره الموقع وموثقة."}); }
+      else issues.push({t:"ok", x:"مساحة الموقع " + fmt(per) + " م² للفرد، فوق معيار ٤٥ م²."});
+    }
+    if (c.total > 20000){ score -= 20; issues.push({t:"bad", x:"العدد فوق ٢٠٠٠٠: ده أكتر من مخيم واحد بمعايير UNHCR. قسّمه لمخيمات/قطاعات مكتفية كل واحد بخدماته."}); }
+    score = Math.max(0, Math.min(100, score));
+    var verdict = score >= 80 ? "أرض مناسبة" : (score >= 55 ? "تنفع بشروط ومعالجات" : "أرض خطرة / غير مناسبة بصورتها دي");
+    var cls = score >= 80 ? "ok" : (score >= 55 ? "warn" : "bad");
+    return {score:score, verdict:verdict, cls:cls, issues:issues, works:works, missing:missing,
+            completeness: totalQ ? Math.round(answered / totalQ * 100) : 0};
+  }
+
+  /* ---------- map builder ---------- */
+  function buildMap(c){
+    var st = c.site, g = c.g;
+    var L = st.len, W = st.wid, assumed = false;
+    if (!(L > 0 && W > 0)){
+      if (c.siteArea > 0){ L = Math.round(Math.sqrt(c.siteArea * 1.4)); W = Math.round(c.siteArea / L); assumed = true; }
+      else { L = 100; W = 70; assumed = true; }
+    }
+    var VW = 660, VH = 580, mx = 56, my = 62, mw = 548, mh = 430;
+    var scale = Math.min(mw / L, mh / W);
+    var bw = L * scale, bh = W * scale, x0 = mx + (mw - bw) / 2, y0 = my + (mh - bh) / 2;
+    function X(f){ return x0 + f * bw; } function Y(f){ return y0 + f * bh; }
+    var shape = st.shape || "rect";
+    var farRatio = (st.farWidth > 0 && L > 0) ? Math.max(.25, Math.min(1, st.farWidth / L)) : .68;
+    var pts;
+    if (shape === "trap") pts = [[(1-farRatio)/2,0],[(1+farRatio)/2,0],[1,1],[0,1]];
+    else if (shape === "tri") pts = [[.5,0],[1,1],[0,1]];
+    else if (shape === "lshape") pts = [[0,0],[.62,0],[.62,.45],[1,.45],[1,1],[0,1]];
+    else if (shape === "irreg") pts = [[.08,0],[.72,.02],[1,.22],[.96,.78],[.78,1],[.18,.97],[0,.7],[.02,.3]];
+    else pts = [[0,0],[1,0],[1,1],[0,1]];
+    var poly = pts.map(function(p){ return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ");
+    var downhill = st.slopeDir || "south";
+    var uphill = opposite(downhill);
+    var windFrom = (weatherData && weatherData.windFrom) || st.windDir || "";
+    var downwind = windFrom ? opposite(windFrom) : "south";
+    var isBuilding = c.siteType === "building";
+    var ink = "#17202b";
+    function zone(fx,fy,fw,fh,fill,title,sub){
+      return '<g><rect x="' + X(fx) + '" y="' + Y(fy) + '" width="' + (fw*bw) + '" height="' + (fh*bh) +
+        '" fill="' + fill + '" stroke="rgba(23,32,43,.35)" stroke-width="1.2"/>' +
+        '<text x="' + X(fx+fw/2) + '" y="' + (Y(fy+fh/2)-4) + '" text-anchor="middle" font-size="19" font-weight="800" fill="' + ink + '">' + esc(title) + '</text>' +
+        (sub ? '<text x="' + X(fx+fw/2) + '" y="' + (Y(fy+fh/2)+17) + '" text-anchor="middle" font-size="14.5" fill="#43536a">' + esc(sub) + '</text>' : "") + '</g>';
+    }
+    var chipSlots = {north:0, south:0, east:0, west:0};
+    function chip(edge, along, fill, label){
+      /* auto-slot along the edge so service chips never stack on each other;
+         a fifth chip on one edge steps one row inward */
+      var idx = chipSlots[edge]++, col = idx % 4, row = Math.floor(idx / 4);
+      var fx, fy, w = .23, h = .095, fs = 14;
+      if (edge === "north"){ fx = .01 + col * .245; fy = .012 + row * .11; }
+      else if (edge === "south"){ fx = .01 + col * .245; fy = 1 - h - .012 - row * .11; }
+      else if (edge === "west"){ fx = .012 + row * .21; fy = .02 + col * .24; w = .2; fs = 12.5; }
+      else { fx = 1 - .2 - .012 - row * .21; fy = .02 + col * .24; w = .2; fs = 12.5; }
+      return '<g><rect x="' + X(fx) + '" y="' + Y(fy) + '" width="' + (w*bw) + '" height="' + (h*bh) +
+        '" rx="8" fill="' + fill + '" stroke="rgba(23,32,43,.5)" stroke-width="1.4"/>' +
+        '<text x="' + X(fx+w/2) + '" y="' + (Y(fy+h/2)+5) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + ink + '">' + esc(label) + '</text></g>';
+    }
+    var zones = "", services = "", movement = "", terrain = "";
+    if (isBuilding){
+      zones += zone(.04,.04,.92,.5,"#dbe7f5","مبنى الإيواء","أرضي: عزل + إعاقة + مسنون · علوي: نساء وأطفال");
+      zones += zone(.04,.58,.44,.38,"#e2f0e4","ساحة / ملعب","تجمع وإخلاء" + (c.overflowTotal > 0 ? " + " + fmt(c.tentsNeeded) + " خيمة للعجز" : ""));
+      zones += zone(.52,.58,.44,.38,"#fdf0d5","حديقة / لعب أطفال","تحت إشراف، بعيد عن حركة العربيات");
+    } else {
+      zones += zone(.03,.03,.42,.4,"#fbe3ea","نساء وأطفال ورضع", fmt(g.women + g.children + g.infants) + " فرد · مساحة آمنة");
+      zones += zone(.55,.03,.42,.4,"#e2f0e4","سكن أسر", fmt(c.families) + " أسرة · مجتمعات ~٨٠ فردًا");
+      zones += zone(.03,.57,.42,.4,"#d9efef","مسنون وذوو إعاقة", fmt(g.elderly + g.disability) + " فرد · بلا درجات، قرب خدمات");
+      zones += zone(.55,.57,.42,.4,"#dbe7f5","رجال / خيام إضافية", fmt(g.men) + " رجل" + (c.overflowTotal > 0 ? " · عجز " + fmt(c.overflowTotal) : ""));
+    }
+    /* services placed by slope + wind rules */
+    services += chip(uphill, .06, "#bfe0f7", "مياه نظيفة ↑");
+    services += chip(downhill, .06, "#e8ddc8", "حمامات نساء");
+    services += chip(downhill, .72, "#e8ddc8", "حمامات رجال");
+    services += chip(downwind, .37, "#f7d9b0", "مطبخ وتوزيع");
+    if (g.isolation > 0) services += chip(downhill === downwind ? downhill : downwind, .4, "#f6c1c1", "عزل " + fmt(g.isolation) + " فرد");
+    services += chip(st.gateSide || "south", .37, "#e4e0f5", "تسجيل وطبية");
+    /* movement: main road / firebreak + gate + assembly */
+    movement += '<rect x="' + X(0) + '" y="' + Y(.455) + '" width="' + bw + '" height="' + (.09*bh) + '" fill="#eef1f5" stroke="rgba(23,32,43,.25)"/>' +
+      '<line x1="' + X(0) + '" y1="' + Y(.5) + '" x2="' + X(1) + '" y2="' + Y(.5) + '" stroke="#8a97a8" stroke-width="2" stroke-dasharray="10 8"/>' +
+      '<text x="' + X(.5) + '" y="' + (Y(.5)-8) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#43536a">طريق رئيسي وفاصل حريق — ممنوع البناء فوقه · نقطة تجمع وإخلاء في المنتصف</text>' +
+      '<circle cx="' + X(.5) + '" cy="' + Y(.5) + '" r="9" fill="#177245" stroke="#fff" stroke-width="2.5"/>';
+    var gate = st.gateSide || "south";
+    var gx = gate === "west" ? X(0) : gate === "east" ? X(1) : X(.5);
+    var gy = gate === "north" ? Y(0) : gate === "south" ? Y(1) : Y(.5);
+    movement += '<circle cx="' + gx + '" cy="' + gy + '" r="11" fill="#c8102e" stroke="#fff" stroke-width="3"/>' +
+      '<text x="' + gx + '" y="' + (gy + (gate === "north" ? -16 : 26)) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#a50d26">المدخل الرئيسي</text>';
+    /* terrain: slope arrow, flood hatch, hazards */
+    var arrow = {south:[.88,.12,.88,.3], north:[.88,.3,.88,.12], east:[.7,.12,.88,.12], west:[.88,.12,.7,.12]}[downhill];
+    terrain += '<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9a6206"/></marker>' +
+      '<pattern id="hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="rgba(179,38,30,.13)"/><line x1="0" y1="0" x2="0" y2="9" stroke="#b3261e" stroke-width="2"/></pattern></defs>' +
+      '<line x1="' + X(arrow[0]) + '" y1="' + Y(arrow[1]) + '" x2="' + X(arrow[2]) + '" y2="' + Y(arrow[3]) + '" stroke="#9a6206" stroke-width="3.5" marker-end="url(#ah)"/>' +
+      '<text x="' + X(.84) + '" y="' + (Y(.34)) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#9a6206">اتجاه الانحدار والصرف' +
+        (st.slope !== null ? " " + fmt(st.slope) + "٪" : "") + (st.slopeDir ? "" : " (افتراضي)") + '</text>';
+    if (st.flood === "flooded" || st.flood === "wadi" || st.flood === "pond" || toggles.hzWadi){
+      if (downhill === "east" || downhill === "west"){
+        var fx2 = downhill === "west" ? 0 : .9;
+        terrain += '<rect x="' + X(fx2) + '" y="' + Y(0) + '" width="' + (.1*bw) + '" height="' + bh + '" fill="url(#hatch)"/>' +
+          '<text x="' + X(fx2+.05) + '" y="' + Y(.5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#b3261e" transform="rotate(-90 ' + X(fx2+.05) + ' ' + Y(.5) + ')">منطقة ممنوعة: مجرى مياه / تجمع سيول — لا نوم ولا مخزن</text>';
+      } else {
+        var fy2 = downhill === "north" ? 0 : .9;
+        terrain += '<rect x="' + X(0) + '" y="' + Y(fy2) + '" width="' + bw + '" height="' + (.1*bh) + '" fill="url(#hatch)"/>' +
+          '<text x="' + X(.5) + '" y="' + (Y(fy2+.05)+5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#b3261e">منطقة ممنوعة: مجرى مياه / تجمع سيول — لا نوم ولا مخزن</text>';
+      }
+    }
+    if (toggles.hzPower)
+      terrain += '<rect x="' + X(.44) + '" y="' + Y(0) + '" width="' + (.12*bw) + '" height="' + bh + '" fill="url(#hatch)"/>' +
+        '<text x="' + X(.5) + '" y="' + (Y(.2)) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#b3261e">حظر خطوط كهرباء</text>';
+    var keep = $("keepAreas").value.trim();
+    var title = ($("siteName").value.trim() || "خريطة توزيع الإيواء");
+    var scaleBarM = L >= 200 ? 50 : L >= 80 ? 20 : 10;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="خريطة توزيع الموقع" font-family="Cairo, sans-serif">' +
+      '<rect width="' + VW + '" height="' + VH + '" fill="#f7f9fb"/>' +
+      '<text x="' + (VW/2) + '" y="34" text-anchor="middle" font-size="21" font-weight="900" fill="' + ink + '">' + esc(title) + ' — خريطة توزيع</text>' +
+      '<clipPath id="siteClip"><polygon points="' + poly + '"/></clipPath>' +
+      '<g clip-path="url(#siteClip)"><rect x="' + x0 + '" y="' + y0 + '" width="' + bw + '" height="' + bh + '" fill="#fbfcfd"/>' +
+      '<g class="lyr-zones">' + zones + '</g><g class="lyr-movement">' + movement + '</g>' +
+      '<g class="lyr-terrain">' + terrain + '</g><g class="lyr-services">' + services + '</g></g>' +
+      '<polygon points="' + poly + '" fill="none" stroke="' + ink + '" stroke-width="2.6"/>' +
+      '<text x="' + X(.5) + '" y="' + (y0 - 10) + '" text-anchor="middle" font-size="13.5" font-weight="700" fill="#43536a">الطول ' + fmt(L) + ' متر' + (assumed ? " (افتراضي — أدخل الأبعاد لخريطة حقيقية)" : "") + '</text>' +
+      '<text x="' + (x0 - 12) + '" y="' + Y(.5) + '" text-anchor="middle" font-size="13.5" font-weight="700" fill="#43536a" transform="rotate(-90 ' + (x0-12) + ' ' + Y(.5) + ')">العرض ' + fmt(W) + ' متر</text>' +
+      '<g><circle cx="34" cy="92" r="22" fill="#fff" stroke="#c9d3df"/><path d="M34 76 L40 96 L34 90 L28 96 Z" fill="#c8102e"/>' +
+      '<text x="34" y="130" text-anchor="middle" font-size="13" font-weight="800" fill="' + ink + '">شمال</text></g>' +
+      (windFrom ? '<g><text x="612" y="80" text-anchor="middle" font-size="13" font-weight="800" fill="#17557a">الريح من ' + dirAr(windFrom) + '</text>' +
+        '<line x1="' + (windFrom==="west"?580:windFrom==="east"?644:612) + '" y1="' + (windFrom==="north"?92:windFrom==="south"?140:116) +
+        '" x2="' + (windFrom==="west"?640:windFrom==="east"?584:612) + '" y2="' + (windFrom==="north"?140:windFrom==="south"?92:116) +
+        '" stroke="#17557a" stroke-width="3.5" marker-end="url(#ah)"/></g>' : "") +
+      '<g><rect x="56" y="' + (VH-38) + '" width="' + (scaleBarM*scale) + '" height="7" fill="' + ink + '"/>' +
+      '<text x="56" y="' + (VH-46) + '" font-size="12.5" font-weight="700" fill="#43536a">مقياس تقريبي: ' + fmt(scaleBarM) + ' متر</text></g>' +
+      '<text x="' + (VW/2 + 60) + '" y="' + (VH-22) + '" text-anchor="middle" font-size="12.5" fill="#43536a">' +
+        (keep ? "يُحفظ: " + esc(keep) + " · " : "") +
+        'مخطط تخطيطي يُثبَّت بالقياس على الأرض</text>' +
+      '</svg>';
+    lastMapSvg = svg;
+    var legend = isBuilding
+      ? [["#dbe7f5","مبنى الإيواء"],["#e2f0e4","ساحة / تجمع وإخلاء"],["#fdf0d5","حديقة ولعب أطفال"],
+         ["#bfe0f7","مياه"],["#e8ddc8","حمامات"],["#f7d9b0","مطبخ"],["#f6c1c1","عزل"],["#e4e0f5","إدارة وطبية"]]
+      : [["#fbe3ea","نساء وأطفال"],["#e2f0e4","سكن أسر"],["#d9efef","مسنون وإعاقة"],["#dbe7f5","رجال / خيام"],
+         ["#bfe0f7","مياه"],["#e8ddc8","حمامات"],["#f7d9b0","مطبخ"],["#f6c1c1","عزل"],["#e4e0f5","إدارة وطبية"]];
+    var placement = "المياه النظيفة في جهة " + dirAr(uphill) + " (أعلى الأرض)، الحمامات والعزل في جهة " + dirAr(downhill) +
+        " أسفل مصدر المياه وعلى بعد ٣٠ مترًا منه على الأقل، والمطبخ مع اتجاه الريح (" + dirAr(downwind) + ") بعيدًا عن النوم، والتسجيل والنقطة الطبية عند المدخل في جهة " + dirAr(gate) + ".";
+    if (!st.slopeDir)
+      placement += " اتجاه الانحدار مش مُدخل، فالخريطة افترضت النزول للجنوب مؤقتًا — أكّده على الأرض وعدّله في النموذج عشان أماكن المياه والحمامات تبقى مؤكدة مش افتراضية.";
+    if (!windFrom)
+      placement += " اتجاه الريح مش معروف لسه، فمكان المطبخ والعزل افتراضي — شارك موقع المكان أو اختار اتجاه الرياح عشان يتثبت مع الريح الفعلية.";
+    return {svg:svg, legend:legend, assumed:assumed, placement:placement};
+  }
+
+  function floorPlanHtml(c){
+    var ground = c.units.filter(function(u){ return u.floor === "ground"; });
+    var upper = c.units.filter(function(u){ return u.floor === "upper"; });
+    var outdoor = c.units.filter(function(u){ return u.floor === "outdoor"; });
+    function row(title, units){
+      if (!units.length) return "";
+      return '<h4>' + title + '</h4><div class="rooms">' + units.map(function(u){
+        var iso = u.assigned.some(function(a){ return a.key === "isolation"; }) || u.use === "isolation";
+        var cls = iso ? "iso" : (u.used >= u.cap && u.cap > 0 ? "full" : (u.used === 0 ? "free" : ""));
+        var who = u.assigned.map(function(a){ return a.label + " " + fmt(a.n); }).join(" + ") || "فاضي — احتياطي";
+        return '<div class="room ' + cls + '"><b>' + esc(u.name) + '</b>' + esc(who) + '<br>' + fmt(u.used) + ' / ' + fmt(u.cap) + ' فرد · ' + fmt(u.area) + ' م²</div>';
+      }).join("") + '</div>';
+    }
+    var html = row("الدور الأرضي — عزل وإعاقة ومسنون أولًا", ground) +
+               row("الدور العلوي — نساء وأطفال أولًا", upper) +
+               row("خارجي / خيام", outdoor);
+    return html ? '<div class="floorplan">' + html + '</div>' : "";
+  }
+
+  function render(){
+    var c = compute();
+    var body = $("planBody");
+
+    /* strip */
+    $("stripPeople").textContent = fmt(c.total);
+    $("stripCap").textContent = c.total === 0 ? "—" : fmt(c.usableCap);
+    var diff = c.usableCap - c.total;
+    $("stripDiff").textContent = c.total === 0 ? "—" : (diff >= 0 ? "+" + fmt(diff) : "ناقص " + fmt(-diff));
+    $("bottomInfo").innerHTML = c.total === 0
+      ? "دخّل البيانات والخطة هتظهر"
+      : "<b>" + fmt(c.total) + " فرد</b> · سعة النوم الفعلية <b>" + fmt(c.usableCap) + "</b>" +
+        (c.overflowTotal > 0 ? " · <b>ناقص مكان لـ" + fmt(c.overflowTotal) + "</b>" : " · المكان يشيلهم");
+
+    if (c.total === 0){
+      $("stripVerdict").textContent = "لسه مفيش بيانات";
+      $("stripDot").className = "dot";
+      body.innerHTML = '<div class="empty"><div class="big">الخطة هتتبني هنا</div>' +
+        '<p>دخّل أعداد الأفراد وأماكن النوم والإمكانيات، أو اضغط «جرّب بمثال معسكر الكشافة بالسويس» وشوف الخطة جاهزة بالأرقام اللي اتكلمنا فيها.</p></div>';
+      lastPlanText = "";
+      return;
+    }
+
+    /* gaps */
+    var rows = [];
+    rows.push(gapRow("مساحة مغطاة للنوم", fmt(c.pp) + " م² للفرد", Math.round(c.coveredReq), Math.round(c.coveredArea), "م²", false));
+    if (c.siteReqPer > 0)
+      rows.push(gapRow("مساحة الموقع الكلية", fmt(c.siteReqPer) + " م² للفرد شامل الخدمات والطرق وفواصل الحريق", c.siteReq, c.siteArea, "م²", true));
+    rows.push(gapRow("أماكن نوم (سرير أو مرتبة)", "مكان نوم لكل فرد", c.total, c.sleepingPlaces, "مكان", !c.knownRes.beds));
+    if (c.priorityBeds > 0)
+      rows.push(gapRow("سراير للأولوية (عزل + إعاقة + مسنون)", "السرير المرتفع أسهل في القيام والرعاية", c.priorityBeds, c.beds, "سرير", !c.knownRes.bedOnly));
+    rows.push(gapRow("بطاطين", c.pp >= 4.5 ? "بطانيتين للفرد في البرد" : "بطانية على الأقل للفرد", c.blanketReq, c.blankets, "بطانية", !c.knownRes.blankets));
+    rows.push(gapRow("حمامات", "حمام لكل ٢٠ فردًا — يُقترح " + fmt(c.toiletsWomenReq) + " نساء و" + fmt(c.toiletsMenReq) + " رجال", c.toiletsReq, c.toilets, "حمام", !c.knownRes.toilets));
+    rows.push(gapRow("أماكن استحمام", "مكان لكل ٥٠ فردًا، منفصلة ومقفولة من جوه", c.showersReq, c.showers, "مكان", !c.knownRes.showers));
+    rows.push(gapRow("حنفيات / نقاط مياه", "حنفية لكل ٢٥٠ فردًا", c.tapsReq, c.taps, "حنفية", !c.knownRes.taps));
+    rows.push(gapRow("مياه يوميًا", "١٥ لترًا للفرد (شرب وطبخ ونظافة)", c.waterReq, c.waterAvail, "لتر/يوم", true));
+    rows.push(gapRow("سعة المطبخ", "وجبات ساخنة لكل الأفراد" + (toggles.kitchenDay2 ? " — من اليوم الثاني" : ""), c.total, c.kitchen, "فرد/يوم", !c.knownRes.kitchen));
+    rows.push(gapRow("حاويات قمامة ١٠٠ لتر", "حاوية لكل ١٠ أسر", c.wasteReq, c.waste, "حاوية", !c.knownRes.waste));
+    rows.push(gapRow("صابون (" + fmt(c.months) + (c.months === 1 ? " شهر" : " شهور") + ")", "٤٥٠ جم للفرد شهريًا (استحمام + غسيل)", Math.round(c.soapReqKg * 10) / 10, c.soapKg, "كجم", !c.knownRes.soap));
+
+    var badCount = rows.filter(function(r){ return r.status === "bad"; }).length;
+    var warnCount = rows.filter(function(r){ return r.status === "warn"; }).length;
+    var verdict, vClass;
+    if (c.overflowTotal > 0 || badCount >= 2){ verdict = "المكان لا يكفي بصورته الحالية"; vClass = "bad"; }
+    else if (badCount === 1 || warnCount > 0){ verdict = "يكفي بشروط — في نواقص لازم تتغطى"; vClass = "warn"; }
+    else { verdict = "المكان يكفي بمعايير سفير"; vClass = "ok"; }
+    $("stripVerdict").textContent = verdict;
+    $("stripDot").className = "dot " + vClass;
+
+    /* alerts */
+    var alerts = [];
+    if (c.overflowTotal > 0)
+      alerts.push({t:"bad", x:"في <b>" + fmt(c.overflowTotal) + " فرد</b> مالهمش مكان نوم بمعيار " + fmt(c.pp) + " م²: " +
+        c.overflow.map(function(o){ return o.label + " (" + fmt(o.n) + ")"; }).join("، ") +
+        ". الحل: <b>" + fmt(c.tentsNeeded) + " خيمة</b> إضافية أو مكان تاني (الخيمة " + fmt(c.tentArea) +
+        " م² تشيل " + fmt(c.effTentCap) + " فرد بمعيار " + fmt(c.pp) + " م²، حتى لو سعتها الاسمية أكبر)، وما تقللش المساحة عن المعيار عشان تزحمهم." +
+        (c.g.isolation > 0 ? " وخد بالك: غرف العزل بتتقفل على المرضى بس، فجزء من سعتها بيضيع وما بيتحسبش لغيرهم." : "")});
+    if (c.perPerson > 0 && c.perPerson < c.pp)
+      alerts.push({t:"bad", x:"المساحة الفعلية <b>" + fmt(c.perPerson) + " م² للفرد</b> أقل من معيار " + fmt(c.pp) + " م² — الزحمة بتزود عدوى الجهاز التنفسي والجلد وبتكسر الخصوصية."});
+    if (c.g.isolation > 0 && !toggles.isolationRoom)
+      alerts.push({t:"bad", x:"في <b>" + fmt(c.g.isolation) + " مريض معدي</b> ومفيش مكان عزل منفصل مُعلّم في النموذج: خصص أبعد غرفة أرضية بمدخل مستقل وحمامات مخصصة ما يشاركهمش فيها حد، والأكل يوصل لهم، ومتابعة طبية يومية."});
+    if (c.g.isolation > 0 && toggles.isolationRoom)
+      alerts.push({t:"warn", x:"العزل: حمامات مخصصة للمرضى بس، أدوات أكل منفصلة، غسيل إيدين ومطهر عند المدخل، وقائمة متابعة أعراض — وأي تدهور يتحول فورًا لأقرب مستشفى."});
+    if (c.g.disability > 0 && !toggles.access)
+      alerts.push({t:"warn", x:"في <b>" + fmt(c.g.disability) + " من ذوي الإعاقة</b> والمدخل مش مهيأ: اعمل منحدر مؤقت، وحطهم في الأرضي جنب الحمامات والمخارج، واتأكد إن في حمام مهيأ واحد على الأقل."});
+    if (c.g.disability > 0 && c.knownRes.toiletsAccess && c.toiletsAccess === 0)
+      alerts.push({t:"warn", x:"مفيش حمام مهيأ لذوي الإعاقة في الإمكانيات — ده بند أساسي مش رفاهية، خصص واحدًا على الأقل بمساند ووسع باب."});
+    if (c.knownRes.toiletsWomen && c.toilets > 0 && c.toiletsWomen < c.toiletsWomenReq)
+      alerts.push({t:"warn", x:"حمامات النساء المخصصة <b>" + fmt(c.toiletsWomen) + "</b> والمقترح <b>" + fmt(c.toiletsWomenReq) + "</b> (نسبة ٣:١ في الأماكن العامة). الفصل الواضح والإضاءة والقفل من جوه شرط أمان وكرامة، خصوصًا بالليل."});
+    if (!toggles.lighting)
+      alerts.push({t:"warn", x:"مفيش إضاءة ليلية: طريق الحمامات ونقاط المياه لازم ينوروا قبل أول ليلة — دي أهم نقطة أمان للنساء والأطفال."});
+    if (!toggles.separation && (c.g.women > 0 || c.g.children > 0))
+      alerts.push({t:"warn", x:"فصل نوم الرجال عن النساء والأطفال مش مضمون في المكان: اعمل فواصل/ستائر خصوصية ومسارات حركة منفصلة، وخلي الأسر مع بعضها على قد ما تقدر."});
+    if (!toggles.sewage)
+      alerts.push({t:"bad", x:"الصرف الصحي مش شغال: الحمامات هتفيض وتتحول لمصدر عدوى. صيانة فورية أو حمامات متنقلة، ومياه الصرف بعيد عن نقاط الشرب والمطبخ."});
+    if (c.kitchen > 0 && c.kitchen < c.total)
+      alerts.push({t:"warn", x:"المطبخ بيغطي <b>" + fmt(c.kitchen) + "</b> من <b>" + fmt(c.total) + "</b>: الفرق <b>" + fmt(c.total - c.kitchen) + " فرد</b> محتاج وجبات جاهزة أو مطبخ مساند كل يوم."});
+    if (c.knownRes.kitchen && c.kitchen === 0)
+      alerts.push({t:"bad", x:"مفيش مطبخ: كل الأفراد (<b>" + fmt(c.total) + "</b>) محتاجين وجبات جاهزة أو حصص جافة بأدوات طبخ ووقود لكل أسرة لحد ما المطبخ يشتغل."});
+    if (toggles.kitchenDay2 && c.kitchen > 0)
+      alerts.push({t:"warn", x:"المطبخ من اليوم الثاني يعني اليوم الأول كله وجبات جاهزة: <b>" + fmt(c.total * 3) + " وجبة</b> (" + fmt(c.total) + " فرد × ٣ وجبات) أو حصص جافة، ومياه شرب معبأة لحد ما الشبكة تتأكد."});
+    if (c.g.infants > 0)
+      alerts.push({t:"warn", x:"في <b>" + fmt(c.g.infants) + " رضيع</b>: الرضاعة الطبيعية هي الأساس، ومفيش توزيع عام للبن الصناعي — بيتصرف بس بتقييم طبي وبمياه آمنة وأدوات نضيفة. خصص ركن رضاعة خاص وهادي جنب أمهاتهم."});
+    if (c.pregnant > 0)
+      alerts.push({t:"warn", x:"في <b>" + fmt(c.pregnant) + " حامل ومرضعة</b>: أولوية في السراير والقرب من الحمامات، وحصة غذائية إضافية، ومتابعة صحية وربط بأقرب وحدة صحية لخطط الولادة."});
+    if (c.knownRes.foodDays && c.foodDays > 0 && c.foodDays < c.days)
+      alerts.push({t:"warn", x:"مخزون الأكل يكفي <b>" + fmt(c.foodDays) + " يوم</b> والإيواء المتوقع <b>" + fmt(c.days) + " يوم</b> — اطلب الإمداد من دلوقتي، ما تستناش لما يخلص."});
+    if (c.elderlyUpper > 0 && !toggles.lift)
+      alerts.push({t:"bad", x:"<b>" + fmt(c.elderlyUpper) + " مسن ومسنة في الدور العلوي ومفيش مصعد</b>: ده خطر سقوط وعزل عن الخدمات. خيام عجز السعة للرجال ما بتحلش النقطة دي لوحدها؛ الحل الحقيقي أماكن أرضية مهيأة للمسنين دول (خيام أرضية إضافية أو مكان تاني) أو مصعد/منحدر، ومساعدة صعود منظمة ودرابزين وحمامات قريبة فوق كحل أخير مُعلن — ما يتسابش صامت."});
+    if (c.disabilityUpper > 0 && !toggles.lift)
+      alerts.push({t:"bad", x:"<b>" + fmt(c.disabilityUpper) + " من ذوي الإعاقة في الدور العلوي بلا مصعد</b>: لازم ينزلوا أرضي قرب حمام مهيأ ومخرج، ولو مفيش مكان يبقى مكان إيواء تاني مهيأ."});
+    if (c.menMixed > 0)
+      alerts.push({t:"bad", x:"<b>" + fmt(c.menMixed) + " رجل بالغ في نفس غرف النساء/الأطفال</b> (أماكن فاضلة في غرفهم): لو دول آباء مع أسرهم يبقى فواصل خصوصية داخل الغرفة، ولو غرباء ممنوع — يتنقلوا لخيام العجز أو قاعة مفصولة للرجال، وده فوق عدد اللي مالهمش مكان أصلًا. ده بند حماية أحمر مش ترتيب نوم."});
+    if (sel("toiletVsWater") === "up" || (known("toiletWaterDist") && num("toiletWaterDist") < 30))
+      alerts.push({t:"bad", x:"<b>الحمامات أعلى مصدر المياه أو أقرب من ٣٠ مترًا منه</b>: تلوث مباشر لمياه الشرب. انقل الحمامات أسفل مصدر المياه في الانحدار وبعيد عنه، أو اقفلها واعمل بديل."});
+    var incoming = floor(num("pIncoming"));
+    var reserve = Math.max(0, c.usableCap - c.total);
+    if (incoming > 0 && incoming > reserve)
+      alerts.push({t:"warn", x:"متوقع <b>" + fmt(incoming) + " فرد</b> كمان والاحتياطي الحالي <b>" + fmt(reserve) + "</b> بس: احجز منطقة توسع على الخريطة من دلوقتي أو جهّز موقع فك ازدحام، ما تحشرش الجداد فوق السعة."});
+    if (floor(num("pUnaccompanied")) > 0)
+      alerts.push({t:"warn", x:"في <b>" + fmt(floor(num("pUnaccompanied"))) + " طفل غير مصحوب</b>: مع أسرة حاضنة موثوقة أو إشراف مباشر قرب مساحة طفل آمنة، لا مع غرباء بالغين، وبدء تتبع ولمّ شمل فورًا."});
+    if (floor(num("pWomenHeaded")) > 0)
+      alerts.push({t:"warn", x:"في <b>" + fmt(floor(num("pWomenHeaded"))) + " أسرة تعولها نساء أو أطفال</b>: أولوية قرب الخدمات والحمامات المضيئة، لا في أطراف معزولة، وتوزيع يوصلهم من غير مقايضة أو إذلال."});
+    if (floor(num("pChronic")) > 0)
+      alerts.push({t:"warn", x:"في <b>" + fmt(floor(num("pChronic"))) + " مريض مزمن/جهاز طبي</b>: قرب النقطة الطبية، دواء منتظم، وكهرباء مضمونة للأجهزة إن لزم، وقائمة إحالة للمستشفى."});
+    weatherWarnings().forEach(function(a){ alerts.push(a); });
+    if (alerts.length === 0)
+      alerts.push({t:"ok", x:"مفيش تنبيهات حرجة من البيانات المدخلة. راجع على الأرض: تهوية، خصوصية، أبواب بتقفل، ومسافة الحمامات من النوم لا تزيد عن ٥٠ مترًا."});
+
+    /* allocation table */
+    var allocRows = c.units.filter(function(u){ return u.used > 0; }).map(function(u){
+      var who = u.assigned.map(function(a){ return a.label + " (" + fmt(a.n) + ")"; }).join(" + ");
+      var floorTxt = u.floor === "ground" ? "أرضي" : (u.floor === "upper" ? "علوي" : "خارجي");
+      return {html:'<tr><td><b>' + u.name + '</b><span class="sub">' + floorTxt + ' · ' + fmt(u.area) + ' م²</span></td>' +
+        '<td>' + who + '</td><td class="num">' + fmt(u.used) + ' / ' + fmt(u.cap) + '</td></tr>',
+        text: u.name + " (" + floorTxt + "، " + fmt(u.area) + " م²): " + who + " — " + fmt(u.used) + " من سعة " + fmt(u.cap)};
+    });
+    var emptyUnits = c.units.filter(function(u){ return u.used === 0 && u.cap > 0; });
+    var emptyCap = emptyUnits.reduce(function(s,u){ return s + u.cap; }, 0);
+
+    /* procurement / shortfall list */
+    var orders = [];
+    function order(cond, txt){ if (cond) orders.push(txt); }
+    order(c.overflowTotal > 0, fmt(c.tentsNeeded) + " خيمة (أو مكان نوم إضافي لـ" + fmt(c.overflowTotal) + " فرد)");
+    order(c.knownRes.beds && c.sleepingPlaces < c.total, fmt(c.total - c.sleepingPlaces) + " مكان نوم (سرير أو مرتبة) — السراير الأول للعزل وذوي الإعاقة والمسنين");
+    order(c.knownRes.bedOnly && c.beds < c.priorityBeds, "منها على الأقل " + fmt(c.priorityBeds - c.beds) + " سرير مرتفع لفئات الأولوية");
+    order(c.knownRes.blankets && c.blankets < c.blanketReq, fmt(c.blanketReq - c.blankets) + " بطانية");
+    order(c.knownRes.toilets && c.toilets < c.toiletsReq, fmt(c.toiletsReq - c.toilets) + " حمام إضافي (منفصل رجال/نساء، قفل من جوه، إضاءة)");
+    order(c.knownRes.showers && c.showers < c.showersReq, fmt(c.showersReq - c.showers) + " مكان استحمام إضافي");
+    order(c.knownRes.taps && c.taps < c.tapsReq, fmt(c.tapsReq - c.taps) + " حنفية / نقطة مياه إضافية");
+    order(c.waterAvail > 0 && c.waterAvail < c.waterReq, fmt(c.waterReq - c.waterAvail) + " لتر مياه إضافية يوميًا");
+    order(c.knownRes.waste && c.waste < c.wasteReq, fmt(c.wasteReq - c.waste) + " حاوية قمامة ١٠٠ لتر");
+    order(c.knownRes.kits && c.kits < c.families, fmt(c.families - c.kits) + " طقم طبخ أسري");
+    order(c.knownRes.jerrycans && c.jerrycans < c.families, fmt(c.families - c.jerrycans) + " جركن مياه ٢٠ لتر (واحد على الأقل لكل أسرة)");
+    order(c.knownRes.soap && c.soapKg < c.soapReqKg, fmt(Math.ceil((c.soapReqKg - c.soapKg) * 10) / 10) + " كجم صابون");
+
+    /* food ration */
+    var ration = [
+      {n:"حبوب (أرز / دقيق / مكرونة)", g:400},
+      {n:"بقول (عدس / فول / فاصوليا)", g:60},
+      {n:"زيت", g:25},
+      {n:"ملح مدعم باليود", g:5}
+    ];
+
+    /* phased actions */
+    var day1 = [
+      "تسجيل كل أسرة عند المدخل: الاسم، العدد، الحالة الصحية، وذوو الاحتياجات الخاصة — التسجيل والتصنيف قبل التوزيع، ولمّ شمل الأسر المنفصلة من أول يوم.",
+      "توزيع النوم حسب جدول التوزيع اللي فوق، مع فواصل خصوصية بين الأسر وفصل نوم المراهقين بنين وبنات.",
+      "نقطة مياه شرب آمنة شغالة ومكلورة، وغسيل إيدين بالصابون عند الحمامات والمطبخ ومدخل العزل.",
+      "تخصيص الحمامات: " + fmt(c.toiletsWomenReq) + " للنساء و" + fmt(c.toiletsMenReq) + " للرجال على الأقل، قفل من جوه وإضاءة، وحمام مهيأ لذوي الإعاقة.",
+      toggles.kitchenDay2
+        ? "وجبات جاهزة لليوم الأول: " + fmt(c.total * 3) + " وجبة، والمطبخ يجهز للتشغيل من اليوم الثاني."
+        : "تشغيل المطبخ أو توزيع وجبات جاهزة من أول وجبة، مع أولوية للأطفال والحوامل والمسنين.",
+      "إضاءة ممرات الحمامات والمياه قبل الليل، ونقطة تجمع وإخلاء معلنة ومعروفة للكل."
+    ];
+    if (c.g.isolation > 0) day1.splice(2, 0, "عزل المرضى المعديين فورًا في مكانهم المخصص بحماماتهم، وبدء قائمة متابعة طبية.");
+    var week = [
+      "مراجعة يومية للأرقام: مياه وصلت كام لتر للفرد، حمامات شغالة كام، وجبات اتوزعت على كام — وقارنها بالمعيار.",
+      "منطقة لعب آمنة للأطفال تحت إشراف، ودعم نفسي اجتماعي وأنشطة منظمة — الإيواء مش نوم وأكل بس.",
+      "جدول نضافة للحمامات والمطبخ والساحات، ورفع القمامة يوميًا بعيد عن النوم والمياه.",
+      "آلية شكاوى وملاحظات معلنة، واجتماع دوري مع ممثلين عن النازحين فيهم نساء وذوو إعاقة.",
+      "خطة إمداد لباقي المدة (" + fmt(c.days) + " يوم): أكل ومياه وصابون ووقود، وطلب النواقص قبل ما تخلص بأسبوع.",
+      "إدارة الموقع: لجنة من النازحين فيها نساء وذوو إعاقة، مصفوفة مين بيعمل إيه فين إمتى بين الجهات، ومتابعة أسبوعية بالأرقام مقابل معايير سفير لكل فئة لوحدها مش متوسط عام.",
+      "خطة خروج من أول يوم: مدة استخدام المكان، إمتى يرجع لصاحبه أو للمدرسة، وبدائل أكرم من المخيم (استضافة، إيجار مدعوم، إصلاح بيوت) كل ما أمكن."
+    ];
+
+    var assess = assessSite(c);
+    var map = buildMap(c);
+    var modules = {communities:ceil(c.total/80), blocks:ceil(c.total/1250), sectors:ceil(c.total/5000)};
+
+    /* ---------- build HTML ---------- */
+    var siteName = $("siteName").value.trim();
+    var html = "";
+    html += '<p class="hint" style="margin-top:10px">' + (siteName ? "<b>" + siteName + "</b> · " : "") +
+      fmt(c.total) + " فرد · " + fmt(c.families) + " أسرة" + (c.familiesEstimated ? " (تقدير)" : "") +
+      " · إيواء متوقع " + fmt(c.days) + " يوم · معيار المساحة " + fmt(c.pp) + " م² للفرد</p>";
+    html += '<div class="kpis">' +
+      kpi(fmt(c.total), "إجمالي الأفراد", "") +
+      kpi(fmt(c.usableCap), "سعة نوم فعلية (إجمالي " + fmt(c.capacity) + (c.lockedCap > 0 ? "، مقفول عزل " + fmt(c.lockedCap) : "") + ")", c.overflowTotal > 0 ? "bad" : "ok") +
+      kpi(c.overflowTotal > 0 ? "ناقص " + fmt(c.overflowTotal) : "يكفي", "مكان النوم", c.overflowTotal > 0 ? "bad" : "ok") +
+      kpi(fmt(c.perPerson) + " م²", "مساحة مغطاة للفرد", c.perPerson >= c.pp ? "ok" : "bad") +
+      kpi(fmt(c.waterReq) + " لتر", "مياه مطلوبة يوميًا", "") +
+      kpi(fmt(c.toiletsReq), "حمامات مطلوبة (" + (c.knownRes.toilets ? "المتاح " + fmt(c.toilets) : "المتاح غير مُدخل") + ")",
+        !c.knownRes.toilets ? "warn" : (c.toilets >= c.toiletsReq ? "ok" : "bad")) +
+      '</div>';
+
+    html += '<div class="phase"><h3><span>أولًا:</span> خريطة التوزيع</h3>' +
+      '<div class="layers" role="group" aria-label="طبقات الخريطة">' +
+      '<button type="button" data-layer="lyr-zones" aria-pressed="true">مناطق السكن</button>' +
+      '<button type="button" data-layer="lyr-services" aria-pressed="true">الخدمات</button>' +
+      '<button type="button" data-layer="lyr-movement" aria-pressed="true">الحركة والإخلاء</button>' +
+      '<button type="button" data-layer="lyr-terrain" aria-pressed="true">الأرض والمخاطر</button></div>' +
+      '<div class="mapbox" id="mapBox">' + map.svg + '</div>' +
+      '<div class="legend">' + map.legend.map(function(l){ return '<span><i style="background:' + l[0] + '"></i>' + l[1] + '</span>'; }).join("") + '</div>' +
+      '<p class="hint">' + map.placement + (map.assumed ? " الأبعاد افتراضية لإنها مش مُدخلة — دخّل طول الأرض وعرضها وشكلها عشان الخريطة تبقى بمقياس حقيقي." : "") + '</p>' +
+      floorPlanHtml(c) + '</div>';
+
+    html += '<div class="phase"><h3><span>ثانيًا:</span> تقييم الأرض والموقع</h3>' +
+      '<div class="score"><span class="pill ' + assess.cls + '">' + assess.verdict + ' — ' + fmt(assess.score) + '/١٠٠</span>' +
+      '<span class="hint" style="margin:0">اكتمال البيانات ' + fmt(assess.completeness) + '٪</span>' +
+      '<span class="meter"><i style="width:' + assess.completeness + '%"></i></span></div>' +
+      (assess.issues.length ? '<ul class="alerts">' + assess.issues.map(function(a){
+        return '<li class="' + a.t + '"><span>' + (a.t === "bad" ? "⛔" : (a.t === "warn" ? "⚠️" : "✅")) + '</span><span>' + a.x + '</span></li>'; }).join("") + '</ul>' : "") +
+      (assess.works.length ? '<p class="hint" style="font-weight:700;color:var(--ink);margin-top:12px">أعمال موقع لازمة قبل أو مع التسكين</p><ul class="actions">' +
+        assess.works.map(function(w2,i){ return '<li><span class="n">' + fmt(i+1) + '</span><span>' + w2 + '</span></li>'; }).join("") + '</ul>' : "") +
+      '<p class="hint">تنظيم الموقع لوحدات: ' + fmt(modules.communities) + ' مجتمع (~٨٠ فردًا حوالين حمامات ونقطة مياه) · ' +
+        fmt(modules.blocks) + ' بلوك (~١٢٥٠) · ' + fmt(modules.sectors) + ' قطاع (~٥٠٠٠). الخدمات تتوزع على الوحدات، ما تتركزش في طرف واحد.</p>' +
+      (weatherData ? '<p class="hint"><b>الطقس المتوقع</b> (' + esc(weatherData.place) + '): حرارة لحد ' + fmt(weatherData.tempMax) +
+        '° وبالليل ' + fmt(weatherData.tempMin) + '°، احتمال مطر لحد ' + fmt(weatherData.rainProb) + '٪، رياح لحد ' +
+        fmt(weatherData.windMax) + ' كم/ساعة من ' + dirAr(weatherData.windFrom) + '، رطوبة ' + fmt(weatherData.humidity) +
+        '٪. التحذيرات العملية في قسم التنبيهات، واتجاه الريح دخل في الخريطة. المصدر: Open-Meteo.</p>' : "") +
+      (assess.missing.length ? '<p class="hint" style="font-weight:700;color:var(--ink);margin-top:12px">بيانات ناقصة — جاوب عليها عشان الخطة والخريطة يبقوا أدق (مش محسوبة صفر)</p><ul class="actions">' +
+        assess.missing.map(function(m2,i){ return '<li><span class="n">؟</span><span>' + m2 + '</span></li>'; }).join("") + '</ul>' : "") +
+      '</div>';
+
+    html += '<div class="phase"><h3><span>ثالثًا:</span> التوزيع — مين ينام فين</h3>';
+    if (allocRows.length){
+      html += '<table><tr><th>المكان</th><th>مين فيه</th><th class="num">العدد / السعة</th></tr>' +
+        allocRows.map(function(r){ return r.html; }).join("") + '</table>';
+      if (emptyCap > 0) html += '<p class="hint">سعة فاضية احتياطية: ' + fmt(emptyCap) + ' فرد في ' + fmt(emptyUnits.length) + ' مكان — خليها للوافدين الجدد أو فك الزحمة.</p>';
+      html += '<p class="hint">التوزيع ده تخطيط سعة: على الأرض خلي الأسرة الواحدة مع بعضها على قد ما تقدر، والرضيع جنب أمه دايمًا، وفصل المراهقين بنين عن بنات في النوم.</p>';
+    } else {
+      html += '<p class="hint">مفيش أماكن نوم مُدخلة لسه — ضيف الغرف والقاعات في قسم «أماكن النوم» عشان التوزيع يطلع.</p>';
+    }
+    html += '</div>';
+
+    html += '<div class="phase"><h3><span>رابعًا:</span> المطلوب مقابل المتاح</h3>' +
+      '<table class="gaps"><tr><th>البند</th><th class="num">المطلوب</th><th class="num">المتاح</th><th>الحالة</th></tr>' +
+      rows.map(function(r){ return r.html; }).join("") + '</table></div>';
+
+    html += '<div class="phase"><h3><span>خامسًا:</span> تنبيهات لازم تتعالج</h3><ul class="alerts">' +
+      alerts.map(function(a){ return '<li class="' + a.t + '"><span>' + (a.t === "bad" ? "⛔" : (a.t === "warn" ? "⚠️" : "✅")) + '</span><span>' + a.x + '</span></li>'; }).join("") +
+      '</ul></div>';
+
+    html += '<div class="phase"><h3><span>سادسًا:</span> طلبية النواقص</h3>';
+    if (orders.length){
+      html += '<ul class="actions">' + orders.map(function(o, i){
+        return '<li><span class="n">' + fmt(i + 1) + '</span><span>' + o + '</span></li>';
+      }).join("") + '</ul>';
+    } else {
+      html += '<p class="hint">مفيش نواقص في البنود المدخلة — الإمكانيات مغطية الحد الأدنى.</p>';
+    }
+    html += '</div>';
+
+    html += '<div class="phase"><h3><span>سابعًا:</span> الأكل والمياه بالأرقام</h3>' +
+      '<table><tr><th>البند</th><th class="num">يوميًا</th><th class="num">لـ' + fmt(c.days) + ' يوم</th></tr>' +
+      '<tr><td>مياه (١٥ لترًا للفرد)</td><td class="num">' + fmt(c.waterReq) + ' لتر</td><td class="num">' + fmt(c.waterReq * c.days) + ' لتر</td></tr>' +
+      ration.map(function(r){
+        var kgDay = c.total * r.g / 1000;
+        return '<tr><td>' + r.n + ' <span class="sub">' + fmt(r.g) + ' جم للفرد</span></td><td class="num">' + fmt(kgDay) + ' كجم</td><td class="num">' + fmt(kgDay * c.days) + ' كجم</td></tr>';
+      }).join("") +
+      '</table><p class="hint">حصة عامة تقريبية على ٢١٠٠ سعرة للفرد يوميًا كرقم تخطيطي، بتتعدل حسب العمر والحالة الصحية وتوفر الأكل في السوق. الحوامل والمرضعات والأطفال دون الخامسة لهم إضافات خاصة.</p></div>';
+
+    html += '<div class="phase"><h3><span>ثامنًا:</span> خطوات التنفيذ</h3>' +
+      '<p class="hint" style="font-weight:700;color:var(--ink)">أول ٢٤ ساعة</p>' +
+      '<ul class="actions">' + day1.map(function(s, i){ return '<li><span class="n">' + fmt(i + 1) + '</span><span>' + s + '</span></li>'; }).join("") + '</ul>' +
+      '<p class="hint" style="font-weight:700;color:var(--ink);margin-top:14px">من اليوم الثاني وطول فترة الإيواء</p>' +
+      '<ul class="actions">' + week.map(function(s, i){ return '<li><span class="n">' + fmt(i + 1) + '</span><span>' + s + '</span></li>'; }).join("") + '</ul></div>';
+
+    body.innerHTML = html;
+
+    /* ---------- plain-text plan ---------- */
+    var strip = function(s){ var d = document.createElement("div"); d.innerHTML = s; return d.textContent; };
+    var lines = [];
+    lines.push("خطة إيواء — المخيم (معايير سفير ٢٠١٨)");
+    if (siteName) lines.push("المكان: " + siteName);
+    lines.push("الأفراد: " + fmt(c.total) + " · الأسر: " + fmt(c.families) + (c.familiesEstimated ? " (تقدير)" : "") +
+      " · المدة المتوقعة: " + fmt(c.days) + " يوم · معيار المساحة: " + fmt(c.pp) + " م² للفرد");
+    lines.push("الحكم: " + verdict + " — سعة النوم الفعلية " + fmt(c.usableCap) + " فرد (إجمالي " + fmt(c.capacity) +
+      (c.lockedCap > 0 ? "، مقفول للعزل " + fmt(c.lockedCap) : "") + ")" +
+      (c.overflowTotal > 0 ? "، ناقص مكان لـ" + fmt(c.overflowTotal) + " فرد" : ""));
+    lines.push("");
+    lines.push("أولًا: خريطة التوزيع");
+    lines.push("- " + map.placement);
+    if (map.assumed) lines.push("- الأبعاد افتراضية لإنها مش مُدخلة؛ أدخل طول الأرض وعرضها وشكلها لخريطة بمقياس حقيقي.");
+    lines.push("- تقييم الأرض: " + assess.verdict + " (" + fmt(assess.score) + "/١٠٠)، اكتمال البيانات " + fmt(assess.completeness) + "٪");
+    assess.issues.forEach(function(a){ lines.push("- " + strip(a.x)); });
+    if (assess.works.length){ lines.push("أعمال موقع لازمة:"); assess.works.forEach(function(w2){ lines.push("- " + w2); }); }
+    if (weatherData) lines.push("- الطقس المتوقع: حرارة لحد " + fmt(weatherData.tempMax) + "°، مطر لحد " + fmt(weatherData.rainProb) +
+      "٪، رياح لحد " + fmt(weatherData.windMax) + " كم/ساعة من " + dirAr(weatherData.windFrom) + " (Open-Meteo)");
+    if (assess.missing.length){ lines.push("بيانات ناقصة تحتاج تأكيد (مش محسوبة صفر):"); assess.missing.forEach(function(m2){ lines.push("- " + m2); }); }
+    lines.push("");
+    lines.push("ثانيًا: التوزيع — مين ينام فين");
+    allocRows.forEach(function(r){ lines.push("- " + r.text); });
+    if (c.overflowTotal > 0) lines.push("- بدون مكان: " + c.overflow.map(function(o){ return o.label + " (" + fmt(o.n) + ")"; }).join("، "));
+    lines.push("");
+    lines.push("ثالثًا: المطلوب مقابل المتاح");
+    rows.forEach(function(r){ lines.push("- " + r.text); });
+    lines.push("");
+    lines.push("رابعًا: تنبيهات");
+    alerts.forEach(function(a){ lines.push("- " + strip(a.x)); });
+    lines.push("");
+    lines.push("خامسًا: طلبية النواقص");
+    if (orders.length) orders.forEach(function(o, i){ lines.push(fmt(i + 1) + ". " + o); });
+    else lines.push("مفيش نواقص في البنود المدخلة.");
+    lines.push("");
+    lines.push("سادسًا: الأكل والمياه");
+    lines.push("- مياه: " + fmt(c.waterReq) + " لتر يوميًا · " + fmt(c.waterReq * c.days) + " لتر لـ" + fmt(c.days) + " يوم");
+    ration.forEach(function(r){
+      lines.push("- " + r.n + ": " + fmt(c.total * r.g / 1000) + " كجم يوميًا · " + fmt(c.total * r.g / 1000 * c.days) + " كجم لـ" + fmt(c.days) + " يوم");
+    });
+    lines.push("");
+    lines.push("سابعًا: خطوات التنفيذ — أول ٢٤ ساعة");
+    day1.forEach(function(s, i){ lines.push(fmt(i + 1) + ". " + s); });
+    lines.push("من اليوم الثاني وطول فترة الإيواء:");
+    week.forEach(function(s, i){ lines.push(fmt(i + 1) + ". " + s); });
+    lines.push("");
+    lines.push("المصدر: دليل سفير، الطبعة الرابعة ٢٠١٨ — مؤشرات حد أدنى للتخطيط تتكيف مع السياق.");
+    lastPlanText = lines.join("\n");
+  }
+  function kpi(v, l, cls){
+    return '<div class="kpi ' + cls + '"><div class="v">' + v + '</div><div class="l">' + l + '</div></div>';
+  }
+
+  /* ---------- steps tool ---------- */
+  function renderSteps(){
+    var l = num("stepLen"), w = num("stepWid"), cm = num("stepCm") || 60;
+    var pp = parseFloat($("climate").value) || 3.5;
+    if (l > 0 && w > 0){
+      var lm = l * cm / 100, wm = w * cm / 100, area = lm * wm;
+      $("stepsOut").innerHTML = "الغرفة حوالي <b>" + fmt(lm) + " × " + fmt(wm) + " متر</b>، مساحتها <b>" +
+        fmt(area) + " م²</b>، وتشيل <b>" + fmt(floor(area / pp)) + " فرد</b> على معيار " + fmt(pp) +
+        " م². حط " + fmt(Math.round(area)) + " في خانة «مساحة الوحدة».";
+    }
+  }
+
+  /* ---------- wiring ---------- */
+  document.querySelectorAll("#formCol input, #formCol select").forEach(function(el){
+    el.addEventListener("input", function(){ render(); renderSteps(); });
+    el.addEventListener("change", function(){ render(); renderSteps(); });
+  });
+
+  function setVal(id, v){ $(id).value = v; }
+  function clearSpaces(){ spacesEl.innerHTML = ""; }
+
+  $("btnExample").addEventListener("click", function(){
+    setVal("siteName", "معسكر الكشافة — السويس");
+    setVal("siteType", "building"); setVal("climate", "3.5");
+    setVal("siteArea", 0); setVal("days", 7);
+    setVal("pMen", 30); setVal("pWomen", 15); setVal("pChildren", 15);
+    setVal("pInfants", 10); setVal("pElderly", 55); setVal("pDisability", 20);
+    setVal("pIsolation", 10); setVal("pFamilies", 0); setVal("pPregnant", 0);
+    clearSpaces();
+    spaceRow({name:"غرف الدور الأرضي", count:5, area:25, floor:"ground", use:"room"});
+    spaceRow({name:"غرف الدور العلوي", count:12, area:25, floor:"upper", use:"room"});
+    spaceRow({name:"القاعة التدريبية", count:1, area:91, floor:"ground", use:"hall"});
+    spaceRow({name:"مكاتب (إدارة ونقطة طبية ومخزن)", count:3, area:15, floor:"ground", use:"services"});
+    setVal("rBeds", 104); setVal("rMattresses", 0); setVal("rBlankets", "");
+    setVal("rTents", 0); setVal("rTentArea", 16); setVal("rTentCap", 5);
+    setVal("rToilets", 24); setVal("rToiletsWomen", ""); setVal("rToiletsAccess", "");
+    setVal("rShowers", ""); setVal("rTaps", ""); setVal("rWater", "");
+    setVal("rKitchen", 200); setVal("rFoodDays", ""); setVal("rWaste", "");
+    setVal("rKits", ""); setVal("rJerrycans", ""); setVal("rSoap", "");
+    ["siteLen","siteWid","farWidth","unusablePct","gateWidth","slopePct","waterTable","waterDist","hospitalKm","hostDist","lat","lon","toiletWaterDist"].forEach(function(id){ setVal(id, ""); });
+    ["siteShape","slopeDir","flood","windDir","shade","drainage","waterSource","power","fenceState","expansion","tenure","toiletVsWater"].forEach(function(id){ setVal(id, ""); });
+    setVal("soil", "paved"); setVal("gateSide", "south"); setVal("priority", "safety");
+    setVal("keepAreas", "الملعب والحديقة والمسجد");
+    ["pIncoming","pUnaccompanied","pWomenHeaded","pChronic","pWheelchairs"].forEach(function(id){ setVal(id, 0); });
+    ["hzWadi","hzRoad","hzPower","hzFuel","hzSlope","hzPollution","truckAccess","lift"].forEach(function(k){ setToggle(k, false); });
+    setToggle("separation", true); setToggle("lighting", false);
+    setToggle("access", false); setToggle("isolationRoom", false);
+    setToggle("sewage", true); setToggle("kitchenDay2", true);
+    weatherData = null;
+    $("weatherOut").textContent = "شارك موقع المكان أو دخّل إحداثياته، وهنجيب توقعات الحرارة والمطر والرياح والرطوبة من Open-Meteo ونربطها بالخطة والخريطة. لو الموقع أو النت مش متاح، كمّل يدوي عادي واختار اتجاه الرياح بنفسك فوق.";
+    render(); renderSteps();
+    $("planCard").scrollIntoView({behavior:"instant",block:"start"});
+    toast("اتملت بيانات مثال معسكر السويس — الخطة جاهزة تحت");
+  });
+
+  $("btnReset").addEventListener("click", function(){
+    var blankIds = ["rBeds","rMattresses","rBlankets","rTents","rToilets","rToiletsWomen","rToiletsAccess","rShowers","rTaps","rWater","rKitchen","rFoodDays","rWaste","rKits","rJerrycans","rSoap","siteLen","siteWid","farWidth","unusablePct","gateWidth","slopePct","waterTable","waterDist","hospitalKm","hostDist","lat","lon","toiletWaterDist","siteArea"];
+    document.querySelectorAll("#formCol input[type=number]").forEach(function(el){
+      el.value = blankIds.indexOf(el.id) >= 0 ? "" :
+        (el.id === "days" ? 7 : el.id === "rTentArea" ? 16 : el.id === "rTentCap" ? 5 : el.id === "stepCm" ? 60 : 0);
+    });
+    setVal("siteName", ""); setVal("siteType", "building"); setVal("climate", "3.5");
+    setVal("keepAreas", ""); setVal("gateSide", "south"); setVal("priority", "safety");
+    ["siteShape","slopeDir","soil","flood","windDir","shade","drainage","waterSource","power","fenceState","expansion","tenure","toiletVsWater"].forEach(function(id){ setVal(id, ""); });
+    ["hzWadi","hzRoad","hzPower","hzFuel","hzSlope","hzPollution","truckAccess","lift"].forEach(function(k){ setToggle(k, false); });
+    weatherData = null;
+    $("weatherOut").textContent = "شارك موقع المكان أو دخّل إحداثياته، وهنجيب توقعات الحرارة والمطر والرياح والرطوبة من Open-Meteo ونربطها بالخطة والخريطة. لو الموقع أو النت مش متاح، كمّل يدوي عادي واختار اتجاه الرياح بنفسك فوق.";
+    clearSpaces();
+    spaceRow({name:"غرف نوم", count:1, area:25, floor:"ground", use:"room"});
+    setToggle("separation", true); setToggle("lighting", false);
+    setToggle("access", false); setToggle("isolationRoom", false);
+    setToggle("sewage", true); setToggle("kitchenDay2", false);
+    $("stepsOut").textContent = "امشِ الغرفة طولًا وعرضًا وعدّ خطواتك العادية، وأنا أحوّلها لمتر ومساحة وسعة.";
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+
+  $("btnCopy").addEventListener("click", function(){
+    if (!lastPlanText){ toast("دخّل البيانات الأول عشان الخطة تتولد"); return; }
+    function done(){ toast("الخطة اتنسخت — الصقها في واتساب أو التقرير"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastPlanText).then(done, function(){ fallbackCopy(); });
+    } else fallbackCopy();
+    function fallbackCopy(){
+      var ta = document.createElement("textarea");
+      ta.value = lastPlanText; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ toast("النسخ ما نفعش هنا — استخدم التنزيل"); }
+      ta.remove();
+    }
+  });
+
+  $("btnDownload").addEventListener("click", function(){
+    if (!lastPlanText){ toast("دخّل البيانات الأول عشان الخطة تتولد"); return; }
+    var blob = new Blob(["\ufeff" + lastPlanText], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "خطة-المخيم.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast("الملف نزل — خطة الإيواء كاملة");
+  });
+
+  $("btnMap").addEventListener("click", function(){
+    if (!lastMapSvg){ toast("دخّل البيانات الأول عشان الخريطة تتولد"); return; }
+    var blob = new Blob([lastMapSvg], {type:"image/svg+xml;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "خريطة-توزيع-الإيواء.svg";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast("الخريطة نزلت — تتفتح وتتطبع من أي متصفح");
+  });
+
+  $("planBody").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-layer]") : null;
+    if (!b) return;
+    var on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    var box = $("mapBox");
+    if (box) box.querySelectorAll("." + b.dataset.layer).forEach(function(g2){ g2.style.display = on ? "" : "none"; });
+  });
+
+  function fetchWeather(){
+    var lat = parseFloat($("lat").value), lon = parseFloat($("lon").value);
+    if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180){
+      toast("دخّل إحداثيات صحيحة أو شارك موقع المكان"); return;
+    }
+    $("weatherOut").textContent = "بنجيب الطقس من Open-Meteo…";
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+      "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m" +
+      "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant" +
+      "&forecast_days=7&timezone=auto";
+    fetch(url).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+      var days = d.daily.time.map(function(t, i){
+        return {date:t, max:d.daily.temperature_2m_max[i], min:d.daily.temperature_2m_min[i],
+          prob:d.daily.precipitation_probability_max[i] || 0, sum:d.daily.precipitation_sum[i] || 0,
+          wind:d.daily.wind_speed_10m_max[i] || 0, wdir:d.daily.wind_direction_10m_dominant[i] || 0};
+      });
+      var windDay = days.reduce(function(a,b){ return b.wind > a.wind ? b : a; }, days[0]);
+      weatherData = {
+        place: fmt(lat) + "، " + fmt(lon), lat:lat, lon:lon,
+        tempMax: Math.max.apply(null, days.map(function(x){ return x.max || 0; })),
+        tempMin: Math.min.apply(null, days.map(function(x){ return x.min === null || x.min === undefined ? 99 : x.min; })),
+        rainProb: Math.max.apply(null, days.map(function(x){ return x.prob; })),
+        rainSum: Math.max.apply(null, days.map(function(x){ return x.sum; })),
+        windMax: windDay.wind,
+        /* direction of the windiest forecast day, so speed and direction
+           in warnings and on the map describe the same wind */
+        windFrom: cardinal(windDay.wdir),
+        humidity: (d.current && d.current.relative_humidity_2m) || 0,
+        nowTemp: (d.current && d.current.temperature_2m) || 0, days:days
+      };
+      $("windDir").value = weatherData.windFrom;
+      $("weatherOut").innerHTML = "<b>طقس المكان دلوقتي:</b> " + fmt(weatherData.nowTemp) + "°، رطوبة " + fmt(weatherData.humidity) +
+        "٪، والريح جاية من " + dirAr(weatherData.windFrom) + " — دخلت في الخريطة والتحذيرات تحت. المصدر: Open-Meteo." +
+        '<div class="days">' + days.map(function(x){
+          return '<div class="day">' + esc(x.date.slice(5)) + '<b>' + fmt(x.max) + '° / ' + fmt(x.min) + '°</b>' +
+            'مطر ' + fmt(x.prob) + '٪ · رياح ' + fmt(x.wind) + ' كم/س</div>';
+        }).join("") + '</div>';
+      render();
+      toast("الطقس وصل واتربط بالخطة والخريطة");
+    }).catch(function(){
+      weatherData = null;
+      $("weatherOut").textContent = "الطقس ما وصلش (نت أو خدمة). كمّل يدوي: اختار اتجاه الرياح وحالة الجو بنفسك، والخطة والخريطة هيشتغلوا عادي.";
+      render();
+    });
+  }
+  $("btnWeather").addEventListener("click", fetchWeather);
+  ["lat","lon"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      if (weatherData && (parseFloat($("lat").value) !== weatherData.lat || parseFloat($("lon").value) !== weatherData.lon)){
+        weatherData = null;
+        $("weatherOut").textContent = "الإحداثيات اتغيرت، فالطقس القديم اتشال من الخطة. اضغط «هات الطقس من الإحداثيات» عشان تجيب طقس المكان الجديد.";
+        render();
+      }
+    });
+  });
+  $("btnLocate").addEventListener("click", function(){
+    if (!navigator.geolocation){ toast("المتصفح مش داعم مشاركة الموقع — دخّل الإحداثيات يدوي"); return; }
+    $("weatherOut").textContent = "مستني إذن مشاركة الموقع…";
+    navigator.geolocation.getCurrentPosition(function(pos){
+      $("lat").value = pos.coords.latitude.toFixed(5);
+      $("lon").value = pos.coords.longitude.toFixed(5);
+      fetchWeather();
+    }, function(err){
+      var why = err && err.code === 1 ? "إذن الموقع اترفض" :
+                err && err.code === 3 ? "الموقع أخد وقت طويل وما ردش" : "الموقع مش متاح على الجهاز ده";
+      $("weatherOut").textContent = "مشاركة الموقع ما تمتش (" + why + "). دخّل إحداثيات المكان يدوي واضغط «هات الطقس من الإحداثيات»، أو كمّل من غير طقس خالص واختار اتجاه الرياح بنفسك.";
+    }, {timeout:12000});
+  });
+
+  $("btnGoPlan").addEventListener("click", function(){
+    $("planCard").scrollIntoView({behavior:"instant",block:"start"});
+  });
+
+  /* init */
+  spaceRow({name:"غرف نوم", count:1, area:25, floor:"ground", use:"room"});
+  render();
+})();
+</script>
+</body>
+</html>
