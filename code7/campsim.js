@@ -928,7 +928,13 @@
     var cols=['#f2ead8','#4f7fc9','#e8b84b','#7fc94f','#c96a9b','#8a6fd6','#e07b39'];
     for(var i=0;i<34;i++) walkers.push({p:paths[i%paths.length],t:Math.random(),sp:.010+Math.random()*.016,dir:i%2?1:-1,
       c:i%5===0?'#d81b35':cols[i%cols.length],ph:Math.random()*6.28,kid:i%7===3,woman:i%4===1});
-    for(var j=0;j<520;j++){var layer=j%3;rainDrops.push({x:Math.random()*1.15-.07,y:Math.random(),s:.55+layer*.55+Math.random()*.5,layer:layer});}
+    /* v55 natural rain: continuous depth (mostly far/fine drops, few near),
+       every drop carries its own speed/length/alpha jitter so no two
+       streaks match and no regular striped pattern can form. */
+    for(var j=0;j<300;j++){var z=Math.pow(Math.random(),1.55);
+      rainDrops.push({x:Math.random()*1.12-.06,y:Math.random(),z:z,
+        sp:.82+Math.random()*.36,ln:.78+Math.random()*.5,
+        al:.72+Math.random()*.55,sl:.8+Math.random()*.45});}
     for(var k=0;k<110;k++) confetti.push({x:Math.random(),y:-Math.random()*.7,vy:.004+Math.random()*.006,vx:(Math.random()-.5)*.003,r:Math.random()*6.28,vr:(Math.random()-.5)*.2,c:['#e8112d','#e8b84b','#4db3dd','#7fc94f','#fff'][k%5]});
   }
   function poly(ctx,pts,fill,stroke,lw){
@@ -1421,58 +1427,86 @@
         ctx.fillStyle='rgba(24,34,52,.55)';
         ctx.beginPath();ctx.ellipse(cx2+cr*.34,cy2+cr*.2,cr*.55,cr*.24,0,0,6.29);ctx.fill();
       }
-      /* flash-flood stream racing down the wadi (east side) */
-      ctx.save();ctx.lineCap='round';
-      for(var st2=0;st2<3;st2++){
-        ctx.strokeStyle=st2===1?'rgba(190,228,250,.75)':'rgba(120,180,225,.5)';
-        ctx.lineWidth=(st2===1?7:13)*(w/520);
-        ctx.setLineDash([46,26]);ctx.lineDashOffset=-(ts/7+st2*31);
+      /* flash-flood stream down the wadi (east side): a soft-edged water
+         band with drifting foam flecks — no dashed ribbon */
+      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      var wadi=[[.945,.27],[.905,.4],[.93,.53],[.95,.66],[.905,.8],[.885,.93],[.9,1.05]];
+      [[30,.09],[19,.13],[10,.17]].forEach(function(pass){
+        ctx.strokeStyle='rgba(118,176,222,'+pass[1]+')';
+        ctx.lineWidth=pass[0]*(w/520);
         ctx.beginPath();
-        ctx.moveTo(w*.94,h*.3);
-        ctx.bezierCurveTo(w*.86,h*.5,w*.97,h*.66,w*.9,h*.86);
-        ctx.bezierCurveTo(w*.86,h*.95,w*.92,h*1.0,w*.9,h*1.06);
+        wadi.forEach(function(p,i){i?ctx.lineTo(p[0]*w,p[1]*h):ctx.moveTo(p[0]*w,p[1]*h);});
         ctx.stroke();
+      });
+      ctx.fillStyle='rgba(226,244,252,.3)';
+      for(var fm=0;fm<42;fm++){
+        var ft=(fm/42+ts/14000)%1, seg=Math.min(wadi.length-2,Math.floor(ft*(wadi.length-1))),
+            fr=ft*(wadi.length-1)-seg,
+            fx=(wadi[seg][0]+(wadi[seg+1][0]-wadi[seg][0])*fr)*w+Math.sin(fm*12.9)*7*(w/520),
+            fy=(wadi[seg][1]+(wadi[seg+1][1]-wadi[seg][1])*fr)*h;
+        ctx.beginPath();ctx.ellipse(fx,fy,1.6+(fm%3),.8+(fm%3)*.4,0,0,6.29);ctx.fill();
       }
-      ctx.setLineDash([]);ctx.restore();
+      ctx.restore();
       /* puddles with expanding ripple rings + light reflections */
       var pud=[[640,560,86],[850,455,68],[430,610,76],[1010,520,60],[560,430,54],[300,520,58],[760,640,72]];
       pud.forEach(function(q,i){
         var px=photoReady()?(q[0]/1280)*w:(i*211)%w;
         var py=photoReady()?(q[1]/794)*h:h*.45+(i*97)%(h*.5);
         var rw=(photoReady()?q[2]*(w/900):34+(i%4)*12);
-        var rg2=ctx.createRadialGradient(px,py,0,px,py,rw);
-        rg2.addColorStop(0,'rgba(200,235,255,.5)');rg2.addColorStop(.65,'rgba(130,190,235,.3)');rg2.addColorStop(1,'rgba(130,190,235,0)');
-        ctx.fillStyle=rg2;ctx.beginPath();ctx.ellipse(px,py,rw,rw*.25,0,0,6.29);ctx.fill();
-        for(var rr=0;rr<3;rr++){
-          var rip=((ts/7+i*53+rr*29)%Math.max(20,rw*.85));
-          ctx.strokeStyle='rgba(240,250,255,'+(.75*(1-rip/Math.max(20,rw*.85)))+')';ctx.lineWidth=1.5;
+        /* elliptical fade (scaled gradient) so no hard disc edge shows */
+        ctx.save();ctx.translate(px,py);ctx.scale(1,.25);
+        var rg2=ctx.createRadialGradient(0,0,0,0,0,rw);
+        rg2.addColorStop(0,'rgba(190,222,242,.24)');rg2.addColorStop(.65,'rgba(130,180,222,.12)');rg2.addColorStop(1,'rgba(130,180,222,0)');
+        ctx.fillStyle=rg2;ctx.beginPath();ctx.arc(0,0,rw,0,6.29);ctx.fill();ctx.restore();
+        for(var rr=0;rr<2;rr++){
+          var rip=((ts/11+i*53+rr*37)%Math.max(20,rw*.8));
+          ctx.strokeStyle='rgba(225,242,252,'+(.3*(1-rip/Math.max(20,rw*.8)))+')';ctx.lineWidth=1;
           ctx.beginPath();ctx.ellipse(px+(i%3-1)*rw*.3,py,rip,rip*.26,0,0,6.29);ctx.stroke();
         }
-        ctx.fillStyle='rgba(255,215,106,.34)';ctx.fillRect(px-3,py-rw*.2,6,rw*.4);
+        /* soft lamp sheen on the water, not a solid bar */
+        var sheen=ctx.createRadialGradient(px,py,0,px,py,rw*.42);
+        sheen.addColorStop(0,'rgba(255,215,140,.16)');sheen.addColorStop(1,'rgba(255,215,140,0)');
+        ctx.fillStyle=sheen;ctx.beginPath();ctx.ellipse(px,py,rw*.42,rw*.13,0,0,6.29);ctx.fill();
       });
-      /* layered wind-slanted rain: far = thin/faint, near = long/bright */
-      var slant=(10+16*gust), fallBase=h*.030;
-      [0,1,2].forEach(function(layer){
-        ctx.strokeStyle=layer===2?'rgba(225,244,255,.8)':(layer===1?'rgba(200,230,252,.66)':'rgba(175,210,240,.4)');
-        ctx.lineWidth=layer===2?2.3:(layer===1?1.7:1.2);ctx.lineCap='round';ctx.beginPath();
-        rainDrops.forEach(function(d){
-          if(d.layer!==layer)return;
-          d.y+=fallBase*d.s/h*3.2; d.x+=slant*.00016*d.s*gust;
-          if(d.y>1.02){d.y=-.03;d.x=Math.random()*1.15-.12;}
-          var x=d.x*w,y=d.y*h,len=(11+12*layer)*d.s;
-          ctx.moveTo(x,y);ctx.lineTo(x-slant*d.s*.62,y+len);
-        });
-        ctx.stroke();
+      /* v55 natural rain — short, thin, translucent drops, never stripes:
+         far drops are 4–7px hairlines at ~10% opacity, the few near ones
+         reach ~15px at ~34%; a gentle ~10° wind slant with per-drop jitter;
+         each streak fades along its length (faint tail, slightly stronger
+         head) the way real rain photographs. The storm mood is carried by
+         the cloud deck, darkening and mist above, not by bright lines. */
+      var windSlope=(.13+.05*gust); /* horizontal drift per unit of fall */
+      ctx.lineCap='round';
+      rainDrops.forEach(function(d){
+        var fall=(6.5+10.5*d.z)*d.sp; /* px per frame at ~20fps */
+        d.y+=fall/h; d.x-=fall*windSlope*d.sl/w;
+        if(d.y>1.02||d.x<-.08){d.y=-.02-Math.random()*.05;d.x=Math.random()*1.12-.02;}
+        var x=d.x*w,y=d.y*h;
+        var len=(4.5+10*d.z)*d.ln;
+        var dx=-len*windSlope*d.sl;
+        var alpha=(.09+.26*d.z)*d.al;
+        ctx.lineWidth=.65+.55*d.z;
+        /* faint tail */
+        ctx.strokeStyle='rgba(186,214,236,'+(alpha*.45)+')';
+        ctx.beginPath();ctx.moveTo(x-dx,y-len);ctx.lineTo(x-dx*.45,y-len*.45);ctx.stroke();
+        /* head */
+        ctx.strokeStyle='rgba(205,228,246,'+alpha+')';
+        ctx.beginPath();ctx.moveTo(x-dx*.45,y-len*.45);ctx.lineTo(x,y);ctx.stroke();
       });
-      /* ground splashes: tiny crowns where drops land */
-      ctx.strokeStyle='rgba(235,248,255,.8)';ctx.lineWidth=1.3;ctx.beginPath();
-      for(var sp=0;sp<70;sp++){
-        var sx2=((sp*167+Math.floor(ts/90)*61)%w), sy2=h*.42+((sp*89+Math.floor(ts/90)*37)%(h*.55));
-        var ph=((ts/90+sp)%1);
-        ctx.moveTo(sx2-4*ph,sy2);ctx.lineTo(sx2-1.5,sy2-5*(1-ph));
-        ctx.moveTo(sx2+4*ph,sy2);ctx.lineTo(sx2+1.5,sy2-5*(1-ph));
+      /* fine drizzle haze: sparse near-invisible specks for depth */
+      ctx.fillStyle='rgba(200,224,244,.14)';
+      for(var dz=0;dz<90;dz++){
+        var dzx=((dz*197.3+ts*.012*(1+dz%5*.13))%(w+30))-15;
+        var dzy=((dz*131.7+ts*.09*(1+dz%4*.17))%(h+20))-10;
+        ctx.fillRect(dzx,dzy,1,2.4);
       }
-      ctx.stroke();
+      /* ground splashes: a few small expanding rings, no crown glyphs */
+      for(var sp=0;sp<26;sp++){
+        var cyc=Math.floor(ts/620)+sp*7;
+        var sx2=((sp*167.3+cyc*61.7)%w), sy2=h*.44+((sp*89.1+cyc*37.3)%(h*.52));
+        var ph=((ts/620+sp*.618)%1);
+        ctx.strokeStyle='rgba(220,240,252,'+(.3*(1-ph))+')';ctx.lineWidth=.9;
+        ctx.beginPath();ctx.ellipse(sx2,sy2,1.5+4.5*ph,(1.5+4.5*ph)*.3,0,0,6.29);ctx.stroke();
+      }
       /* people running for cover */
       for(var rn=0;rn<7;rn++){
         var rt=((ts/2600+rn*.17)%1);
@@ -1619,13 +1653,16 @@
     if(S&&S.weather==='rain'){
       [[640,560,82],[850,455,66],[430,610,72],[1010,520,58],[560,430,52]].forEach(function(q,i){
         var p=P(q[0],q[1]),rw=q[2]*scale;
-        var rg=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],rw);
-        rg.addColorStop(0,'rgba(185,225,255,.34)');rg.addColorStop(.65,'rgba(120,180,225,.18)');rg.addColorStop(1,'rgba(120,180,225,0)');
-        ctx.fillStyle=rg;ctx.beginPath();ctx.ellipse(p[0],p[1],rw,rw*.24,0,0,6.29);ctx.fill();
-        ctx.strokeStyle='rgba(235,248,255,.65)';ctx.lineWidth=1.4;
-        var rip=((ts/8+i*37)%Math.max(18,rw*.7));
+        ctx.save();ctx.translate(p[0],p[1]);ctx.scale(1,.24);
+        var rg=ctx.createRadialGradient(0,0,0,0,0,rw);
+        rg.addColorStop(0,'rgba(180,218,244,.2)');rg.addColorStop(.65,'rgba(118,174,218,.1)');rg.addColorStop(1,'rgba(118,174,218,0)');
+        ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,rw,0,6.29);ctx.fill();ctx.restore();
+        ctx.strokeStyle='rgba(225,242,252,.3)';ctx.lineWidth=1;
+        var rip=((ts/12+i*37)%Math.max(18,rw*.7));
         ctx.beginPath();ctx.ellipse(p[0],p[1],rip,rip*.25,0,0,6.29);ctx.stroke();
-        ctx.fillStyle='rgba(255,215,106,.28)';ctx.fillRect(p[0]-3,p[1]-rw*.22,6,rw*.42);
+        var sheen2=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],rw*.4);
+        sheen2.addColorStop(0,'rgba(255,215,140,.14)');sheen2.addColorStop(1,'rgba(255,215,140,0)');
+        ctx.fillStyle=sheen2;ctx.beginPath();ctx.ellipse(p[0],p[1],rw*.4,rw*.12,0,0,6.29);ctx.fill();
       });
     }
     /* building state: unbuilt plots, construction, level glow/flags/bunting */
