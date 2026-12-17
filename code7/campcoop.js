@@ -74,14 +74,14 @@
 
   /* ---------- zones on the virtual South Sinai map ---------- */
   var ZONES = [
-    { id: 'ras-sudr', name: 'رأس سدر', x: 104, y: 96 },
-    { id: 'abu-zenima', name: 'أبو زنيمة', x: 126, y: 158 },
-    { id: 'abu-rudeis', name: 'أبو رديس', x: 140, y: 206 },
-    { id: 'el-tor', name: 'الطور', x: 166, y: 288 },
-    { id: 'st-catherine', name: 'سانت كاترين', x: 206, y: 214 },
-    { id: 'dahab', name: 'دهب', x: 270, y: 264 },
-    { id: 'nuweiba', name: 'نويبع', x: 290, y: 190 },
-    { id: 'sharm', name: 'شرم الشيخ', x: 240, y: 366 }
+    { id: 'ras-sudr', name: 'رأس سدر', x: 112, y: 158 },
+    { id: 'abu-zenima', name: 'أبو زنيمة', x: 78, y: 252 },
+    { id: 'abu-rudeis', name: 'أبو رديس', x: 62, y: 342 },
+    { id: 'el-tor', name: 'الطور', x: 68, y: 486 },
+    { id: 'st-catherine', name: 'سانت كاترين', x: 196, y: 512 },
+    { id: 'dahab', name: 'دهب', x: 328, y: 438 },
+    { id: 'nuweiba', name: 'نويبع', x: 318, y: 318 },
+    { id: 'sharm', name: 'شرم الشيخ', x: 290, y: 596 }
   ];
   function zoneOf(id) { return ZONES.filter(function (z) { return z.id === id; })[0] || ZONES[3]; }
   function pinPos(camp, idxInZone, zoneCount) {
@@ -270,7 +270,49 @@
       '.cc-toast{position:fixed;inset-inline:16px;bottom:96px;z-index:60;background:#1d1d23;border:1px solid var(--gold);color:var(--ink);' +
       'border-radius:14px;padding:13px 16px;font-weight:800;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.5)}' +
       '#scr-campcoop{padding:0}#scr-campcoop .topbar{display:none}' +
-      '.cc-stage{position:relative;height:100dvh;min-height:560px;margin:0;overflow:hidden;background:linear-gradient(180deg,#11506e,#0a2438)}' +      '.cc-stage svg.cc-map{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;touch-action:none;cursor:grab}' +      '.cc-stage svg.cc-map:active{cursor:grabbing}' +      '.cc-hud{position:absolute;z-index:5;inset-inline:10px;top:10px;display:flex;flex-direction:column;gap:8px;pointer-events:none}' +      '.cc-hud>*{pointer-events:auto}' +      '.cc-glass{background:rgba(13,16,22,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(217,164,65,.35);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff}' +      '.cc-titlebar{display:flex;align-items:center;gap:8px;padding:9px 12px}' +      '.cc-titlebar b{font-size:16px;flex:1}' +      '.cc-searchrow{display:flex;gap:8px;padding:8px}' +      '.cc-searchrow input,.cc-searchrow select{flex:1;min-width:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:11px;padding:9px 11px;font-family:inherit;font-weight:700}' +      '.cc-searchrow select{flex:0 0 118px}.cc-searchrow option{color:#111}' +      '.cc-layers{display:flex;gap:6px;flex-wrap:wrap;padding:0 2px}' +      '.cc-layer{border:1px solid rgba(255,255,255,.3);background:rgba(13,16,22,.66);color:#fff;border-radius:99px;padding:6px 11px;font-weight:800;font-size:12.5px;backdrop-filter:blur(10px)}' +      '.cc-layer.off{opacity:.42;text-decoration:line-through}' +      '.cc-zoom{position:absolute;z-index:6;inset-inline-end:10px;top:196px;display:flex;flex-direction:column;gap:7px}' +      '.cc-zoom button{width:42px;height:42px;border-radius:13px;border:1px solid rgba(217,164,65,.4);background:rgba(13,16,22,.74);color:#fff;font-size:19px;font-weight:900;backdrop-filter:blur(10px)}' +      '.cc-sheet{position:absolute;z-index:7;inset-inline:8px;bottom:8px;max-height:52dvh;display:flex;flex-direction:column;overflow:hidden}' +      '.cc-sheet.closed{max-height:104px}' +      '.cc-handle{width:52px;height:5px;border-radius:99px;background:rgba(255,255,255,.45);margin:8px auto 2px;border:0;padding:0}' +      '.cc-tabs{display:flex;gap:5px;padding:7px 8px;overflow-x:auto;scrollbar-width:none}' +      '.cc-tab{flex:1 0 auto;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:11px;padding:8px 9px;font-weight:800;font-size:12.5px;font-family:inherit}' +      '.cc-tab.sel{background:var(--red);border-color:var(--red)}' +      '.cc-sheetbody{overflow-y:auto;padding:2px 10px 14px;-webkit-overflow-scrolling:touch}' +      '.cc-sheetbody .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);margin:8px 0;color:#fff}' +      '.cc-demo-pill{align-self:flex-start;background:rgba(217,164,65,.92);color:#231a05;border-radius:99px;padding:5px 12px;font-weight:900;font-size:12px}' +      '.cc-flag{animation:ccWave 1.1s ease-in-out infinite;transform-origin:left center;transform-box:fill-box}' +      '@keyframes ccWave{0%,100%{transform:skewY(0deg)}50%{transform:skewY(-7deg)}}' +      '.cc-cloud{animation:ccDrift 46s linear infinite}' +      '.cc-cloud2{animation:ccDrift 70s linear infinite reverse}' +      '@keyframes ccDrift{from{transform:translateX(-70px)}to{transform:translateX(70px)}}' +      '.cc-aidline{stroke-dasharray:5 6;animation:ccFlow 1.2s linear infinite}' +      '@keyframes ccFlow{to{stroke-dashoffset:-22}}' +      '.cc-reqpulse{animation:ccPulse 1.3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}' +      '@media (prefers-reduced-motion:reduce){.cc-cloud,.cc-cloud2,.cc-flag,.cc-aidline{animation:none}}';
+      '.cc-stage{position:relative;height:100dvh;min-height:560px;margin:0;overflow:hidden;background:#0a2e44}' +
+      '.cc-stage svg.cc-map{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;touch-action:none;cursor:grab}' +
+      '.cc-stage svg.cc-map:active{cursor:grabbing}' +
+      '.cc-hud{position:absolute;z-index:5;inset-inline:8px;top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:7px;pointer-events:none}' +
+      '.cc-hud>*{pointer-events:auto}' +
+      '.cc-glass{background:rgba(35,23,10,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid rgba(216,173,85,.8);border-bottom:3.5px solid #6e4c12;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.5);color:#ffe9b0}' +
+      '.cc-titlebar{display:flex;align-items:center;gap:8px;padding:7px 9px}' +
+      '.cc-titlebar b{font-size:14.5px;flex:1;white-space:nowrap;overflow:hidden;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7)}' +
+      '.cc-round{width:42px;height:42px;flex:none;border-radius:50%;border:1.5px solid #d8ad55;border-bottom:3.5px solid #6e4c12;background:linear-gradient(180deg,#5a3d16,#2e2108);color:#ffe9b0;font-size:17px;font-weight:900;box-shadow:0 5px 13px rgba(0,0,0,.45)}' +
+      '.cc-round:active{transform:translateY(2px);border-bottom-width:1.5px}' +
+      '.cc-resbar{display:flex;gap:6px}' +
+      '.cc-res{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;background:linear-gradient(180deg,rgba(74,48,18,.96),rgba(43,28,10,.96));border:1.5px solid #d8ad55;border-bottom:3px solid #6e4c12;border-radius:13px;padding:5px 5px;color:#ffe9b0;box-shadow:0 4px 12px rgba(0,0,0,.4)}' +
+      '.cc-res .ic{width:20px;height:20px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff2bd,#c99635);font-size:11px;border:1px solid #ffe9b0}' +
+      '.cc-res small{display:block;font-size:7.5px;line-height:1.2;color:#e8d9b0;white-space:nowrap}.cc-res b{font-size:12.5px;color:#fff;white-space:nowrap;line-height:1.2}' +
+      '.cc-layers{position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:calc(176px + env(safe-area-inset-top));display:flex;flex-direction:row;gap:7px}' +
+      '.cc-layer{width:40px;height:40px;border-radius:50%;border:2px solid #e7c36d;border-bottom:4px solid #6e4c12;background:radial-gradient(circle at 35% 25%,#8a6424,#3a2810 72%);color:#fff;font-size:18px;box-shadow:0 7px 16px rgba(0,0,0,.5)}' +
+      '.cc-layer.off{opacity:.38;filter:grayscale(.8)}' +
+      '.cc-zoom{position:absolute;z-index:6;right:9px;bottom:112px;display:flex;flex-direction:column;gap:7px}' +
+      '.cc-zoom button{width:42px;height:42px;border-radius:50%;border:1.5px solid #d8ad55;border-bottom:3.5px solid #6e4c12;background:linear-gradient(180deg,#5a3d16,#2e2108);color:#ffe9b0;font-size:18px;font-weight:900;box-shadow:0 5px 13px rgba(0,0,0,.45)}' +
+      '.cc-toolbar{position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:5px;padding:6px 7px;background:rgba(35,23,10,.78);border:1.5px solid rgba(216,173,85,.8);border-radius:99px;backdrop-filter:blur(8px);box-shadow:0 14px 32px rgba(0,0,0,.6);max-width:98vw;overflow-x:auto;scrollbar-width:none}' +
+      '.cc-toolbar::-webkit-scrollbar{display:none}' +
+      '.cc-tool{position:relative;width:47px;height:47px;flex:none;border-radius:50%;border:2px solid #e7c36d;border-bottom:5px solid #6e4c12;background:radial-gradient(circle at 35% 25%,#8a6424,#3a2810 72%);color:#fff;font-size:9.5px;font-weight:900;line-height:1.1;box-shadow:0 7px 16px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}' +
+      '.cc-tool span{font-size:19px;line-height:1.05}.cc-tool:active{transform:translateY(3px);border-bottom-width:2px}' +
+      '.cc-tool.sel{width:56px;height:56px;background:radial-gradient(circle at 35% 25%,#ff6072,#b30d25 72%);border-color:#ffd76a;border-bottom-color:#650716}' +
+      '.cc-sheet{position:absolute;z-index:7;inset-inline:8px;bottom:calc(88px + env(safe-area-inset-bottom));max-height:46dvh;display:flex;flex-direction:column;overflow:hidden}' +
+      '.cc-sheet.closed{display:none}' +
+      '.cc-handle{width:52px;height:5px;border-radius:99px;background:rgba(255,233,176,.6);margin:8px auto 2px;border:0;padding:0}' +
+      '.cc-sheetbody{overflow-y:auto;padding:2px 10px 12px;-webkit-overflow-scrolling:touch}' +
+      '.cc-sheetbody .card{background:rgba(255,248,230,.07);border:1px solid rgba(216,173,85,.4);margin:8px 0;color:#fff}' +
+      '.cc-searchrow{display:flex;gap:8px;padding:4px 0 10px}' +
+      '.cc-searchrow input,.cc-searchrow select{flex:1;min-width:0;background:linear-gradient(180deg,#fffaf0,#f7e7bd);border:1.5px solid #a8843a;border-bottom:3.5px solid #7a5a1e;color:#34220c;border-radius:13px;padding:10px 11px;font-family:inherit;font-weight:800}' +
+      '.cc-searchrow select{flex:0 0 118px}' +
+      '.cc-demo-pill{align-self:flex-start;background:linear-gradient(180deg,#e8b84b,#a87416);border:1px solid #ffd76a;border-bottom:3px solid #5e4212;color:#34220c;border-radius:99px;padding:4px 12px;font-weight:900;font-size:11.5px;box-shadow:0 6px 14px rgba(0,0,0,.4)}' +
+      '.cc-visit-img{height:82px}' +
+      '.cc-flag{animation:ccWave 1.1s ease-in-out infinite;transform-origin:left center;transform-box:fill-box}' +
+      '@keyframes ccWave{0%,100%{transform:skewY(0deg)}50%{transform:skewY(-7deg)}}' +
+      '.cc-cloud{animation:ccDrift 46s linear infinite}' +
+      '.cc-cloud2{animation:ccDrift 70s linear infinite reverse}' +
+      '@keyframes ccDrift{from{transform:translateX(-40px)}to{transform:translateX(40px)}}' +
+      '.cc-aidline{stroke-dasharray:5 6;animation:ccFlow 1.2s linear infinite}' +
+      '@keyframes ccFlow{to{stroke-dashoffset:-22}}' +
+      '.cc-reqpulse{animation:ccPulse 1.3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}' +
+      '@media (prefers-reduced-motion:reduce){.cc-cloud,.cc-cloud2,.cc-flag,.cc-aidline{animation:none}}';
     document.head.appendChild(st);
   }
   function toast(t) {
@@ -301,7 +343,7 @@
     /* convoy route (cooperative goal) */
     var convoy = '';
     if (LAYERS.goal) {
-      var route = 'M104,96 L126,158 L140,206 L166,288 L206,214 L270,264 L290,190';
+      var route = 'M112,158 L78,252 L62,342 L68,486 L196,512 L328,438 L318,318';
       convoy = '<path d="' + route + '" fill="none" stroke="#d9a441" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".9"/>' +
         '<text font-size="15"><animateMotion dur="16s" repeatCount="indefinite" path="' + route + '"/>🚚</text>';
     }
@@ -322,80 +364,33 @@
         '<path class="cc-flag" d="M0,-15 L10,-12.6 L0,-10 Z" fill="' + col + '"/>' +
         (req ? '<g class="cc-reqpulse" transform="translate(16,-17)"><circle r="6.5" fill="#e8112d" stroke="#fff" stroke-width="1.6"/>' +
                '<text y="4" text-anchor="middle" font-size="10" fill="#fff" font-weight="900">!</text></g>' : '') +
-        '<text y="27" text-anchor="middle" font-size="10.5" fill="#fff">' + esc(String(c.camp_name || '').slice(0, 16)) + '</text>' +
-        '<text y="38" text-anchor="middle" font-size="8.6" fill="#ffe1a1">' + esc(c.rank_name || '') + '</text></g>';
+        '<text y="28" text-anchor="middle" font-size="11" fill="#fff" style="paint-order:stroke;stroke:rgba(20,12,4,.8);stroke-width:3.5px">' + esc(String(c.camp_name || '').slice(0, 16)) + '</text>' +
+        '<text y="40" text-anchor="middle" font-size="9" fill="#ffe1a1" style="paint-order:stroke;stroke:rgba(20,12,4,.8);stroke-width:3px">' + esc(c.rank_name || '') + '</text></g>';
     }).join('');
     var cities = ZONES.map(function (z) {
-      var east = z.x > 230;
-      return (night ? '<circle cx="' + z.x + '" cy="' + z.y + '" r="9" fill="url(#ccGlow)"/>' : '') +
-        '<circle cx="' + z.x + '" cy="' + z.y + '" r="2.8" fill="#fff" stroke="rgba(0,0,0,.4)"/>' +
-        '<text x="' + (east ? z.x - 7 : z.x + 7) + '" y="' + (z.y - 6) + '" text-anchor="' + (east ? 'end' : 'start') +
-        '" font-size="10.5" fill="#fff" font-weight="800" style="paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px">' + z.name + '</text>';
+      var anchor = z.x < 120 ? 'start' : z.x > 290 ? 'end' : 'middle';
+      var lx = z.x < 120 ? z.x + 9 : z.x > 290 ? z.x - 9 : z.x;
+      return (night ? '<circle cx="' + z.x + '" cy="' + z.y + '" r="10" fill="url(#ccGlow)"/>' : '') +
+        '<circle cx="' + z.x + '" cy="' + z.y + '" r="3" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/>' +
+        '<text x="' + lx + '" y="' + (z.y - 22) + '" text-anchor="' + anchor +
+        '" font-size="11.5" fill="#fff" font-weight="800" style="paint-order:stroke;stroke:rgba(20,12,4,.75);stroke-width:3.5px">' + z.name + '</text>';
     }).join('');
-    /* mountain ranges: shaded granite peaks */
-    function peaks(list, base, hi) {
-      return list.map(function (m) {
-        var w = (m[2] || 15) * .72, h = (m[3] || 20) * .72;
-        return '<path d="M' + (m[0] - w) + ',' + (m[1] + h * .55) + ' L' + m[0] + ',' + (m[1] - h) + ' L' + (m[0] + w) + ',' + (m[1] + h * .55) + ' Z" fill="' + base + '"/>' +
-          '<path d="M' + m[0] + ',' + (m[1] - h) + ' L' + (m[0] + w) + ',' + (m[1] + h * .55) + ' L' + m[0] + ',' + (m[1] + h * .55) + ' Z" fill="' + hi + '" opacity=".55"/>';
-      }).join('');
-    }
-    var mtns = peaks([[172,178,20,30],[196,196,24,38],[222,182,20,32],[186,226,22,34],[214,238,20,30],[238,222,16,26],
-                      [158,150,16,24],[246,150,15,24],[256,196,14,22],[230,300,15,24],[206,322,14,22],[150,262,13,20]],
-                     night ? '#3d2c33' : '#8a5a3b', night ? '#241a20' : '#5d3a24') +
-               peaks([[120,120,12,16],[262,120,12,18],[276,240,11,16],[128,320,11,15]],
-                     night ? '#33262c' : '#96684a', night ? '#1f161b' : '#6b452a');
-    var roads = '<g fill="none" stroke="' + (night ? 'rgba(255,214,140,.5)' : 'rgba(255,248,230,.75)') + '" stroke-width="2.4" stroke-linecap="round">' +
-      '<path d="M104,96 L126,158 L140,206 L166,288 L206,352 L240,366"/>' +
-      '<path d="M166,288 L186,250 L206,214 L238,238 L270,264"/>' +
-      '<path d="M270,264 L282,228 L290,190"/><path d="M206,214 L248,202 L290,190"/>' +
-      '<path d="M240,366 L256,316 L270,264"/></g>' +
-      '<g fill="none" stroke="rgba(70,45,20,.55)" stroke-width="1" stroke-dasharray="5 6">' +
-      '<path d="M104,96 L126,158 L140,206 L166,288 L206,352 L240,366"/></g>';
-    var wadis = '<g fill="none" stroke="' + (night ? 'rgba(120,90,60,.5)' : 'rgba(110,76,40,.5)') + '" stroke-width="3.4" stroke-linecap="round">' +
-      '<path d="M206,214 C188,238 176,262 166,288"/><path d="M222,196 C244,214 258,238 270,264"/>' +
-      '<path d="M196,196 C176,176 158,158 140,206"/><path d="M238,222 C258,210 276,200 290,190"/></g>';
-    var reefs = '';
-    [[70,150],[82,210],[98,272],[124,330],[168,392],[300,140],[296,210],[286,286],[258,352],[318,96]].map(function (r) {
-      reefs += '<ellipse cx="' + r[0] + '" cy="' + r[1] + '" rx="13" ry="5" fill="rgba(64,224,208,.28)"/>' +
-               '<ellipse cx="' + r[0] + '" cy="' + r[1] + '" rx="7" ry="2.6" fill="rgba(160,255,240,.35)"/>';
-    });
     var stars = '';
-    if (night) { for (var i = 0; i < 46; i++) { var sx = (i * 83) % 400, sy = (i * 47) % 300;
+    if (night) { for (var i = 0; i < 60; i++) { var sx = (i * 83) % 400, sy = (i * 47) % 420;
       stars += '<circle cx="' + sx + '" cy="' + sy + '" r="' + (i % 3 ? .9 : 1.5) + '" fill="#fff" opacity="' + (.35 + (i % 5) * .13) + '"/>'; } }
-    var clouds = '<g fill="rgba(255,255,255,' + (night ? .07 : .20) + ')">' +
-      '<g class="cc-cloud"><ellipse cx="110" cy="70" rx="52" ry="13"/><ellipse cx="142" cy="60" rx="34" ry="11"/></g>' +
-      '<g class="cc-cloud2"><ellipse cx="300" cy="130" rx="58" ry="14"/><ellipse cx="268" cy="118" rx="32" ry="10"/></g>' +
-      '<g class="cc-cloud"><ellipse cx="180" cy="392" rx="64" ry="14"/></g></g>';
+    var clouds = '<g fill="rgba(255,255,255,' + (night ? .05 : .13) + ')">' +
+      '<g class="cc-cloud"><ellipse cx="110" cy="90" rx="62" ry="14"/><ellipse cx="146" cy="78" rx="38" ry="11"/></g>' +
+      '<g class="cc-cloud2"><ellipse cx="300" cy="170" rx="66" ry="15"/><ellipse cx="264" cy="156" rx="36" ry="11"/></g></g>';
     return '<svg class="cc-map" id="ccMapSvg" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" role="img" aria-label="خريطة مخيمات جنوب سيناء">' +
-      '<defs>' +
-      '<linearGradient id="ccSea" x1="0" y1="0" x2="1" y2="1">' +
-      (night ? '<stop offset="0" stop-color="#0a1e33"/><stop offset=".6" stop-color="#071627"/><stop offset="1" stop-color="#04101e"/>'
-             : '<stop offset="0" stop-color="#1b6f8e"/><stop offset=".55" stop-color="#11506e"/><stop offset="1" stop-color="#0a3550"/>') + '</linearGradient>' +
-      '<linearGradient id="ccLand" x1="0" y1="0" x2="0" y2="1">' +
-      (night ? '<stop offset="0" stop-color="#4a3826"/><stop offset=".55" stop-color="#3a2b1d"/><stop offset="1" stop-color="#2a1f15"/>'
-             : '<stop offset="0" stop-color="#dcb877"/><stop offset=".5" stop-color="#c49a58"/><stop offset="1" stop-color="#9a743e"/>') + '</linearGradient>' +
-      '<radialGradient id="ccGlow"><stop offset="0" stop-color="rgba(255,205,110,.85)"/><stop offset="1" stop-color="rgba(255,205,110,0)"/></radialGradient>' +
-      '<filter id="ccTex"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/>' +
-      '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.1 0 0 0 .16 0"/></filter>' +
-      '<clipPath id="ccLandClip"><path d="M70,44 C130,36 250,36 330,46 C326,72 318,98 310,128 C302,160 296,196 290,228 C284,262 276,300 264,338 C254,368 238,404 219,433 C212,443 202,443 194,400 C182,356 164,316 150,288 C134,256 120,216 108,176 C96,136 84,92 70,44 Z"/></clipPath>' +
-      '</defs>' +
-      '<g id="ccWorld" transform="translate(' + VIEW.x + ',' + VIEW.y + ') scale(' + VIEW.k + ')"><g transform="translate(0,195)">' +
-      '<rect x="-400" y="-500" width="1200" height="1500" fill="url(#ccSea)"/>' +
-      '<g fill="none" stroke="rgba(140,220,235,.16)" stroke-width="7">' +
-      '<path d="M60,60 C90,160 130,300 190,430"/><path d="M340,60 C320,180 290,320 235,430"/></g>' +
-      reefs +
-      '<path d="M70,44 C130,36 250,36 330,46 C326,72 318,98 310,128 C302,160 296,196 290,228 C284,262 276,300 264,338 C254,368 238,404 219,433 C212,443 202,443 194,400 C182,356 164,316 150,288 C134,256 120,216 108,176 C96,136 84,92 70,44 Z" fill="url(#ccLand)"/>' +
-      '<g clip-path="url(#ccLandClip)"><rect x="40" y="30" width="320" height="430" filter="url(#ccTex)"/>' +
-      '<ellipse cx="150" cy="130" rx="70" ry="46" fill="rgba(255,232,180,.20)"/>' +
-      '<ellipse cx="240" cy="330" rx="66" ry="52" fill="rgba(120,74,34,.22)"/>' +
-      wadis + mtns + roads + '</g>' +
-      '<path d="M70,44 C130,36 250,36 330,46 C326,72 318,98 310,128 C302,160 296,196 290,228 C284,262 276,300 264,338 C254,368 238,404 219,433 C212,443 202,443 194,400 C182,356 164,316 150,288 C134,256 120,216 108,176 C96,136 84,92 70,44 Z" fill="none" stroke="' + (night ? 'rgba(255,220,160,.35)' : 'rgba(255,246,220,.8)') + '" stroke-width="2"/>' +
+      '<defs><radialGradient id="ccGlow"><stop offset="0" stop-color="rgba(255,205,110,.9)"/><stop offset="1" stop-color="rgba(255,205,110,0)"/></radialGradient>' +
+      '<linearGradient id="ccNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(6,12,38,.62)"/><stop offset="1" stop-color="rgba(4,8,28,.78)"/></linearGradient></defs>' +
+      '<g id="ccWorld" transform="translate(' + VIEW.x + ',' + VIEW.y + ') scale(' + VIEW.k + ')">' +
+      '<image href="assets/sinai-map-painted.webp" x="-60" y="-40" width="520" height="940" preserveAspectRatio="xMidYMid slice"/>' +
+      (night ? '<rect x="-60" y="-40" width="520" height="940" fill="url(#ccNight)"/>' : '') +
       stars + convoy + aidLines + cities + pins + clouds +
-      '<text x="34" y="260" font-size="12.5" fill="rgba(255,255,255,.75)" font-weight="800" transform="rotate(-72 34 260)">خليج السويس</text>' +
-      '<text x="370" y="240" font-size="12.5" fill="rgba(255,255,255,.75)" font-weight="800" transform="rotate(72 370 240)">خليج العقبة</text>' +
-      '<text x="200" y="458" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.7)" font-weight="800">البحر الأحمر · رأس محمد</text>' +
-      '</g></g></svg>';
+      '<text x="30" y="420" font-size="13" fill="rgba(255,255,255,.85)" font-weight="800" transform="rotate(-74 30 420)" style="paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:3px">خليج السويس</text>' +
+      '<text x="376" y="400" font-size="13" fill="rgba(255,255,255,.85)" font-weight="800" transform="rotate(74 376 400)" style="paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:3px">خليج العقبة</text>' +
+      '</g></svg>';
   }
 
   function indBars(c) {
@@ -617,42 +612,50 @@
     }).join('') + '</ul>';
     panels.inbox = inboxHtml + '</div>';
 
-    panels.list = '<div class="card"><h3 style="margin:0">🏕️ كل المخيمات (' + ar(visibleCamps().length) + ')</h3><div class="cc-chips">' +
+    panels.list = '<div class="card"><h3 style="margin:0">🏕️ كل المخيمات (' + ar(visibleCamps().length) + ')</h3>' +
+      '<div class="cc-searchrow"><input id="ccSearch" type="search" placeholder="🔍 دور على مخيم أو مدينة…" value="' + esc(QUERY) + '">' +
+      '<select id="ccRank"><option value="">كل الرتب</option>' + RANK_NAMES.map(function (r) {
+        return '<option' + (RANKF === r ? ' selected' : '') + '>' + r + '</option>';
+      }).join('') + '</select></div><div class="cc-chips">' +
       visibleCamps().map(function (c) {
         return '<button class="cc-chip' + (visiting === c.user_id ? ' sel' : '') + '" data-cc="visit" data-to="' + esc(c.user_id) + '">⛺ ' +
           esc(c.camp_name) + ' · ' + esc(c.rank_name) + '</button>';
       }).join('') + '</div>' +
       '<p class="cc-note">اسحب الخريطة وقرّب بإصبعين أو بأزرار الزوم. موقع الخيمة على خريطة اللعبة بس — لا موقع حقيقي ولا بيانات خاصة.</p></div>';
 
-    var tabs = [['list', '🏕️ المخيمات'], ['visit', '👀 زيارة'], ['aid', '🤝 مساعدة'], ['req', '🙋 طلبات'],
-                ['goal', '🚚 القافلة'], ['inbox', '🎁 الوارد' + (inbox.length ? ' (' + ar(inbox.length) + ')' : '')], ['mine', '⛺ مخيمي']];
-    var layers = [['camps', '⛺ مخيمات'], ['aid', '🤝 خطوط مساعدات'], ['req', '❗ طلبات'], ['goal', '🚚 قافلة']];
+    var tabs = [['list', '🏕️', 'المخيمات'], ['visit', '👀', 'زيارة'], ['aid', '🤝', 'مساعدة'], ['req', '🙋', 'طلبات'],
+                ['goal', '🚚', 'القافلة'], ['inbox', '🎁', 'الوارد' + (inbox.length ? ' ' + ar(inbox.length) : '')], ['mine', '⛺', 'مخيمي']];
+    var layers = [['camps', '⛺', 'مخيمات'], ['aid', '🤝', 'خطوط مساعدات'], ['req', '❗', 'طلبات'], ['goal', '🚚', 'قافلة']];
 
     body.innerHTML =
       '<div class="cc-stage" id="ccStage">' + mapSvg() +
       '<div class="cc-hud">' +
-        '<div class="cc-glass cc-titlebar"><button class="cc-layer" data-cc="quit" title="رجوع">✕</button><b>🗺️ خريطة مخيمات جنوب سيناء</b>' +
-        '<button class="cc-layer" data-cc="night" title="ليل/نهار">' + (isNight() ? '☀️' : '🌙') + '</button>' +
-        '<button class="cc-layer" data-cc="fs" title="شاشة كاملة">⛶</button></div>' +
+        '<div class="cc-glass cc-titlebar"><button class="cc-round" data-cc="quit" title="رجوع">✕</button><b>🗺️ خريطة مخيمات جنوب سيناء</b>' +
+        '<button class="cc-round" data-cc="night" title="ليل/نهار">' + (isNight() ? '☀️' : '🌙') + '</button>' +
+        '<button class="cc-round" data-cc="fs" title="شاشة كاملة">⛶</button></div>' +
+        '<div class="cc-resbar">' +
+          '<div class="cc-res"><span class="ic">⛺</span><span><small>مخيمات</small><b>' + ar(DB.camps.length) + '</b></span></div>' +
+          '<div class="cc-res"><span class="ic">💧</span><span><small>مياهك</small><b>' + ar(mine.res.water || 0) + '</b></span></div>' +
+          '<div class="cc-res"><span class="ic">🍞</span><span><small>أكلك</small><b>' + ar(mine.res.food || 0) + '</b></span></div>' +
+          '<div class="cc-res"><span class="ic">🧣</span><span><small>بطاطين</small><b>' + ar(mine.res.blankets || 0) + '</b></span></div>' +
+          '<div class="cc-res"><span class="ic">🚚</span><span><small>القافلة</small><b>' + ar(goalPct) + '%</b></span></div>' +
+        '</div>' +
         (!DB.live ? '<span class="cc-demo-pill">وضع تجريبي محلي — مخيمات تجريبية للعرض</span>' : '') +
-        '<div class="cc-glass cc-searchrow"><input id="ccSearch" type="search" placeholder="🔍 دور على مخيم أو مدينة…" value="' + esc(QUERY) + '">' +
-        '<select id="ccRank"><option value="">كل الرتب</option>' + RANK_NAMES.map(function (r) {
-          return '<option' + (RANKF === r ? ' selected' : '') + '>' + r + '</option>';
-        }).join('') + '</select></div>' +
-        '<div class="cc-layers">' + layers.map(function (l) {
-          return '<button class="cc-layer' + (LAYERS[l[0]] ? '' : ' off') + '" data-cc="layer" data-l="' + l[0] + '">' + l[1] + '</button>';
-        }).join('') + '</div>' +
       '</div>' +
+      '<div class="cc-layers">' + layers.map(function (l) {
+          return '<button class="cc-layer' + (LAYERS[l[0]] ? '' : ' off') + '" data-cc="layer" data-l="' + l[0] + '" title="' + l[2] + '">' + l[1] + '</button>';
+        }).join('') + '</div>' +
       '<div class="cc-zoom"><button data-cc="zin" title="تقريب">＋</button>' +
       '<button data-cc="zout" title="إبعاد">－</button>' +
-      '<button data-cc="zreset" title="إعادة ضبط">⌂</button></div>' +
+      '<button data-cc="zreset" title="إعادة ضبط">⌖</button></div>' +
       '<div class="cc-glass cc-sheet' + (SHEET_OPEN ? '' : ' closed') + '">' +
-        '<button class="cc-handle" data-cc="sheet" aria-label="فتح وقفل اللوحة"></button>' +
-        '<div class="cc-tabs">' + tabs.map(function (t) {
-          return '<button class="cc-tab' + (SHEET === t[0] ? ' sel' : '') + '" data-cc="tab" data-t="' + t[0] + '">' + t[1] + '</button>';
-        }).join('') + '</div>' +
+        '<button class="cc-handle" data-cc="sheet" aria-label="قفل اللوحة"></button>' +
         '<div class="cc-sheetbody">' + (panels[SHEET] || panels.list) + '</div>' +
-      '</div></div>';
+      '</div>' +
+      '<div class="cc-toolbar">' + tabs.map(function (t) {
+          return '<button class="cc-tool' + (SHEET === t[0] && SHEET_OPEN ? ' sel' : '') + '" data-cc="tab" data-t="' + t[0] + '"><span>' + t[1] + '</span>' + t[2] + '</button>';
+        }).join('') + '</div>' +
+      '</div>';
     wire(body);
     wireMap();
   }
@@ -724,7 +727,7 @@
         var act = b.getAttribute('data-cc'); click();
         if (act === 'visit') { visiting = b.getAttribute('data-to'); SHEET = 'visit'; SHEET_OPEN = true; render(); }
         else if (act === 'quit') { try { renderHome(); } catch (e) {} try { show('scr-home'); } catch (e) {} }
-        else if (act === 'tab') { SHEET = b.getAttribute('data-t'); SHEET_OPEN = true; render(); }
+        else if (act === 'tab') { var tt = b.getAttribute('data-t'); if (SHEET === tt && SHEET_OPEN) SHEET_OPEN = false; else { SHEET = tt; SHEET_OPEN = true; } render(); }
         else if (act === 'sheet') { SHEET_OPEN = !SHEET_OPEN; render(); }
         else if (act === 'layer') { var lk = b.getAttribute('data-l'); LAYERS[lk] = !LAYERS[lk]; render(); }
         else if (act === 'night') { NIGHT = !isNight(); render(); }
