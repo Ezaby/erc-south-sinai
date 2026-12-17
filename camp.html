@@ -228,7 +228,6 @@
     <h1><span class="accent">المخيم</span> — خطة الإيواء بمعايير سفير</h1>
     <p>جاوب على أسئلة المكان والأرض والنازحين والإمكانيات، وهتطلع لك خطة كاملة وخريطة توزيع مرسومة على أبعاد أرضك: مين ينام فين، المياه والحمامات والعزل يتحطوا فين حسب الانحدار والرياح، إيه الناقص بالظبط، وتعمل إيه أول ٢٤ ساعة وبعدها. كل سؤال تجاوبه بيخلي الخريطة أدق، واللي مش عارفه سيبه فاضي وهيظهر لك في قائمة البيانات الناقصة — مش هيتحسب صفر. الحساب بقواعد ثابتة من دليل سفير وخبرة المخيمات، مش ذكاء اصطناعي.</p>
     <div class="top-actions">
-      <button class="btn primary" id="btnExample" type="button">جرّب بمثال: معسكر الكشافة بالسويس</button>
       <button class="btn" id="btnReset" type="button">تصفير النموذج</button>
     </div>
   </header>
@@ -249,7 +248,7 @@
         <div class="fields">
           <div class="field wide">
             <label for="siteName">اسم المكان</label>
-            <input id="siteName" type="text" placeholder="مثال: معسكر الكشافة — السويس">
+            <input id="siteName" type="text" placeholder="اسم المكان">
           </div>
           <div class="field">
             <label for="siteType">طبيعة المكان</label>
@@ -1109,7 +1108,7 @@
       $("stripVerdict").textContent = "لسه مفيش بيانات";
       $("stripDot").className = "dot";
       body.innerHTML = '<div class="empty"><div class="big">الخطة هتتبني هنا</div>' +
-        '<p>دخّل أعداد الأفراد وأماكن النوم والإمكانيات، أو اضغط «جرّب بمثال معسكر الكشافة بالسويس» وشوف الخطة جاهزة بالأرقام اللي اتكلمنا فيها.</p></div>';
+        '<p>دخّل أعداد الأفراد وأماكن النوم والإمكانيات، والخطة هتتبني على بياناتك.</p></div>';
       lastPlanText = "";
       return;
     }
@@ -1425,40 +1424,6 @@
 
   function setVal(id, v){ $(id).value = v; }
   function clearSpaces(){ spacesEl.innerHTML = ""; }
-
-  $("btnExample").addEventListener("click", function(){
-    setVal("siteName", "معسكر الكشافة — السويس");
-    setVal("siteType", "building"); setVal("climate", "3.5");
-    setVal("siteArea", 0); setVal("days", 7);
-    setVal("pMen", 30); setVal("pWomen", 15); setVal("pChildren", 15);
-    setVal("pInfants", 10); setVal("pElderly", 55); setVal("pDisability", 20);
-    setVal("pIsolation", 10); setVal("pFamilies", 0); setVal("pPregnant", 0);
-    clearSpaces();
-    spaceRow({name:"غرف الدور الأرضي", count:5, area:25, floor:"ground", use:"room"});
-    spaceRow({name:"غرف الدور العلوي", count:12, area:25, floor:"upper", use:"room"});
-    spaceRow({name:"القاعة التدريبية", count:1, area:91, floor:"ground", use:"hall"});
-    spaceRow({name:"مكاتب (إدارة ونقطة طبية ومخزن)", count:3, area:15, floor:"ground", use:"services"});
-    setVal("rBeds", 104); setVal("rMattresses", 0); setVal("rBlankets", "");
-    setVal("rTents", 0); setVal("rTentArea", 16); setVal("rTentCap", 5);
-    setVal("rToilets", 24); setVal("rToiletsWomen", ""); setVal("rToiletsAccess", "");
-    setVal("rShowers", ""); setVal("rTaps", ""); setVal("rWater", "");
-    setVal("rKitchen", 200); setVal("rFoodDays", ""); setVal("rWaste", "");
-    setVal("rKits", ""); setVal("rJerrycans", ""); setVal("rSoap", "");
-    ["siteLen","siteWid","farWidth","unusablePct","gateWidth","slopePct","waterTable","waterDist","hospitalKm","hostDist","lat","lon","toiletWaterDist"].forEach(function(id){ setVal(id, ""); });
-    ["siteShape","slopeDir","flood","windDir","shade","drainage","waterSource","power","fenceState","expansion","tenure","toiletVsWater"].forEach(function(id){ setVal(id, ""); });
-    setVal("soil", "paved"); setVal("gateSide", "south"); setVal("priority", "safety");
-    setVal("keepAreas", "الملعب والحديقة والمسجد");
-    ["pIncoming","pUnaccompanied","pWomenHeaded","pChronic","pWheelchairs"].forEach(function(id){ setVal(id, 0); });
-    ["hzWadi","hzRoad","hzPower","hzFuel","hzSlope","hzPollution","truckAccess","lift"].forEach(function(k){ setToggle(k, false); });
-    setToggle("separation", true); setToggle("lighting", false);
-    setToggle("access", false); setToggle("isolationRoom", false);
-    setToggle("sewage", true); setToggle("kitchenDay2", true);
-    weatherData = null;
-    $("weatherOut").textContent = "شارك موقع المكان أو دخّل إحداثياته، وهنجيب توقعات الحرارة والمطر والرياح والرطوبة من Open-Meteo ونربطها بالخطة والخريطة. لو الموقع أو النت مش متاح، كمّل يدوي عادي واختار اتجاه الرياح بنفسك فوق.";
-    render(); renderSteps();
-    $("planCard").scrollIntoView({behavior:"instant",block:"start"});
-    toast("اتملت بيانات مثال معسكر السويس — الخطة جاهزة تحت");
-  });
 
   $("btnReset").addEventListener("click", function(){
     var blankIds = ["rBeds","rMattresses","rBlankets","rTents","rToilets","rToiletsWomen","rToiletsAccess","rShowers","rTaps","rWater","rKitchen","rFoodDays","rWaste","rKits","rJerrycans","rSoap","siteLen","siteWid","farWidth","unusablePct","gateWidth","slopePct","waterTable","waterDist","hospitalKm","hostDist","lat","lon","toiletWaterDist","siteArea"];
