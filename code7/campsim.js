@@ -396,11 +396,69 @@
         safety:Math.round(S.ind.safety),privacy:Math.round(S.ind.privacy),avg_ind:avg}));
     }catch(e){}
   }
+
+  /* ===== v62 realism systems: forecast, disease, vulnerable arrivals,
+     supply-chain friction, wear/maintenance, trust/rumours. No guidance:
+     the player decides; coupled consequences teach. ===== */
+  var WEATHER_AR={clear:'صافي',rain:'مطر وسيول',cold:'برد',wind:'رياح',heat:'موجة حر'};
+  function seeded(day,salt){var x=Math.sin(day*127.1+salt*311.7)*43758.5453;return x-Math.floor(x);}
+  function makeForecast(){
+    var kinds=['clear','clear','wind','cold','rain','heat','clear'],out=[];
+    for(var d=1;d<=9;d++){var r=seeded(d,7);out.push(kinds[Math.floor(r*kinds.length)]);}
+    return out;
+  }
+  function forecastText(){
+    if(!S||!S.forecast)return '';
+    var a=S.forecast[S.day-1]||'clear',b=S.forecast[S.day]||'clear';
+    return 'طقس اليوم: '+(WEATHER_AR[S.weather]||S.weather)+' · توقع بكره: '+(WEATHER_AR[b]||b)+' (التوقع ممكن يغلط)';
+  }
+  function conditionOf(id){var st=bState(id);return st&&st.condition!=null?st.condition:100;}
+  function effectiveness(id){var c=conditionOf(id);return c>=70?1:c>=40?.65:.3;}
+  function realismNight(notes,c,dayWeather){
+    var lvl=function(id){return bState(id).level;};
+    /* weather changes real needs */
+    if(dayWeather==='heat'){var extra=Math.ceil(S.people*3);S.res.water=Math.max(0,S.res.water-extra);notes.push('موجة الحر رفعت احتياج المياه ٣ لتر إضافية للفرد، واتخصم '+ar(extra)+' لتر من المخزون.');}
+    if(dayWeather==='cold'){var bneed=Math.ceil(S.vulnerable*.6);if(S.res.blankets<bneed){S.ind.health=clamp(S.ind.health-5,0,100);notes.push('البرد ضرب الفئات الأضعف أولًا: البطاطين ما كفتش المسنين والأطفال والحوامل.');}else notes.push('البرد عدّى بأمان نسبي لأن بطاطين الفئات الأضعف كانت متغطية.');}
+    if(dayWeather==='rain'){notes.push('المطر اختبر الأرض: المنخفضات ومجرى المياه أخطر أماكن للسكن والحمامات.');}
+    /* disease dynamics: density + WASH deficits spread; isolation+medical contain */
+    var density=c.cap.covered>0?clamp(c.need.covered/Math.max(1,c.cap.covered),0,2.2):2.2;
+    var washRisk=(c.toiletsOk?0:.9)+(c.waterOk?0:.8)+(lvl('toilets')+lvl('toilets2')===0?.7:0);
+    var contain=(lvl('isolation')*effectiveness('isolation')*.55)+(lvl('medical')*effectiveness('medical')*.4);
+    var spread=Math.max(0,(density-0.85)*.55+washRisk*.35-contain*.28);
+    var newCases=Math.round(S.sick*spread + (washRisk>1?3:0));
+    var recovered=Math.round(S.sick*(.22+contain*.12));
+    S.sick=clamp(S.sick+newCases-recovered,0,Math.round(S.people*.45));
+    if(newCases>0){S.ind.health=clamp(S.ind.health-Math.min(12,2+newCases),0,100);notes.push('العدوى: '+ar(newCases)+' حالة جديدة، و'+ar(recovered)+' تعافوا. المرضى دلوقتي '+ar(S.sick)+' — الكثافة ونقص المياه/الحمامات بينشروا، والعزل والطبية بيحتووا.');}
+    else if(S.sick>0)notes.push('العدوى تحت السيطرة الليلة: المرضى '+ar(S.sick)+' وبيقلوا بالعزل والمتابعة.');
+    if(S.sick>Math.max(8,S.people*.06)&&lvl('isolation')===0){S.ind.morale=clamp(S.ind.morale-5,0,100);notes.push('شائعة مرض منتشرة لأن مفيش عزل واضح، والخوف أسرع من العدوى.');S.rumor=clamp(S.rumor+18,0,100);}
+    /* vulnerable people need more, not equal shares */
+    var medCap=lvl('medical')*18*effectiveness('medical');
+    if(S.vulnerable>medCap+30){S.ind.health=clamp(S.ind.health-3,0,100);notes.push('الفئات الأضعف ('+ar(S.vulnerable)+' مسن وطفل وحامل وذو إعاقة) أكتر من قدرة النقطة الطبية على المتابعة اليومية.');}
+    /* wear and breakdown */
+    BUILDINGS.forEach(function(b){var st=bState(b.id);if(st.level>0){st.condition=clamp((st.condition==null?100:st.condition)-(2+st.level+(dayWeather==='rain'||dayWeather==='wind'?2:0)),0,100);
+      if(st.condition<40)notes.push('اهتراء: '+b.name+' حالته '+ar(Math.round(st.condition))+'٪ وكفاءته نزلت — الصيانة أرخص من الانهيار.');}});
+    /* trust and rumours: registration + committees + fairness */
+    var trustDelta=(lvl('hq')>0?3:-4)+(S.committeeDay===S.day?3:0)-(c.foodOk?0:4)-(c.waterOk?0:4);
+    S.trust=clamp(S.trust+trustDelta,0,100);
+    if(S.trust<35){S.rumor=clamp(S.rumor+15,0,100);S.ind.morale=clamp(S.ind.morale-4,0,100);notes.push('الثقة نزلت لـ'+ar(Math.round(S.trust))+'٪ والشائعات بتكبر: الناس مش عارفة مين خد إيه وليه. التسجيل واللجان والتوزيع المعلن بيهدّوا الشائعة.');}
+    else if(S.rumor>0){S.rumor=clamp(S.rumor-10,0,100);notes.push('الثقة '+ar(Math.round(S.trust))+'٪، والشائعات بتهدى لما المعلومة تبقى معلنة.');}
+    /* destination stocks replenish slowly */
+    Object.keys(S.destStock||{}).forEach(function(k){S.destStock[k]=clamp(S.destStock[k]+18,0,100);});
+  }
+  function maintainBuilding(id){
+    var b=defOf(id),st=bState(id);if(!st||st.level===0)return;
+    var cost=Math.max(6,Math.round((100-conditionOf(id))*.35));
+    if(S.res.materials<cost){toast('مواد الصيانة مش كفاية');return;}
+    if(availableVolunteers()<1){toast('محتاج متطوع فاضي للصيانة');return;}
+    S.res.materials-=cost;st.condition=100;
+    addLog('صيانة '+b.name+' رجعت حالته ١٠٠٪ بتكلفة '+ar(cost)+' مواد.');
+    toast('اتصلح '+b.name);playSnd('good');updateUI();openBuilding(id);
+  }
   function newGame(){
     var buildings = {};
     BUILDINGS.forEach(function(b){
       buildings[b.id] = { level:b.start, targetLevel:b.start, constructUntil:0, constructTotal:0, gx:null, gy:null,
-        collectReadyAt:b.prod && b.start ? nowMs()+3500 : 0, notified:false };
+        collectReadyAt:b.prod && b.start ? nowMs()+3500 : 0, notified:false, condition:100 };
     });
     return { day:1, maxDay:6, people:160, families:40,
       ind:{health:70,morale:65,safety:68,privacy:60},
@@ -409,7 +467,8 @@
       buildings:buildings, dayQueue:[], dayStarted:false, eventDueAt:0, nightReady:false,
       expedition:null, questsClaimed:{}, stats:{collected:0,built:0,expeditions:0}, rankSeen:0,
       endless:false, history:[], committeeDay:0, committeeSel:-1, visualHour:8,
-      campName:(campPrefs().name||'مخيم الهلال الأحمر'), flagColor:(campPrefs().flag||'#e8112d') };
+      campName:(campPrefs().name||'مخيم الهلال الأحمر'), flagColor:(campPrefs().flag||'#e8112d'),
+      sick:4, vulnerable:28, trust:55, rumor:0, forecast:makeForecast(), destStock:{branch:100,waterstation:100,hospital:100,village:100} };
   }
   /* Modular layout: community (وحدة) = 16 families ~80 people, own latrines
      (1/20 = 4) + tap stand. The camp starts EMPTY: zero communities and zero
@@ -454,7 +513,7 @@
   function availableVolunteers(){ return Math.max(0,S.res.volunteers-busyVolunteers()); }
   function productionAmount(b){
     var lvl=bState(b.id).level;
-    return b.prodBase ? Math.round(b.prodBase*(1+(lvl-1)*0.65)) : 0;
+    return b.prodBase ? Math.round(b.prodBase*(1+(lvl-1)*0.65)*effectiveness(b.id)) : 0;
   }
   function collectReady(b){
     var st=bState(b.id);
@@ -612,7 +671,7 @@
       var v=clamp(Math.round(S.ind[i[0]]),0,100);
       return '<div class="emp-ind">'+ic(i[1])+' '+i[2]+' '+ar(v)+'<div class="bar"><div class="fill" style="width:'+v+'%;background:'+i[3]+'"></div></div></div>';
     }).join('');
-    elG('campDay').innerHTML=ic(rankOf().icon)+' '+rankOf().name+' · '+(S.endless?'اليوم '+ar(S.day)+' · وضع مفتوح':'اليوم '+ar(S.day)+' من '+ar(S.maxDay));
+    elG('campDay').innerHTML=ic(rankOf().icon)+' '+rankOf().name+' · '+(S.endless?'اليوم '+ar(S.day)+' · وضع مفتوح':'اليوم '+ar(S.day)+' من '+ar(S.maxDay))+'<br><small>'+forecastText()+' · مرضى '+ar(S.sick)+' · ثقة '+ar(Math.round(S.trust))+'٪</small>';
     var eb=elG('campEventBtn'), main=elG('campMainBtn');
     if(S.phase==='result'){ eb.style.display='none'; main.innerHTML='<span>'+ic('trophy')+'</span><span class="tl">النتيجة</span>'; }
     else if(S.nightReady){ eb.style.display=''; eb.className='emp-event night'; eb.innerHTML=ic('moon')+' خلصت أحداث اليوم — اضغط لإنهاء اليوم'; main.innerHTML='<span>'+ic('moon')+'</span><span class="tl">إنهاء اليوم</span>'; }
@@ -678,11 +737,12 @@
     openPanel(panelHead(ic(b.icon),b.name,escG(b.desc))+
       '<div class="emp-statgrid"><div class="emp-stat"><span>المستوى</span><b>'+levelStars(st.level)+'</b>'+(st.level?'مستوى '+ar(st.level):(constructing?'بيتبني في المكان اللي اخترته':'لسه ما اتبناش'))+'</div>'+
       '<div class="emp-stat"><span>'+escG(b.stat)+'</span><b>'+escG(buildingStatText(b))+'</b></div>'+prodHtml+
-      '<div class="emp-stat"><span>فريق البناء</span><b>٢ متطوع</b>متاح الآن: '+ar(availableVolunteers())+'</div></div>'+
+      '<div class="emp-stat"><span>فريق البناء</span><b>٢ متطوع</b>متاح الآن: '+ar(availableVolunteers())+'</div>'+(st.level?'<div class="emp-stat"><span>حالة المبنى</span><b>'+ar(Math.round(conditionOf(id)))+'٪</b>الكفاءة '+ar(Math.round(effectiveness(id)*100))+'٪ — الاهتراء بيقلل الإنتاج والخدمة</div>':'')+'</div>'+
       (constructing?'<p><b>'+ic('hammer')+' جارٍ '+(st.level?'الترقية':'البناء')+' للمستوى '+ar(st.targetLevel)+'</b> — باقي <span id="campConstructText">'+ar(remain)+'</span> ثانية</p><div class="emp-progress"><i id="campConstructBar" style="width:'+prog+'%"></i></div>':'')+
       (b.prod&&st.level>0?'<button class="emp-btn gold" data-action="collect" data-id="'+id+'" '+(collectReady(b)?'':'disabled')+'>'+ic('basket')+' اجمع الإنتاج</button>':'')+
       (target<=3&&st.level>0?'<button class="emp-btn" data-action="upgrade" data-id="'+id+'" '+(canBuild?'':'disabled')+'>'+ic('hammer')+' ترقية للمستوى '+ar(target)+' · '+ar(cost)+' مواد · '+ar(buildTime(id,target))+' ثوانٍ</button>'+(reason?'<div class="sub" style="text-align:center;margin-top:7px">'+reason+'</div>':'')
         :target>3?'<button class="emp-btn gold" disabled>'+ic('trophy')+' أعلى مستوى</button>':'')+
+      (st.level&&conditionOf(id)<100?'<button class="emp-btn gold" data-action="maintain-building" data-id="'+id+'">صيانة المبنى · '+ar(Math.max(6,Math.round((100-conditionOf(id))*.35)))+' مواد</button>':'')+
       (placed(id)?'<button class="emp-btn dark" data-action="move-building" data-id="'+id+'" '+(S.res.materials>=moveCost(id)?'':'disabled')+'>انقل المبنى لمكان تاني · '+ar(moveCost(id))+' مواد</button>'+
       '<button class="emp-btn dark" data-action="demolish-building" data-id="'+id+'">'+(demolishArm===id?'متأكد؟ دوس تاني للهدم':'اهدم المبنى')+'</button>'+
       (demolishArm===id?'<div class="sub" style="text-align:center;margin-top:7px">الهدم بيرجع نص مواد البناء وبيشيل المبنى من الأرض.</div>':''):'')
@@ -927,7 +987,12 @@
       '<p class="sub">رتبتك دلوقتي: <b>'+ic(rankOf().icon)+' '+rankOf().name+'</b> ('+rankOf().scope+') — '+rankOf().services+'<br>'+
       'السلم: أسرة ٤–٦ ← وحدة ١٦ أسرة ≈٨٠ فرد ← بلوك ١٦ وحدة ≈١٢٥٠ ← قطاع ٤ بلوك ≈٥٠٠٠ ← مخيم ٤ قطاعات بحد أقصى ٢٠٠٠٠. '+
       'وحداتك المبنية: '+ar(c.cap.communities)+' وحدة ('+ar(c.cap.communities*16)+' أسرة). مساحة شاملة ٤٥م²/فرد، مغطاة ٣.٥م²، فاصل حريق ٣٠م كل ٣٠٠م، ميل الأرض المثالي ٢–٤٪.</p>'+
-            committeeHtml()+
+            '<h3 style="margin-top:16px;font-size:16px">'+ic('alert')+' واقع المخيم الحي</h3><div class="emp-statgrid">'+
+      '<div class="emp-stat"><span>المرضى</span><b>'+ar(S.sick)+' حالة</b>العزل والطبية والمياه والحمامات بيحددوا الانتشار</div>'+
+      '<div class="emp-stat"><span>الفئات الأضعف</span><b>'+ar(S.vulnerable)+' فرد</b>مسنون وأطفال وحوامل وذوو إعاقة — احتياجهم أعلى من الحصة العادية</div>'+
+      '<div class="emp-stat"><span>ثقة الأسر</span><b>'+ar(Math.round(S.trust))+'٪</b>شائعات '+ar(Math.round(S.rumor))+'٪ — التسجيل واللجان بيهدّوها</div>'+
+      '<div class="emp-stat"><span>الطقس</span><b>'+escG(forecastText())+'</b>الحر يزود المياه، والبرد يضرب الأضعف، والمطر يختبر المنخفضات</div></div>'+
+      committeeHtml()+
       '<h3 style="margin-top:16px;font-size:16px">'+ic('chart')+' المؤشرات عبر الأيام</h3>'+historyChart()+
       '<div class="emp-statgrid"><div class="emp-stat"><span>قرارات صح</span><b>'+ar(S.goodCount)+' / '+ar(S.decisions.length)+'</b></div><div class="emp-stat"><span>وحدات مبنية</span><b>'+ar(c.cap.communities)+' وحدة</b>'+ar(c.cap.communities*16)+' أسرة</div><div class="emp-stat"><span>جمع إنتاج</span><b>'+ar(S.stats.collected)+' مرة</b></div><div class="emp-stat"><span>رحلات منطقة</span><b>'+ar(S.stats.expeditions)+' رحلة</b></div></div>'+
       (S.endless?'<button class="emp-btn dark" data-action="finish-endless">إنهاء الوضع المفتوح والنتيجة</button>':'')+
@@ -942,9 +1007,9 @@
       return '<button class="emp-node" style="left:'+d.x+'%;top:'+d.y+'%" data-action="expedition" data-id="'+d.id+'"><span class="pin">'+ic(d.icon)+'</span>'+escG(d.name)+'</button>';
     }).join('');
     var cards=DESTINATIONS.map(function(d){
-      var reward=rewardText(d.reward)+(d.health?' · صحة +'+ar(d.health):'');
+      var stock=S.destStock?S.destStock[d.id]:100; var reward=rewardText(d.reward)+(d.health?' · صحة +'+ar(d.health):'');
       var can=!ex&&availableVolunteers()>=3&&S.res.food>=d.costFood;
-      return '<div class="emp-card"><b>'+ic(d.icon)+' '+escG(d.name)+'</b><small>'+escG(d.text)+'</small><small>الفريق: ٣ متطوعين · '+ar(d.mins)+' ثوانٍ · تكلفة '+ar(d.costFood)+' حصة</small><small class="cost">العودة: '+reward+'</small><button class="emp-btn gold" style="padding:10px;margin-top:8px" data-action="expedition" data-id="'+d.id+'" '+(can?'':'disabled')+'>'+ic('truck')+' ابعت الفريق</button></div>';
+      return '<div class="emp-card"><b>'+ic(d.icon)+' '+escG(d.name)+'</b><small>'+escG(d.text)+'</small><small>الفريق: ٣ متطوعين · '+ar(d.mins)+' ثوانٍ · تكلفة '+ar(d.costFood)+' حصة · مخزون الوجهة '+ar(Math.round(stock))+'٪'+(S.weather==='rain'||S.weather==='wind'?' · الطريق متأثر بالطقس':'')+'</small><small class="cost">العودة: '+reward+'</small><button class="emp-btn gold" style="padding:10px;margin-top:8px" data-action="expedition" data-id="'+d.id+'" '+(can?'':'disabled')+'>'+ic('truck')+' ابعت الفريق</button></div>';
     }).join('');
     openPanel(panelHead(ic('map'),'خريطة المنطقة','ابعت فريق أو تانكر لنقطة حول المخيم، وهيعود بموارد بعد وقت الرحلة. فريق واحد بس في الطريق.')+
       '<div class="emp-world"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 50 L82 18 M50 50 L18 22 M50 50 L76 78 M50 50 L16 76" stroke="#8a6424" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/></svg>'+
@@ -1047,7 +1112,11 @@
     if(availableVolunteers()<3){ toast('محتاج ٣ متطوعين فاضيين'); return; }
     if(S.res.food<d.costFood){ toast('حصص الأكل مش كفاية للرحلة'); return; }
     S.res.food-=d.costFood;
-    S.expedition={id:d.id,name:d.name,endsAt:nowMs()+d.mins*1000,total:d.mins};
+    var roadDelay=(S.weather==='rain'?10:S.weather==='wind'?6:S.weather==='heat'?4:0);
+    var stockFactor=S.destStock?clamp(S.destStock[d.id]/100,.25,1):1;
+    S.expedition={id:d.id,name:d.name,endsAt:nowMs()+(d.mins+roadDelay)*1000,total:d.mins+roadDelay,stockFactor:stockFactor};
+    if(S.destStock)S.destStock[d.id]=clamp(S.destStock[d.id]-45,0,100);
+    if(roadDelay)addLog('الطريق إلى '+d.name+' اتأخر بسبب الطقس.');
     addLog('خرج فريق إلى '+d.name+'.');
     playSnd('click'); updateUI(); openWorld();
   }
@@ -1061,7 +1130,7 @@
   function prepareNextEvent(){
     currentEvent=S.dayQueue.length?S.dayQueue[0]:null;
     S.nightReady=!currentEvent;
-    S.weather=currentEvent&&currentEvent.weather?currentEvent.weather:'clear';
+    S.weather=currentEvent&&currentEvent.weather?currentEvent.weather:(S.forecast[S.day-1]||'clear');
     S.eventDueAt=currentEvent?nowMs()+90000:0;
     if(currentEvent) addLog('حدث وارد: '+currentEvent.title+'.');
     updateUI();
@@ -1102,7 +1171,7 @@
     currentEvent=null; updateUI();
   }
   function endDay(){
-    S.phase='night'; S.weather='clear'; currentEvent=null; S.visualHour=21;
+    var dayWeather=S.weather; S.phase='night'; S.weather='clear'; currentEvent=null; S.visualHour=21;
     var c=sphereCheck(), notes=[];
     S.res.water=Math.max(0,S.res.water-c.need.waterDay);
     S.res.food=Math.max(0,S.res.food-c.need.foodDay);
@@ -1137,12 +1206,15 @@
     if(lvl('isolation')>0&&lvl('medical')===0){S.ind.health=clamp(S.ind.health-3,0,100);notes.push('درس الليلة: عزل من غير نقطة طبية — المرضى معزولين بس محدش بيتابعهم. (كتاب سفير: صفحة الصحة والعزل)');}
     if(housingLv===0&&S.day>=2){S.ind.morale=clamp(S.ind.morale-4,0,100);notes.push('درس الليلة: يوم تاني والأسر لسه من غير سكن — النوم في العراء بيكسر الرضا والكرامة. (كتاب سفير: صفحة الخيام)');}
     spatialLessons().forEach(function(n){notes.push(n);});
+    realismNight(notes,c,dayWeather);
     /* overnight staff production */
     applyReward({water:120*bState('water').level,food:38*bState('kitchen').level,blankets:4*bState('store').level,materials:9*bState('hq').level});
     S.res.blankets=Math.max(0,S.res.blankets-Math.ceil(S.people*.04));
     if(builtCount()>0)S.res.materials=Math.max(0,S.res.materials-Math.ceil(builtCount()*1.5));
     var arrivals=S.endless?(S.day%3===0?40:S.day%3===1?20:0):([20,0,40,60,0,0][S.day-1]||0);
-    if(arrivals){S.people+=arrivals;S.families+=Math.round(arrivals/4);notes.push('وصل '+ar(arrivals)+' نازح جديد بالليل.');}
+    if(arrivals){S.people+=arrivals;S.families+=Math.round(arrivals/4);var vul=Math.round(arrivals*.38);S.vulnerable+=vul;notes.push('وصل '+ar(arrivals)+' نازح جديد بالليل، منهم '+ar(vul)+' من الفئات الأضعف.');
+      if(bState('hq').level===0){var leak=Math.round(arrivals*.5);S.res.food=Math.max(0,S.res.food-leak);S.trust=clamp(S.trust-6,0,100);notes.push('من غير تسجيل، توزيع الوافدين اتلخبط: ازدواج وناس اتنسيت، وضاع '+ar(leak)+' حصة في الزحمة.');}
+      else notes.push('التسجيل استقبل الوافدين بالاسم والاحتياج، فالتوزيع راح لمستحقيه.');}
     if(S.day%2===0&&bState('hq').level>0){applyReward({water:650,food:150});notes.push('وصلت إمدادات منسقة عن طريق مقر القيادة: مياه وحصص أكل.');}
     else if(S.day%2===0)notes.push('عدّت قافلة إمداد من غير ما تقف — مفيش مقر قيادة ينسق الاستلام والتسجيل.');
     S.history.push(snapshot(S.day));
@@ -1180,7 +1252,7 @@
     S=newGame(); S.history=[snapshot(1)]; selectedBuilding=null; placingId=null; movingId=null; demolishArm=null; currentEvent=null; camera={x:-42,y:115,zoom:0.5};
     renderCity(); startDay();
     openPanel(panelHead(ic('tent'),'أرض فاضية — و٤٠ أسرة وصلت','سيول ضربت المنطقة، والأرض قدامك فاضية تمامًا: مفيش مخيم جاهز ولا خيمة واحدة منصوبة. انت اللي هتبنيه من الصفر.')+
-      '<p>مفيش ترتيب إجباري ومفيش حد هيقولك «ابني هنا»: <b>انت صاحب القرار</b>، ابنِ أي حاجة بأي ترتيب من زر <b>بناء</b>، ولو غلطت النتائج هتعلمك — مؤشرات بتنزل، ولجان بتبلغك، وتقرير كل ليلة بيقولك إيه اللي حصل وليه. التوجيه الوحيد هو <b>كتاب سفير</b> في زر «الكتاب»: صفحة لكل مرحلة بمعايير الإيواء الحقيقية. مواردك في الأول شحيحة ومش هتكفي كل حاجة: هتختار أولوياتك، وتنتج وتجمع وتبعت فرق للمنطقة، وتخزينك له سقف بيكبر بالمخزن والخزانات. كل مبنى له تكلفة مواد ووقت بناء وفريق من ٢ متطوع، وفريق بناء واحد بس في الأول.</p>'+
+      '<p>مفيش ترتيب إجباري ومفيش حد هيقولك «ابني هنا»: <b>انت صاحب القرار</b>، ابنِ أي حاجة بأي ترتيب من زر <b>بناء</b>، ولو غلطت النتائج هتعلمك — مؤشرات بتنزل، ولجان بتبلغك، وتقرير كل ليلة بيقولك إيه اللي حصل وليه. التوجيه الوحيد هو <b>كتاب سفير</b> في زر «الكتاب»: صفحة لكل مرحلة بمعايير الإيواء الحقيقية. الطقس والعدوى والوافدون الجدد واهتراء المباني والشائعات وسلاسل الإمداد كلها شغالة وبتتفاعل مع قراراتك. مواردك في الأول شحيحة ومش هتكفي كل حاجة: هتختار أولوياتك، وتنتج وتجمع وتبعت فرق للمنطقة، وتخزينك له سقف بيكبر بالمخزن والخزانات. كل مبنى له تكلفة مواد ووقت بناء وفريق من ٢ متطوع، وفريق بناء واحد بس في الأول.</p>'+
       '<p>عندك ٦ أيام و١٢ حدثًا بلمستين (معاينة ثم تأكيد)، وقواعد سفير بتحكم السعة: <b>٣.٥م² للفرد · ١٥ لتر مياه · حمام لكل ٢٠ · عزل منفصل</b>. اسحب لتحريك الأرض، قرّب وبعّد، واختار المبنى من زر بناء وبعدين دوس على الأرض في المكان اللي تختاره.</p>'+'<p>سلم قيادتك: <b>مؤسس المخيم (أرض فاضية) ← قائد خيمة (٤ خيام) ← قائد وحدة (١٦) ← قائد بلوك (١٦×١٦) ← قائد قطاع (٤ بلوك) ← قائد مخيم</b>. كل مستوى سكن يضيف وحدة ١٦ أسرة بحماماتها ونقطة مياهها.</p>'+
       '<label style="display:block;margin-top:12px;font-weight:900">اسم مخيمك</label><input class="emp-input" id="campNameInput" maxlength="28" value="'+escG(S.campName)+'">'+
       '<label style="display:block;margin-top:10px;font-weight:900">لون أعلام المخيم</label><div class="emp-swatches">'+
@@ -1218,10 +1290,10 @@
     });
     if(S.expedition&&S.expedition.endsAt<=nowMs()){
       var d=DESTINATIONS.filter(function(x){return x.id===S.expedition.id;})[0];
-      S.expedition=null; S.stats.expeditions++; changed=true;
-      if(d){applyReward(d.reward); if(d.health)S.ind.health=clamp(S.ind.health+d.health,0,100);
-        addLog('رجع فريق '+d.name+' بـ '+rewardText(d.reward)+'.');
-        toast('رجع فريق '+d.name+': '+rewardText(d.reward)); playSnd('good');}
+      var exStockFactor=S.expedition.stockFactor||1; S.expedition=null; S.stats.expeditions++; changed=true;
+      if(d){var scaled={};Object.keys(d.reward).forEach(function(k){scaled[k]=Math.round(d.reward[k]*(exStockFactor||1));});applyReward(scaled); if(d.health)S.ind.health=clamp(S.ind.health+d.health,0,100);
+        addLog('رجع فريق '+d.name+' بـ '+rewardText(scaled)+(exStockFactor<1?' — مخزون الوجهة كان ناقص فالعائد أقل.':'.'));
+        toast('رجع فريق '+d.name+': '+rewardText(scaled)); playSnd('good');}
       if(currentPanel&&currentPanel.type==='world') openWorld();
     }
     if(changed){updateUI();saveCampPublic();}
@@ -2386,6 +2458,7 @@
         else if(action==='place-building')startPlacement(id,false);
         else if(action==='move-building')startPlacement(id,true);
         else if(action==='demolish-building')demolishBuilding(id);
+        else if(action==='maintain-building')maintainBuilding(id);
         else if(action==='cancel-place')cancelPlacement();
         else if(action==='upgrade')startConstruction(id);
         else if(action==='collect')collectBuilding(id,btn);
@@ -2510,7 +2583,7 @@
     window.__campTest={
       events:EVENTS,extraEvents:EXTRA_EVENTS,buildings:BUILDINGS,photoReady:photoReady,
       buildTime:buildTime,constructingCount:constructingCount,bookPages:BOOK_PAGES,bookUnlocked:bookUnlocked,openBook:openBook,builtCount:builtCount,
-      capacities:capacities,sphereCheck:sphereCheck,rankOf:rankOf,startConstruction:startConstruction,startPlacement:startPlacement,placeAt:placeAt,demolishBuilding:demolishBuilding,spatialLessons:spatialLessons,endDay:endDay,placed:placed,storageCaps:storageCaps,maxBuildTeams:maxBuildTeams,communities:communities,
+      capacities:capacities,sphereCheck:sphereCheck,rankOf:rankOf,startConstruction:startConstruction,startPlacement:startPlacement,placeAt:placeAt,demolishBuilding:demolishBuilding,spatialLessons:spatialLessons,endDay:endDay,realismNight:realismNight,forecastText:forecastText,maintainBuilding:maintainBuilding,conditionOf:conditionOf,placed:placed,storageCaps:storageCaps,maxBuildTeams:maxBuildTeams,communities:communities,
       state:function(){return S;},
       camera:function(){return camera;},
       setCamera:function(x,y,z){camera={x:x,y:y,zoom:z};},
