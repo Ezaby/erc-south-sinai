@@ -260,13 +260,13 @@
      time, in any order he chooses. Nothing stands before it is built;
      housing tents appear one by one while building. */
   var BUILDINGS = [
-    { id:'hq', name:'مقر القيادة والتسجيل', icon:'flag', gx:4.6, gy:0.5, size:1.55, start:0, prod:'materials', prodBase:45, desc:'نقطة قيادة وتسجيل الأسر وتنسيق الفرق وطلبات الفرع. التسجيل يعني كل أسرة معروفة واحتياجها واضح.', stat:'إنتاج مواد بناء ومهام قيادة' },
-    { id:'water', name:'خزانات المياه', icon:'drop', gx:9.2, gy:0.8, size:1.45, start:0, prod:'water', prodBase:550, desc:'تخزين وتوزيع مياه نظيفة بمعدل سفير ١٥ لتر للفرد في اليوم، ونقطة المياه قريبة من السكن.', stat:'سعة تخزين وإنتاج مياه' },
+    { id:'hq', name:'مقر القيادة والتسجيل', icon:'flag', gx:4.6, gy:0.5, size:1.55, start:0, prod:'materials', prodBase:18, desc:'نقطة قيادة وتسجيل الأسر وتنسيق الفرق وطلبات الفرع. التسجيل يعني كل أسرة معروفة واحتياجها واضح.', stat:'إنتاج مواد بناء ومهام قيادة' },
+    { id:'water', name:'خزانات المياه', icon:'drop', gx:9.2, gy:0.8, size:1.45, start:0, prod:'water', prodBase:260, desc:'تخزين وتوزيع مياه نظيفة بمعدل سفير ١٥ لتر للفرد في اليوم، ونقطة المياه قريبة من السكن.', stat:'سعة تخزين وإنتاج مياه' },
     { id:'toilets', name:'الحمامات والغسيل', icon:'toilet', gx:1.6, gy:7.0, size:1.55, start:0, desc:'حمامات منفصلة للرجال والنساء، مضيئة وبأقفال داخلية، أسفل الانحدار وبعيد ٣٠ متر على الأقل عن مصدر المياه.', stat:'عدد الحمامات' },
     { id:'housing', name:'بلوك أ — خيام السكن', icon:'tent', gx:1.3, gy:1.6, size:1.8, start:0, desc:'الخيام بتقوم خيمة خيمة: كل مستوى وحدة (مجتمع) ١٦ أسرة حول حماماتها ونقطة مياهها، وكل ترقية تضيف وحدة كاملة.', stat:'مساحة مغطاة' },
-    { id:'kitchen', name:'المطبخ الميداني', icon:'bowl', gx:7.4, gy:2.7, size:1.45, start:0, prod:'food', prodBase:240, desc:'وجبات ساخنة وحصص يومية منظمة بعيد عن السكن بمسافة أمان حريق.', stat:'إنتاج حصص أكل' },
+    { id:'kitchen', name:'المطبخ الميداني', icon:'bowl', gx:7.4, gy:2.7, size:1.45, start:0, prod:'food', prodBase:90, desc:'وجبات ساخنة وحصص يومية منظمة بعيد عن السكن بمسافة أمان حريق.', stat:'إنتاج حصص أكل' },
     { id:'medical', name:'النقطة الطبية', icon:'cross', gx:4.2, gy:3.2, size:1.35, start:0, desc:'فرز وعلاج أولي وإحالة آمنة.', stat:'دعم صحة المخيم' },
-    { id:'store', name:'مخزن الإغاثة', icon:'box', gx:9.1, gy:4.6, size:1.45, start:0, prod:'blankets', prodBase:30, desc:'بطاطين ومستلزمات أسر جاهزة للتوزيع المنظم.', stat:'إنتاج بطاطين ومستلزمات' },
+    { id:'store', name:'مخزن الإغاثة', icon:'box', gx:9.1, gy:4.6, size:1.45, start:0, prod:'blankets', prodBase:12, desc:'بطاطين ومستلزمات أسر جاهزة للتوزيع المنظم.', stat:'إنتاج بطاطين ومستلزمات' },
     { id:'isolation', name:'منطقة العزل', icon:'shield', gx:8.6, gy:6.8, size:1.55, start:0, desc:'عزل منفصل بحمامات خاصة ومسار دخول مستقل، جنب النقطة الطبية.', stat:'احتواء العدوى' },
     { id:'gate', name:'البوابة والسور', icon:'home', gx:5.5, gy:7.8, size:1.55, start:0, desc:'بوابة تسجيل وحركة منظمة وسور يحمي حدود المخيم.', stat:'أمان وتوسيع حدود المخيم' },
     { id:'housing2', name:'بلوك ب — سكن جديد', icon:'tent', gx:1.2, gy:4.5, size:1.65, start:0, desc:'أرض بلوك ثانٍ: كل مستوى وحدة ١٦ أسرة، وكل ترقية تضيف وحدة كاملة بخدماتها.', stat:'وحدات سكنية إضافية' },
@@ -279,25 +279,25 @@
      The player is the decision-maker and may build anything in any order;
      Sphere consequences (indicators, night report, committee reports)
      teach the lesson instead of a lock. Guidance lives in the Sphere book. */
-  var MAX_BUILD_TEAMS=2;
+  function maxBuildTeams(){return bState('hq').level>=2?2:1;}
   function constructingCount(){ return BUILDINGS.filter(function(b){return bState(b.id).constructUntil>nowMs();}).length; }
   var DESTINATIONS = [
-    { id:'branch', name:'مخزن الفرع', icon:'store', x:82, y:18, mins:12, costFood:40, reward:{materials:90,blankets:40}, text:'تانكر وفريق يجلب مواد بناء وبطاطين.' },
-    { id:'waterstation', name:'محطة المياه', icon:'drop', x:18, y:22, mins:10, costFood:30, reward:{water:1800}, text:'تانكر يملأ من محطة المياه ويرجع للمخيم.' },
-    { id:'hospital', name:'المستشفى', icon:'cross', x:76, y:78, mins:14, costFood:40, reward:{food:120}, health:4, text:'إحالة حالات وجلب مستلزمات طبية.' },
-    { id:'village', name:'قرية قريبة', icon:'home', x:16, y:76, mins:12, costFood:20, reward:{food:450,blankets:25}, text:'فريق تواصل يجلب دعمًا غذائيًا من الأهالي.' }
+    { id:'branch', name:'مخزن الفرع', icon:'store', x:82, y:18, mins:24, costFood:55, reward:{materials:55,blankets:22}, text:'تانكر وفريق يجلب مواد بناء وبطاطين.' },
+    { id:'waterstation', name:'محطة المياه', icon:'drop', x:18, y:22, mins:20, costFood:45, reward:{water:950}, text:'تانكر يملأ من محطة المياه ويرجع للمخيم.' },
+    { id:'hospital', name:'المستشفى', icon:'cross', x:76, y:78, mins:26, costFood:50, reward:{food:70}, health:3, text:'إحالة حالات وجلب مستلزمات طبية.' },
+    { id:'village', name:'قرية قريبة', icon:'home', x:16, y:76, mins:22, costFood:35, reward:{food:210,blankets:12}, text:'فريق تواصل يجلب دعمًا غذائيًا من الأهالي.' }
   ];
   var QUESTS = [
-    { id:'collect3', icon:'basket', name:'اجمع إنتاج ٣ مبانٍ', reward:{materials:30}, rewardText:'+٣٠ مواد بناء' },
-    { id:'housing2lvl', icon:'tent', name:'وسّع السكن بوحدة جديدة', reward:{blankets:30}, rewardText:'+٣٠ بطانية' },
-    { id:'toilets14', icon:'toilet', name:'وصّل الحمامات إلى حمام لكل ٢٠', reward:{food:180}, rewardText:'+١٨٠ حصة أكل' },
-    { id:'expedition1', icon:'truck', name:'ابعت أول فريق على خريطة المنطقة', reward:{materials:45}, rewardText:'+٤٥ مواد بناء' },
+    { id:'collect3', icon:'basket', name:'اجمع إنتاج ٣ مبانٍ', reward:{materials:16}, rewardText:'+١٦ مواد بناء' },
+    { id:'housing2lvl', icon:'tent', name:'وسّع السكن بوحدة جديدة', reward:{blankets:16}, rewardText:'+١٦ بطانية' },
+    { id:'toilets14', icon:'toilet', name:'وصّل الحمامات إلى حمام لكل ٢٠', reward:{food:90}, rewardText:'+٩٠ حصة أكل' },
+    { id:'expedition1', icon:'truck', name:'ابعت أول فريق على خريطة المنطقة', reward:{materials:24}, rewardText:'+٢٤ مواد بناء' },
     { id:'good4', icon:'check', name:'خد ٤ قرارات صح في الأحداث', reward:{volunteers:2}, rewardText:'+٢ متطوع' },
-    { id:'gate2', icon:'shield', name:'رقّي البوابة والسور للمستوى ٢', reward:{materials:35}, rewardText:'+٣٥ مواد بناء' },
-    { id:'collect8', icon:'basket', name:'اجمع إنتاج ٨ مبانٍ', reward:{materials:55}, rewardText:'+٥٥ مواد بناء' },
-    { id:'expedition3', icon:'truck', name:'ابعت ٣ فرق على خريطة المنطقة', reward:{blankets:45}, rewardText:'+٤٥ بطانية' },
+    { id:'gate2', icon:'shield', name:'رقّي البوابة والسور للمستوى ٢', reward:{materials:18}, rewardText:'+١٨ مواد بناء' },
+    { id:'collect8', icon:'basket', name:'اجمع إنتاج ٨ مبانٍ', reward:{materials:28}, rewardText:'+٢٨ مواد بناء' },
+    { id:'expedition3', icon:'truck', name:'ابعت ٣ فرق على خريطة المنطقة', reward:{blankets:22}, rewardText:'+٢٢ بطانية' },
     { id:'rankblock', icon:'home', name:'اوصل لرتبة قائد بلوك', reward:{volunteers:2}, rewardText:'+٢ متطوع' },
-    { id:'sphereall', icon:'check', name:'حقّق كل معايير سفير في يوم واحد', reward:{food:260}, rewardText:'+٢٦٠ حصة أكل' }
+    { id:'sphereall', icon:'check', name:'حقّق كل معايير سفير في يوم واحد', reward:{food:130}, rewardText:'+١٣٠ حصة أكل' }
   ];
   var RES_META = {
     people:{icon:'people',label:'نازحون'}, water:{icon:'drop',label:'مياه'}, food:{icon:'bowl',label:'أكل'},
@@ -305,6 +305,7 @@
   };
 
   var S = null, raf = null, tickTimer = null, selectedBuilding = null, currentPanel = null;
+  var placingId=null, movingId=null, demolishArm=null;
   var currentEvent = null, decisionOpts = [], decisionSel = -1, decisionLocked = false;
   var camera = { x:-42, y:115, zoom:0.5 };
   var walkers = [], smoke = [], rainDrops = [], confetti = [], flash = 0, nextFlash = 0;
@@ -333,6 +334,50 @@
   function nowMs(){ return Date.now(); }
   function defOf(id){ return BUILDINGS.filter(function(b){return b.id===id;})[0]; }
   function bState(id){ return S.buildings[id]; }
+  function placed(id){ var st=bState(id); return st&&st.gx!=null&&st.gy!=null; }
+  function posOf(b){ var st=bState(b.id); return st&&st.gx!=null?{gx:st.gx,gy:st.gy}:null; }
+  function distIds(a,b){ if(!placed(a)||!placed(b))return null; var x=bState(a),y=bState(b); return Math.hypot(x.gx-y.gx,x.gy-y.gy); }
+  function moveCost(id){ var st=bState(id); return Math.max(5,Math.round((8+st.level*6)*(st.constructUntil>nowMs()||st.level===0?.5:1))); }
+  function spatialLessons(){
+    var out=[],lvl=function(id){return bState(id).level;};
+    var any=function(ids){return ids.filter(function(id){return lvl(id)>0&&placed(id);});};
+    var housings=any(['housing','housing2']),toilets=any(['toilets','toilets2']);
+    function minDist(a,bs){var m=null;bs.forEach(function(b){var d=distIds(a,b);if(d!=null&&(m==null||d<m))m=d;});return m;}
+    function add(fx,note){Object.keys(fx).forEach(function(k){S.ind[k]=clamp(S.ind[k]+fx[k],0,100);});out.push(note);}
+    toilets.forEach(function(t){
+      var dw=distIds(t,'water');
+      if(lvl('water')>0&&dw!=null&&dw<2)add({health:-7,morale:-2},'درس الليلة: الحمامات قريبة قوي من المياه — أقل من ٣٠ متر، وخطر تلوث المياه والعدوى عالي. (كتاب سفير: صفحة الحمامات)');
+      if(lvl('water')>0&&placed('water')&&bState(t).gy<bState('water').gy-.25)add({health:-5},'درس الليلة: الحمامات أعلى الانحدار من المياه، فأي تسرب بينزل على مصدر الشرب. (كتاب سفير: صفحتا الأرض والحمامات)');
+      var dk=distIds(t,'kitchen');
+      if(lvl('kitchen')>0&&dk!=null&&dk<2)add({health:-5,morale:-2},'درس الليلة: الحمامات لازقة في المطبخ — ريحة وذباب وخطر تسمم غذائي. (كتاب سفير: صفحتا الحمامات والمطبخ)');
+      housings.forEach(function(h){
+        var d=distIds(t,h);
+        if(d!=null&&d<1.35)add({health:-4,privacy:-5,morale:-3},'درس الليلة: الحمامات قريبة قوي من خيام السكن — ريحة وخصوصية ضايعة طول الليل. (كتاب سفير: صفحة الحمامات)');
+        if(d!=null&&d>3.4)add({health:-3,privacy:-4,safety:-3},'درس الليلة: الحمامات بعيدة قوي عن السكن — مشوار طويل وخطير بالليل، والمعيار أقل من ٥٠ متر. (كتاب سفير: صفحة الحمامات)');
+        if(bState(t).gx+bState(t).gy<bState(h).gx+bState(h).gy-1.2)add({health:-3,morale:-3},'درس الليلة: الريح جايبة ريحة الحمامات على السكن لأنها في مهب الريح قبله. (كتاب سفير: صفحتا الأرض والحمامات)');
+      });
+    });
+    housings.forEach(function(h){
+      var st=bState(h);
+      if(st.gy>8.15-st.gx*.06)add({health:-5,safety:-7,morale:-3},'درس الليلة: السكن في المنخفض ومجرى المياه — المطر جمع حوالين الخيام والطين دخلها. (كتاب سفير: صفحة اختيار الأرض)');
+      var dw=distIds(h,'water');
+      if(lvl('water')>0&&dw!=null&&dw>5.2)add({health:-3,morale:-4},'درس الليلة: نقطة المياه بعيدة قوي عن السكن — طوابير ومشاوير طويلة بالجرادل. (كتاب سفير: صفحة المياه)');
+      var dk=distIds(h,'kitchen');
+      if(lvl('kitchen')>0&&dk!=null&&dk<1.8)add({safety:-6,health:-2},'درس الليلة: المطبخ لازق في الخيام — نار الطبخ قريبة قوي من القماش وخطر الحريق عالي. (كتاب سفير: صفحة المطبخ)');
+      var dm=distIds(h,'medical');
+      if(lvl('medical')>0&&dm!=null&&dm>5.2)add({health:-3,safety:-2},'درس الليلة: النقطة الطبية بعيدة قوي عن السكن — الإحالة والوصول في الطوارئ بقوا أبطأ. (كتاب سفير: صفحة الصحة والعزل)');
+    });
+    if(housings.length===2){var dh=distIds(housings[0],housings[1]);
+      if(dh!=null&&dh<2.25)add({privacy:-6,safety:-5,health:-3},'درس الليلة: بلوكا السكن لازقين في بعض — مفيش مسافة أمان ولا خصوصية، والحريق أو العدوى ينتشروا بسرعة. (كتاب سفير: صفحة الخيام)');}
+    if(lvl('isolation')>0&&placed('isolation')){
+      housings.forEach(function(h){var d=distIds('isolation',h);
+        if(d!=null&&d<2.3)add({health:-6,privacy:-3},'درس الليلة: العزل جنب سكن الأسر — الاختلاط نشر العدوى بدل احتوائها. (كتاب سفير: صفحة الصحة والعزل)');});
+      var dm2=distIds('isolation','medical');
+      if(lvl('medical')>0&&dm2!=null&&dm2>4.2)add({health:-4},'درس الليلة: العزل بعيد قوي عن النقطة الطبية — المتابعة والعلاج اتأخروا. (كتاب سفير: صفحة الصحة والعزل)');
+      housings.forEach(function(h){if(bState('isolation').gx+bState('isolation').gy<bState(h).gx+bState(h).gy-1.4)add({health:-3},'درس الليلة: الريح شايلة من العزل ناحية السكن. (كتاب سفير: صفحتا الأرض والصحة والعزل)');});
+    }
+    return out;
+  }
   function campPrefs(){
     try{return JSON.parse(localStorage.getItem('code7-camp-prefs-'+userId())||'{}');}catch(e){return {};}
   }
@@ -354,12 +399,12 @@
   function newGame(){
     var buildings = {};
     BUILDINGS.forEach(function(b){
-      buildings[b.id] = { level:b.start, targetLevel:b.start, constructUntil:0, constructTotal:0,
+      buildings[b.id] = { level:b.start, targetLevel:b.start, constructUntil:0, constructTotal:0, gx:null, gy:null,
         collectReadyAt:b.prod && b.start ? nowMs()+3500 : 0, notified:false };
     });
     return { day:1, maxDay:6, people:160, families:40,
       ind:{health:70,morale:65,safety:68,privacy:60},
-      res:{water:3600,food:900,blankets:220,volunteers:14,materials:220},
+      res:{water:1200,food:320,blankets:90,volunteers:8,materials:70},
       weather:'clear', phase:'city', decisions:[], score:0, goodCount:0, log:[],
       buildings:buildings, dayQueue:[], dayStarted:false, eventDueAt:0, nightReady:false,
       expedition:null, questsClaimed:{}, stats:{collected:0,built:0,expeditions:0}, rankSeen:0,
@@ -377,7 +422,7 @@
       communities:comm,
       covered:comm*310,
       toilets:[0,8,14,20][t]+[0,6,10,14][t2],
-      waterCap:[0,4200,6500,9000][w]
+      waterCap:1500+[0,2700,5000,7500][w]
     };
   }
   /* Leadership ladder (Mohamed's system): 4 tents -> unit 16 -> block 16x16 ->
@@ -433,11 +478,24 @@
   function rewardText(r){
     return Object.keys(r).map(function(k){return '+'+ar(r[k])+' '+(RES_META[k]?RES_META[k].label:k);}).join(' · ');
   }
+  function storageCaps(){
+    return {
+      water:1500+[0,2700,5000,7500][bState('water').level],
+      food:520+bState('kitchen').level*260+bState('store').level*220,
+      blankets:170+bState('store').level*130,
+      materials:130+bState('hq').level*70+bState('store').level*90,
+      volunteers:99
+    };
+  }
   function applyReward(r){
+    var caps=storageCaps(),lost=[];
     Object.keys(r).forEach(function(k){
-      S.res[k]=(S.res[k]||0)+r[k];
-      if(k==='water'&&capacities().waterCap>0) S.res.water=Math.min(capacities().waterCap,S.res.water);
+      var before=S.res[k]||0,after=before+r[k];
+      if(caps[k]!=null&&after>caps[k]){lost.push(RES_META[k].label);after=caps[k];}
+      S.res[k]=Math.max(0,after);
     });
+    if(lost.length)addLog('التخزين امتلأ وضاع فائض: '+lost.join('، ')+'. وسّع المخزن أو الخزانات قبل الجمع الجاي.');
+    return lost;
   }
 
   var CSS = '<style>' +
@@ -499,6 +557,7 @@
   '.emp-log{line-height:1.9;font-size:13.5px;padding-inline-start:18px}.emp-sphere{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}.emp-sphere td{padding:8px;border-bottom:1px solid #d8c493}.emp-ok{color:#177245;font-weight:900}.emp-bad{color:#b30d25;font-weight:900}' +
   '.emp-input{width:100%;box-sizing:border-box;padding:12px;border-radius:13px;border:1.5px solid #a8843a;background:#fffaf0;color:#34220c;font:inherit;font-weight:800}' +
   '.emp-swatches{display:flex;gap:9px;margin-top:9px}.emp-swatch{flex:1;height:42px;border-radius:13px;border:2.5px solid #8a6424;color:#fff;font-weight:900;text-shadow:0 1px 3px #0008}.emp-swatch.sel{outline:3px solid #e8112d;outline-offset:2px}' +
+  '.emp-placebar{position:absolute;top:112px;left:50%;transform:translateX(-50%);z-index:14;display:none;align-items:center;gap:8px;background:rgba(35,23,10,.92);border:1.5px solid #ffd76a;color:#ffe9b0;border-radius:99px;padding:7px 8px 7px 14px;font-weight:900;font-size:12.5px;box-shadow:0 8px 20px rgba(0,0,0,.45);white-space:nowrap}.emp-placebar button{border:0;border-radius:99px;background:#e8112d;color:#fff;font-weight:900;padding:6px 11px}' +
   '.emp-chart{width:100%;height:150px;background:rgba(255,255,255,.55);border:1.5px solid #c9a24b;border-radius:15px;margin-top:8px}' +
   '.emp-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:900;margin-top:5px}' +
   '.emp-book{background:linear-gradient(180deg,#fffaf0,#f7e7bd);border:2px solid #8a6424;border-radius:18px;padding:14px;margin-top:12px;box-shadow:inset 0 0 0 4px rgba(201,162,75,.25)}' +
@@ -523,6 +582,7 @@
       '<canvas id="campMap" aria-label="خريطة مخيم تفاعلية"></canvas>' +
       '<div class="emp-resbar" id="campResbar"></div>' +
       '<button class="emp-event" id="campEventBtn"></button>' +
+       '<div class="emp-placebar" id="campPlaceBar"></div>' +
       '<div class="emp-inds" id="campInds"></div><div class="emp-day" id="campDay"></div>' +
       '<div class="emp-zoom"><button data-action="zoom-in" title="تقريب">＋</button><button data-action="zoom-out" title="إبعاد">−</button><button data-action="center" title="توسيط">⌖</button></div>' +
       '<div id="campPanelHost"></div><div id="campToastHost"></div>' +
@@ -542,11 +602,11 @@
     var c=sphereCheck();
     elG('campResbar').innerHTML =
       resPill('people',S.people,false,'') +
-      resPill('water',S.res.water,S.phase!=='result'&&!c.waterOk,'') +
+      resPill('water',S.res.water,S.phase!=='result'&&!c.waterOk,'سقف '+ar(storageCaps().water)) +
       resPill('food',S.res.food,S.phase!=='result'&&!c.foodOk,'') +
       resPill('blankets',S.res.blankets,S.phase!=='result'&&!c.blanketsOk,'') +
       resPill('volunteers',availableVolunteers()+'/'+S.res.volunteers,availableVolunteers()===0,'') +
-      resPill('materials',S.res.materials,S.res.materials<40,'');
+      resPill('materials',S.res.materials,S.res.materials<25,'سقف '+ar(storageCaps().materials));
     var inds=[['health','heart','الصحة','#e8112d'],['morale','smile','الرضا','#e8a91c'],['safety','shield','الأمان','#2787b8'],['privacy','lock','الخصوصية','#4d9b47']];
     elG('campInds').innerHTML=inds.map(function(i){
       var v=clamp(Math.round(S.ind[i[0]]),0,100);
@@ -562,6 +622,8 @@
       eb.innerHTML=ic('alert')+' حدث وارد: '+escG(currentEvent.title)+' · '+ar(secs)+' ث';
       main.innerHTML='<span>'+ic('alert')+'</span><span class="tl">الحدث</span>';
     } else { eb.style.display='none'; main.innerHTML='<span>'+ic('tent')+'</span><span class="tl">المخيم</span>'; }
+    var pb=elG('campPlaceBar');
+    if(pb){var pid=placingId||movingId; if(pid){pb.style.display='flex';pb.innerHTML='<span>'+(movingId?'انقل ':'حط ')+escG(defOf(pid).name)+' — دوس على الأرض في المكان اللي تختاره</span><button data-action="cancel-place">إلغاء</button>';}else pb.style.display='none';}
     var qb=elG('questBadge'), n=claimableQuests();
     if(qb){ qb.style.display=n?'flex':'none'; qb.textContent=ar(n); }
     var bb=elG('bookBadge'), bn=bookUnread();
@@ -605,33 +667,36 @@
     var remain=constructing?Math.ceil((st.constructUntil-nowMs())/1000):0;
     var prog=constructing?clamp(100-(st.constructUntil-nowMs())/(st.constructTotal*10),0,100):0;
     var cost=target<=3?BUILD_COST[id][target-1]:0;
-    var teamsFull=constructingCount()>=MAX_BUILD_TEAMS;
+    var teamsFull=constructingCount()>=maxBuildTeams();
     var canBuild=!constructing && target<=3 && !teamsFull && S.res.materials>=cost && availableVolunteers()>=2;
-    var reason=constructing?'البناء شغال دلوقتي':target>3?'وصل لأعلى مستوى':teamsFull?'فريقا البناء مشغولين دلوقتي — استنى مبنى يخلص':S.res.materials<cost?'مواد البناء مش كفاية':availableVolunteers()<2?'مفيش متطوعين فاضيين للبناء':'';
+    var reason=constructing?'البناء شغال دلوقتي':target>3?'وصل لأعلى مستوى':teamsFull?'فريق البناء مشغول دلوقتي — استنى مبنى يخلص':S.res.materials<cost?'مواد البناء مش كفاية':availableVolunteers()<2?'مفيش متطوعين فاضيين للبناء':'';
     var prodHtml='';
     if(b.prod && st.level>0){
       var ready=collectReady(b), wait=Math.max(0,Math.ceil((st.collectReadyAt-nowMs())/1000));
       prodHtml='<div class="emp-stat"><span>الإنتاج الجاهز</span><b>'+ic(RES_META[b.prod].icon)+' +'+ar(productionAmount(b))+' '+RES_META[b.prod].label+'</b>'+(ready?'جاهز للجمع دلوقتي':'جاهز بعد '+ar(wait)+' ثانية')+'</div>';
     }
     openPanel(panelHead(ic(b.icon),b.name,escG(b.desc))+
-      '<div class="emp-statgrid"><div class="emp-stat"><span>المستوى</span><b>'+levelStars(st.level)+'</b>'+(st.level?'مستوى '+ar(st.level):'أرض فاضية — القرار قرارك')+'</div>'+
+      '<div class="emp-statgrid"><div class="emp-stat"><span>المستوى</span><b>'+levelStars(st.level)+'</b>'+(st.level?'مستوى '+ar(st.level):(constructing?'بيتبني في المكان اللي اخترته':'لسه ما اتبناش'))+'</div>'+
       '<div class="emp-stat"><span>'+escG(b.stat)+'</span><b>'+escG(buildingStatText(b))+'</b></div>'+prodHtml+
       '<div class="emp-stat"><span>فريق البناء</span><b>٢ متطوع</b>متاح الآن: '+ar(availableVolunteers())+'</div></div>'+
       (constructing?'<p><b>'+ic('hammer')+' جارٍ '+(st.level?'الترقية':'البناء')+' للمستوى '+ar(st.targetLevel)+'</b> — باقي <span id="campConstructText">'+ar(remain)+'</span> ثانية</p><div class="emp-progress"><i id="campConstructBar" style="width:'+prog+'%"></i></div>':'')+
       (b.prod&&st.level>0?'<button class="emp-btn gold" data-action="collect" data-id="'+id+'" '+(collectReady(b)?'':'disabled')+'>'+ic('basket')+' اجمع الإنتاج</button>':'')+
-      (target<=3?'<button class="emp-btn" data-action="upgrade" data-id="'+id+'" '+(canBuild?'':'disabled')+'>'+ic('hammer')+' '+(st.level?'ترقية للمستوى '+ar(target):'ابني '+escG(b.name))+' · '+ar(cost)+' مواد · '+ar(buildTime(id,target))+' ثوانٍ</button>'+(reason?'<div class="sub" style="text-align:center;margin-top:7px">'+reason+'</div>':'')
-        :'<button class="emp-btn gold" disabled>'+ic('trophy')+' أعلى مستوى</button>'),
-      'building',id);
+      (target<=3&&st.level>0?'<button class="emp-btn" data-action="upgrade" data-id="'+id+'" '+(canBuild?'':'disabled')+'>'+ic('hammer')+' ترقية للمستوى '+ar(target)+' · '+ar(cost)+' مواد · '+ar(buildTime(id,target))+' ثوانٍ</button>'+(reason?'<div class="sub" style="text-align:center;margin-top:7px">'+reason+'</div>':'')
+        :target>3?'<button class="emp-btn gold" disabled>'+ic('trophy')+' أعلى مستوى</button>':'')+
+      (placed(id)?'<button class="emp-btn dark" data-action="move-building" data-id="'+id+'" '+(S.res.materials>=moveCost(id)?'':'disabled')+'>انقل المبنى لمكان تاني · '+ar(moveCost(id))+' مواد</button>'+
+      '<button class="emp-btn dark" data-action="demolish-building" data-id="'+id+'">'+(demolishArm===id?'متأكد؟ دوس تاني للهدم':'اهدم المبنى')+'</button>'+
+      (demolishArm===id?'<div class="sub" style="text-align:center;margin-top:7px">الهدم بيرجع نص مواد البناء وبيشيل المبنى من الأرض.</div>':''):'')
+      ,'building',id);
   }
   function openBuildMenu(){
     var cards=BUILDINGS.map(function(b){
       var st=bState(b.id), target=st.level+1, constructing=st.constructUntil>nowMs();
       var cost=target<=3?BUILD_COST[b.id][target-1]:0;
-      var state=constructing?'بيتبني دلوقتي…':st.level===0?'أرض فاضية':'مستوى '+ar(st.level);
-      var action=target<=3&&!constructing?(st.level?'ترقية':'بناء')+' · '+ar(cost)+' مواد · '+ar(buildTime(b.id,target))+' ث':constructing?'جارٍ التنفيذ':'أعلى مستوى';
-      return '<button class="emp-card" data-action="open-building" data-id="'+b.id+'"><b>'+ic(b.icon)+' '+escG(b.name)+'</b><small>'+state+' · '+escG(b.stat)+'</small><small class="cost">'+action+'</small></button>';
+      var state=constructing?'بيتبني دلوقتي…':st.level===0?'لسه ما اتبناش':'مستوى '+ar(st.level);
+      var action=target<=3&&!constructing?(st.level?'ترقية':'اختار مكانه على الأرض')+' · '+ar(cost)+' مواد · '+ar(buildTime(b.id,target))+' ث':constructing?'جارٍ التنفيذ':'أعلى مستوى';
+      return '<button class="emp-card" data-action="'+(st.level===0&&!constructing?'place-building':'open-building')+'" data-id="'+b.id+'"><b>'+ic(b.icon)+' '+escG(b.name)+'</b><small>'+state+' · '+escG(b.stat)+'</small><small class="cost">'+action+'</small></button>';
     }).join('');
-    openPanel(panelHead(ic('hammer'),'قائمة البناء','انت صاحب القرار: ابنِ أي حاجة بأي ترتيب، والنتائج هتعلمك. التوجيه في كتاب سفير — افتحه من زر «الكتاب». فريقا بناء بس في نفس الوقت، وكل بناء بيستهلك مواد و٢ متطوع طول مدة التنفيذ.')+
+    openPanel(panelHead(ic('hammer'),'قائمة البناء','انت صاحب القرار: اختار المبنى وبعدين دوس على الأرض في المكان اللي انت تختاره، بأي ترتيب، والنتائج هتعلمك. التوجيه في كتاب سفير — افتحه من زر «الكتاب». فريق بناء واحد في الأول، والتاني بييجي مع تطوير مقر القيادة، وكل بناء بيستهلك مواد و٢ متطوع طول مدة التنفيذ.')+
       '<div class="emp-grid">'+cards+'</div>','build');
   }
   /* ================= كتاب سفير الإلكتروني =================
@@ -653,7 +718,7 @@
        'ابعد عن مجاري السيول والمنحدرات الخطرة وأماكن تجمع المياه.',
        'اعرف اتجاه الريح السائد: الحمامات والعزل في اتجاه الريح بعيد عن السكن، وفتحات الخيام بعيد عن الريح والمطر.',
        'فاصل حريق ٣٠ متر كل ٣٠٠ متر من المنطقة المبنية.'],
-     ingame:'في اللعبة: الأرض قدامك مخططة بقطع لكل مبنى، واتجاه الانحدار والريح باين في مكان الحمامات والعزل أسفل الأرض.'},
+     ingame:'في اللعبة: الأرض فاضية من غير قطع ولا لافتات، وانت اللي تختار مكان كل مبنى. الانحدار نازل من الشمال للجنوب، والريح جاية من الشمال الغربي، والمنخفض ومجرى المياه في الجنوب — والعواقب هتبان في تقرير الليلة.'},
     {stage:'المرحلة ٢ — القيادة والتسجيل',icon:'flag',title:'خيمة القائد والتسجيل',unlock:{built:0},diagram:'register',
      points:['خيمة/نقطة القيادة هي قلب المخيم: تنسيق الفرق، طلبات الفرع، ومتابعة اللجان.',
        'التسجيل والتصنيف قبل التوزيع: كل أسرة معروفة بالاسم وعدد أفرادها واحتياجها، عشان المساعدة توصل بعدل.',
@@ -887,24 +952,68 @@
       (ex?'<p><b>فريق في الطريق إلى '+escG(ex.name)+'</b> — العودة بعد <span id="campExpText">'+ar(remain)+'</span> ثانية</p><div class="emp-progress"><i id="campExpBar" style="width:'+prog+'%"></i></div>':'')+
       '<div class="emp-grid">'+cards+'</div>','world');
   }
-  function startConstruction(id){
+  function startPlacement(id,move){
+    var st=bState(id);
+    if(!move&&(st.level>0||st.constructUntil>nowMs())){openBuilding(id);return;}
+    if(move&&S.res.materials<moveCost(id)){toast('مواد البناء مش كفاية للنقل');return;}
+    placingId=move?null:id; movingId=move?id:null; demolishArm=null;
+    closePanel(); updateUI();
+    toast('دوس على الأرض في المكان اللي تختاره');
+  }
+  function cancelPlacement(){placingId=null;movingId=null;updateUI();}
+  function occupiedAt(id,gx,gy){
+    return BUILDINGS.some(function(b){return b.id!==id&&placed(b.id)&&Math.hypot(bState(b.id).gx-gx,bState(b.id).gy-gy)<1.18;});
+  }
+  function placeAt(gx,gy){
+    var id=placingId||movingId; if(!id)return false;
+    gx=clamp(Math.round(gx*4)/4,.35,10.85); gy=clamp(Math.round(gy*4)/4,.35,8.85);
+    if(occupiedAt(id,gx,gy)){toast('المكان ده مشغول بمبنى تاني — اختار مكان فاضي');return true;}
+    var b=defOf(id),st=bState(id);
+    if(movingId){
+      var cost=moveCost(id);
+      if(S.res.materials<cost){toast('مواد البناء مش كفاية للنقل');cancelPlacement();return true;}
+      S.res.materials-=cost; st.gx=gx; st.gy=gy;
+      if(st.constructUntil>nowMs())st.constructUntil+=3000;
+      addLog('نقلت '+b.name+' لمكان جديد من اختيارك.');
+      toast('اتنقل '+b.name+' — العواقب هتبان في تقرير الليلة');
+      movingId=null;placingId=null;playSnd('click');updateUI();saveCampPublic();return true;
+    }
+    placingId=null;
+    return startConstruction(id,gx,gy);
+  }
+  function demolishBuilding(id){
+    var b=defOf(id),st=bState(id);
+    if(demolishArm!==id){demolishArm=id;openBuilding(id);return;}
+    demolishArm=null;
+    var invested=0;for(var i=0;i<st.level;i++)invested+=BUILD_COST[id][i];
+    if(st.constructUntil>nowMs())invested+=BUILD_COST[id][st.targetLevel-1];
+    var refund=Math.floor(invested/2);
+    S.res.materials+=refund;
+    st.level=0;st.targetLevel=0;st.constructUntil=0;st.constructTotal=0;st.gx=null;st.gy=null;st.collectReadyAt=0;st.notified=false;
+    addLog('هديت '+b.name+' ورجع '+ar(refund)+' مواد بناء.');
+    toast('اتهد '+b.name+' ورجع '+ar(refund)+' مواد');
+    playSnd('click');closePanel();updateUI();saveCampPublic();
+  }
+  function startConstruction(id,gx,gy){
     var b=defOf(id), st=bState(id), target=st.level+1;
-    if(target>3||st.constructUntil>nowMs()) return;
-    if(constructingCount()>=MAX_BUILD_TEAMS){ toast('فريقا البناء مشغولين — استنى مبنى يخلص'); return; }
+    if(target>3||st.constructUntil>nowMs()) return false;
+    if(st.level===0&&(gx==null||gy==null)){startPlacement(id,false);return true;}
+    if(constructingCount()>=maxBuildTeams()){ toast('فريق البناء مشغول — استنى مبنى يخلص'); return true; }
     var cost=BUILD_COST[id][target-1];
-    if(S.res.materials<cost){ toast('مواد البناء مش كفاية'); return; }
-    if(availableVolunteers()<2){ toast('مفيش ٢ متطوع فاضيين للبناء'); return; }
+    if(S.res.materials<cost){ toast('مواد البناء مش كفاية'); return true; }
+    if(availableVolunteers()<2){ toast('مفيش ٢ متطوع فاضيين للبناء'); return true; }
     S.res.materials-=cost;
+    if(st.level===0){st.gx=gx;st.gy=gy;}
     st.targetLevel=target; st.constructTotal=buildTime(id,target); st.constructUntil=nowMs()+st.constructTotal*1000;
-    addLog('بدأ '+(st.level?'ترقية':'بناء')+' '+b.name+' للمستوى '+ar(target)+'.');
-    playSnd('click'); updateUI(); openBuilding(id);
+    addLog('بدأ '+(st.level?'ترقية':'بناء')+' '+b.name+' للمستوى '+ar(target)+' في المكان اللي اخترته.');
+    playSnd('click'); updateUI(); openBuilding(id); return true;
   }
   function collectBuilding(id,fromEl){
     var b=defOf(id), st=bState(id);
     if(!collectReady(b)) return;
     var amount=productionAmount(b), reward={}; reward[b.prod]=amount;
     applyReward(reward); S.stats.collected++;
-    st.collectReadyAt=nowMs()+26000; st.notified=false;
+    st.collectReadyAt=nowMs()+45000; st.notified=false;
     addLog('جمعت '+rewardText(reward)+' من '+b.name+'.');
     playSnd('good'); flyResource(b.prod,fromEl); updateUI();
     toast('+'+ar(amount)+' '+RES_META[b.prod].label+' من '+b.name);
@@ -1027,11 +1136,15 @@
     if(lvl('kitchen')>0&&lvl('water')===0){S.ind.health=clamp(S.ind.health-4,0,100);notes.push('درس الليلة: مطبخ بيطبخ من غير مياه نظيفة — خطر تسمم غذائي. (كتاب سفير: صفحة المطبخ)');}
     if(lvl('isolation')>0&&lvl('medical')===0){S.ind.health=clamp(S.ind.health-3,0,100);notes.push('درس الليلة: عزل من غير نقطة طبية — المرضى معزولين بس محدش بيتابعهم. (كتاب سفير: صفحة الصحة والعزل)');}
     if(housingLv===0&&S.day>=2){S.ind.morale=clamp(S.ind.morale-4,0,100);notes.push('درس الليلة: يوم تاني والأسر لسه من غير سكن — النوم في العراء بيكسر الرضا والكرامة. (كتاب سفير: صفحة الخيام)');}
+    spatialLessons().forEach(function(n){notes.push(n);});
     /* overnight staff production */
-    applyReward({water:220*bState('water').level,food:70*bState('kitchen').level,blankets:8*bState('store').level,materials:18*bState('hq').level});
+    applyReward({water:120*bState('water').level,food:38*bState('kitchen').level,blankets:4*bState('store').level,materials:9*bState('hq').level});
+    S.res.blankets=Math.max(0,S.res.blankets-Math.ceil(S.people*.04));
+    if(builtCount()>0)S.res.materials=Math.max(0,S.res.materials-Math.ceil(builtCount()*1.5));
     var arrivals=S.endless?(S.day%3===0?40:S.day%3===1?20:0):([20,0,40,60,0,0][S.day-1]||0);
     if(arrivals){S.people+=arrivals;S.families+=Math.round(arrivals/4);notes.push('وصل '+ar(arrivals)+' نازح جديد بالليل.');}
-    if(S.day%2===0){applyReward({water:1500,food:350});notes.push('وصلت إمدادات مجدولة: تانكر مياه وحصص أكل.');}
+    if(S.day%2===0&&bState('hq').level>0){applyReward({water:650,food:150});notes.push('وصلت إمدادات منسقة عن طريق مقر القيادة: مياه وحصص أكل.');}
+    else if(S.day%2===0)notes.push('عدّت قافلة إمداد من غير ما تقف — مفيش مقر قيادة ينسق الاستلام والتسجيل.');
     S.history.push(snapshot(S.day));
     addLog('انتهى اليوم '+ar(S.day)+'.');
     saveCampPublic();
@@ -1064,11 +1177,11 @@
     updateUI();
   }
   function renderIntro(){
-    S=newGame(); S.history=[snapshot(1)]; selectedBuilding=null; currentEvent=null; camera={x:-42,y:115,zoom:0.5};
+    S=newGame(); S.history=[snapshot(1)]; selectedBuilding=null; placingId=null; movingId=null; demolishArm=null; currentEvent=null; camera={x:-42,y:115,zoom:0.5};
     renderCity(); startDay();
     openPanel(panelHead(ic('tent'),'أرض فاضية — و٤٠ أسرة وصلت','سيول ضربت المنطقة، والأرض قدامك فاضية تمامًا: مفيش مخيم جاهز ولا خيمة واحدة منصوبة. انت اللي هتبنيه من الصفر.')+
-      '<p>مفيش ترتيب إجباري ومفيش حد هيقولك «ابني هنا»: <b>انت صاحب القرار</b>، ابنِ أي حاجة بأي ترتيب من زر <b>بناء</b>، ولو غلطت النتائج هتعلمك — مؤشرات بتنزل، ولجان بتبلغك، وتقرير كل ليلة بيقولك إيه اللي حصل وليه. التوجيه الوحيد هو <b>كتاب سفير</b> في زر «الكتاب»: صفحة لكل مرحلة بمعايير الإيواء الحقيقية. كل مبنى له تكلفة مواد ووقت بناء وفريق من ٢ متطوع، وفريقا بناء بس بيشتغلوا في نفس الوقت.</p>'+
-      '<p>عندك ٦ أيام و١٢ حدثًا بلمستين (معاينة ثم تأكيد)، وقواعد سفير بتحكم السعة: <b>٣.٥م² للفرد · ١٥ لتر مياه · حمام لكل ٢٠ · عزل منفصل</b>. اسحب لتحريك الأرض، قرّب وبعّد، ودوس على أي قطعة أرض أو مبنى.</p>'+'<p>سلم قيادتك: <b>مؤسس المخيم (أرض فاضية) ← قائد خيمة (٤ خيام) ← قائد وحدة (١٦) ← قائد بلوك (١٦×١٦) ← قائد قطاع (٤ بلوك) ← قائد مخيم</b>. كل مستوى سكن يضيف وحدة ١٦ أسرة بحماماتها ونقطة مياهها.</p>'+
+      '<p>مفيش ترتيب إجباري ومفيش حد هيقولك «ابني هنا»: <b>انت صاحب القرار</b>، ابنِ أي حاجة بأي ترتيب من زر <b>بناء</b>، ولو غلطت النتائج هتعلمك — مؤشرات بتنزل، ولجان بتبلغك، وتقرير كل ليلة بيقولك إيه اللي حصل وليه. التوجيه الوحيد هو <b>كتاب سفير</b> في زر «الكتاب»: صفحة لكل مرحلة بمعايير الإيواء الحقيقية. مواردك في الأول شحيحة ومش هتكفي كل حاجة: هتختار أولوياتك، وتنتج وتجمع وتبعت فرق للمنطقة، وتخزينك له سقف بيكبر بالمخزن والخزانات. كل مبنى له تكلفة مواد ووقت بناء وفريق من ٢ متطوع، وفريق بناء واحد بس في الأول.</p>'+
+      '<p>عندك ٦ أيام و١٢ حدثًا بلمستين (معاينة ثم تأكيد)، وقواعد سفير بتحكم السعة: <b>٣.٥م² للفرد · ١٥ لتر مياه · حمام لكل ٢٠ · عزل منفصل</b>. اسحب لتحريك الأرض، قرّب وبعّد، واختار المبنى من زر بناء وبعدين دوس على الأرض في المكان اللي تختاره.</p>'+'<p>سلم قيادتك: <b>مؤسس المخيم (أرض فاضية) ← قائد خيمة (٤ خيام) ← قائد وحدة (١٦) ← قائد بلوك (١٦×١٦) ← قائد قطاع (٤ بلوك) ← قائد مخيم</b>. كل مستوى سكن يضيف وحدة ١٦ أسرة بحماماتها ونقطة مياهها.</p>'+
       '<label style="display:block;margin-top:12px;font-weight:900">اسم مخيمك</label><input class="emp-input" id="campNameInput" maxlength="28" value="'+escG(S.campName)+'">'+
       '<label style="display:block;margin-top:10px;font-weight:900">لون أعلام المخيم</label><div class="emp-swatches">'+
       [['#e8112d','أحمر'],['#2787b8','أزرق'],['#2e8b57','أخضر'],['#e8a91c','ذهبي']].map(function(c){return '<button class="emp-swatch'+(S.flagColor===c[0]?' sel':'')+'" data-action="flag-color" data-color="'+c[0]+'" style="background:'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>'+
@@ -1080,7 +1193,7 @@
       var st=bState(b.id);
       if(st.constructUntil&&st.constructUntil<=nowMs()){
         st.level=st.targetLevel; st.constructUntil=0; S.stats.built++; changed=true;
-        if(b.prod) st.collectReadyAt=nowMs()+6000;
+        if(b.prod) st.collectReadyAt=nowMs()+18000;
         addLog('اكتمل '+(st.level===1?'بناء':'ترقية')+' '+b.name+' للمستوى '+ar(st.level)+'.');
         toast(b.name+' اكتمل — بقى مستوى '+ar(st.level));
         if((b.id==='housing'||b.id==='housing2')&&bState('toilets').level+bState('toilets2').level===0)
@@ -1159,7 +1272,16 @@
   }
   function imgPoint(cv,x,y){var t=photoTransform(cv);return [t.ox+x*t.scale,t.oy+y*t.scale,t.scale];}
   function projectBuilding(cv,b){
-    return project(cv,b.gx,b.gy);
+    var st=bState(b.id);
+    if(!st||st.gx==null)return [-9999,-9999];
+    return project(cv,st.gx,st.gy);
+  }
+  function unproject(cv,x,y){
+    var r=cv.getBoundingClientRect();
+    var isoX=(x-r.width/2-camera.x)/camera.zoom;
+    var isoY=(y-r.height*.47-camera.y)/camera.zoom+230;
+    var diff=isoX/(TILE_W/2), sum=isoY/(TILE_H/2);
+    return {gx:(sum+diff)/2,gy:(sum-diff)/2};
   }
   /* deterministic texture scatter */
   var TEX=[];(function(){var s=1234567;function rnd(){s=(s*1103515245+12345)%2147483648;return s/2147483648;}
@@ -1389,23 +1511,23 @@
   function drawConstructionSite(ctx,b,ts,night){
     var st=bState(b.id);
     var prog=clamp(1-(st.constructUntil-nowMs())/(st.constructTotal*1000),0,1);
-    var scale=b.size/1.5, cp=iso(b.gx,b.gy);
-    diamond(ctx,b.gx,b.gy,b.size*1.16,b.size*.96,'rgba(226,204,160,.85)','rgba(138,100,36,.7)');
+    var scale=b.size/1.5, BGX=bState(b.id).gx, BGY=bState(b.id).gy, cp=iso(BGX,BGY);
+    diamond(ctx,BGX,BGY,b.size*1.16,b.size*.96,'rgba(226,204,160,.85)','rgba(138,100,36,.7)');
     if(b.id==='housing'||b.id==='housing2'){
       var blockName=b.id==='housing'?'بلوك أ':'بلوك ب';
-      community(ctx,b.gx,b.gy,.86*scale,blockName+' · وحدة ١',night,ts,prog);
+      community(ctx,BGX,BGY,.86*scale,blockName+' · وحدة ١',night,ts,prog);
     } else if(b.id==='water'){
-      cylinder(ctx,b.gx-.42*scale,b.gy,36*scale,Math.max(8,72*scale*prog),'#3d9bc4');
-      if(prog>.45)cylinder(ctx,b.gx+.46*scale,b.gy+.14*scale,30*scale,Math.max(8,58*scale*(prog-.45)/.55),'#57b7d9');
+      cylinder(ctx,BGX-.42*scale,BGY,36*scale,Math.max(8,72*scale*prog),'#3d9bc4');
+      if(prog>.45)cylinder(ctx,BGX+.46*scale,BGY+.14*scale,30*scale,Math.max(8,58*scale*(prog-.45)/.55),'#57b7d9');
     } else if(b.id==='toilets'||b.id==='toilets2'){
       var cabins=Math.ceil(prog*6);
       for(var t2=0;t2<cabins;t2++){
-        var gx=b.gx-.78*scale+(t2%5)*.39*scale, gy=b.gy-.2*scale+Math.floor(t2/5)*.52*scale;
+        var gx=BGX-.78*scale+(t2%5)*.39*scale, gy=BGY-.2*scale+Math.floor(t2/5)*.52*scale;
         isoBox(ctx,gx,gy,.32*scale,.36*scale,52*scale,t2%2?'#47855f':'#4d8f6a',t2%2?'#5da878':'#69b985','#2f6b4a');
       }
     } else {
       /* foundation slab + walls rising with progress */
-      isoBox(ctx,b.gx,b.gy,1.24*scale,.96*scale,Math.max(7,54*scale*prog),'#d8c9a8','#f2e5c4','#c9b183');
+      isoBox(ctx,BGX,BGY,1.24*scale,.96*scale,Math.max(7,54*scale*prog),'#d8c9a8','#f2e5c4','#c9b183');
     }
     /* scaffold frame + crane arm + workers */
     var w=b.size*58, topY=cp[1]-(34+66*prog)*scale;
@@ -1417,11 +1539,11 @@
     ctx.beginPath();ctx.moveTo(cp[0]-w*.72,topY);ctx.lineTo(cp[0]+w*1.02,topY-9*scale);ctx.stroke();
     var hookY=topY+34*scale+Math.sin(ts/550)*5;
     ctx.beginPath();ctx.moveTo(cp[0]+w*.5,topY-5*scale);ctx.lineTo(cp[0]+w*.5,hookY);ctx.stroke();
-    crate(ctx,b.gx+.52,b.gy-.42,.8*scale,'#c98d4b');
-    crate(ctx,b.gx-.62*scale,b.gy+.58*scale,.75*scale,'#b98245');
-    barrel(ctx,b.gx+.68*scale,b.gy+.5*scale,.8*scale,'#8a97a5');
+    crate(ctx,BGX+.52,BGY-.42,.8*scale,'#c98d4b');
+    crate(ctx,BGX-.62*scale,BGY+.58*scale,.75*scale,'#b98245');
+    barrel(ctx,BGX+.68*scale,BGY+.5*scale,.8*scale,'#8a97a5');
     [.18,-.34].forEach(function(off,wi){
-      var wp=iso(b.gx+off,b.gy+.78),bob=Math.abs(Math.sin(ts/180+wi*2))*2;
+      var wp=iso(BGX+off,BGY+.78),bob=Math.abs(Math.sin(ts/180+wi*2))*2;
       ctx.fillStyle='rgba(60,35,10,.3)';ctx.beginPath();ctx.ellipse(wp[0],wp[1]+2,8,3,0,0,6.29);ctx.fill();
       ctx.strokeStyle='#3a3f4a';ctx.lineWidth=3.6;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(wp[0]-2,wp[1]-11-bob);ctx.lineTo(wp[0]-5,wp[1]);ctx.moveTo(wp[0]+2,wp[1]-11-bob);ctx.lineTo(wp[0]+5,wp[1]);ctx.stroke();
@@ -1432,42 +1554,23 @@
   }
   function drawBuilding(ctx,b,ts,night){
     var st=bState(b.id), lvl=st.level, constructing=st.constructUntil>nowMs();
+    if(st.gx==null)return; var BGX=st.gx,BGY=st.gy;
     var scale=(0.92+Math.max(1,lvl)*0.08)*b.size/1.5;
-    diamond(ctx,b.gx,b.gy,b.size*1.34,b.size*1.12,lvl?'rgba(248,226,172,.66)':'rgba(255,245,210,.4)','rgba(138,100,36,.55)');
+    diamond(ctx,BGX,BGY,b.size*1.34,b.size*1.12,lvl?'rgba(248,226,172,.66)':'rgba(255,245,210,.4)','rgba(138,100,36,.55)');
     if(selectedBuilding===b.id){
-      var sp=iso(b.gx,b.gy);ctx.strokeStyle='#ffd76a';ctx.lineWidth=4/camera.zoom;
+      var sp=iso(BGX,BGY);ctx.strokeStyle='#ffd76a';ctx.lineWidth=4/camera.zoom;
       ctx.beginPath();ctx.ellipse(sp[0],sp[1]+8,b.size*62,b.size*27,0,0,6.29);ctx.stroke();
       ctx.strokeStyle='rgba(255,215,106,.45)';ctx.lineWidth=9/camera.zoom;
       ctx.beginPath();ctx.ellipse(sp[0],sp[1]+8,b.size*66,b.size*29,0,0,6.29);ctx.stroke();
     }
-    if(!lvl&&!constructing){
-      ctx.save();ctx.setLineDash([9,7]);
-      diamond(ctx,b.gx,b.gy,b.size,b.size*.84,'rgba(255,240,200,.42)','#b8860b');
-      ctx.restore();
-      var pp=iso(b.gx,b.gy);
-      /* survey stakes at the corners */
-      ctx.strokeStyle='rgba(122,82,37,.8)';ctx.lineWidth=2.4;
-      [[-.5,-.42],[.5,-.42],[.5,.42],[-.5,.42]].forEach(function(o){
-        var sp2=iso(b.gx+o[0]*b.size,b.gy+o[1]*b.size);
-        ctx.beginPath();ctx.moveTo(sp2[0],sp2[1]);ctx.lineTo(sp2[0],sp2[1]-13);ctx.stroke();
-      });
-      {
-        var pulse=1+Math.sin(ts/320)*.08;
-        ctx.fillStyle='rgba(255,247,223,.95)';ctx.beginPath();ctx.arc(pp[0],pp[1]-16,15*pulse,0,6.29);ctx.fill();
-        ctx.strokeStyle='#b8860b';ctx.lineWidth=2.6;ctx.stroke();
-        ctx.strokeStyle='#8f0d22';ctx.lineWidth=3.4;ctx.lineCap='round';
-        ctx.beginPath();ctx.moveTo(pp[0]-7,pp[1]-16);ctx.lineTo(pp[0]+7,pp[1]-16);
-        ctx.moveTo(pp[0],pp[1]-23);ctx.lineTo(pp[0],pp[1]-9);ctx.stroke();
-      }
-      return;
-    }
+    if(!lvl&&!constructing)return;
     if(!lvl&&constructing){ drawConstructionSite(ctx,b,ts,night); return; }
     var L=Math.max(1,lvl);
     if(b.id==='hq'){
-      softShadow(ctx,b.gx,b.gy,86*scale,30*scale,.34);
-      isoBox(ctx,b.gx,b.gy,1.4*scale,1.08*scale,62*scale,'#e2d2ae','#fff6df','#c94f4f');
-      roof(ctx,b.gx,b.gy,1.54*scale,1.2*scale,62*scale,32*scale,'#b83a3a');
-      var fp=iso(b.gx,b.gy+.55*scale);
+      softShadow(ctx,BGX,BGY,86*scale,30*scale,.34);
+      isoBox(ctx,BGX,BGY,1.4*scale,1.08*scale,62*scale,'#e2d2ae','#fff6df','#c94f4f');
+      roof(ctx,BGX,BGY,1.54*scale,1.2*scale,62*scale,32*scale,'#b83a3a');
+      var fp=iso(BGX,BGY+.55*scale);
       door(ctx,fp[0],fp[1],26*scale,44*scale,'#7a3b2e');
       window_(ctx,fp[0]-38*scale,fp[1]-34*scale,20*scale,22*scale,night);
       window_(ctx,fp[0]+38*scale,fp[1]-34*scale,20*scale,22*scale,night);
@@ -1475,15 +1578,15 @@
       ctx.fillStyle='#fff';ctx.fillRect(fp[0]-34*scale,fp[1]-66*scale,68*scale,17*scale);
       ctx.strokeStyle='#c9a24b';ctx.lineWidth=1.6;ctx.strokeRect(fp[0]-34*scale,fp[1]-66*scale,68*scale,17*scale);
       crescent(ctx,fp[0],fp[1]-57.5*scale,6.4*scale,'#e8112d','#ffffff');
-      flag(ctx,b.gx,b.gy-.12*scale,122*scale,scale);
-      isoBox(ctx,b.gx+.78*scale,b.gy+.38*scale,.46*scale,.42*scale,36*scale,'#d8c9a8','#f2e5c4','#8a6424');
+      flag(ctx,BGX,BGY-.12*scale,122*scale,scale);
+      isoBox(ctx,BGX+.78*scale,BGY+.38*scale,.46*scale,.42*scale,36*scale,'#d8c9a8','#f2e5c4','#8a6424');
       /* solar panel */
-      var sol=iso(b.gx-.5*scale,b.gy+.62*scale);
+      var sol=iso(BGX-.5*scale,BGY+.62*scale);
       poly(ctx,[[sol[0]-24*scale,sol[1]-6*scale],[sol[0]+2*scale,sol[1]-20*scale],[sol[0]+26*scale,sol[1]-8*scale],[sol[0],sol[1]+6*scale]],grad(ctx,sol[0],sol[1]-20*scale,sol[0],sol[1]+6*scale,'#3d6fb8','#1e3f6e'),'rgba(20,40,70,.6)',1.5);
-      if(L>=2){isoBox(ctx,b.gx-.78*scale,b.gy+.34*scale,.44*scale,.42*scale,46*scale,'#d8c9a8','#fff0cf','#b83a3a');
-        var wp2=iso(b.gx-.78*scale,b.gy+.56*scale);window_(ctx,wp2[0],wp2[1]-26*scale,16*scale,18*scale,night);}
-      if(L>=3){flag(ctx,b.gx-.6*scale,b.gy+.5*scale,82*scale,scale*.78);flag(ctx,b.gx+.64*scale,b.gy+.54*scale,82*scale,scale*.78);}
-      lamp(ctx,b.gx+.62*scale,b.gy+.72*scale,.85*scale,night);
+      if(L>=2){isoBox(ctx,BGX-.78*scale,BGY+.34*scale,.44*scale,.42*scale,46*scale,'#d8c9a8','#fff0cf','#b83a3a');
+        var wp2=iso(BGX-.78*scale,BGY+.56*scale);window_(ctx,wp2[0],wp2[1]-26*scale,16*scale,18*scale,night);}
+      if(L>=3){flag(ctx,BGX-.6*scale,BGY+.5*scale,82*scale,scale*.78);flag(ctx,BGX+.64*scale,BGY+.54*scale,82*scale,scale*.78);}
+      lamp(ctx,BGX+.62*scale,BGY+.72*scale,.85*scale,night);
     } else if(b.id==='housing'||b.id==='housing2'){
       /* block = communities; each level adds one full community with services */
       var blockName=b.id==='housing'?'بلوك أ':'بلوك ب';
@@ -1493,81 +1596,81 @@
       var progH=constructing?clamp(1-(st.constructUntil-nowMs())/(st.constructTotal*1000),0,1):1;
       spots.forEach(function(o,i){
         var isNew=constructing&&i===spots.length-1;
-        community(ctx,b.gx+o[0]*scale,b.gy+o[1]*scale,cs*scale,blockName+' · وحدة '+ar(i+1),night,ts,isNew?progH:null);
+        community(ctx,BGX+o[0]*scale,BGY+o[1]*scale,cs*scale,blockName+' · وحدة '+ar(i+1),night,ts,isNew?progH:null);
       });
-      flag(ctx,b.gx+.86*scale,b.gy-.62*scale,80*scale,scale*.82);
+      flag(ctx,BGX+.86*scale,BGY-.62*scale,80*scale,scale*.82);
       /* laundry line */
-      var a=iso(b.gx-.85*scale,b.gy+.78*scale),bb=iso(b.gx+.85*scale,b.gy+.78*scale);
+      var a=iso(BGX-.85*scale,BGY+.78*scale),bb=iso(BGX+.85*scale,BGY+.78*scale);
       ctx.strokeStyle='#7a5a1e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a[0],a[1]-36*scale);ctx.quadraticCurveTo((a[0]+bb[0])/2,(a[1]+bb[1])/2-28*scale,bb[0],bb[1]-36*scale);ctx.stroke();
       ['#e8112d','#4db3dd','#ffffff','#e8b84b','#7fc94f'].forEach(function(c,j){
         var f=(j+1)/6,x=a[0]+(bb[0]-a[0])*f,y=a[1]+(bb[1]-a[1])*f-34*scale+Math.sin(f*3.14)*6*scale;
         ctx.fillStyle=c;ctx.fillRect(x-6*scale,y,12*scale,15*scale);});
     } else if(b.id==='water'){
-      cylinder(ctx,b.gx-.42*scale,b.gy,36*scale,72*scale,'#3d9bc4');
-      cylinder(ctx,b.gx+.46*scale,b.gy+.14*scale,30*scale,58*scale,'#57b7d9');
-      if(L>=2)cylinder(ctx,b.gx+.04*scale,b.gy-.52*scale,32*scale,84*scale,'#2f87b3');
-      if(L>=3)cylinder(ctx,b.gx+.8*scale,b.gy-.38*scale,26*scale,68*scale,'#6fc7e8');
+      cylinder(ctx,BGX-.42*scale,BGY,36*scale,72*scale,'#3d9bc4');
+      cylinder(ctx,BGX+.46*scale,BGY+.14*scale,30*scale,58*scale,'#57b7d9');
+      if(L>=2)cylinder(ctx,BGX+.04*scale,BGY-.52*scale,32*scale,84*scale,'#2f87b3');
+      if(L>=3)cylinder(ctx,BGX+.8*scale,BGY-.38*scale,26*scale,68*scale,'#6fc7e8');
       /* pipes + tap stand row */
       ctx.strokeStyle='#5d7d99';ctx.lineWidth=5*scale;ctx.lineCap='round';
-      var p1=iso(b.gx-.42*scale,b.gy+.3*scale),p2=iso(b.gx+.5*scale,b.gy+.62*scale);
+      var p1=iso(BGX-.42*scale,BGY+.3*scale),p2=iso(BGX+.5*scale,BGY+.62*scale);
       ctx.beginPath();ctx.moveTo(p1[0],p1[1]-8*scale);ctx.lineTo(p2[0],p2[1]-8*scale);ctx.stroke();
       for(var ti=0;ti<3+L;ti++){
-        var tp=iso(b.gx-.5*scale+ti*.34*scale,b.gy+.68*scale);
+        var tp=iso(BGX-.5*scale+ti*.34*scale,BGY+.68*scale);
         ctx.strokeStyle='#7a97ad';ctx.lineWidth=3.4*scale;
         ctx.beginPath();ctx.moveTo(tp[0],tp[1]);ctx.lineTo(tp[0],tp[1]-24*scale);ctx.lineTo(tp[0]+9*scale,tp[1]-24*scale);ctx.stroke();
         ctx.fillStyle='rgba(110,200,240,.85)';ctx.beginPath();ctx.arc(tp[0]+9*scale,tp[1]-15*scale,2.8*scale,0,6.29);ctx.fill();
-        barrel(ctx,b.gx-.5*scale+ti*.34*scale+.14*scale,b.gy+.8*scale,.55*scale,'#3d9bc4');
+        barrel(ctx,BGX-.5*scale+ti*.34*scale+.14*scale,BGY+.8*scale,.55*scale,'#3d9bc4');
       }
-      lamp(ctx,b.gx-.78*scale,b.gy+.5*scale,.8*scale,night);
+      lamp(ctx,BGX-.78*scale,BGY+.5*scale,.8*scale,night);
     } else if(b.id==='kitchen'){
-      softShadow(ctx,b.gx,b.gy,82*scale,29*scale,.34);
-      isoBox(ctx,b.gx,b.gy,1.3*scale,.98*scale,54*scale,'#dfbd8a','#fff0cf','#d97b36');
-      roof(ctx,b.gx,b.gy,1.44*scale,1.1*scale,54*scale,27*scale,'#c96a2e');
-      isoBox(ctx,b.gx+.48*scale,b.gy-.28*scale,.24*scale,.24*scale,90*scale,'#8a6a55','#a8846a','#5e4212');
-      var kp=iso(b.gx,b.gy+.5*scale);
+      softShadow(ctx,BGX,BGY,82*scale,29*scale,.34);
+      isoBox(ctx,BGX,BGY,1.3*scale,.98*scale,54*scale,'#dfbd8a','#fff0cf','#d97b36');
+      roof(ctx,BGX,BGY,1.44*scale,1.1*scale,54*scale,27*scale,'#c96a2e');
+      isoBox(ctx,BGX+.48*scale,BGY-.28*scale,.24*scale,.24*scale,90*scale,'#8a6a55','#a8846a','#5e4212');
+      var kp=iso(BGX,BGY+.5*scale);
       door(ctx,kp[0]-30*scale,kp[1],22*scale,38*scale,'#7a4a20');
       window_(ctx,kp[0]+26*scale,kp[1]-32*scale,30*scale,20*scale,night);
       /* serving counter + pots + tables */
-      isoBox(ctx,b.gx+.1*scale,b.gy+.72*scale,.9*scale,.3*scale,20*scale,'#b98245','#d8a960','#8a5a2b');
-      for(var k=0;k<2+L;k++)cylinder(ctx,b.gx-.62*scale+k*.4*scale,b.gy+.62*scale,16*scale,20*scale,'#8a929c');
-      crate(ctx,b.gx+.72*scale,b.gy+.55*scale,.8*scale,'#c98d4b');barrel(ctx,b.gx-.8*scale,b.gy+.3*scale,.9*scale,'#c96a2e');
-      if(Math.random()<.55)smoke.push({gx:b.gx+.48*scale,gy:b.gy-.28*scale,y:0,r:8,a:.32});
-      lamp(ctx,b.gx-.72*scale,b.gy+.72*scale,.8*scale,night);
+      isoBox(ctx,BGX+.1*scale,BGY+.72*scale,.9*scale,.3*scale,20*scale,'#b98245','#d8a960','#8a5a2b');
+      for(var k=0;k<2+L;k++)cylinder(ctx,BGX-.62*scale+k*.4*scale,BGY+.62*scale,16*scale,20*scale,'#8a929c');
+      crate(ctx,BGX+.72*scale,BGY+.55*scale,.8*scale,'#c98d4b');barrel(ctx,BGX-.8*scale,BGY+.3*scale,.9*scale,'#c96a2e');
+      if(Math.random()<.55)smoke.push({gx:BGX+.48*scale,gy:BGY-.28*scale,y:0,r:8,a:.32});
+      lamp(ctx,BGX-.72*scale,BGY+.72*scale,.8*scale,night);
     } else if(b.id==='medical'){
-      softShadow(ctx,b.gx,b.gy,80*scale,28*scale,.34);
-      isoBox(ctx,b.gx,b.gy,1.3*scale,.98*scale,60*scale,'#dde5ea','#ffffff','#dfe8ec');
-      roof(ctx,b.gx,b.gy,1.44*scale,1.1*scale,60*scale,26*scale,'#e8112d');
-      var mp=iso(b.gx,b.gy+.5*scale);
+      softShadow(ctx,BGX,BGY,80*scale,28*scale,.34);
+      isoBox(ctx,BGX,BGY,1.3*scale,.98*scale,60*scale,'#dde5ea','#ffffff','#dfe8ec');
+      roof(ctx,BGX,BGY,1.44*scale,1.1*scale,60*scale,26*scale,'#e8112d');
+      var mp=iso(BGX,BGY+.5*scale);
       door(ctx,mp[0]-28*scale,mp[1],24*scale,42*scale,'#5d7d99');
       window_(ctx,mp[0]+30*scale,mp[1]-36*scale,22*scale,22*scale,night);
       ctx.fillStyle='#fff';ctx.fillRect(mp[0]-26*scale,mp[1]-72*scale,52*scale,20*scale);
       ctx.strokeStyle='#c9a24b';ctx.lineWidth=1.6;ctx.strokeRect(mp[0]-26*scale,mp[1]-72*scale,52*scale,20*scale);
       crescent(ctx,mp[0],mp[1]-62*scale,7.4*scale,'#e8112d','#ffffff');
       /* ramp + stretcher */
-      var rp=iso(b.gx-.28*scale,b.gy+.78*scale);
+      var rp=iso(BGX-.28*scale,BGY+.78*scale);
       poly(ctx,[[rp[0]-20*scale,rp[1]],[rp[0]+20*scale,rp[1]],[rp[0]+12*scale,rp[1]-12*scale],[rp[0]-12*scale,rp[1]-12*scale]],'#c8ccd2','rgba(90,90,90,.5)',1.2);
-      if(L>=2){isoBox(ctx,b.gx+.8*scale,b.gy+.28*scale,.48*scale,.46*scale,42*scale,'#e8edf0','#ffffff','#e8112d');
-        var mp2=iso(b.gx+.8*scale,b.gy+.52*scale);window_(ctx,mp2[0],mp2[1]-24*scale,16*scale,17*scale,night);}
-      if(L>=3)flag(ctx,b.gx-.66*scale,b.gy-.44*scale,96*scale,scale*.82);
-      lamp(ctx,b.gx+.66*scale,b.gy+.74*scale,.85*scale,night);
+      if(L>=2){isoBox(ctx,BGX+.8*scale,BGY+.28*scale,.48*scale,.46*scale,42*scale,'#e8edf0','#ffffff','#e8112d');
+        var mp2=iso(BGX+.8*scale,BGY+.52*scale);window_(ctx,mp2[0],mp2[1]-24*scale,16*scale,17*scale,night);}
+      if(L>=3)flag(ctx,BGX-.66*scale,BGY-.44*scale,96*scale,scale*.82);
+      lamp(ctx,BGX+.66*scale,BGY+.74*scale,.85*scale,night);
     } else if(b.id==='store'){
-      softShadow(ctx,b.gx,b.gy,86*scale,30*scale,.34);
-      isoBox(ctx,b.gx,b.gy,1.42*scale,1.04*scale,58*scale,'#aeb8c2','#e8edf0','#7a8794');
-      roof(ctx,b.gx,b.gy,1.56*scale,1.16*scale,58*scale,28*scale,'#5e7182');
-      var stp=iso(b.gx,b.gy+.53*scale);
+      softShadow(ctx,BGX,BGY,86*scale,30*scale,.34);
+      isoBox(ctx,BGX,BGY,1.42*scale,1.04*scale,58*scale,'#aeb8c2','#e8edf0','#7a8794');
+      roof(ctx,BGX,BGY,1.56*scale,1.16*scale,58*scale,28*scale,'#5e7182');
+      var stp=iso(BGX,BGY+.53*scale);
       /* roller door */
       ctx.fillStyle=grad(ctx,stp[0],stp[1]-46*scale,stp[0],stp[1],'#9fb0be','#6e7f8f');
       ctx.fillRect(stp[0]-30*scale,stp[1]-46*scale,60*scale,46*scale);
       ctx.strokeStyle='rgba(50,65,80,.55)';ctx.lineWidth=1.4;
       for(var rl=1;rl<6;rl++){ctx.beginPath();ctx.moveTo(stp[0]-30*scale,stp[1]-46*scale+rl*7.6*scale);ctx.lineTo(stp[0]+30*scale,stp[1]-46*scale+rl*7.6*scale);ctx.stroke();}
       crescent(ctx,stp[0]+44*scale,stp[1]-34*scale,9*scale,'#e8112d','#e8edf0');
-      for(var s2=0;s2<3+L*2;s2++)crate(ctx,b.gx-.78*scale+(s2%4)*.4*scale,b.gy+.66*scale+Math.floor(s2/4)*.3*scale,.85*scale,s2%2?'#c98d4b':'#b98245');
-      barrel(ctx,b.gx+.86*scale,b.gy+.3*scale,.95*scale,'#4d8f6a');barrel(ctx,b.gx+.62*scale,b.gy+.52*scale,.85*scale,'#3d9bc4');
-      pickup(ctx,b.gx+.42*scale,b.gy+.92*scale,.78*scale,false);
+      for(var s2=0;s2<3+L*2;s2++)crate(ctx,BGX-.78*scale+(s2%4)*.4*scale,BGY+.66*scale+Math.floor(s2/4)*.3*scale,.85*scale,s2%2?'#c98d4b':'#b98245');
+      barrel(ctx,BGX+.86*scale,BGY+.3*scale,.95*scale,'#4d8f6a');barrel(ctx,BGX+.62*scale,BGY+.52*scale,.85*scale,'#3d9bc4');
+      pickup(ctx,BGX+.42*scale,BGY+.92*scale,.78*scale,false);
     } else if(b.id==='toilets'||b.id==='toilets2'){
       var cabins=4+L*2;
       for(var t2=0;t2<cabins;t2++){
-        var gx=b.gx-.78*scale+(t2%5)*.39*scale, gy=b.gy-.2*scale+Math.floor(t2/5)*.52*scale;
+        var gx=BGX-.78*scale+(t2%5)*.39*scale, gy=BGY-.2*scale+Math.floor(t2/5)*.52*scale;
         softShadow(ctx,gx,gy,24*scale,9*scale,.26);
         isoBox(ctx,gx,gy,.32*scale,.36*scale,52*scale,t2%2?'#47855f':'#4d8f6a',t2%2?'#5da878':'#69b985','#2f6b4a');
         var dp=iso(gx,gy+.19*scale);
@@ -1577,31 +1680,31 @@
         ctx.fillText(t2%2?'♀':'♂',dp[0],dp[1]-46*scale);
       }
       /* wash basins row */
-      for(var wi=0;wi<3;wi++){var wp3=iso(b.gx-.5*scale+wi*.42*scale,b.gy+.66*scale);
+      for(var wi=0;wi<3;wi++){var wp3=iso(BGX-.5*scale+wi*.42*scale,BGY+.66*scale);
         ctx.fillStyle='#e8edf0';ctx.beginPath();ctx.ellipse(wp3[0],wp3[1]-16*scale,15*scale,6*scale,0,0,6.29);ctx.fill();
         ctx.strokeStyle='#8a97a5';ctx.lineWidth=1.6;ctx.stroke();
         ctx.fillStyle='#8a97a5';ctx.fillRect(wp3[0]-3*scale,wp3[1]-16*scale,6*scale,16*scale);}
-      lamp(ctx,b.gx+.86*scale,b.gy+.5*scale,.9*scale,night);
-      lamp(ctx,b.gx-.92*scale,b.gy+.42*scale,.8*scale,night);
+      lamp(ctx,BGX+.86*scale,BGY+.5*scale,.9*scale,night);
+      lamp(ctx,BGX-.92*scale,BGY+.42*scale,.8*scale,night);
     } else if(b.id==='isolation'){
-      ctx.save();ctx.setLineDash([8,6]);diamond(ctx,b.gx,b.gy,1.78*scale,1.36*scale,'rgba(155,91,179,.12)','#7a3b8f');ctx.restore();
-      tent(ctx,b.gx-.42*scale,b.gy-.05*scale,.84*scale,'#f2e8f5',night);
-      tent(ctx,b.gx+.5*scale,b.gy+.2*scale,.78*scale,'#e5d5ef',night);
-      if(L>=2)tent(ctx,b.gx+.02*scale,b.gy-.55*scale,.72*scale,'#ffffff',night);
-      if(L>=3)tent(ctx,b.gx-.66*scale,b.gy+.5*scale,.66*scale,'#efe2f7',night);
-      isoBox(ctx,b.gx+.8*scale,b.gy+.6*scale,.32*scale,.32*scale,46*scale,'#7a3b8f','#9b5bb3','#5e2b70');
-      var ip=iso(b.gx+.8*scale,b.gy+.77*scale);ctx.fillStyle='#fff';ctx.font='900 '+(12*scale)+'px Almarai,sans-serif';ctx.textAlign='center';ctx.fillText('♀♂',ip[0],ip[1]-34*scale);
-      signPost(ctx,b.gx-.86*scale,b.gy+.66*scale,'عزل',.85*scale);
-      flag(ctx,b.gx-.8*scale,b.gy-.56*scale,76*scale,scale*.74);
-      lamp(ctx,b.gx+.3*scale,b.gy+.82*scale,.8*scale,night);
+      ctx.save();ctx.setLineDash([8,6]);diamond(ctx,BGX,BGY,1.78*scale,1.36*scale,'rgba(155,91,179,.12)','#7a3b8f');ctx.restore();
+      tent(ctx,BGX-.42*scale,BGY-.05*scale,.84*scale,'#f2e8f5',night);
+      tent(ctx,BGX+.5*scale,BGY+.2*scale,.78*scale,'#e5d5ef',night);
+      if(L>=2)tent(ctx,BGX+.02*scale,BGY-.55*scale,.72*scale,'#ffffff',night);
+      if(L>=3)tent(ctx,BGX-.66*scale,BGY+.5*scale,.66*scale,'#efe2f7',night);
+      isoBox(ctx,BGX+.8*scale,BGY+.6*scale,.32*scale,.32*scale,46*scale,'#7a3b8f','#9b5bb3','#5e2b70');
+      var ip=iso(BGX+.8*scale,BGY+.77*scale);ctx.fillStyle='#fff';ctx.font='900 '+(12*scale)+'px Almarai,sans-serif';ctx.textAlign='center';ctx.fillText('♀♂',ip[0],ip[1]-34*scale);
+      signPost(ctx,BGX-.86*scale,BGY+.66*scale,'عزل',.85*scale);
+      flag(ctx,BGX-.8*scale,BGY-.56*scale,76*scale,scale*.74);
+      lamp(ctx,BGX+.3*scale,BGY+.82*scale,.8*scale,night);
     } else if(b.id==='gate'){
-      var left=iso(b.gx-.78*scale,b.gy),right=iso(b.gx+.78*scale,b.gy);
-      softShadow(ctx,b.gx,b.gy,92*scale,30*scale,.32);
-      isoBox(ctx,b.gx-.78*scale,b.gy,.38*scale,.44*scale,80*scale,'#bfa67e','#e8d5aa','#8a6424');
-      isoBox(ctx,b.gx+.78*scale,b.gy,.38*scale,.44*scale,80*scale,'#bfa67e','#e8d5aa','#8a6424');
-      roof(ctx,b.gx-.78*scale,b.gy,.46*scale,.52*scale,80*scale,18*scale,'#b83a3a');
-      roof(ctx,b.gx+.78*scale,b.gy,.46*scale,.52*scale,80*scale,18*scale,'#b83a3a');
-      var lw=iso(b.gx-.78*scale,b.gy+.23*scale),rw=iso(b.gx+.78*scale,b.gy+.23*scale);
+      var left=iso(BGX-.78*scale,BGY),right=iso(BGX+.78*scale,BGY);
+      softShadow(ctx,BGX,BGY,92*scale,30*scale,.32);
+      isoBox(ctx,BGX-.78*scale,BGY,.38*scale,.44*scale,80*scale,'#bfa67e','#e8d5aa','#8a6424');
+      isoBox(ctx,BGX+.78*scale,BGY,.38*scale,.44*scale,80*scale,'#bfa67e','#e8d5aa','#8a6424');
+      roof(ctx,BGX-.78*scale,BGY,.46*scale,.52*scale,80*scale,18*scale,'#b83a3a');
+      roof(ctx,BGX+.78*scale,BGY,.46*scale,.52*scale,80*scale,18*scale,'#b83a3a');
+      var lw=iso(BGX-.78*scale,BGY+.23*scale),rw=iso(BGX+.78*scale,BGY+.23*scale);
       window_(ctx,lw[0],lw[1]-52*scale,17*scale,20*scale,night);
       window_(ctx,rw[0],rw[1]-52*scale,17*scale,20*scale,night);
       ctx.strokeStyle='#8a6424';ctx.lineWidth=12*scale;ctx.lineCap='round';
@@ -1620,22 +1723,22 @@
       ctx.beginPath();ctx.moveTo(left[0]+10*scale,left[1]-26*scale);ctx.lineTo(right[0]-10*scale,right[1]-40*scale);ctx.stroke();
       ctx.strokeStyle='#fff';ctx.lineWidth=8*scale;ctx.setLineDash([16*scale,16*scale]);
       ctx.beginPath();ctx.moveTo(left[0]+10*scale,left[1]-26*scale);ctx.lineTo(right[0]-10*scale,right[1]-40*scale);ctx.stroke();ctx.setLineDash([]);
-      pickup(ctx,b.gx+.2*scale,b.gy+.82*scale,.82*scale,false);
-      if(L>=2){flag(ctx,b.gx-.78*scale,b.gy,118*scale,scale*.82);flag(ctx,b.gx+.78*scale,b.gy,118*scale,scale*.82);}
-      lamp(ctx,b.gx-1.05*scale,b.gy+.6*scale,.85*scale,night);
-      lamp(ctx,b.gx+1.08*scale,b.gy+.6*scale,.85*scale,night);
+      pickup(ctx,BGX+.2*scale,BGY+.82*scale,.82*scale,false);
+      if(L>=2){flag(ctx,BGX-.78*scale,BGY,118*scale,scale*.82);flag(ctx,BGX+.78*scale,BGY,118*scale,scale*.82);}
+      lamp(ctx,BGX-1.05*scale,BGY+.6*scale,.85*scale,night);
+      lamp(ctx,BGX+1.08*scale,BGY+.6*scale,.85*scale,night);
     }
     if(constructing){
-      var cp=iso(b.gx,b.gy), w=b.size*64;
+      var cp=iso(BGX,BGY), w=b.size*64;
       ctx.strokeStyle='rgba(122,82,37,.95)';ctx.lineWidth=3.4;
       [-w,w].forEach(function(dx){ctx.beginPath();ctx.moveTo(cp[0]+dx,cp[1]+20);ctx.lineTo(cp[0]+dx*.7,cp[1]-100*scale);ctx.stroke();
         ctx.beginPath();ctx.moveTo(cp[0]+dx,cp[1]+20);ctx.lineTo(cp[0]+dx*.2,cp[1]-52*scale);ctx.stroke();});
       ctx.beginPath();ctx.moveTo(cp[0]-w*.7,cp[1]-100*scale);ctx.lineTo(cp[0]+w*.95,cp[1]-112*scale);ctx.stroke();
       var hookY=cp[1]-70*scale+Math.sin(Date.now()/600)*7;
       ctx.beginPath();ctx.moveTo(cp[0]+w*.45,cp[1]-106*scale);ctx.lineTo(cp[0]+w*.45,hookY);ctx.stroke();
-      crate(ctx,b.gx+.5,b.gy-.4,.9,'#c98d4b');
+      crate(ctx,BGX+.5,BGY-.4,.9,'#c98d4b');
       /* workers */
-      [.2,-.3].forEach(function(off,wi){var wp4=iso(b.gx+off,b.gy+.75);
+      [.2,-.3].forEach(function(off,wi){var wp4=iso(BGX+off,BGY+.75);
         ctx.fillStyle='#e8b84b';ctx.beginPath();ctx.arc(wp4[0],wp4[1]-27,6,0,6.29);ctx.fill();
         ctx.fillStyle='#d81b35';ctx.fillRect(wp4[0]-6,wp4[1]-21,12,15);
         ctx.strokeStyle='#3a3a3a';ctx.lineWidth=3.4;ctx.beginPath();
@@ -1661,11 +1764,6 @@
         ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-44);ctx.stroke();
       }
     });
-    /* firebreak strip label */
-    var fb=iso(5.5,-.55-expand);
-    ctx.font='800 11px Almarai,sans-serif';ctx.textAlign='center';
-    ctx.fillStyle=night?'rgba(255,233,176,.85)':'rgba(122,82,37,.9)';
-    ctx.fillText('فاصل حريق ٣٠م',fb[0],fb[1]);
   }
   function person(ctx,p,ts){
     var gx=p.p[0]+(p.p[2]-p.p[0])*p.t,gy=p.p[1]+(p.p[3]-p.p[1])*p.t,q=iso(gx,gy);
@@ -1699,7 +1797,9 @@
        with its name only (no build-order hints); labels clamped on screen. */
     ctx.textAlign='center';
     BUILDINGS.forEach(function(b,i){
-      var st=bState(b.id),p=projectBuilding(cv,b);
+      var st=bState(b.id);
+      if(st.gx==null){b._bubble=null;return;}
+      var p=projectBuilding(cv,b);
       var constructing=st.constructUntil>nowMs();
       var SHORT={hq:'القيادة',housing:'بلوك أ',housing2:'بلوك ب',water:'المياه',kitchen:'المطبخ',medical:'الطبية',store:'المخزن',toilets:'الحمامات',toilets2:'حمامات جديدة',isolation:'العزل',gate:'البوابة'};
       var label=(SHORT[b.id]||b.name)+(st.level?' '+'★'.repeat(st.level):'');
@@ -1731,6 +1831,11 @@
         ctx.fillStyle='#fff7df';ctx.font='900 11.5px Almarai,sans-serif';ctx.fillText('بيتبني · '+ar(remain)+' ث',cx2,cy2+17);
       }
     });
+    /* terrain compass: wind and slope are facts of the land, not instructions */
+    ctx.fillStyle='rgba(35,23,10,.82)';ctx.beginPath();ctx.roundRect?ctx.roundRect(8,150,108,44,13):ctx.rect(8,150,108,44);ctx.fill();
+    ctx.strokeStyle='rgba(216,173,85,.85)';ctx.lineWidth=1.3;ctx.stroke();
+    ctx.fillStyle='#ffe9b0';ctx.font='800 11px Almarai,sans-serif';ctx.textAlign='center';
+    ctx.fillText('الريح ↘ · الانحدار ↓',62,177);
     /* weather */
     if(S&&S.weather==='cold'){ctx.fillStyle='rgba(120,165,225,.2)';ctx.fillRect(0,0,w,h);
       ctx.fillStyle='rgba(255,255,255,.85)';
@@ -2168,6 +2273,14 @@
       var alt=(gx+gy)%2===0;
       diamond(ctx,gx,gy,1.03,1.03,night?(alt?'#574b34':'#60543a'):(alt?'#e8c37e':'#dfb56e'));
     }
+    /* light survey grid only — no plots, no labels, no suggested places */
+    ctx.strokeStyle=night?'rgba(255,240,200,.07)':'rgba(122,82,37,.13)';ctx.lineWidth=1;
+    for(var ggx=0;ggx<=11;ggx++){var ga=iso(ggx,0),gb=iso(ggx,9);ctx.beginPath();ctx.moveTo(ga[0],ga[1]);ctx.lineTo(gb[0],gb[1]);ctx.stroke();}
+    for(var ggy=0;ggy<=9;ggy++){var gc=iso(0,ggy),gd=iso(11,ggy);ctx.beginPath();ctx.moveTo(gc[0],gc[1]);ctx.lineTo(gd[0],gd[1]);ctx.stroke();}
+    /* low southern wadi band (terrain fact, explained in the book) */
+    ctx.fillStyle=night?'rgba(70,100,130,.28)':'rgba(120,175,205,.3)';
+    var wadiPts=[[0,8.15],[11,7.49],[11,9.4],[0,9.4]].map(function(q){return iso(q[0],q[1]);});
+    poly(ctx,wadiPts,night?'rgba(70,100,130,.28)':'rgba(120,175,205,.3)');
     /* texture speckles, gravel, grass tufts */
     TEX.forEach(function(t){
       var p=iso(t.x,t.y);
@@ -2182,42 +2295,32 @@
     ctx.strokeStyle=night?'rgba(90,120,150,.5)':'rgba(140,190,215,.55)';ctx.lineWidth=13;ctx.lineCap='round';
     ctx.beginPath();var wpts=[[-6,13],[-2,11.5],[2,12.5],[6,11],[10,12],[14,10.5]];
     wpts.forEach(function(p,i){var q=iso(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.stroke();
-    /* roads with edges + tire tracks */
-    var roads=[[5,1.4,5,8.6,'hq'],[1.2,3,8.9,3,'housing'],[1.2,6.8,8.9,6.8,'toilets'],[5,4.8,1.4,2,'housing'],[5,4.8,8.7,1.5,'water'],[5,4.8,8.7,6.8,'isolation'],[5,8.6,5,12,'gate']];
-    /* faint dirt access track to the empty land */
-    ctx.strokeStyle='rgba(150,110,60,.35)';ctx.lineWidth=15;ctx.lineCap='round';
-    ctx.beginPath();var at1=iso(5.5,12.5),at2=iso(5.5,8.2);ctx.moveTo(at1[0],at1[1]);ctx.lineTo(at2[0],at2[1]);ctx.stroke();
-    roads.forEach(function(r){
-      if(!(bState(r[4]).level>0||bState(r[4]).constructUntil>nowMs()))return;
-      var a=iso(r[0],r[1]),b=iso(r[2],r[3]);
-      ctx.strokeStyle='rgba(120,84,42,.9)';ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-      ctx.strokeStyle=night?'#8a734e':'#c9a05e';ctx.lineWidth=24;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-      ctx.strokeStyle='rgba(110,76,34,.4)';ctx.lineWidth=3;ctx.setLineDash([14,16]);
-      [-6,6].forEach(function(off){ctx.beginPath();ctx.moveTo(a[0]+off,a[1]+off*.4);ctx.lineTo(b[0]+off,b[1]+off*.4);ctx.stroke();});
-      ctx.setLineDash([]);
-      ctx.strokeStyle='rgba(255,238,190,.6)';ctx.lineWidth=2;ctx.setLineDash([11,13]);
-      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
-    });
-    /* central plaza + flag only once HQ stands */
-    if(bState('hq').level>0){
-      diamond(ctx,5,4.8,1.7,1.25,night?'rgba(150,125,85,.75)':'rgba(240,214,160,.85)','rgba(138,100,36,.6)');
-      flag(ctx,5,4.55,86,1);
+    /* dirt paths only between buildings the player actually placed */
+    if(placed('hq')){
+      var hqSt=bState('hq');
+      BUILDINGS.forEach(function(b){
+        if(b.id==='hq'||!placed(b.id))return;
+        var st=bState(b.id),a=iso(hqSt.gx,hqSt.gy),bb=iso(st.gx,st.gy);
+        ctx.strokeStyle='rgba(150,110,60,.38)';ctx.lineWidth=17;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(bb[0],bb[1]);ctx.stroke();
+        ctx.strokeStyle='rgba(201,160,94,.5)';ctx.lineWidth=11;
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(bb[0],bb[1]);ctx.stroke();
+      });
+      diamond(ctx,hqSt.gx,hqSt.gy,1.7,1.25,night?'rgba(150,125,85,.55)':'rgba(240,214,160,.62)','rgba(138,100,36,.45)');
+      flag(ctx,hqSt.gx,hqSt.gy-.25,86,1);
     }
     drawFence(ctx,night);
     /* decorations */
     palm(ctx,.1,3.4,.95,ts);palm(ctx,10.4,3,1,ts);palm(ctx,3.2,-.1,.85,ts);palm(ctx,7.8,8.6,.9,ts);
     palm(ctx,.1,8.7,.85,ts);palm(ctx,-1.8,11,1,ts);palm(ctx,11.8,10.5,.95,ts);palm(ctx,8.8,13.2,.9,ts);palm(ctx,1,13.6,.85,ts);palm(ctx,12.6,6,.9,ts);palm(ctx,-2.4,6.2,.9,ts);
     [[2.8,5.9,.9],[6.5,1.7,.8],[9.9,5.9,1],[4,8.6,.85],[-1.2,9.5,1.1],[11.6,8.2,1],[6.8,10.8,.9]].forEach(function(p){rock(ctx,p[0],p[1],p[2]);});
-    if(bState('hq').level>0){lamp(ctx,5,3.1,.9,night);lamp(ctx,5,6.4,.9,night);lamp(ctx,2.6,4.8,.85,night);lamp(ctx,7.6,4.8,.85,night);}
-    var sorted=BUILDINGS.slice().sort(function(a,b){return (a.gx+a.gy)-(b.gx+b.gy);});
+    if(placed('hq')&&bState('hq').level>0){var hs=bState('hq');lamp(ctx,hs.gx,hs.gy-1,.9,night);lamp(ctx,hs.gx,hs.gy+1,.9,night);lamp(ctx,hs.gx-1.2,hs.gy,.85,night);lamp(ctx,hs.gx+1.2,hs.gy,.85,night);}
+    var sorted=BUILDINGS.filter(function(b){return placed(b.id);}).sort(function(a,b){return (bState(a.id).gx+bState(a.id).gy)-(bState(b.id).gx+bState(b.id).gy);});
     sorted.forEach(function(b){drawBuilding(ctx,b,ts,night);});
-    /* moving support pickup on main road — only once the camp has a
-       store or gate for it to serve; never on empty land */
-    if(bState('store').level>0||bState('gate').level>0){
+    if(placed('gate')&&(placed('hq')||placed('store'))&&(bState('store').level>0||bState('gate').level>0)){
       truck.t+=.0016*truck.dir;if(truck.t>1){truck.t=1;truck.dir=-1;}if(truck.t<0){truck.t=0;truck.dir=1;}
-      var tgx=5.45,tgy=1.8+(8.2-1.8)*truck.t;
-      pickup(ctx,tgx,tgy,.8,truck.dir<0);
-      if(Math.random()<.5)smoke.push({gx:tgx,gy:tgy+.4,y:-6,r:6,a:.18,dust:true});
+      var from=bState('gate'),to=bState(placed('hq')?'hq':'store');
+      pickup(ctx,from.gx+(to.gx-from.gx)*truck.t,from.gy+(to.gy-from.gy)*truck.t,.8,truck.dir<0);
     }
     /* smoke / dust */
     smoke=smoke.filter(function(p){return p.a>.015;});
@@ -2226,12 +2329,13 @@
       var rg=ctx.createRadialGradient(q[0],baseY,0,q[0],baseY,p.r*2);
       rg.addColorStop(0,p.dust?'rgba(216,190,150,'+p.a+')':'rgba(248,248,248,'+p.a+')');rg.addColorStop(1,'rgba(248,248,248,0)');
       ctx.fillStyle=rg;ctx.beginPath();ctx.arc(q[0],baseY,p.r*2,0,6.29);ctx.fill();});
-    /* people: nobody wanders empty land; once tents stand, a capped number
-       walks the camp paths in the same drawn style as the world */
     var walkerN=housingTotal()>0?Math.min(14,4+housingTotal()*4):0;
-    walkers.slice(0,walkerN).forEach(function(p){
+    var homeIds=['housing','housing2'].filter(function(id){return placed(id)&&bState(id).level>0;});
+    if(homeIds.length)walkers.slice(0,walkerN).forEach(function(p,i){
+      var hs=bState(homeIds[i%homeIds.length]);
       p.t+=p.sp*p.dir/28;if(p.t>1){p.t=1;p.dir=-1;}if(p.t<0){p.t=0;p.dir=1;}
-      person(ctx,p,ts);
+      var q={p:[hs.gx-1,hs.gy+.8,hs.gx+1,hs.gy+.8],t:p.t,c:p.c,ph:p.ph,kid:p.kid,woman:p.woman};
+      person(ctx,q,ts);
     });
     ctx.restore();
     drawCityOverlays(ctx,cv,ts,w,h,night,sunset);
@@ -2278,7 +2382,11 @@
           if(openCoop){ stopMap(); openCoop(); }
           else toast('خريطة المخيمات مش متاحة دلوقتي');
         }
-        else if(action==='open-building')openBuilding(id);
+        else if(action==='open-building'){demolishArm=null;openBuilding(id);}
+        else if(action==='place-building')startPlacement(id,false);
+        else if(action==='move-building')startPlacement(id,true);
+        else if(action==='demolish-building')demolishBuilding(id);
+        else if(action==='cancel-place')cancelPlacement();
         else if(action==='upgrade')startConstruction(id);
         else if(action==='collect')collectBuilding(id,btn);
         else if(action==='claim')claimQuest(id);
@@ -2365,8 +2473,9 @@
       if(Object.keys(pointers).length<2)pinch=null;
       if(!wasDrag&&e.type==='pointerup'){
         var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+        if(placingId||movingId){var gp=unproject(cv,x,y);click();placeAt(gp.gx,gp.gy);drag=null;return;}
         var hit=null,best=1e9;
-        BUILDINGS.forEach(function(b){
+        BUILDINGS.filter(function(b){return placed(b.id);}).forEach(function(b){
           if(b._bubble&&Math.hypot(x-b._bubble[0],y-b._bubble[1])<30){hit={collect:b.id};best=-1;return;}
           var p=projectBuilding(cv,b),d=Math.hypot(x-p[0],y-(p[1]-28*camera.zoom));
           if(d<best){best=d;hit={building:b.id};}
@@ -2401,7 +2510,7 @@
     window.__campTest={
       events:EVENTS,extraEvents:EXTRA_EVENTS,buildings:BUILDINGS,photoReady:photoReady,
       buildTime:buildTime,constructingCount:constructingCount,bookPages:BOOK_PAGES,bookUnlocked:bookUnlocked,openBook:openBook,builtCount:builtCount,
-      capacities:capacities,sphereCheck:sphereCheck,rankOf:rankOf,startConstruction:startConstruction,communities:communities,
+      capacities:capacities,sphereCheck:sphereCheck,rankOf:rankOf,startConstruction:startConstruction,startPlacement:startPlacement,placeAt:placeAt,demolishBuilding:demolishBuilding,spatialLessons:spatialLessons,endDay:endDay,placed:placed,storageCaps:storageCaps,maxBuildTeams:maxBuildTeams,communities:communities,
       state:function(){return S;},
       camera:function(){return camera;},
       setCamera:function(x,y,z){camera={x:x,y:y,zoom:z};},
