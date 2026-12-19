@@ -62,6 +62,15 @@
       reactOk: { id: 'SIM-01-W', text: 'الصدمة: تغطية وطمأنة، منع أي أكل أو شرب، وطلب الإسعاف فورًا. الماء والسكر ممكن يضر لو في إصابة داخلية.' },
       reactBad: { id: 'SIM-01-W', text: 'الصدمة: تغطية وطمأنة، منع أي أكل أو شرب، وطلب الإسعاف فورًا. الماء والسكر ممكن يضر لو في إصابة داخلية.' },
       gold: { id: 'SIM-01-G', text: 'دفّي، طمّن، واتصل ١٢٣.' } },
+    gharam: { name: 'غرام', role: 'متطوعة الموسم الثاني', img: 'assets/gharam-approve.webp', imgTalk: 'assets/gharam-explain.webp', scene: 'السيل — الموسم الثاني',
+      open: { id: null, text: 'أنا غرام، معاك في الموسم الثاني. رسالة مجهولة على واتساب بتقول «السد انهار! اهربوا!» والناس بتبعتها لبعض — تعمل إيه؟' },
+      replies: [
+        { t: 'أتأكد من مصدر رسمي قبل ما أنشر أي حاجة', ok: true },
+        { t: 'أعيد إرسالها بسرعة عشان أنقذ الناس', ok: false },
+        { t: 'أتجاهلها خالص وما أعملش حاجة', ok: false }],
+      reactOk: { id: 'H-210', text: 'عاش! الشائعة بتقتل زي السيل بالظبط — اتأكد، وبعدين انشر المعلومة الصحيحة بس!' },
+      reactBad: { id: 'H-211', text: 'خد بالك! إعادة الإرسال من غير تأكد ممكن تعمل ذعر وزحمة تعطّل الإنقاذ!' },
+      gold: null },
     nour: { name: 'نور', role: 'متطوعة الموسم الثالث', img: 'assets/nour-approve.webp', imgTalk: 'assets/nour-explain.webp', scene: 'ليلة على الدائري — الموسم الثالث',
       open: { id: null, text: 'أنا نور، معاك في الموسم الثالث. حادثة على الدائري وفيه ناقلة وقود — أول سؤال تسأله قبل ما تقرّب؟' },
       replies: [
@@ -269,6 +278,7 @@
     if (/^hassan-/.test(img)) return 'hassan';
     if (/^reema-/.test(img)) return 'reema';
     if (/^nour-/.test(img)) return 'nour';
+    if (/^gharam-/.test(img)) return 'gharam';
     if (/^haneen-/.test(img)) return 'haneen';
     return null;
   }

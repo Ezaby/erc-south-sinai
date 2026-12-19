@@ -280,6 +280,14 @@
       '<div id="fsEndBtns"></div>';
     setBubble(wrap.querySelector('#fsEndVoice'), ctx.outro || ctx.starLine,
       ctx.stars >= 2 ? 'haneen-celebrate.webp' : 'haneen-welcome.webp');
+    if (ep.id.indexOf('s2') === 0) {
+      var gw = document.createElement('div'); gw.className = 'fs-voice';
+      wrap.querySelector('#fsEndVoice').after(gw);
+      setBubble(gw, { id: null, text: ctx.stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.' },
+        ctx.stars >= 2 ? 'gharam-celebrate.webp' : 'gharam-calm.webp');
+      var _gw = gw.querySelector('.who'); if (_gw) _gw.textContent = 'غرام — متطوعة الموسم الثاني';
+      var _gi = gw.querySelector('.haneen-row img'); if (_gi) _gi.alt = 'غرام';
+    }
     wrap.querySelectorAll('.fs-end-card').forEach(function (card) {
       card.onclick = function () { replayMoment(+card.dataset.dec); };
     });

@@ -4,7 +4,7 @@
    Cross-origin requests (Supabase, CDNs, fonts API) are never intercepted.
    Bump SW_VERSION on every deploy that changes cached files. */
 'use strict';
-const SW_VERSION = 'code7-v63-20261218-heavy-code-graphics';
+const SW_VERSION = 'code7-v64-20261220-gharam-season2';
 const SHELL = [
   './',
   'index.html',
@@ -72,6 +72,13 @@ const SHELL = [
   'assets/bleed-fs-pressure.webp',
   'assets/bleed-fs-improv.webp',
   'assets/volunteer-concern.webp',
+  'assets/gharam-approve.webp',
+  'assets/gharam-warning.webp',
+  'assets/gharam-explain.webp',
+  'assets/gharam-celebrate.webp',
+  'assets/gharam-calm.webp',
+  'assets/gharam-listen.webp',
+  'assets/gharam-urgent.webp',
   'assets/sim/cover.webp',
   'assets/haneen-welcome.webp',
   'assets/fx/cpr-head-airway.webp',
