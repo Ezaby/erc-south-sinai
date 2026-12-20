@@ -1,4 +1,4 @@
-/* CODE 7 v68 — «عالم جوا عوالم» (Mohamed 2026-12-20)
+/* CODE 7 v69 — «عالم جوا عوالم» (Mohamed 2026-12-20)
    Home = one living South Sinai world map. Every section is a place on the
    map with its volunteer's face; entering a place zooms into its inner
    world. No logic removed: places trigger the existing openers/buttons.
@@ -39,13 +39,13 @@
 
   /* places on the world map (viewBox 400x720) */
   var PLACES = [
-    { id: 'sim',     icon: 'bolt',     name: 'مواقف سريعة',  city: '', x: 200,  y: 356, face: 'reema-approve.webp',  who: 'ريما',   art: 'assets/reema-approve.webp',  btn: 'btnSim' },
-    { id: 'weekly',  icon: 'calendar', name: 'مهمة الأسبوع', city: '', x: 306, y: 420, face: 'weekly-approve.webp', who: 'متطوعة الأسبوع', art: 'assets/weekly-approve.webp', btn: 'btnWeekly' },
-    { id: 'lab',     icon: 'flask',    name: 'مختبر المهارات', city: '', x: 298, y: 306, face: 'hana-approve.webp',   who: 'هنا',    art: 'assets/cpr-scene.webp',      btn: 'btnLab' },
-    { id: 'seasons', icon: 'clapper',  name: 'المواسم',      city: '', x: 112, y: 270, face: 'haneen-welcome.webp', who: 'القائدة حنين', art: 'assets/haneen-welcome.webp', tab: 'seasons' },
-    { id: 'free',    icon: 'target',   name: 'التدريب الحر', city: '', x: 94, y: 398, face: 'hassan-approve.webp', who: 'حسن',    art: 'assets/hassan-approve.webp', btn: 'btnFree' },
-    { id: 'hq',      icon: 'building', name: 'غرفة العمليات',    city: '', x: 298, y: 560, face: 'logo.png',            who: 'الهلال الأحمر', art: 'assets/scenes/s1e6.webp', hq: true },
-    { id: 'camp',    icon: 'tent',     name: 'قائد مخيم',    city: '', x: 100, y: 520, face: 'esfir-explain.webp', who: 'اسفير', art: 'assets/esfir-explain.webp',   btn: 'btnCamp' }
+    { id: 'sim',     icon: 'bolt',     name: 'مواقف سريعة',  city: '', x: 72, y: 310, face: 'reema-approve.webp',  who: 'ريما',   art: 'assets/reema-approve.webp',  btn: 'btnSim' },
+    { id: 'weekly',  icon: 'calendar', name: 'مهمة الأسبوع', city: '', x: 80, y: 454, face: 'weekly-approve.webp', who: 'متطوعة الأسبوع', art: 'assets/weekly-approve.webp', btn: 'btnWeekly' },
+    { id: 'lab',     icon: 'flask',    name: 'مختبر المهارات', city: '', x: 312, y: 194, face: 'hana-approve.webp',   who: 'هنا',    art: 'assets/cpr-scene.webp',      btn: 'btnLab' },
+    { id: 'seasons', icon: 'clapper',  name: 'المواسم',      city: '', x: 96, y: 173, face: 'haneen-welcome.webp', who: 'القائدة حنين', art: 'assets/haneen-welcome.webp', tab: 'seasons' },
+    { id: 'free',    icon: 'target',   name: 'التدريب الحر', city: '', x: 328, y: 310, face: 'hassan-approve.webp', who: 'حسن',    art: 'assets/hassan-approve.webp', btn: 'btnFree' },
+    { id: 'hq',      icon: 'building', name: 'غرفة العمليات',    city: '', x: 200, y: 547, face: 'logo.png',            who: 'الهلال الأحمر', art: 'assets/scenes/s1e6.webp', hq: true },
+    { id: 'camp',    icon: 'tent',     name: 'قائد مخيم',    city: '', x: 320, y: 454, face: 'esfir-explain.webp', who: 'اسفير', art: 'assets/esfir-explain.webp',   btn: 'btnCamp' }
   ];
   var ORDER = ['free', 'sim', 'seasons', 'lab', 'weekly', 'camp'];
   var PREV = { sim: 'free', seasons: 'sim', lab: 'seasons', weekly: 'lab', camp: 'weekly' };
@@ -149,7 +149,7 @@
 
   /* ---------- world map SVG ---------- */
   function mapSvg(st) {
-    return '<img class="w-mapimg" src="assets/base-world.webp" alt="مقر الهلال">';
+    return '<img class="w-mapimg" src="assets/base-world-v69.webp" alt="مقر الهلال">';
   }
 
   /* ---------- render world ---------- */
@@ -183,7 +183,7 @@
       var cls = 'w-pin' + (state === 'done' ? ' done' : state === 'locked' ? ' locked' : '') + (nx === p.id ? ' next' : '');
       var badge = state === 'done' ? ic('check', 13) : state === 'locked' ? ic('lock', 12) : ic(p.icon, 13);
       return '<button class="' + cls + '" data-w-place="' + p.id + '" style="left:' + (p.x / 4) + '%;top:' + (p.y / 7.2) + '%" aria-label="' + esc(p.name) + ' — ' + esc(p.city) + '">' +
-        '<span class="disc"><img src="assets/' + p.face + '" alt="" loading="lazy" onerror="this.remove()"></span>' +
+         '<span class="disc"><img src="assets/' + p.face + '" alt="" loading="lazy"' + (p.hq ? ' style="object-fit:contain;background:#fff;padding:6px;box-sizing:border-box"' : '') + ' onerror="this.remove()"></span>' +
         '<span class="badge">' + badge + '</span>' +
         '<span class="lbl">' + esc(p.city) + '<small>' + esc(p.name) + '</small></span></button>';
     }).join('');
@@ -263,7 +263,7 @@
       body = '<button class="w-play" data-w-enter="' + p.id + '">' + ic('play', 20) + (state === 'done' ? 'العب تاني' : 'ادخل') + '</button>';
     }
     o.innerHTML = '<img class="art" src="' + p.art + '" alt="" onerror="this.remove()"><div class="shade"></div>' +
-      '<div class="in"><button class="back" id="wBack">' + ic('back', 16) + 'العالم</button><div class="sp"></div>' +
+      '<div class="in"><button class="back" id="wBack">' + ic('back', 16) + 'عالم Code7</button><div class="sp"></div>' +
       '<img class="face" src="assets/' + p.face + '" alt="' + esc(p.who) + '" onerror="this.style.display=\'none\'">' +
       '<h2>' + esc(p.name) + '</h2><div class="city">' + esc(p.city) + '</div><div class="who">مع ' + esc(p.who) + '</div>' +
       progressHtml(p, st) + extra + body + '</div>';
@@ -288,11 +288,11 @@
   /* back-to-world bar on the seasons inner panel + tab labels */
   function polish() {
     var tb = document.querySelector('#tabbar [data-tab="home"] .tl');
-    if (tb && tb.textContent !== 'العالم') tb.textContent = 'العالم';
+    if (tb && tb.textContent !== 'عالم Code7') tb.textContent = 'عالم Code7';
     var panel = $('panel-seasons');
     if (panel && !$('wSeasonsBack')) {
       var bar = document.createElement('div'); bar.className = 'w-backbar';
-      bar.innerHTML = '<button class="back" id="wSeasonsBack" style="display:flex;align-items:center;gap:6px;background:rgba(24,14,4,.85);border:1.5px solid rgba(243,212,137,.7);color:#ffe9a8;border-radius:99px;padding:9px 16px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer">' + ic('back', 16) + 'رجوع للمقر</button>';
+      bar.innerHTML = '<button class="back" id="wSeasonsBack" style="display:flex;align-items:center;gap:6px;background:rgba(24,14,4,.85);border:1.5px solid rgba(243,212,137,.7);color:#ffe9a8;border-radius:99px;padding:9px 16px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer">' + ic('back', 16) + 'رجوع لعالم Code7</button>';
       panel.insertBefore(bar, panel.firstChild);
       $('wSeasonsBack').onclick = function () { try { setTab('home'); } catch (e) {} };
     }
