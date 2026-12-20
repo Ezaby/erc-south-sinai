@@ -322,10 +322,10 @@
     done.className = 'btn btn-red'; done.textContent = ctx.nx ? 'كمّل الرحلة' : 'رجوع للرحلة';
     done.onclick = function () { exitFs(); renderHome(); show('scr-home'); };
     btns.appendChild(done);
-    if (ctx.streakLine) { var w2 = document.createElement('div'); w2.className = 'fs-voice'; btns.appendChild(w2); setBubble(w2, ctx.streakLine, 'haneen-celebrate.webp'); }
+    if (ctx.streakLine) { var w2 = document.createElement('div'); w2.className = 'fs-voice'; btns.appendChild(w2); setBubble(w2, ctx.streakLine, 'haneen-celebrate.webp', { silent: true }); }
     if (ctx.newRank !== ctx.oldRank) {
       var w3 = document.createElement('div'); w3.className = 'fs-voice'; btns.appendChild(w3);
-      setBubble(w3, ctx.newRank === 'متطوع نشط' ? lineById('H-070') : ctx.newRank === 'مسعف ميداني' ? lineById('H-071') : lineById('H-072'), 'haneen-celebrate.webp');
+      setBubble(w3, ctx.newRank === 'متطوع نشط' ? lineById('H-070') : ctx.newRank === 'مسعف ميداني' ? lineById('H-071') : lineById('H-072'), 'haneen-celebrate.webp', { silent: true });
       snd('success');
     }
   }

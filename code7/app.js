@@ -135,6 +135,10 @@ function heartbeat(mode) { // 'normal' | 'slow' | 'dying' | null
 }
 function stopHeartbeat() { heartbeat(null); }
 let CURRENT_LINE_AUDIO = null;
+/* v70: one voice at a time across ALL modules (line/CPR/weather/dialogue) */
+window.C7Voice = { cur: null,
+  register(a) { if (this.cur && this.cur !== a) { try { this.cur.pause(); } catch (e) {} } this.cur = a; return a; },
+  stop() { if (this.cur) { try { this.cur.pause(); this.cur.currentTime = 0; } catch (e) {} this.cur = null; } if (CURRENT_LINE_AUDIO) stopLineAudio(); } };
 function stopLineAudio() {
   if (CURRENT_LINE_AUDIO) {
     try { CURRENT_LINE_AUDIO.pause(); CURRENT_LINE_AUDIO.currentTime = 0; } catch (e) {}
@@ -147,7 +151,7 @@ function lineAudio(lineId) {
   if (!lineId || !RECORDED.has(lineId) || SETTINGS.muted) return null;
   stopLineAudio(); // Haneen speaks one line at a time — never two voices together
   const a = new Audio('audio/' + lineId + '.mp3');
-  CURRENT_LINE_AUDIO = a;
+  CURRENT_LINE_AUDIO = a; if (window.C7Voice) C7Voice.register(a);
   a.addEventListener('playing', () => { ambDuck(true); showSkipChip(); });
   a.addEventListener('ended', () => { ambDuck(false); hideSkipChip(); });
   a.addEventListener('pause', () => hideSkipChip());
@@ -344,7 +348,22 @@ const NOUR_LINES = new Set(['H-310','H-311','H-312','H-313','H-314','H-315','H-3
 /* season 4 decision replies: real volunteer Rahma (2026-12-20, 46/46 recordings)
    — her avatar + name replace the generic volunteer. */
 const RAHMA_LINES = new Set(['H-410','H-411','H-412','H-413','H-414','H-415','H-420','H-421','H-422','H-423','H-424','H-425','H-430','H-431','H-432','H-433','H-434','H-435','H-440','H-441','H-444','H-445','H-450','H-451','H-452','H-453','H-454','H-455','H-460','H-461','H-462','H-463','H-464','H-465','H-470','H-471','H-472','H-473','H-474','H-475','H-480','H-481','H-482','H-483','H-484','H-485']);
-function setBubble(container, line, img) {
+const POSE_EMPATHY = { gharam: 'gharam-empathy.webp', nour: 'nour-empathy.webp', rahma: 'rahma-empathy.webp' };
+function poseFor(char, line, ok) {
+  const t = (line && line.text) || '', tone = (line && line.tone) || '';
+  const hash = ((line && line.id) || '').split('').reduce((x, c) => x + c.charCodeAt(0), 0);
+  let pose;
+  if (/خايف|خوف|تعب|صعب|معلش|حزين|مصدوم|قلق|وجع|ألم/.test(t) || /دافية|حنونة|متعاطفة/.test(tone)) pose = POSE_EMPATHY[char] || char + '-calm.webp';
+  else if (/بسرعة|فورًا|فورا|دلوقتي حالًا|عاجل/.test(t)) pose = char + '-urgent.webp';
+  else if (!ok && /اوعى|لأ|غلط|ممنوع|خطر|إياك/.test(t)) pose = char === 'hana' ? 'hana-firm.webp' : char + '-warning.webp';
+  else if (/برافو|ممتاز|رائع|فخور|أحسنت/.test(t) || /فخورة|فرحانة/.test(tone)) pose = char + '-celebrate.webp';
+  else if (/لأن|عشان|يعني|السبب/.test(t)) pose = char + '-explain.webp';
+  else if (/اسمع|ركّز|ركز|خد بالك/.test(t)) pose = char + '-listen.webp';
+  else if (ok) pose = char + '-' + ['approve', 'celebrate', 'explain'][hash % 3] + '.webp';
+  else pose = char + '-' + ['warning', 'urgent', 'listen'][hash % 3] + '.webp';
+  return pose;
+}
+function setBubble(container, line, img, opts) {
   const mine = HANEEN_LINES.has(line.id);
   const nour = NOUR_LINES.has(line.id);
   const nourOk = nour && parseInt(line.id.slice(2), 10) % 2 === 0;
@@ -361,10 +380,10 @@ function setBubble(container, line, img) {
     : /^gharam-/.test(img) ? ['غرام — متطوعة الموسم الثاني','غرام']
     : /^rahma-/.test(img) ? ['رحمة — متطوعة الموسم الرابع','رحمة']
     : /^weekly-/.test(img) ? ['متطوعة المهمة الأسبوعية','متطوعة المهمة الأسبوعية'] : null) : null;
-  container.innerHTML = bubbleHTML(mine ? img : nour ? (nourOk ? 'nour-approve.webp' : 'nour-warning.webp') : gharam ? (gharamOk ? 'gharam-approve.webp' : 'gharam-warning.webp') : rahma ? (rahmaOk ? 'rahma-approve.webp' : 'rahma-warning.webp') : vol ? img : 'volunteer.webp',
+  container.innerHTML = bubbleHTML(mine ? img : nour ? poseFor('nour', line, nourOk) : gharam ? poseFor('gharam', line, gharamOk) : rahma ? poseFor('rahma', line, rahmaOk) : vol ? img : 'volunteer.webp',
     mine ? 'القائدة حنين' : nour ? 'نور — متطوعة الموسم الثالث' : gharam ? 'غرام — متطوعة الموسم الثاني' : rahma ? 'رحمة — متطوعة الموسم الرابع' : vol ? vol[0] : 'متطوعة الهلال الأحمر');
   if (nour || gharam || rahma || vol) { const im = container.querySelector('.haneen-row img'); if (im) im.alt = nour ? 'نور' : gharam ? 'غرام' : rahma ? 'رحمة' : vol[1]; }
-  const aud = typewrite(container.querySelector('.txt'), line.text, line.id);
+  const aud = typewrite(container.querySelector('.txt'), line.text, (opts && opts.silent) ? null : line.id);
   // tapping the speech bubble itself also settles the line (skip) — the bubble
   // is never a decision surface, so this cannot eat a two-tap decision
   const bub = container.querySelector('.bubble');
@@ -478,7 +497,7 @@ function touchStreak() {
   const gap = P.streak_last && P.streak_last !== y;
   P.streak_count = (P.streak_last === y) ? (P.streak_count || 0) + 1 : 1;
   P.streak_last = t;
-  if (gap && P.streak_count === 1) return lineById('H-058');
+  if (gap && P.streak_count === 1) { try { sessionStorage.setItem('c7-pending-greet', 'H-058'); } catch (e) {} return null; } /* v70: welcome-back belongs to entry, never to a result screen */
   if (P.streak_count === 3) return lineById('H-055');
   if (P.streak_count === 7) return lineById('H-056');
   return null;
@@ -828,12 +847,16 @@ function renderHome() {
   document.querySelectorAll('#diffRow button').forEach(b => b.classList.toggle('on', b.dataset.diff === SETTINGS.difficulty));
   // home bubble: streak / daily / welcome lines
   let line = null;
-  if (P.daily_last !== todayStr() && seasonDone(1)) line = lineById('H-080');
+  try { const pg = sessionStorage.getItem('c7-pending-greet'); if (pg) { line = lineById(pg); sessionStorage.removeItem('c7-pending-greet'); } } catch (e) {}
+  if (!line && P.daily_last !== todayStr() && seasonDone(1)) line = lineById('H-080');
   if (!line) line = pick([lineById('H-013'), lineById('H-014'), lineById('H-015')]);
   el('homeBubble').innerHTML = '';
   const wrap = document.createElement('div');
   el('homeBubble').appendChild(wrap);
-  setBubble(wrap, line, 'haneen-welcome.webp');
+  /* v70: entry greeting speaks ONCE per session; returning home / re-render is text-only */
+  let greetSilent = false;
+  try { greetSilent = !!sessionStorage.getItem('c7-greeted'); if (!greetSilent) sessionStorage.setItem('c7-greeted', '1'); } catch (e) {}
+  setBubble(wrap, line, 'haneen-welcome.webp', { silent: greetSilent });
   leaderWhoFull(wrap);
   // WS4: spaced-retrieval card — only when something is due today or overdue
   const rSlot = el('reviewSlot');
@@ -869,7 +892,7 @@ function renderHome() {
       <div class="sb-body"><div class="sb-title">الموسم ${AR(s.num)}: «${s.title}»</div>
       <div class="sb-meta">${sDone ? 'خلّصت ' + AR(sDone) + ' من ' + AR(s.episodes.length) + ' حلقات' : 'لسه ما بدأتش'} · ★ ${AR(sStars)} من ${AR(sMax)}</div>
       <div class="sb-bar"><i style="width:${sMax ? Math.round(sStars / sMax * 100) : 0}%"></i></div>
-      ${s.num===2?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/gharam-approve.webp" alt="غرام" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">مع غرام — متطوعة الموسم الثاني</span>':''}${s.num===3?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/nour-approve.webp" alt="نور" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">مع نور — متطوعة الموسم الثالث</span>':''}${s.num===4?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/rahma-approve.webp" alt="رحمة" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">مع رحمة — متطوعة الموسم الرابع</span>':''}${locked ? '<span class="sb-lock">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}</div>`;
+      ${s.num===1?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/haneen-welcome.webp" alt="حنين" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">الشارة — مع القائدة حنين</span>':''}${s.num===2?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/gharam-approve.webp" alt="غرام" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">السيل — مع غرام</span>':''}${s.num===3?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/nour-approve.webp" alt="نور" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">ليلة على الدائري — مع نور</span>':''}${s.num===4?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/rahma-approve.webp" alt="رحمة" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">٣:٠٩ — مع رحمة</span>':''}${locked ? '<span class="sb-lock">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}</div>`;
     j.appendChild(h);
     if (si > curSi && !isOwner()) return; // name-only season: banner above, no episode rows
     // v8: episodes as a journey path — node state + cinematic card per episode

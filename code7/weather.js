@@ -294,9 +294,9 @@
 
   function playSamia(clip) {
     if (isMuted()) return null;
-    stopSamia();
+    stopSamia(); try { if (window.C7Voice) C7Voice.stop(); } catch (e) {}
     try {
-      var a = new Audio('audio/samia/samia-' + clip + '.mp3');
+      var a = new Audio('audio/samia/samia-' + clip + '.mp3'); if (window.C7Voice) C7Voice.register(a);
       _currentAudio = a;
       a.addEventListener('ended', function () { if (_currentAudio === a) _currentAudio = null; });
       var pr = a.play();

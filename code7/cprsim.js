@@ -293,7 +293,7 @@
       stopCoachAudio();
       try { if (typeof stopLineAudio === 'function') stopLineAudio(); } catch (e) {}
       coachCode = code;
-      coachAudio = new Audio('audio/' + code + '.mp3');
+      coachAudio = new Audio('audio/' + code + '.mp3'); if (window.C7Voice) C7Voice.register(coachAudio);
       var pr = coachAudio.play(); if (pr && pr.catch) pr.catch(function () {});
     }
     coachImg.parentNode.addEventListener('click', function () { stopCoachAudio(); });

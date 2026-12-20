@@ -404,7 +404,7 @@ table.lb tr.me td{background:rgba(232,17,45,.07)}
 .sh-map{border:1px solid #2b3f4d; box-shadow:0 10px 26px rgba(0,0,0,.4)}
 .sh-teams .btn{border-radius:14px; min-height:64px}
 .sh-inc{border-radius:14px !important; box-shadow:0 4px 14px rgba(0,0,0,.28)}
-#scr-shift .card, #scr-weekly .card{border-color:#33333d}
+#scr-weekly .card{border-color:#33333d}
 .menu-grid button{box-shadow:0 4px 14px rgba(0,0,0,.26)}
 .menu-grid button .mi{box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 4px 10px rgba(0,0,0,.3)}
 canvas#cardCanvas{box-shadow:0 18px 40px rgba(0,0,0,.5)}
@@ -720,6 +720,18 @@ body.has-tabbar #voiceSkip{top:76px;bottom:auto}
 #scr-auth .field input{background:#0d0d10;border:1.5px solid #3a3a44;border-radius:13px;padding:14px;font-size:16px}
 #scr-auth .field input:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px rgba(232,17,45,.25)}
 </style>
+
+<style id="c7-live-avatar">
+/* v70 live avatar: character stands alone, no box, dissolves into scene, gentle life */
+@keyframes c7Breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.012)}}
+@keyframes c7Enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.haneen-row{align-items:flex-end;animation:c7Enter .45s ease both}
+.haneen-row>img,.haneen-row .haneen-fig img{mix-blend-mode:screen;width:132px;height:172px;object-fit:cover;object-position:top center;border:none!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;animation:c7Breathe 3.6s ease-in-out infinite;-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 99%),linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,#000 78%,transparent 99%)}
+.haneen-row .bubble{border-radius:20px;border-bottom-right-radius:6px;margin-bottom:14px}
+#homeBubble .haneen-row{background:transparent!important;border:none!important;box-shadow:none!important;overflow:visible;padding:0}
+#homeBubble .haneen-row img{width:140px;height:182px;border:none!important;box-shadow:none!important}
+@media (max-width:420px){.haneen-row>img{width:112px;height:148px}}
+</style>
 </head>
 <body>
 <button id="voiceSkip" class="hidden" type="button">تخطي الصوت ⏭</button>
@@ -867,15 +879,6 @@ body.has-tabbar #voiceSkip{top:76px;bottom:auto}
       <div id="reviewSlot"></div>
       <div class="sec-title">أوضاع ميدانية</div>
       <div class="feat-list">
-        <button class="feat" id="btnShift">
-          <img class="feat-art" src="assets/scenes/s2e1.webp" alt="" loading="lazy" onerror="this.remove()">
-          <span class="feat-shade"></span>
-          <span class="feat-chip">⏱ ١٠ دقائق</span>
-          <span class="feat-body">
-            <span class="feat-title">🗺️ وضع المناوبة</span>
-            <span class="feat-hook">مناوبة حية على خريطة جنوب سيناء — بلاغات وفرق وإنقاذ</span>
-          </span>
-        </button>
         <button class="feat" id="btnWeekly">
           <img class="feat-art" src="assets/weekly-approve.webp" alt="متطوعة المهمة الأسبوعية" loading="lazy" style="object-position:center 24%;opacity:.85" onerror="this.remove()">
           <span class="feat-shade"></span>
@@ -888,10 +891,10 @@ body.has-tabbar #voiceSkip{top:76px;bottom:auto}
         <button class="feat" id="btnOps">
           <img class="feat-art" src="assets/scenes/s1e6.webp" alt="" loading="lazy" onerror="this.remove()">
           <span class="feat-shade"></span>
-          <span class="feat-chip">شهادات</span>
+          <span class="feat-chip">وردية ٣ دقائق</span>
           <span class="feat-body">
-            <span class="feat-title">📡 غرفة العمليات والشهادات</span>
-            <span class="feat-hook">أدر الفرق تحت الضغط — وشهادة باسمك لكل موسم</span>
+            <span class="feat-title">غرفة العمليات</span>
+            <span class="feat-hook">بلاغات حية على الخريطة — ابعت الفريق الصح قبل ما الحالة تسوء</span>
           </span>
         </button>
         <button class="feat" id="btnCoop">
@@ -999,11 +1002,6 @@ body.has-tabbar #voiceSkip{top:76px;bottom:auto}
     <div id="gamesBody"></div>
   </section>
 
-  <section id="scr-shift" class="screen hidden">
-    <div class="topbar"><div class="brand"><img src="assets/logo.png" alt=""> وضع المناوبة</div><button class="icon-btn" data-home>✕</button></div>
-    <div id="shiftBody"></div>
-  </section>
-
   <section id="scr-weekly" class="screen hidden">
     <div class="topbar"><div class="brand"><img src="assets/logo.png" alt=""> مهمة الأسبوع</div><button class="icon-btn" data-home>✕</button></div>
     <div id="weeklyBody"></div>
@@ -1080,14 +1078,14 @@ body.has-tabbar #voiceSkip{top:76px;bottom:auto}
   </section>
 
 </div>
-<script src="app.js?v=69"></script>
+<script src="app.js?v=70"></script>
 <script src="fs-data-s1.js?v=20261211a"></script>
 <script src="fs-data-s2.js?v=20261211a"></script>
 <script src="fs-data-s3.js?v=20261211a"></script>
 <script src="fs-data-s4.js?v=20261211a"></script>
-<script src="fullscreen.js?v=69"></script>
+<script src="fullscreen.js?v=70"></script>
 <script src="fx.js?v=20261209a"></script>
-<script src="consequences-specs.js?v=69"></script>
+<script src="consequences-specs.js?v=70"></script>
 <script src="consequences.js?v=20261210a"></script>
 <script src="cprsim.js?v=20261210d"></script>
 <script src="safesim.js?v=47"></script>
@@ -1099,19 +1097,19 @@ body.has-tabbar #voiceSkip{top:76px;bottom:auto}
 <script src="minigames.js?v=20261209a"></script>
 <script src="living.js?v=20261209a"></script>
 <script src="weather.js?v=20261209a"></script>
-<script src="shift.js?v=20261209a"></script>
+<script src="shift.js?v=70"></script>
 <script src="coop.js?v=20261209b"></script>
 <script src="weekly.js?v=20261209a"></script>
-<script src="campsim.js?v=69"></script>
-<script src="ops.js?v=20261209b"></script>
+<script src="campsim.js?v=70"></script>
+<script src="ops.js?v=70"></script>
 <script src="career.js?v=20261130c"></script>
 <script src="profile.js?v=60"></script>
 <script src="journey.js?v=60"></script>
-<script src="avatar.js?v=69"></script>
+<script src="avatar.js?v=70"></script>
 <script src="ui54.js?v=54"></script>
 <script src="campcoop.js?v=60"></script>
 <script src="ui58.js?v=60"></script>
-<script src="world.js?v=69"></script>
+<script src="world.js?v=70"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

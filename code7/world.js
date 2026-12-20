@@ -42,7 +42,7 @@
     { id: 'sim',     icon: 'bolt',     name: 'مواقف سريعة',  city: '', x: 72, y: 310, face: 'reema-approve.webp',  who: 'ريما',   art: 'assets/reema-approve.webp',  btn: 'btnSim' },
     { id: 'weekly',  icon: 'calendar', name: 'مهمة الأسبوع', city: '', x: 80, y: 454, face: 'weekly-approve.webp', who: 'متطوعة الأسبوع', art: 'assets/weekly-approve.webp', btn: 'btnWeekly' },
     { id: 'lab',     icon: 'flask',    name: 'مختبر المهارات', city: '', x: 312, y: 194, face: 'hana-approve.webp',   who: 'هنا',    art: 'assets/cpr-scene.webp',      btn: 'btnLab' },
-    { id: 'seasons', icon: 'clapper',  name: 'المواسم',      city: '', x: 96, y: 173, face: 'haneen-welcome.webp', who: 'القائدة حنين', art: 'assets/haneen-welcome.webp', tab: 'seasons' },
+    { id: 'seasons', icon: 'clapper',  name: 'المواسم',      city: '', x: 96, y: 173, face: 'haneen-welcome.webp', who: 'القائدة حنين', art: 'assets/seasons-bg.webp', tab: 'seasons' },
     { id: 'free',    icon: 'target',   name: 'التدريب الحر', city: '', x: 328, y: 310, face: 'hassan-approve.webp', who: 'حسن',    art: 'assets/hassan-approve.webp', btn: 'btnFree' },
     { id: 'hq',      icon: 'building', name: 'غرفة العمليات',    city: '', x: 200, y: 547, face: 'logo.png',            who: 'الهلال الأحمر', art: 'assets/scenes/s1e6.webp', hq: true },
     { id: 'camp',    icon: 'tent',     name: 'قائد مخيم',    city: '', x: 320, y: 454, face: 'esfir-explain.webp', who: 'اسفير', art: 'assets/esfir-explain.webp',   btn: 'btnCamp' }
@@ -125,10 +125,11 @@
       '.w-prog{display:flex;gap:6px;margin:16px 0 4px}',
       '.w-prog i{flex:1;height:7px;border-radius:99px;background:rgba(255,255,255,.22)}',
       '.w-prog i.on{background:linear-gradient(90deg,#e8112d,#e8b84b)}',
-      '.w-faces{display:flex;gap:10px;margin-top:16px}',
+      '.w-faces{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center}',
       '.w-faces figure{margin:0;text-align:center}',
-      '.w-faces img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top center;border:2.5px solid #f3d489;display:block}',
-      '.w-faces figcaption{font-size:11.5px;font-weight:900;margin-top:4px;color:#ffe9a8}',
+      '.w-faces img{width:52px;height:52px;margin:0 auto;border-radius:50%;object-fit:cover;object-position:top center;border:2.5px solid #f3d489;display:block}',
+      '#panel-seasons{background:linear-gradient(180deg,rgba(8,10,20,.55),rgba(8,10,20,.88)),url(assets/seasons-bg.webp) center top/cover fixed;border-radius:18px;padding:12px}'+
+      '.w-faces figcaption{font-size:11px;max-width:78px;font-weight:900;margin-top:4px;color:#ffe9a8}',
       '.w-play{margin-top:20px;width:100%;border:2px solid #f3d489;border-radius:18px;background:linear-gradient(180deg,#f21c35,#a50d21);color:#fff;font-family:inherit;font-weight:900;font-size:20px;padding:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 16px 38px rgba(165,13,33,.5)}',
       '.w-play:active{transform:scale(.98)}',
       '.w-play[disabled]{background:#3a3a42;border-color:#6a6a76;box-shadow:none;cursor:default}',
@@ -219,7 +220,7 @@
     o.innerHTML = '<div class="box"><h3>مقر الهلال</h3>' +
       'كل بوابة في المقر عالم لوحده، ووش المتطوع المسؤول عليها.<br>' +
       'البوابة النابضة بالأحمر هي اللي جاية، والذهبية خلصتها، والمقفولة بتفتح لما تخلص اللي قبلها.<br>' +
-      'بوابة غرفة العمليات فيها الشهادات واللعب الجماعي.<br>' +
+      'بوابة غرفة العمليات فيها الوردية والشهادات واللعب الجماعي.<br>' +
       'زر «كمّل» بيرجعك لآخر نقطة وقفت عندها.' +
       '<button class="btn btn-red" id="wHelpOk">تمام</button></div>';
     document.body.appendChild(o);
@@ -245,14 +246,14 @@
     var extra = '';
     if (p.id === 'seasons') {
       extra = '<div class="w-faces">' +
-        [['gharam-approve.webp', 'غرام · ٢'], ['nour-approve.webp', 'نور · ٣'], ['rahma-approve.webp', 'رحمة · ٤']]
+        [['haneen-welcome.webp', 'الشارة — مع حنين'], ['gharam-approve.webp', 'السيل — مع غرام'], ['nour-approve.webp', 'ليلة على الدائري — مع نور'], ['rahma-approve.webp', '٣:٠٩ — مع رحمة']]
           .map(function (f) { return '<figure><img src="assets/' + f[0] + '" alt="' + f[1] + '"><figcaption>' + f[1] + '</figcaption></figure>'; }).join('') + '</div>';
     }
     var body;
     if (p.hq) {
       body = '<div class="w-grid">' +
-        [['satellite', 'غرفة العمليات والشهادات', 'btnOps'], ['hand', 'لعب جماعي تعاوني', 'btnCoop'],
-         ['map', 'وضع المناوبة', 'btnShift'], ['gamepad', 'ألعاب تدريب سريعة', 'btnGames'],
+        [['satellite', 'غرفة العمليات', 'btnOps'], ['hand', 'لعب جماعي تعاوني', 'btnCoop'],
+         ['gamepad', 'ألعاب تدريب سريعة', 'btnGames'],
          ['book', 'مكتبة المعرفة', 'btnLibrary'], ['compass', 'مسيرتي', 'btnCareer']]
           .map(function (g) { return '<button data-w-btn="' + g[2] + '">' + ic(g[0], 24) + esc(g[1]) + '</button>'; }).join('') + '</div>';
     } else if (state === 'locked') {
