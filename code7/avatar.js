@@ -80,6 +80,15 @@
       reactOk: { id: 'H-310', text: 'أيوه كده! أول سؤال في أي ناقلة وقود: شايلة إيه؟ — الحمولة هي اللي بتحدد كل قرار بعد كده!' },
       reactBad: { id: 'H-311', text: 'خد بالك! عدد المصابين مهم، بس لو دخلت على مادة خطرة وانت مش عارفها — ممكن تبقى انت المصاب الجاي!' },
       gold: null },
+    rahma: { name: 'رحمة', role: 'متطوعة الموسم الرابع', img: 'assets/rahma-approve.webp', imgTalk: 'assets/rahma-explain.webp', scene: '٣:٠٩ — الموسم الرابع',
+      open: { id: null, text: 'أنا رحمة، معاك في الموسم الرابع. الأرض بتهتز دلوقتي وانت في مقر الفرع — تعمل إيه؟' },
+      replies: [
+        { t: 'انبطح، غطّي راسي، واتمسّك تحت مكتب ثابت لحد ما الاهتزاز يقف', ok: true },
+        { t: 'أجري على السلم وأنزل بسرعة قبل هزة تانية', ok: false },
+        { t: 'أقف تحت حلق الباب وأستنى', ok: false }],
+      reactOk: { id: 'H-410', text: 'أيوه كده! الجرى وقت الاهتزاز هو اللي بيوقّع الناس على السلالم وتحت الزجاج — انبطح، غطّي، اتمسّك… وبعد ما يقف، اتحرك!' },
+      reactBad: { id: 'H-411', text: 'وقّف! السلم وقت الهزة مصيدة، وحلق الباب مش حماية في المباني الحديثة — مكانك تحت غطا ثابت لحد ما الأرض تسكت!' },
+      gold: null },
     hana: { name: 'هنا', role: 'متطوعة الإنعاش', img: 'assets/hana-approve.webp', imgTalk: 'assets/hana-explain.webp', scene: 'محاكاة الإنعاش القلبي الرئوي',
       open: { id: null, text: 'أنا هنا، معاك في محاكاة الإنعاش. مصاب واقع ومش بيستجيب ومش بيتنفس طبيعي — أول حاجة تعملها إيه؟' },
       replies: [
@@ -288,6 +297,7 @@
     if (/^reema-/.test(img)) return 'reema';
     if (/^nour-/.test(img)) return 'nour';
     if (/^gharam-/.test(img)) return 'gharam';
+    if (/^rahma-/.test(img)) return 'rahma';
     if (/^hana-/.test(img)) return 'hana';
     if (/^haneen-/.test(img)) return 'haneen';
     return null;

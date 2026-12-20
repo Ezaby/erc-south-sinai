@@ -12,7 +12,7 @@ try { sb.auth.onAuthStateChange((evName) => { if (evName === 'PASSWORD_RECOVERY'
 const RECORDED = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007','H-010','H-011','H-012','H-013','H-014','H-015','H-020','H-021','H-022','H-023','H-024','H-030','H-031','H-032','H-033','H-034','H-040','H-041','H-045','H-046','H-047','H-050','H-051','H-055','H-056','H-057','H-058','H-059','H-060','H-061','H-062','H-063','H-064','H-070','H-071','H-072','H-075','H-080','H-090','H-100','H-101','H-102','H-110','H-111','H-112','H-113','H-114','H-115','H-116','H-120','H-121','H-122','H-123','H-124','H-125','H-130','H-131','H-132','H-133','H-134','H-135','H-140','H-141','H-142','H-143','H-144','H-145','H-150','H-151','H-152','H-153','H-154','H-155','H-160','H-161','H-162','H-163','H-164','H-165','H-170','H-171','H-172','H-173','H-174','H-180','H-181','H-200','H-201','H-210','H-211','H-212','H-213','H-214','H-215','H-220','H-221','H-222','H-223','H-224','H-225','H-230','H-231','H-232','H-233','H-234','H-235','H-236','H-240','H-241','H-242','H-243','H-244','H-245','H-260','H-261','H-262','H-263','H-264','H-265','H-270','H-271','H-290','H-291','H-292','H-293','H-294','H-295','H-296','H-297',
 /* season 3 — decision replies recorded for real by volunteer Nour (2026-12-13, pack 04), replacing the generated voice. The 17 Haneen core lines (H-300..304, H-316, H-326, H-327, H-336, H-346, H-352, H-353, H-356, H-366, H-376, H-386, H-396) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
 'H-310','H-311','H-312','H-313','H-314','H-315','H-320','H-321','H-322','H-323','H-324','H-325','H-330','H-331','H-332','H-333','H-334','H-335','H-340','H-341','H-342','H-343','H-344','H-345','H-350','H-351','H-354','H-355','H-360','H-361','H-362','H-363','H-364','H-365','H-370','H-371','H-372','H-373','H-374','H-375','H-380','H-381','H-382','H-383','H-384','H-385','H-390','H-391','H-392','H-393','H-394','H-395',
-/* season 4 — Asmaa decision replies only. The 15 Haneen core lines (H-400..404, H-416, H-426, H-436, H-442, H-443, H-446, H-456, H-466, H-476, H-486) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
+/* season 4 — real volunteer Rahma decision replies (2026-12-20, 46/46 recordings), replacing the generated voice. The 15 Haneen core lines (H-400..404, H-416, H-426, H-436, H-442, H-443, H-446, H-456, H-466, H-476, H-486) are intentionally NOT here: they stay silent/text-only until Haneen records them, then add the id + drop the mp3 in audio/. */
 'H-410','H-411','H-412','H-413','H-414','H-415','H-420','H-421','H-422','H-423','H-424','H-425','H-430','H-431','H-432','H-433','H-434','H-435','H-440','H-441','H-444','H-445','H-450','H-451','H-452','H-453','H-454','H-455','H-460','H-461','H-462','H-463','H-464','H-465','H-470','H-471','H-472','H-473','H-474','H-475','H-480','H-481','H-482','H-483','H-484','H-485',
 /* free-training volunteer recordings (pack 12, received 2026-12-13) */
 'BANK-01-W','BANK-01-G','BANK-02-W','BANK-02-G','BANK-03-W','BANK-03-G','BANK-04-W','BANK-04-G','BANK-05-W','BANK-05-G','BANK-06-W','BANK-06-G','BANK-07-W','BANK-07-G','BANK-08-W','BANK-08-G','BANK-09-W','BANK-09-G','BANK-10-W','BANK-10-G','BANK-11-W','BANK-11-G','BANK-12-W','BANK-12-G','BANK-13-W','BANK-13-G','BANK-14-W','BANK-14-G','BANK-15-W','BANK-15-G','BANK-16-W','BANK-16-G','BANK-17-W','BANK-17-G','BANK-18-W','BANK-18-G','BANK-19-W','BANK-19-G','BANK-20-W','BANK-20-G','SIM-01-W','SIM-01-G','SIM-02-W','SIM-02-G','SIM-03-W','SIM-03-G','SIM-04-W','SIM-04-G','SIM-05-W','SIM-05-G','SIM-06-W','SIM-06-G','SIM-07-W','SIM-07-G','SIM-08-W','SIM-08-G','SIM-09-W','SIM-09-G','SIM-10-W','SIM-10-G','SIM-11-W','SIM-11-G','SIM-12-W','SIM-12-G','SIM-13-W','SIM-13-G','SIM-14-W','SIM-14-G',
@@ -341,23 +341,29 @@ const HANEEN_LINES = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H
 const GHARAM_LINES = new Set(['H-210','H-211','H-212','H-213','H-214','H-215','H-220','H-221','H-222','H-223','H-224','H-225','H-230','H-231','H-232','H-233','H-234','H-235','H-240','H-241','H-242','H-243','H-244','H-245','H-260','H-261','H-262','H-263','H-264','H-265','H-292','H-293','H-294','H-295','H-296','H-297']);
 /* season 3 decision replies: real volunteer Nour — her avatar + name, pose by outcome (even code = correct, odd = wrong) */
 const NOUR_LINES = new Set(['H-310','H-311','H-312','H-313','H-314','H-315','H-320','H-321','H-322','H-323','H-324','H-325','H-330','H-331','H-332','H-333','H-334','H-335','H-340','H-341','H-342','H-343','H-344','H-345','H-350','H-351','H-354','H-355','H-360','H-361','H-362','H-363','H-364','H-365','H-370','H-371','H-372','H-373','H-374','H-375','H-380','H-381','H-382','H-383','H-384','H-385','H-390','H-391','H-392','H-393','H-394','H-395']);
+/* season 4 decision replies: real volunteer Rahma (2026-12-20, 46/46 recordings)
+   — her avatar + name replace the generic volunteer. */
+const RAHMA_LINES = new Set(['H-410','H-411','H-412','H-413','H-414','H-415','H-420','H-421','H-422','H-423','H-424','H-425','H-430','H-431','H-432','H-433','H-434','H-435','H-440','H-441','H-444','H-445','H-450','H-451','H-452','H-453','H-454','H-455','H-460','H-461','H-462','H-463','H-464','H-465','H-470','H-471','H-472','H-473','H-474','H-475','H-480','H-481','H-482','H-483','H-484','H-485']);
 function setBubble(container, line, img) {
   const mine = HANEEN_LINES.has(line.id);
   const nour = NOUR_LINES.has(line.id);
   const nourOk = nour && parseInt(line.id.slice(2), 10) % 2 === 0;
   const gharam = GHARAM_LINES.has(line.id);
   const gharamOk = gharam && parseInt(line.id.slice(2), 10) % 2 === 0;
+  const rahma = RAHMA_LINES.has(line.id);
+  const rahmaOk = rahma && parseInt(line.id.slice(2), 10) % 2 === 0;
   /* real volunteers are the face of their section (Mohamed, 2026-12-13):
      an explicit avatar img (reema-/hassan-/nour-*) is honoured with the
      volunteer's own name — never the generic volunteer image/label. */
-  const vol = !mine && !nour && !gharam && img ? (/^reema-/.test(img) ? ['ريما — متطوعة المواقف السريعة','ريما']
+  const vol = !mine && !nour && !gharam && !rahma && img ? (/^reema-/.test(img) ? ['ريما — متطوعة المواقف السريعة','ريما']
     : /^hassan-/.test(img) ? ['حسن — متطوع التدريب الحر','حسن']
     : /^nour-/.test(img) ? ['نور — متطوعة الموسم الثالث','نور']
     : /^gharam-/.test(img) ? ['غرام — متطوعة الموسم الثاني','غرام']
+    : /^rahma-/.test(img) ? ['رحمة — متطوعة الموسم الرابع','رحمة']
     : /^weekly-/.test(img) ? ['متطوعة المهمة الأسبوعية','متطوعة المهمة الأسبوعية'] : null) : null;
-  container.innerHTML = bubbleHTML(mine ? img : nour ? (nourOk ? 'nour-approve.webp' : 'nour-warning.webp') : gharam ? (gharamOk ? 'gharam-approve.webp' : 'gharam-warning.webp') : vol ? img : 'volunteer.webp',
-    mine ? 'القائدة حنين' : nour ? 'نور — متطوعة الموسم الثالث' : gharam ? 'غرام — متطوعة الموسم الثاني' : vol ? vol[0] : 'متطوعة الهلال الأحمر');
-  if (nour || gharam || vol) { const im = container.querySelector('.haneen-row img'); if (im) im.alt = nour ? 'نور' : gharam ? 'غرام' : vol[1]; }
+  container.innerHTML = bubbleHTML(mine ? img : nour ? (nourOk ? 'nour-approve.webp' : 'nour-warning.webp') : gharam ? (gharamOk ? 'gharam-approve.webp' : 'gharam-warning.webp') : rahma ? (rahmaOk ? 'rahma-approve.webp' : 'rahma-warning.webp') : vol ? img : 'volunteer.webp',
+    mine ? 'القائدة حنين' : nour ? 'نور — متطوعة الموسم الثالث' : gharam ? 'غرام — متطوعة الموسم الثاني' : rahma ? 'رحمة — متطوعة الموسم الرابع' : vol ? vol[0] : 'متطوعة الهلال الأحمر');
+  if (nour || gharam || rahma || vol) { const im = container.querySelector('.haneen-row img'); if (im) im.alt = nour ? 'نور' : gharam ? 'غرام' : rahma ? 'رحمة' : vol[1]; }
   const aud = typewrite(container.querySelector('.txt'), line.text, line.id);
   // tapping the speech bubble itself also settles the line (skip) — the bubble
   // is never a decision surface, so this cannot eat a two-tap decision
@@ -863,7 +869,7 @@ function renderHome() {
       <div class="sb-body"><div class="sb-title">الموسم ${AR(s.num)}: «${s.title}»</div>
       <div class="sb-meta">${sDone ? 'خلّصت ' + AR(sDone) + ' من ' + AR(s.episodes.length) + ' حلقات' : 'لسه ما بدأتش'} · ★ ${AR(sStars)} من ${AR(sMax)}</div>
       <div class="sb-bar"><i style="width:${sMax ? Math.round(sStars / sMax * 100) : 0}%"></i></div>
-      ${s.num===2?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/gharam-approve.webp" alt="غرام" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">مع غرام — متطوعة الموسم الثاني</span>':''}${s.num===3?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/nour-approve.webp" alt="نور" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">مع نور — متطوعة الموسم الثالث</span>':''}${locked ? '<span class="sb-lock">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}</div>`;
+      ${s.num===2?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/gharam-approve.webp" alt="غرام" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">مع غرام — متطوعة الموسم الثاني</span>':''}${s.num===3?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/nour-approve.webp" alt="نور" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">مع نور — متطوعة الموسم الثالث</span>':''}${s.num===4?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/rahma-approve.webp" alt="رحمة" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">مع رحمة — متطوعة الموسم الرابع</span>':''}${locked ? '<span class="sb-lock">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}</div>`;
     j.appendChild(h);
     if (si > curSi && !isOwner()) return; // name-only season: banner above, no episode rows
     // v8: episodes as a journey path — node state + cinematic card per episode
@@ -989,6 +995,11 @@ function startEpisode(season, ep) {
     const gStrip = document.createElement('div');
     gStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/gharam-approve.webp" alt="غرام" style="width:52px;height:64px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid var(--red)"><div><b style="color:var(--red-hi)">غرام معاك</b><div style="font-size:13px;color:var(--muted)">متطوعة الموسم الثاني — هترد عليك بصوتها بعد قرارك</div></div></div>';
     body.appendChild(gStrip);
+  }
+  if (season.num === 4) {
+    const rStrip = document.createElement('div');
+    rStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/rahma-approve.webp" alt="رحمة" style="width:52px;height:64px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid var(--red)"><div><b style="color:var(--red-hi)">رحمة معاك</b><div style="font-size:13px;color:var(--muted)">متطوعة الموسم الرابع — هترد عليك بصوتها بعد قرارك</div></div></div>';
+    body.appendChild(rStrip);
   }
   const introLines = [];
   const firstInSeason = !P.seen_seasons.includes(season.id);
@@ -1529,6 +1540,12 @@ async function finishEpisode(failed) {
     setBubble(gw, {id: null, text: stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.'}, stars >= 2 ? 'gharam-celebrate.webp' : 'gharam-calm.webp');
     const _gw = gw.querySelector('.who'); if (_gw) _gw.textContent = 'غرام — متطوعة الموسم الثاني';
     const _gi = gw.querySelector('.haneen-row img'); if (_gi) _gi.alt = 'غرام';
+  }
+  if (EP.season.num === 4) {
+    const rw = document.createElement('div'); rw.style.marginTop = '12px'; body.appendChild(rw);
+    setBubble(rw, {id: null, text: stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.'}, stars >= 2 ? 'rahma-celebrate.webp' : 'rahma-calm.webp');
+    const _rw = rw.querySelector('.who'); if (_rw) _rw.textContent = 'رحمة — متطوعة الموسم الرابع';
+    const _ri = rw.querySelector('.haneen-row img'); if (_ri) _ri.alt = 'رحمة';
   }
   if (streakLine) { const w2 = document.createElement('div'); w2.style.marginTop = '12px'; body.appendChild(w2); setBubble(w2, streakLine, 'haneen-celebrate.webp'); }
   if (newRank !== oldRank) {
