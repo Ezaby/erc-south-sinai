@@ -10,11 +10,11 @@
     { k: 'fam', name: 'روابط أسرية', col: '#4aa3e8', icon: '<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5" fill="none" stroke-width="2"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 15.2c2.6.2 4.6 1.7 5.3 4.8" fill="none" stroke-width="2"/>' }
   ];
   const CITIES = {
-    rassudr: { name: 'رأس سدر', x: 38, y: 90, travel: 16 }, abuzenima: { name: 'أبو زنيمة', x: 98, y: 142, travel: 12 },
-    aburudeis: { name: 'أبو رديس', x: 106, y: 226, travel: 9 }, eltor: { name: 'الطور', x: 156, y: 338, travel: 4 },
-    catherine: { name: 'سانت كاترين', x: 207, y: 259, travel: 13 }, sharm: { name: 'شرم الشيخ', x: 215, y: 423, travel: 11 },
-    dahab: { name: 'دهب', x: 308, y: 277, travel: 17 }, nuweiba: { name: 'نويبع', x: 308, y: 132, travel: 21 },
-    taba: { name: 'طابا', x: 343, y: 58, travel: 24 }
+    rassudr: { name: 'رأس سدر', x: 78, y: 79, travel: 16 }, abuzenima: { name: 'أبو زنيمة', x: 125, y: 181, travel: 12 },
+    aburudeis: { name: 'أبو رديس', x: 134, y: 208, travel: 9 }, eltor: { name: 'الطور', x: 186, y: 328, travel: 4 },
+    catherine: { name: 'سانت كاترين', x: 228, y: 269, travel: 13 }, sharm: { name: 'شرم الشيخ', x: 269, y: 387, travel: 11 },
+    dahab: { name: 'دهب', x: 292, y: 278, travel: 17 }, nuweiba: { name: 'نويبع', x: 308, y: 184, travel: 21 },
+    taba: { name: 'طابا', x: 337, y: 98, travel: 24 }
   };
   const POOL = [
     ['sharm','med',2,0,'ضربة شمس عند الشاطئ'],['dahab','med',3,1,'حادث طريق: نزيف في الرجل'],
