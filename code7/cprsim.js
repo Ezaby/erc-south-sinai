@@ -22,8 +22,11 @@
    The module awards NO points itself — the caller maps the result onto its
    own existing scoring (lab: 15/8/3 + badge; episodes: the decision's own
    ok/bad outcome through applyOutcome). No double-counting.
-   Voice: NO new audio is generated or played for coaching — text + the
-   speaker's existing expression portraits only (Haneen's voice untouchable).
+   Voice: هنا (Hana), the CPR volunteer (Mohamed 2026-12-20), recorded the
+   reaction lines CPR-R01..R47 (pack 07); coach() plays her real recorded
+   line for each reaction, one at a time, tap the bubble to skip. Lines
+   R24/R25/R28 were not in the received set — those stay text-only until
+   they arrive. Haneen's voice is untouched and not used here.
    The CPR press is exempt from two-tap by the owner's standing rule.
 
    VISUALS (rebuild 2026-12-10, Mohamed: «عايز حاجة واقعية»): the stage is a
@@ -149,6 +152,7 @@
     if (!cur) return;
     var s = cur; cur = null;
     s.dead = true;
+    if (s.stopCoachAudio) s.stopCoachAudio();
     if (s.tick) clearInterval(s.tick);
     if (s.guideIv) { clearInterval(s.guideIv); clearTimeout(s.guideIv); }
     if (s.breathAnim) clearInterval(s.breathAnim);
@@ -164,7 +168,7 @@
     stop();
     if (!container) { if (onDone) onDone({ outcome: 'died', grade: 'poor', quality: 0 }); return; }
     opts = opts || {};
-    var spk = opts.speaker || { name: 'القائدة حنين', neutral: 'haneen-focus.webp', serious: 'haneen-serious.webp', proud: 'haneen-proud.webp' };
+    var spk = opts.speaker || { name: 'هنا — متطوعة الإنعاش', neutral: 'hana-calm.webp', serious: 'hana-warning.webp', proud: 'hana-approve.webp', celebrate: 'hana-celebrate.webp' };
 
     var S = {
       dead: false, phase: 'setup', /* setup|check|comp|breath|done */
@@ -194,6 +198,7 @@
     /* ---------------- DOM: realistic scene stage ---------------- */
     container.innerHTML =
       '<div class="card cpr-wrap"><h3 style="margin-top:0">🫀 إنعاش قلبي رئوي — محاكاة كاملة</h3>' +
+      '<div class="cpr-strip" style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><img draggable="false" src="assets/' + spk.neutral + '" alt="" style="width:52px;height:65px;object-fit:cover;object-position:center 15%;border-radius:12px;border:2px solid rgba(212,164,55,.75)"><div><b>' + spk.name + '</b><div style="font-size:12.5px;opacity:.85">معاك بصوتها الحقيقي في كل خطوة — إيدك هي الفرق</div></div></div>' +
       '<div class="cpr-stage" id="cprStage" aria-label="مشهد الإنعاش">' +
         '<div class="cpr-loading" id="cprLoading">⏳ بنجهّز المشهد…</div>' +
         '<img draggable="false" class="cpr-scene" id="cprScene" src="assets/cpr-scene.webp" alt="">' +
@@ -272,12 +277,26 @@
      'assets/fx/cpr-chest.webp', 'assets/fx/cpr-aed.webp',
      'assets/fx/cpr-recovery.webp'].forEach(function (u) { var i = new Image(); i.src = u; });
 
-    function coach(text, mood) {
+    var coachAudio = null, coachCode = '';
+    function stopCoachAudio() { if (coachAudio) { try { coachAudio.pause(); } catch (e) {} coachAudio = null; } coachCode = ''; }
+    S.stopCoachAudio = stopCoachAudio;
+    function coach(text, mood, code) {
       if (S.dead) return;
       coachTxt.textContent = text;
-      var img = mood === 'serious' ? spk.serious : mood === 'proud' ? spk.proud : spk.neutral;
+      var img = mood === 'serious' ? spk.serious : mood === 'proud' ? (spk.celebrate || spk.proud) : mood === 'approve' ? spk.proud : spk.neutral;
       if (coachImg.getAttribute('src') !== 'assets/' + img) coachImg.setAttribute('src', 'assets/' + img);
+      /* هنا's real recorded reaction, one voice at a time; same line already
+         playing is not restarted (repeated press warnings). Tap bubble = skip. */
+      var muted = false; try { muted = (typeof SETTINGS !== 'undefined' && SETTINGS.muted); } catch (e) {}
+      if (!code || muted) { if (!code) stopCoachAudio(); return; }
+      if (coachAudio && coachCode === code && !coachAudio.paused && !coachAudio.ended) return;
+      stopCoachAudio();
+      try { if (typeof stopLineAudio === 'function') stopLineAudio(); } catch (e) {}
+      coachCode = code;
+      coachAudio = new Audio('audio/' + code + '.mp3');
+      var pr = coachAudio.play(); if (pr && pr.catch) pr.catch(function () {});
     }
+    coachImg.parentNode.addEventListener('click', function () { stopCoachAudio(); });
     function shake() { stage.classList.remove('cpr-shake'); void stage.offsetWidth; stage.classList.add('cpr-shake'); buzz(40); }
     function ring(id, on) { var r = $(id); if (r) r.classList.toggle('on', !!on); }
     function syncStepBtns() {
@@ -397,27 +416,27 @@
     function doRespond() {
       if (S.dead || S.phase !== 'setup' || S.responded) return;
       S.responded = true; buzz(15);
-      coach('ناديت وهزيت كتفه بلطف… مفيش أي استجابة. اطلب النجدة فورًا.', 'serious');
+      coach('ناديت وهزيت كتفه بلطف… مفيش أي استجابة. اطلب النجدة فورًا.', 'serious', 'CPR-R01');
       syncStepBtns();
     }
     function doCall() {
       if (S.dead || S.phase !== 'setup' || S.called) return;
-      if (!S.responded) { coach('الأول نادِ عليه وهزّ كتفه — اتأكد إنه فعلًا مش بيستجيب.', 'serious'); shake(); return; }
+      if (!S.responded) { coach('الأول نادِ عليه وهزّ كتفه — اتأكد إنه فعلًا مش بيستجيب.', 'serious', 'CPR-R02'); shake(); return; }
       S.called = true; buzz(15);
-      coach('وزّع المهام على ناس بعينهم: «إنت اطلب الإسعاف ١٢٣» و«إنت هات جهاز الصدمات». دلوقتي افتح مجرى التنفس: ارفع الدقن وميّل الراس لورا.', 'serious');
+      coach('وزّع المهام على ناس بعينهم: «إنت اطلب الإسعاف ١٢٣» و«إنت هات جهاز الصدمات». دلوقتي افتح مجرى التنفس: ارفع الدقن وميّل الراس لورا.', 'serious', 'CPR-R03');
       syncStepBtns();
     }
     function doAirway() {
       if (S.dead || S.phase !== 'setup' || S.airway) return;
-      if (!S.responded) { coach('الأول نادِ عليه وهزّ كتفه — اتأكد إنه مش بيستجيب.', 'serious'); shake(); return; }
-      if (!S.called) { coach('اطلب الإسعاف ١٢٣ الأول — كل دقيقة من غير إسعاف في الطريق بتفرق.', 'serious'); shake(); return; }
+      if (!S.responded) { coach('الأول نادِ عليه وهزّ كتفه — اتأكد إنه مش بيستجيب.', 'serious', 'CPR-R04'); shake(); return; }
+      if (!S.called) { coach('اطلب الإسعاف ١٢٣ الأول — كل دقيقة من غير إسعاف في الطريق بتفرق.', 'serious', 'CPR-R05'); shake(); return; }
       S.airway = true; buzz(20);
-      coach('مجرى التنفس اتفتح. بفحص التنفس…', 'neutral');
+      coach('مجرى التنفس اتفتح. بفحص التنفس…', 'neutral', 'CPR-R06');
       syncStepBtns(); renderBody();
       S.phase = 'check';
       S.checkTimer = setTimeout(function () {
         if (S.dead) return;
-        coach('فيه شهقات متقطعة بس — ده مش تنفس طبيعي، دي علامة توقف قلب. ابدأ الضغطات على نص الصدر — اضغط لتحت بجد لعمق ٥–٦ سم، وسيب الصدر يرجع كامل، بإيقاع ١٠٠–١٢٠ في الدقيقة.', 'serious');
+        coach('فيه شهقات متقطعة بس — ده مش تنفس طبيعي، دي علامة توقف قلب. ابدأ الضغطات على نص الصدر — اضغط لتحت بجد لعمق ٥–٦ سم، وسيب الصدر يرجع كامل، بإيقاع ١٠٠–١٢٠ في الدقيقة.', 'serious', 'CPR-R07');
         S.phase = 'comp'; S.cycle = 1; S.count = 0; S.taps = []; S.lastCompT = 0;
         stepsRow.style.display = 'none';
         syncStepBtns(); renderBody();
@@ -426,9 +445,9 @@
     }
     function refuseChest() {
       S.violations++;
-      if (!S.responded) coach('استنى — نادِ عليه وهزّ كتفه الأول، اتأكد إنه مش بيستجيب.', 'serious');
-      else if (!S.called) coach('استنى — اطلب الإسعاف ١٢٣ الأول قبل ما تبدأ.', 'serious');
-      else coach('افتح مجرى التنفس الأول — ارفع الدقن وميّل الراس لورا، وبعدين اضغط.', 'serious');
+      if (!S.responded) coach('استنى — نادِ عليه وهزّ كتفه الأول، اتأكد إنه مش بيستجيب.', 'serious', 'CPR-R08');
+      else if (!S.called) coach('استنى — اطلب الإسعاف ١٢٣ الأول قبل ما تبدأ.', 'serious', 'CPR-R09');
+      else coach('افتح مجرى التنفس الأول — ارفع الدقن وميّل الراس لورا، وبعدين اضغط.', 'serious', 'CPR-R10');
       shake();
     }
 
@@ -445,12 +464,12 @@
       var key = band + (depth < 0.6 ? '-shallow' : '');
       if (key === S.coachKey || S.phase !== 'comp') return;
       S.coachKey = key;
-      if (depth < 0.6) { coach('اضغط لتحت بجد وافضل دايس لحد ما الصدر ينزل ٥–٦ سم — اللمسة السريعة مش بتوصل دم.', 'serious'); return; }
-      if (band === 'slow') coach('بطيء — زوّد السرعة شوية. الهدف ١٠٠–١٢٠ في الدقيقة.', 'serious');
-      else if (band === 'near') coach('قرّبت — زوّد سنة كمان وادخل في المعدل.', 'neutral');
-      else if (band === 'ok') coach('تمام، اثبت على كده ✅ إيقاع وعمق مظبوطين.', 'proud');
-      else if (band === 'fast') coach('سريع شوية — هدّي سنة وخليك في المعدل.', 'neutral');
-      else if (band === 'frantic') coach('سريع أوي — كده الدوسات بتبقى ضحلة. هدّي واضغط أقوى.', 'serious');
+      if (depth < 0.6) { coach('اضغط لتحت بجد وافضل دايس لحد ما الصدر ينزل ٥–٦ سم — اللمسة السريعة مش بتوصل دم.', 'serious', 'CPR-R11'); return; }
+      if (band === 'slow') coach('بطيء — زوّد السرعة شوية. الهدف ١٠٠–١٢٠ في الدقيقة.', 'serious', 'CPR-R12');
+      else if (band === 'near') coach('قرّبت — زوّد سنة كمان وادخل في المعدل.', 'neutral', 'CPR-R13');
+      else if (band === 'ok') coach('تمام، اثبت على كده ✅ إيقاع وعمق مظبوطين.', 'approve', 'CPR-R14');
+      else if (band === 'fast') coach('سريع شوية — هدّي سنة وخليك في المعدل.', 'neutral', 'CPR-R15');
+      else if (band === 'frantic') coach('سريع أوي — كده الدوسات بتبقى ضحلة. هدّي واضغط أقوى.', 'serious', 'CPR-R16');
     }
     /* ---- real press: chest travels down while held, recoils on release.
        Full 5–6 cm needs ~300 ms of sustained press; a flick barely dents
@@ -497,10 +516,10 @@
       }
       if (S.phase === 'aed' && (S.aedStage === 'analysis' || S.aedStage === 'shock')) {
         S.aedViolations++;
-        coach('ابعد إيدك! محدش يلمس المصاب وقت التحليل والصدمة.', 'serious'); shake(); return;
+        coach('ابعد إيدك! محدش يلمس المصاب وقت التحليل والصدمة.', 'serious', 'CPR-R17'); shake(); return;
       }
       if (S.phase === 'setup' || S.phase === 'check') { refuseChest(); return; }
-      if (S.phase === 'breath') { coach('دلوقتي وقت النفسين — انفخ نفسين وبعدين ارجع للضغطات على طول.', 'serious'); shake(); return; }
+      if (S.phase === 'breath') { coach('دلوقتي وقت النفسين — انفخ نفسين وبعدين ارجع للضغطات على طول.', 'serious', 'CPR-R18'); shake(); return; }
       if (S.phase !== 'comp') return;
       var now = Date.now();
       S.pressing = true; S.recoiling = false;
@@ -578,17 +597,17 @@
         var dir = Math.abs(S._lastDY || 0) > Math.abs(S._lastDX || 0)
           ? ((S._lastDY || 0) < 0 ? 'إيدك عالية — نزّلها لنص الصدر، على عظمة القص من تحت.' : 'إيدك نازلة على البطن — طلّعها لنص الصدر.')
           : ((S._lastDX || 0) < 0 ? 'إيدك مايلة — حطّها في نص الصدر بالظبط.' : 'إيدك مايلة على الضلوع — رجّعها لنص الصدر.');
-        if (S.coachKey !== 'handpos') { S.coachKey = 'handpos'; coach(dir, 'serious'); }
+        if (S.coachKey !== 'handpos') { S.coachKey = 'handpos'; coach(dir, 'serious', dir.indexOf('عالية') > -1 ? 'CPR-R44' : dir.indexOf('البطن') > -1 ? 'CPR-R45' : dir.indexOf('الضلوع') > -1 ? 'CPR-R47' : 'CPR-R46'); }
       } else if (S.consecLean >= 4) {
-        if (S.coachKey !== 'leaning') { S.coachKey = 'leaning'; coach('سيب الصدر يرجع كامل بين كل ضغطة والتانية — ما تتّكيش عليه.', 'serious'); }
+        if (S.coachKey !== 'leaning') { S.coachKey = 'leaning'; coach('سيب الصدر يرجع كامل بين كل ضغطة والتانية — ما تتّكيش عليه.', 'serious', 'CPR-R19'); }
       } else if (S.consecShallow >= 4) {
-        if (S.coachKey !== 'shallow') { S.coachKey = 'shallow'; coach('اضغط لتحت بجد وافضل دايس لحد ما الصدر ينزل ٥–٦ سم — اللمسة السريعة مش بتوصل دم.', 'serious'); }
+        if (S.coachKey !== 'shallow') { S.coachKey = 'shallow'; coach('اضغط لتحت بجد وافضل دايس لحد ما الصدر ينزل ٥–٦ سم — اللمسة السريعة مش بتوصل دم.', 'serious', 'CPR-R11'); }
       } else if (S.coachKey === 'handpos' || S.coachKey === 'leaning' || S.coachKey === 'shallow') {
-        S.coachKey = ''; coach('تمام، كده صح ✅ كمّل بنفس الإيقاع.', 'proud');
+        S.coachKey = ''; coach('تمام، كده صح ✅ كمّل بنفس الإيقاع.', 'approve', 'CPR-R20');
       } else coachForBand(bandOf(S.rate), depth);
       if (S.cycle >= 2 && !S.switched && !S.fatigueWarned && S.count >= 6) {
         S.fatigueWarned = true;
-        coach('إيدك تعبت والعمق بيقل من غير ما تحس — عشان كده بنبدّل الضاغط كل دقيقتين. كمّل لحد التبديلة الجاية.', 'serious');
+        coach('إيدك تعبت والعمق بيقل من غير ما تحس — عشان كده بنبدّل الضاغط كل دقيقتين. كمّل لحد التبديلة الجاية.', 'serious', 'CPR-R21');
       }
       renderBody();
       if (S.count >= 30) startBreaths();
@@ -600,7 +619,7 @@
       btnBreath.classList.remove('hidden');
       if (!S.switched) { actionRow.classList.remove('hidden'); btnSwitch.classList.remove('hidden'); }
       ring('cprChestRing', false);
-      coach('٣٠ ضغطة ✅ — نفسين إنقاذ: انفخ حوالي ثانية لكل نفس لحد ما الصدر يرتفع، وارجع للضغطات بسرعة.', 'neutral');
+      coach('٣٠ ضغطة ✅ — نفسين إنقاذ: انفخ حوالي ثانية لكل نفس لحد ما الصدر يرتفع، وارجع للضغطات بسرعة.', 'neutral', 'CPR-R22');
       renderBody();
     }
     function breathDown(ev) {
@@ -614,9 +633,9 @@
       S.breathHolding = false; btnBreath.classList.remove('holding');
       var dur = (Date.now() - S.breathHoldStart) / 1000;
       S.breathsTried++;
-      if (dur >= 0.65 && dur <= 1.7) { S.breathsOk++; S.life = clamp(S.life + 3.2, 0, 92); coach(S.breathsTried >= 2 ? 'نفسين تمام ✅ — ارجع للضغطات فورًا.' : 'نفس كويس — الصدر ارتفع. النفس التاني.', 'proud'); }
-      else if (dur < 0.65) coach('النفس قصير أوي — انفخ حوالي ثانية كاملة لحد ما تشوف الصدر بيترفع.', 'serious');
-      else coach('النفس طويل — ثانية واحدة كفاية، النفس الطويل بيأخّر الضغطات.', 'serious');
+      if (dur >= 0.65 && dur <= 1.7) { S.breathsOk++; S.life = clamp(S.life + 3.2, 0, 92); coach(S.breathsTried >= 2 ? 'نفسين تمام ✅ — ارجع للضغطات فورًا.' : 'نفس كويس — الصدر ارتفع. النفس التاني.', 'approve', S.breathsTried >= 2 ? 'CPR-R42' : 'CPR-R43'); }
+      else if (dur < 0.65) coach('النفس قصير أوي — انفخ حوالي ثانية كاملة لحد ما تشوف الصدر بيترفع.', 'serious', 'CPR-R23');
+      else coach('النفس طويل — ثانية واحدة كفاية، النفس الطويل بيأخّر الضغطات.', 'serious', null) /* CPR-R24 not received yet */;
       chestRise(0);
       renderBody();
       if (S.breathsTried >= 2) endBreathPhase(false);
@@ -626,7 +645,7 @@
       btnSwitch.classList.add('hidden'); actionRow.classList.add('hidden');
       /* AED beat: device delegated at the call step arrives after cycle 1 */
       if (S.cycle === 1 && S.aedStage === 'none') { startAED(); return; }
-      if (missed) coach('عدّى وقت طويل في النفسين — التوقف الطويل بيضر المصاب. ارجع للضغطات وكمل.', 'serious');
+      if (missed) coach('عدّى وقت طويل في النفسين — التوقف الطويل بيضر المصاب. ارجع للضغطات وكمل.', 'serious', null); /* CPR-R25 not received yet */
       /* another cycle, an extension cycle, or the outcome? */
       var q = quality();
       if (S.cycle >= 2) {
@@ -634,14 +653,14 @@
         if (!projected && !S.extensionUsed && S.cycle < 3 && q >= 40 && S.life >= 26) {
           S.extensionUsed = true; S.cycle++;
           S.phase = 'comp'; S.count = 0; S.taps = [];
-          coach('الإسعاف لسه في الطريق — كمّل دورة كمان، لسه فيه فرصة. ارجع للضغطات.', 'serious');
+          coach('الإسعاف لسه في الطريق — كمّل دورة كمان، لسه فيه فرصة. ارجع للضغطات.', 'serious', 'CPR-R26');
           syncStepBtns(); renderBody();
           return;
         }
         finish(); return;
       }
       S.cycle++; S.phase = 'comp'; S.count = 0; S.taps = [];
-      coach('الدورة ' + AR(S.cycle) + ' — كمّل الضغطات بنفس الإيقاع والعمق.', 'neutral');
+      coach('الدورة ' + AR(S.cycle) + ' — كمّل الضغطات بنفس الإيقاع والعمق.', 'neutral', S.cycle === 2 ? 'CPR-R33' : null);
       syncStepBtns(); renderBody();
     }
 
@@ -652,7 +671,7 @@
        pre-shock pause costs survival — see RESEARCH.md). */
     function startAED() {
       S.phase = 'aed'; S.aedStage = 'pads'; S.padsPlaced = 0; S.aedStartT = Date.now();
-      coach('جهاز الصدمات وصل! ركّب اللاصقتين على صدره العريان: واحدة فوق يمين تحت الترقوة، والتانية على جنبه الشمال تحت الإبط.', 'serious');
+      coach('جهاز الصدمات وصل! ركّب اللاصقتين على صدره العريان: واحدة فوق يمين تحت الترقوة، والتانية على جنبه الشمال تحت الإبط.', 'serious', 'CPR-R27');
       ring('cprPadRing1', true); ring('cprPadRing2', true);
       $('cprPadZ1').classList.remove('hidden'); $('cprPadZ2').classList.remove('hidden');
       if (!S.switched) { actionRow.classList.remove('hidden'); btnSwitch.classList.remove('hidden'); }
@@ -660,7 +679,7 @@
       S.aedTimer = setTimeout(function () {
         if (S.dead || S.phase !== 'aed' || S.aedStage !== 'pads') return;
         S.aedStage = 'missed';
-        coach('الجهاز اتأخر في التركيب — ما نوقفش الإنعاش عشانه. ارجع للضغطات وكمل.', 'serious');
+        coach('الجهاز اتأخر في التركيب — ما نوقفش الإنعاش عشانه. ارجع للضغطات وكمل.', 'serious', null); /* CPR-R28 not received yet */
         endAED(false);
       }, 20000);
     }
@@ -670,18 +689,18 @@
       if (z.classList.contains('hidden')) return;
       z.classList.add('hidden'); ring(which === 1 ? 'cprPadRing1' : 'cprPadRing2', false);
       S.padsPlaced++; buzz(15);
-      if (S.padsPlaced === 1) { coach('لاصقة ركبت ✅ — التانية على جنبه الشمال تحت الإبط.', 'neutral'); return; }
+      if (S.padsPlaced === 1) { coach('لاصقة ركبت ✅ — التانية على جنبه الشمال تحت الإبط.', 'neutral', 'CPR-R29'); return; }
       /* both pads on: device frame crossfades in, analysis starts */
       if (aedFrame) aedFrame.style.opacity = '1';
       S.aedStage = 'analysis';
       clearBanner.classList.add('on');
-      coach('الجهاز بيحلّل النبض… ابعدوا، محدش يلمسه!', 'serious');
+      coach('الجهاز بيحلّل النبض… ابعدوا، محدش يلمسه!', 'serious', 'CPR-R30');
       buzz(30);
       S.aedTimer = setTimeout(function () {
         if (S.dead || S.phase !== 'aed') return;
         S.aedStage = 'shock';
         actionRow.classList.remove('hidden'); btnShock.classList.remove('hidden');
-        coach('صدمة مطلوبة ⚡ — اتأكد إن محدش لامسه وادّي الصدمة!', 'serious');
+        coach('صدمة مطلوبة ⚡ — اتأكد إن محدش لامسه وادّي الصدمة!', 'serious', 'CPR-R31');
         buzz(60);
       }, 2800);
     }
@@ -694,7 +713,7 @@
       ecgBlip();
       var pauseSoFar = (Date.now() - S.aedStartT) / 1000;
       S.life = clamp(S.life + (pauseSoFar <= 12 ? 9 : 4), 0, 92);
-      coach('الصدمة اتاخدت ⚡ — ارجع للضغطات فورًا، ما تستناش تشوف النبض!', 'serious');
+      coach('الصدمة اتاخدت ⚡ — ارجع للضغطات فورًا، ما تستناش تشوف النبض!', 'serious', 'CPR-R32');
       endAED(true);
     }
     function endAED(shocked) {
@@ -705,7 +724,7 @@
       btnSwitch.classList.add('hidden'); btnShock.classList.add('hidden');
       actionRow.classList.add('hidden');
       S.cycle = 2; S.phase = 'comp'; S.count = 0; S.taps = [];
-      if (!shocked) coach('الدورة التانية — كمّل الضغطات بنفس الإيقاع والعمق.', 'neutral');
+      if (!shocked) coach('الدورة التانية — كمّل الضغطات بنفس الإيقاع والعمق.', 'neutral', 'CPR-R33');
       syncStepBtns(); renderBody();
     }
     function doSwitch() {
@@ -713,7 +732,7 @@
       if (S.phase !== 'breath' && S.phase !== 'aed') return;
       S.switched = true; buzz(20);
       btnSwitch.classList.add('hidden');
-      coach('بدّلتوا من غير ما الإنعاش يقف ✅ — إيد جديدة بعمق كامل. ده بيحصل كل دقيقتين.', 'proud');
+      coach('بدّلتوا من غير ما الإنعاش يقف ✅ — إيد جديدة بعمق كامل. ده بيحصل كل دقيقتين.', 'approve', 'CPR-R34');
     }
 
     /* ---------------- scoring ---------------- */
@@ -769,7 +788,7 @@
       if (revived) {
         S.ecgState = 'revived';
         S.life = Math.max(S.life, 68);
-        coach('رجع بيتنفس! 🎉 صدره بيتحرك لوحده والإسعاف وصل — بنسلّم الحالة وهو بيتنفس. إيدك هي اللي عملت الفرق.', 'proud');
+        coach('رجع بيتنفس! 🎉 صدره بيتحرك لوحده والإسعاف وصل — بنسلّم الحالة وهو بيتنفس. إيدك هي اللي عملت الفرق.', 'proud', 'CPR-R35');
         if (opts.variant === 'lab') snd('correct');
         /* spontaneous breathing: the chest rises on its own */
         var t0 = Date.now();
@@ -782,7 +801,7 @@
       } else {
         S.ecgState = 'dead';
         S.life = Math.min(S.life, 8);
-        coach('عملنا كل اللي نقدر عليه لحد آخر لحظة… الإسعاف وصل وأكّد إن القلب مرجعش. الإنعاش البدري — مجرى هوا مفتوح وضغطات في المعدل وبالعمق الصح — هو اللي بيفرق بين النتيجتين.', 'serious');
+        coach('عملنا كل اللي نقدر عليه لحد آخر لحظة… الإسعاف وصل وأكّد إن القلب مرجعش. الإنعاش البدري — مجرى هوا مفتوح وضغطات في المعدل وبالعمق الصح — هو اللي بيفرق بين النتيجتين.', 'serious', 'CPR-R36');
         if (opts.variant === 'lab') snd('flatline');
         try { if (typeof window.stopHeartbeat === 'function') window.stopHeartbeat(); } catch (e) {}
       }
@@ -800,7 +819,7 @@
         /* post-ROSC: recovery position + monitoring, pads stay on */
         S.doneTimer = setTimeout(function () {
           if (S.dead) return;
-          coach('بيتنفس طبيعي وبدأ يفوق — حطّه في وضع الإفاقة على جنبه، وسيب لاصقات الجهاز عليه، وراقب تنفسه لحد ما الإسعاف يسلّم.', 'neutral');
+          coach('بيتنفس طبيعي وبدأ يفوق — حطّه في وضع الإفاقة على جنبه، وسيب لاصقات الجهاز عليه، وراقب تنفسه لحد ما الإسعاف يسلّم.', 'neutral', 'CPR-R37');
           actionRow.classList.remove('hidden'); btnRecovery.classList.remove('hidden');
           S.recTimer = setTimeout(function () { showDebrief(); }, 9000);
         }, 2400);
@@ -816,7 +835,7 @@
       if (S.recTimer) clearTimeout(S.recTimer);
       if (recFrame) recFrame.style.opacity = '1';
       if (aedFrame) aedFrame.style.opacity = '0';
-      coach('في وضع الإفاقة ✅ — مجرى الهوا مفتوح والتنفس باين. عينك عليه: لو التنفس وقف، رجّعه على ضهره وارجع للضغطات فورًا.', 'proud');
+      coach('في وضع الإفاقة ✅ — مجرى الهوا مفتوح والتنفس باين. عينك عليه: لو التنفس وقف، رجّعه على ضهره وارجع للضغطات فورًا.', 'approve', 'CPR-R38');
       buzz(20);
       S.recTimer = setTimeout(function () { showDebrief(); }, 3400);
     }
@@ -875,13 +894,13 @@
       else if (S.phase === 'breath') {
         gain = -0.9;
         var el2 = (Date.now() - S.breathPhaseT0) / 1000;
-        if (el2 > 10 && el2 <= 10.2) coach('بسرعة — النفسين وارجع للضغطات، كل ثانية توقف بتفرق.', 'serious');
+        if (el2 > 10 && el2 <= 10.2) coach('بسرعة — النفسين وارجع للضغطات، كل ثانية توقف بتفرق.', 'serious', 'CPR-R39');
         if (el2 > 22) { endBreathPhase(true); return; }
         if (S.breathHolding) chestRise(clamp((Date.now() - S.breathHoldStart) / 1000, 0, 1));
       } else if (S.phase === 'comp') {
         if (S.pressing && Date.now() - S.pressStart > 800 && S.coachKey !== 'holdlong') {
           S.coachKey = 'holdlong';
-          coach('سيب الصدر يرجع كامل واضغط تاني — ضغطة واحدة طويلة مش إنعاش.', 'serious');
+          coach('سيب الصدر يرجع كامل واضغط تاني — ضغطة واحدة طويلة مش إنعاش.', 'serious', 'CPR-R40');
         }
         var since = S.lastCompT ? (Date.now() - S.lastCompT) / 1000 : 99;
         if (since > 2.2 || !S.lastCompT) gain = -2.0;
@@ -889,7 +908,7 @@
           var band = bandOf(S.rate);
           var base = band === 'ok' ? 1.0 : (band === 'near' || band === 'fast') ? 0.55 : band === 'none' ? 0.5 : 0.15;
           gain = base;
-          if (since > 3.2 && S.count > 0 && S.count < 30) coach('كمّل الضغطات — التوقف بيضيّع اللي بنيته!', 'serious');
+          if (since > 3.2 && S.count > 0 && S.count < 30) coach('كمّل الضغطات — التوقف بيضيّع اللي بنيته!', 'serious', 'CPR-R41');
         }
       }
       S.life = clamp(S.life + gain * 0.1, 4, 92);

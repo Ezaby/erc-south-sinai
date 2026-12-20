@@ -21,7 +21,9 @@ const RECORDED = new Set(['H-001','H-002','H-003','H-004','H-005','H-006','H-007
    replies, LAB-MYTH-R01..R12; only LAB-SEQ-R01 still missing (seq completion
    stays text-only until it arrives, then add the id here + drop the mp3) */
 'WEEKLY-CARD-1','WEEKLY-CARD-2','WEEKLY-CARD-3','WEEKLY-CARD-4','WEEKLY-CARD-5','WEEKLY-1-OK','WEEKLY-1-BAD','WEEKLY-2-OK','WEEKLY-2-BAD','WEEKLY-3-OK','WEEKLY-3-BAD',
-'LAB-MYTH-R01','LAB-MYTH-R02','LAB-MYTH-R03','LAB-MYTH-R04','LAB-MYTH-R05','LAB-MYTH-R06','LAB-MYTH-R07','LAB-MYTH-R08','LAB-MYTH-R09','LAB-MYTH-R10','LAB-MYTH-R11','LAB-MYTH-R12']);
+'LAB-MYTH-R01','LAB-MYTH-R02','LAB-MYTH-R03','LAB-MYTH-R04','LAB-MYTH-R05','LAB-MYTH-R06','LAB-MYTH-R07','LAB-MYTH-R08','LAB-MYTH-R09','LAB-MYTH-R10','LAB-MYTH-R11','LAB-MYTH-R12',
+/* CPR volunteer هنا recordings (pack 07, received 2026-12-20): 44/47 — R24/R25/R28 not received yet, text-only until they arrive */
+'CPR-R01','CPR-R02','CPR-R03','CPR-R04','CPR-R05','CPR-R06','CPR-R07','CPR-R08','CPR-R09','CPR-R10','CPR-R11','CPR-R12','CPR-R13','CPR-R14','CPR-R15','CPR-R16','CPR-R17','CPR-R18','CPR-R19','CPR-R20','CPR-R21','CPR-R22','CPR-R23','CPR-R26','CPR-R27','CPR-R29','CPR-R30','CPR-R31','CPR-R32','CPR-R33','CPR-R34','CPR-R35','CPR-R36','CPR-R37','CPR-R38','CPR-R39','CPR-R40','CPR-R41','CPR-R42','CPR-R43','CPR-R44','CPR-R45','CPR-R46','CPR-R47']);
 const METERS = {cas:'سلامة المصابين', trust:'ثقة المجتمع', team:'سلامة الفريق', prin:'الالتزام بالمبادئ'};
 const DIFFS = {calm:{label:'هادئ', secs:0}, pressure:{label:'ضغط', secs:15}, nightmare:{label:'كابوس', secs:8}};
 const VISITOR_DOMAIN = 'code7.ercsinai.app';
@@ -1203,12 +1205,11 @@ function chooseOption(chosen, btn, optsWrap) {
     if (window.C7FS && C7FS.has(EP.ep.id)) host.className = 'fs-cpr-host';
     const fbEl = el('epFeedback');
     if (fbEl && fbEl.parentNode) fbEl.parentNode.insertBefore(host, fbEl); else el('playBody').appendChild(host);
-    const mine = d.okLine && HANEEN_LINES.has(d.okLine.id);
-    const gharamCpr = d.okLine && GHARAM_LINES.has(d.okLine.id);
+    /* هنا is the CPR volunteer everywhere the sim runs (Mohamed 2026-12-20):
+       her face/name/real voice coach the sim; the episode's own season
+       volunteer still owns the decision reaction around it. */
     C7CPR.start(host, { variant: 'episode', syncVitals: true,
-      speaker: mine ? {name: 'القائدة حنين', neutral: 'haneen-focus.webp', serious: 'haneen-serious.webp', proud: 'haneen-proud.webp'}
-                    : gharamCpr ? {name: 'غرام — متطوعة الموسم الثاني', neutral: 'gharam-calm.webp', serious: 'gharam-warning.webp', proud: 'gharam-approve.webp'}
-                    : {name: 'متطوعة الهلال الأحمر', neutral: 'volunteer.webp', serious: 'volunteer-concern.webp', proud: 'volunteer.webp'}
+      speaker: {name: 'هنا — متطوعة الإنعاش', neutral: 'hana-calm.webp', serious: 'hana-warning.webp', proud: 'hana-approve.webp', celebrate: 'hana-celebrate.webp'}
     }, res => {
       EP._cprJustSimmed = true; // the sim WAS the visible consequence — don't replay the spec animation too
       if (host.className === 'fs-cpr-host') host.remove(); // FS overlay must yield to feedback + next

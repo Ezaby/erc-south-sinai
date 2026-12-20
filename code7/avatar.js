@@ -80,6 +80,15 @@
       reactOk: { id: 'H-310', text: 'أيوه كده! أول سؤال في أي ناقلة وقود: شايلة إيه؟ — الحمولة هي اللي بتحدد كل قرار بعد كده!' },
       reactBad: { id: 'H-311', text: 'خد بالك! عدد المصابين مهم، بس لو دخلت على مادة خطرة وانت مش عارفها — ممكن تبقى انت المصاب الجاي!' },
       gold: null },
+    hana: { name: 'هنا', role: 'متطوعة الإنعاش', img: 'assets/hana-approve.webp', imgTalk: 'assets/hana-explain.webp', scene: 'محاكاة الإنعاش القلبي الرئوي',
+      open: { id: null, text: 'أنا هنا، معاك في محاكاة الإنعاش. مصاب واقع ومش بيستجيب ومش بيتنفس طبيعي — أول حاجة تعملها إيه؟' },
+      replies: [
+        { t: 'أطلب الإسعاف ١٢٣ وأبدأ ضغطات على نص الصدر ١٠٠–١٢٠ في الدقيقة', ok: true },
+        { t: 'أستنى أشوف هيفوق لوحده ولا لأ', ok: false },
+        { t: 'أدّيه مية وسكر عشان يفوق', ok: false }],
+      reactOk: { id: 'CPR-R14', text: 'تمام، اثبت على كده — إيقاع وعمق مظبوطين.' },
+      reactBad: { id: 'CPR-R11', text: 'اضغط لتحت بجد وافضل دايس لحد ما الصدر ينزل ٥–٦ سم — اللمسة السريعة مش بتوصل دم.' },
+      gold: { id: 'CPR-R20', text: 'تمام، كده صح — كمّل بنفس الإيقاع.' } },
     haneen: { name: 'القائدة حنين', role: 'قائدة المهمة', img: 'assets/haneen-welcome.webp', imgTalk: 'assets/haneen-focus.webp', scene: 'غرفة عمليات الفرع',
       open: { id: 'H-001', text: 'أهلًا بيك في الميدان. أنا حنين، قائدة المهمة.' },
       replies: [
@@ -279,6 +288,7 @@
     if (/^reema-/.test(img)) return 'reema';
     if (/^nour-/.test(img)) return 'nour';
     if (/^gharam-/.test(img)) return 'gharam';
+    if (/^hana-/.test(img)) return 'hana';
     if (/^haneen-/.test(img)) return 'haneen';
     return null;
   }

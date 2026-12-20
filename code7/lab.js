@@ -128,7 +128,7 @@
       <div class="lab-medals">${b.map(x => `<span class="lab-medal${x[2] ? ' on' : ''}" title="${x[1]}">${x[0]}</span>`).join('')}<span class="cnt">${AR(got)}/${AR(b.length)} أوسمة</span></div>
       <div class="lab-prog"><i style="width:${Math.round(got / b.length * 100)}%"></i></div></div></div>
     <div class="lab-zone">🚑 محطات المحاكاة</div>
-    ${station('lCpr', 'cpr-scene.webp', 'center 40%', '❤️ إنعاش قلبي رئوي', 'إيدك على صدر المصاب نفسه… الإيقاع بيفرق بين نبضة ونبضة', chip(L.cpr >= 1, L.cpr >= 1 ? 'وسام قلب منتظم' : 'لسه ما خدتش الوسام'))}
+    ${station('lCpr', 'hana-approve.webp', 'center 12%', '❤️ إنعاش قلبي رئوي', 'مع هنا — متطوعة الإنعاش · إيدك على صدر المصاب نفسه… الإيقاع بيفرق بين نبضة ونبضة', chip(L.cpr >= 1, L.cpr >= 1 ? 'وسام قلب منتظم' : 'لسه ما خدتش الوسام'))}
     ${station('lBleed', 'bleed-fs-pressure.webp', 'center 30%', '🩸 وقف النزيف', 'في الشارع وباللي معاك فعلًا… اضغط ومتسيبش', chip((L.bleed || 0) >= 1, (L.bleed || 0) >= 1 ? 'وسام وقف النزيف' : 'لسه ما خدتش الوسام'))}
     ${station('lSafe', 'safe-scene-checkpoint.webp', 'center 45%', '🛡️ السلامة والوصول الآمن', 'كمين وتوزيع وقافلة… والرجوع الصح نجاح', chip((L.safe || 0) >= 1, (L.safe || 0) >= 1 ? 'وسام وصول آمن' : 'لسه ما خدتش الوسام'))}
     <div class="lab-zone">🎯 تحديات سريعة</div>
@@ -146,7 +146,7 @@
      rhythm drill remains ONLY as a fallback if the sim module failed to load. */
   function cpr() {
     if (window.C7CPR) {
-      C7CPR.start(body(), {variant: 'lab', speaker: {name: 'القائدة حنين', neutral: 'haneen-focus.webp', serious: 'haneen-serious.webp', proud: 'haneen-proud.webp'}}, cprResult);
+      C7CPR.start(body(), {variant: 'lab', speaker: {name: 'هنا — متطوعة الإنعاش', neutral: 'hana-calm.webp', serious: 'hana-warning.webp', proud: 'hana-approve.webp', celebrate: 'hana-celebrate.webp'}}, cprResult);
     } else cprLegacy();
   }
   async function cprResult(res) {
@@ -155,7 +155,7 @@
     const g = await award(pts);
     const pct = Math.max(0, Math.min(100, ((res.avgRate || 0) - 60) / 100 * 100));
     const gauge = `<div class="bpm-gauge"><div class="bpm-zone"></div><div class="bpm-mark" style="left:${pct}%"></div></div><div class="bpm-lbls"><span>60</span><span>100</span><span>120</span><span>160</span></div>`;
-    body().innerHTML = `<div class="card"><h3>${res.outcome === 'revived' ? '🫀 رجع بيتنفس!' : '🫀 المحاكاة خلصت'}</h3>
+    body().innerHTML = `<div class="card"><div class="haneen-row" style="margin-bottom:10px"><img draggable="false" src="assets/${res.outcome === 'revived' ? 'hana-celebrate' : 'hana-warning'}.webp" alt=""><div class="bubble"><div class="who">هنا — متطوعة الإنعاش</div><div class="txt">${res.outcome === 'revived' ? 'رجع بيتنفس… إيدك هي اللي عملت الفرق.' : 'عملنا كل اللي نقدر عليه لحد آخر لحظة… وهنفضل نشتغل لحد الإسعاف.'}</div></div></div><h3>${res.outcome === 'revived' ? '🫀 رجع بيتنفس!' : '🫀 المحاكاة خلصت'}</h3>
       <p style="line-height:1.9">${res.outcome === 'revived' ? 'المصاب رجع يتنفس قبل ما الإسعاف يسلّمه — شغل إيدك كان مظبوط.' : 'المصاب مرجعش المرة دي. راجع الأرقام اللي تحت وجرّب تاني — الإنعاش مهارة بتتبني بالتكرار.'}</p>
       <p style="font-weight:800;line-height:2">متوسط المعدل: ${AR(res.avgRate || 0)} ضغطة/دقيقة${gauge}
       جودة الإنعاش: ${AR(res.quality)}٪ · دورات كاملة: ${AR(res.cycles)} · أنفاس ناجحة: ${AR(res.breathsOk)} من ${AR(res.breathsNeeded)} · أطول توقف: ${AR(res.maxPause)} ثانية<br>${note(g)}</p>
