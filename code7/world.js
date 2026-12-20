@@ -246,8 +246,9 @@
     var extra = '';
     if (p.id === 'seasons') {
       extra = '<div class="w-faces">' +
-        [['haneen-welcome.webp', 'الشارة — مع حنين'], ['gharam-approve.webp', 'السيل — مع غرام'], ['nour-approve.webp', 'ليلة على الدائري — مع نور'], ['rahma-approve.webp', '٣:٠٩ — مع رحمة']]
-          .map(function (f) { return '<figure><img src="assets/' + f[0] + '" alt="' + f[1] + '"><figcaption>' + f[1] + '</figcaption></figure>'; }).join('') + '</div>';
+        [['malak-approve.webp', 'الشارة — مع ملك'], ['gharam-approve.webp', 'السيل — مع غرام'], ['nour-approve.webp', 'ليلة على الدائري — مع نور'], ['rahma-approve.webp', '٣:٠٩ — مع رحمة']]
+          .map(function (f) { return '<figure><img src="assets/' + f[0] + '" alt="' + f[1] + '"><figcaption>' + f[1] + '</figcaption></figure>'; }).join('') + '</div>' +
+        '<img src="assets/code7-poster.webp" alt="بوستر أبطال CODE 7" style="width:min(300px,80vw);border-radius:16px;border:2px solid #d9a441;margin-top:16px;box-shadow:0 14px 40px rgba(0,0,0,.6)">';
     }
     var body;
     if (p.hq) {

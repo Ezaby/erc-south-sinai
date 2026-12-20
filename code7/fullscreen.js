@@ -280,6 +280,14 @@
       '<div id="fsEndBtns"></div>';
     setBubble(wrap.querySelector('#fsEndVoice'), ctx.outro || ctx.starLine,
       ctx.stars >= 2 ? 'haneen-celebrate.webp' : 'haneen-welcome.webp');
+    if (ep.id.indexOf('s1') === 0) {
+      var mw = document.createElement('div'); mw.className = 'fs-voice';
+      wrap.querySelector('#fsEndVoice').after(mw);
+      setBubble(mw, { id: null, text: ctx.stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.' },
+        ctx.stars >= 2 ? 'malak-celebrate.webp' : 'malak-calm.webp');
+      var _mw = mw.querySelector('.who'); if (_mw) _mw.textContent = 'ملك — متطوعة الموسم الأول';
+      var _mi = mw.querySelector('.haneen-row img'); if (_mi) _mi.alt = 'ملك';
+    }
     if (ep.id.indexOf('s2') === 0) {
       var gw = document.createElement('div'); gw.className = 'fs-voice';
       wrap.querySelector('#fsEndVoice').after(gw);

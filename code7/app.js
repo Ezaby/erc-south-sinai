@@ -348,7 +348,8 @@ const NOUR_LINES = new Set(['H-310','H-311','H-312','H-313','H-314','H-315','H-3
 /* season 4 decision replies: real volunteer Rahma (2026-12-20, 46/46 recordings)
    — her avatar + name replace the generic volunteer. */
 const RAHMA_LINES = new Set(['H-410','H-411','H-412','H-413','H-414','H-415','H-420','H-421','H-422','H-423','H-424','H-425','H-430','H-431','H-432','H-433','H-434','H-435','H-440','H-441','H-444','H-445','H-450','H-451','H-452','H-453','H-454','H-455','H-460','H-461','H-462','H-463','H-464','H-465','H-470','H-471','H-472','H-473','H-474','H-475','H-480','H-481','H-482','H-483','H-484','H-485']);
-const POSE_EMPATHY = { gharam: 'gharam-empathy.webp', nour: 'nour-empathy.webp', rahma: 'rahma-empathy.webp' };
+const MALAK_LINES = new Set(['H-110','H-111','H-112','H-113','H-114','H-115','H-120','H-121','H-122','H-123','H-124','H-125','H-130','H-131','H-132','H-133','H-134','H-135','H-140','H-141','H-142','H-143','H-144','H-145','H-150','H-151','H-152','H-153','H-154','H-155','H-160','H-161','H-162','H-163','H-164','H-165']);
+const POSE_EMPATHY = { gharam: 'gharam-empathy.webp', nour: 'nour-empathy.webp', rahma: 'rahma-empathy.webp', malak: 'malak-empathy.webp' };
 function poseFor(char, line, ok) {
   const t = (line && line.text) || '', tone = (line && line.tone) || '';
   const hash = ((line && line.id) || '').split('').reduce((x, c) => x + c.charCodeAt(0), 0);
@@ -370,19 +371,22 @@ function setBubble(container, line, img, opts) {
   const gharam = GHARAM_LINES.has(line.id);
   const gharamOk = gharam && parseInt(line.id.slice(2), 10) % 2 === 0;
   const rahma = RAHMA_LINES.has(line.id);
+  const malak = MALAK_LINES.has(line.id);
+  const malakOk = malak && parseInt(line.id.slice(2), 10) % 2 === 0;
   const rahmaOk = rahma && parseInt(line.id.slice(2), 10) % 2 === 0;
   /* real volunteers are the face of their section (Mohamed, 2026-12-13):
      an explicit avatar img (reema-/hassan-/nour-*) is honoured with the
      volunteer's own name — never the generic volunteer image/label. */
-  const vol = !mine && !nour && !gharam && !rahma && img ? (/^reema-/.test(img) ? ['ريما — متطوعة المواقف السريعة','ريما']
+  const vol = !mine && !nour && !gharam && !rahma && !malak && img ? (/^reema-/.test(img) ? ['ريما — متطوعة المواقف السريعة','ريما']
     : /^hassan-/.test(img) ? ['حسن — متطوع التدريب الحر','حسن']
     : /^nour-/.test(img) ? ['نور — متطوعة الموسم الثالث','نور']
     : /^gharam-/.test(img) ? ['غرام — متطوعة الموسم الثاني','غرام']
     : /^rahma-/.test(img) ? ['رحمة — متطوعة الموسم الرابع','رحمة']
+    : /^malak-/.test(img) ? ['ملك — متطوعة الموسم الأول','ملك']
     : /^weekly-/.test(img) ? ['متطوعة المهمة الأسبوعية','متطوعة المهمة الأسبوعية'] : null) : null;
-  container.innerHTML = bubbleHTML(mine ? img : nour ? poseFor('nour', line, nourOk) : gharam ? poseFor('gharam', line, gharamOk) : rahma ? poseFor('rahma', line, rahmaOk) : vol ? img : 'volunteer.webp',
-    mine ? 'القائدة حنين' : nour ? 'نور — متطوعة الموسم الثالث' : gharam ? 'غرام — متطوعة الموسم الثاني' : rahma ? 'رحمة — متطوعة الموسم الرابع' : vol ? vol[0] : 'متطوعة الهلال الأحمر');
-  if (nour || gharam || rahma || vol) { const im = container.querySelector('.haneen-row img'); if (im) im.alt = nour ? 'نور' : gharam ? 'غرام' : rahma ? 'رحمة' : vol[1]; }
+  container.innerHTML = bubbleHTML(mine ? img : nour ? poseFor('nour', line, nourOk) : gharam ? poseFor('gharam', line, gharamOk) : rahma ? poseFor('rahma', line, rahmaOk) : malak ? poseFor('malak', line, malakOk) : vol ? img : 'volunteer.webp',
+    mine ? 'القائدة حنين' : nour ? 'نور — متطوعة الموسم الثالث' : gharam ? 'غرام — متطوعة الموسم الثاني' : rahma ? 'رحمة — متطوعة الموسم الرابع' : malak ? 'ملك — متطوعة الموسم الأول' : vol ? vol[0] : 'متطوعة الهلال الأحمر');
+  if (nour || gharam || rahma || malak || vol) { const im = container.querySelector('.haneen-row img'); if (im) im.alt = nour ? 'نور' : gharam ? 'غرام' : rahma ? 'رحمة' : malak ? 'ملك' : vol[1]; }
   const aud = typewrite(container.querySelector('.txt'), line.text, (opts && opts.silent) ? null : line.id);
   // tapping the speech bubble itself also settles the line (skip) — the bubble
   // is never a decision surface, so this cannot eat a two-tap decision
@@ -892,7 +896,7 @@ function renderHome() {
       <div class="sb-body"><div class="sb-title">الموسم ${AR(s.num)}: «${s.title}»</div>
       <div class="sb-meta">${sDone ? 'خلّصت ' + AR(sDone) + ' من ' + AR(s.episodes.length) + ' حلقات' : 'لسه ما بدأتش'} · ★ ${AR(sStars)} من ${AR(sMax)}</div>
       <div class="sb-bar"><i style="width:${sMax ? Math.round(sStars / sMax * 100) : 0}%"></i></div>
-      ${s.num===1?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/haneen-welcome.webp" alt="حنين" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">الشارة — مع القائدة حنين</span>':''}${s.num===2?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/gharam-approve.webp" alt="غرام" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">السيل — مع غرام</span>':''}${s.num===3?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/nour-approve.webp" alt="نور" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">ليلة على الدائري — مع نور</span>':''}${s.num===4?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/rahma-approve.webp" alt="رحمة" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">٣:٠٩ — مع رحمة</span>':''}${locked ? '<span class="sb-lock">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}</div>`;
+      ${s.num===1?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/malak-approve.webp" alt="ملك" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">الشارة — مع ملك</span>':''}${s.num===2?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/gharam-approve.webp" alt="غرام" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">السيل — مع غرام</span>':''}${s.num===3?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/nour-approve.webp" alt="نور" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">ليلة على الدائري — مع نور</span>':''}${s.num===4?'<span style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:13px"><img src="assets/rahma-approve.webp" alt="رحمة" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top center">٣:٠٩ — مع رحمة</span>':''}${locked ? '<span class="sb-lock">🔒 بيفتح بعد الموسم اللي قبله</span>' : ''}</div>`;
     j.appendChild(h);
     if (si > curSi && !isOwner()) return; // name-only season: banner above, no episode rows
     // v8: episodes as a journey path — node state + cinematic card per episode
@@ -1013,6 +1017,11 @@ function startEpisode(season, ep) {
   // Samia's live-conditions briefing tops every flood-season episode (weather only)
   if (window.C7Weather && season.num === 2) {
     try { const wxDiv = document.createElement('div'); body.appendChild(wxDiv); C7Weather.renderBriefing(wxDiv, {context: 'episode'}); } catch (e) {}
+  }
+  if (season.num === 1) {
+    const mStrip = document.createElement('div');
+    mStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/malak-approve.webp" alt="ملك" style="width:52px;height:64px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid var(--red)"><div><b style="color:var(--red-hi)">ملك معاك</b><div style="font-size:13px;color:var(--muted)">متطوعة الموسم الأول — هترد عليك بصوتها بعد قرارك</div></div></div>';
+    body.appendChild(mStrip);
   }
   if (season.num === 2) {
     const gStrip = document.createElement('div');
@@ -1557,6 +1566,12 @@ async function finishEpisode(failed) {
     const dc = document.createElement('div'); dc.className = 'card';
     dc.innerHTML = `<h3>💬 سؤال نقاش مفتوح</h3><p style="line-height:2; margin:6px 0">${esc(EP.season.discuss)}</p>`;
     body.appendChild(dc);
+  }
+  if (EP.season.num === 1) {
+    const mw = document.createElement('div'); mw.style.marginTop = '12px'; body.appendChild(mw);
+    setBubble(mw, {id: null, text: stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.'}, stars >= 2 ? 'malak-celebrate.webp' : 'malak-calm.webp');
+    const _mw = mw.querySelector('.who'); if (_mw) _mw.textContent = 'ملك — متطوعة الموسم الأول';
+    const _mi = mw.querySelector('.haneen-row img'); if (_mi) _mi.alt = 'ملك';
   }
   if (EP.season.num === 2) {
     const gw = document.createElement('div'); gw.style.marginTop = '12px'; body.appendChild(gw);

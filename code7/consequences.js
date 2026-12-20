@@ -50,7 +50,7 @@
             0: {
               dur: 3400, frame: 'assets/fx/s1e4-d1-frame-paste.webp',
               faceTo: 'pain', faceWin: [0.18, 0.55], flinch: true,
-              avatarTo: 'assets/volunteer-concern.webp',
+              avatarTo: 'assets/malak-warning.webp',
               layers: [
                 { kind: 'dim', to: 0.24 },
                 { kind: 'flare', x: 0.575, y: 0.615, rx: 0.12, ry: 0.145 }
@@ -70,7 +70,7 @@
             2: {
               dur: 3400, frame: 'assets/fx/s1e4-d1-frame-pop.webp',
               faceTo: 'pain', faceWin: [0.15, 0.50], flinch: true,
-              avatarTo: 'assets/volunteer-concern.webp',
+              avatarTo: 'assets/malak-warning.webp',
               layers: [
                 { kind: 'dim', to: 0.24 },
                 { kind: 'flare', x: 0.585, y: 0.70, rx: 0.12, ry: 0.145 }
@@ -80,7 +80,7 @@
             timeout: {
               dur: 3800, frame: 'assets/fx/s1e4-d1-frame-pop.webp',
               faceTo: 'pain', faceWin: [0.35, 0.80],
-              avatarTo: 'assets/volunteer-concern.webp',
+              avatarTo: 'assets/malak-warning.webp',
               layers: [
                 { kind: 'dim', to: 0.24 },
                 { kind: 'flare', x: 0.585, y: 0.70, rx: 0.12, ry: 0.145 }
@@ -99,7 +99,7 @@
             /* pull the stuck clothing fast */
             0: {
               dur: 3200, faceTo: 'pain', faceWin: [0.08, 0.42], flinch: true,
-              avatarTo: 'assets/volunteer-concern.webp',
+              avatarTo: 'assets/malak-warning.webp',
               layers: [
                 { kind: 'dim', to: 0.24 },
                 { kind: 'flare', x: 0.415, y: 0.615, rx: 0.12, ry: 0.145 }
@@ -117,7 +117,7 @@
             /* leave the watch & ring on */
             2: {
               dur: 3600, faceTo: 'pain', faceWin: [0.40, 0.85],
-              avatarTo: 'assets/volunteer-concern.webp',
+              avatarTo: 'assets/malak-warning.webp',
               layers: [
                 { kind: 'dim', to: 0.24 },
                 { kind: 'swell', x: 0.45, y: 0.665, rx: 0.055, ry: 0.085 },
@@ -126,7 +126,7 @@
             },
             timeout: {
               dur: 3600, faceTo: 'pain', faceWin: [0.40, 0.85],
-              avatarTo: 'assets/volunteer-concern.webp',
+              avatarTo: 'assets/malak-warning.webp',
               layers: [
                 { kind: 'dim', to: 0.24 },
                 { kind: 'swell', x: 0.45, y: 0.665, rx: 0.055, ry: 0.085 },
@@ -146,7 +146,7 @@
             /* "enough cooling, home is better" */
             0: {
               dur: 3400, faceTo: 'distress', faceWin: [0.25, 0.70],
-              avatarTo: 'assets/volunteer-concern.webp',
+              avatarTo: 'assets/malak-warning.webp',
               layers: [
                 { kind: 'dim', to: 0.24 },
                 { kind: 'flare', x: 0.20, y: 0.71, rx: 0.12, ry: 0.145 }
@@ -163,7 +163,7 @@
             /* ointment and leave */
             2: {
               dur: 3400, faceTo: 'distress', faceWin: [0.25, 0.70],
-              avatarTo: 'assets/volunteer-concern.webp',
+              avatarTo: 'assets/malak-warning.webp',
               layers: [
                 { kind: 'dim', to: 0.24 },
                 { kind: 'smear', x: 0.20, y: 0.71, rx: 0.11, ry: 0.14 },
@@ -172,7 +172,7 @@
             },
             timeout: {
               dur: 3400, faceTo: 'distress', faceWin: [0.30, 0.75],
-              avatarTo: 'assets/volunteer-concern.webp',
+              avatarTo: 'assets/malak-warning.webp',
               layers: [
                 { kind: 'dim', to: 0.24 },
                 { kind: 'flare', x: 0.20, y: 0.71, rx: 0.12, ry: 0.145 }

@@ -4,7 +4,7 @@
    Cross-origin requests (Supabase, CDNs, fonts API) are never intercepted.
    Bump SW_VERSION on every deploy that changes cached files. */
 'use strict';
-const SW_VERSION = 'code7-v70-20261220-ops';
+const SW_VERSION = 'code7-v71-20261220-malak-poster';
 const SHELL = [
   './',
   'index.html',
@@ -73,6 +73,7 @@ const SHELL = [
   'assets/bleed-fs-pressure.webp',
   'assets/bleed-fs-improv.webp',
   'assets/volunteer-concern.webp',
+  'assets/malak-approve.webp','assets/malak-celebrate.webp','assets/malak-explain.webp','assets/malak-warning.webp','assets/malak-urgent.webp','assets/malak-calm.webp','assets/malak-listen.webp','assets/malak-empathy.webp','assets/code7-poster.webp','assets/ops-map.webp',
   'assets/sim/cover.webp',
   'assets/haneen-welcome.webp',
   'assets/fx/cpr-head-airway.webp',

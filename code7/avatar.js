@@ -62,6 +62,15 @@
       reactOk: { id: 'SIM-01-W', text: 'الصدمة: تغطية وطمأنة، منع أي أكل أو شرب، وطلب الإسعاف فورًا. الماء والسكر ممكن يضر لو في إصابة داخلية.' },
       reactBad: { id: 'SIM-01-W', text: 'الصدمة: تغطية وطمأنة، منع أي أكل أو شرب، وطلب الإسعاف فورًا. الماء والسكر ممكن يضر لو في إصابة داخلية.' },
       gold: { id: 'SIM-01-G', text: 'دفّي، طمّن، واتصل ١٢٣.' } },
+    malak: { name: 'ملك', role: 'متطوعة الموسم الأول', img: 'assets/malak-approve.webp', imgTalk: 'assets/malak-explain.webp', scene: 'الشارة — الموسم الأول',
+      open: { id: null, text: 'أنا ملك، معاك في الموسم الأول. واحد عرض عليك فلوس مقابل خدمة الهلال — تعمل إيه؟' },
+      replies: [
+        { t: 'أرفض بأدب، الخدمة بلا مقابل', ok: true },
+        { t: 'آخدها لو النية كويسة', ok: false },
+        { t: 'آخدها وأتصرف فيها بنفسي', ok: false }],
+      reactOk: { id: 'H-114', text: 'أيوة كده، كلمة شكر منه تكفينا والخدمة بتفضل بلا مقابل على طول.' },
+      reactBad: { id: 'H-115', text: 'خد بالك، مهما كانت النية كويسة المتطوع ما بياخدش أي مقابل ولا بيتصرف في فلوس من غير إجراء رسمي.' },
+      gold: null },
     gharam: { name: 'غرام', role: 'متطوعة الموسم الثاني', img: 'assets/gharam-approve.webp', imgTalk: 'assets/gharam-explain.webp', scene: 'السيل — الموسم الثاني',
       open: { id: null, text: 'أنا غرام، معاك في الموسم الثاني. رسالة مجهولة على واتساب بتقول «السد انهار! اهربوا!» والناس بتبعتها لبعض — تعمل إيه؟' },
       replies: [
@@ -296,6 +305,7 @@
     if (/^hassan-/.test(img)) return 'hassan';
     if (/^reema-/.test(img)) return 'reema';
     if (/^nour-/.test(img)) return 'nour';
+    if (/^malak-/.test(img)) return 'malak';
     if (/^gharam-/.test(img)) return 'gharam';
     if (/^rahma-/.test(img)) return 'rahma';
     if (/^hana-/.test(img)) return 'hana';
