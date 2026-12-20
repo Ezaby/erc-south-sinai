@@ -684,7 +684,7 @@
   function toast(t){
     var host=elG('campToastHost'); if(!host) return;
     var guide=/اسفير|درس|حمامات|مياه|عزل/.test(t);
-    host.innerHTML=guide?'<div class="emp-toast safir">'+safirAvatar(44)+'<span>'+escG(t)+'</span></div>':'<div class="emp-toast">'+escG(t)+'</div>';
+    host.innerHTML=guide?'<div class="emp-toast safir">'+safirAvatar(40,'warning')+'<span>'+escG(t)+'</span></div>':'<div class="emp-toast">'+escG(t)+'</div>';
     setTimeout(function(){ if(host) host.innerHTML=''; },guide?5200:3400);
   }
   function openPanel(html,type,id){
@@ -760,15 +760,15 @@
      as the player progresses; locked pages show only their title and the
      unlock condition. No build order is enforced anywhere. */
   var BOOK_PAGES=[
-    {stage:'البداية',icon:'book',title:'كتاب اسفير — دليل قائد المخيم',unlock:{built:0},diagram:'cover',
-     say:'أنا اسفير، مرشدك في المخيم. مفيش حد هيقولك «ابني هنا» — انت صاحب القرار، والغلط هيعلمك في تقرير كل ليلة. كل صفحة هنا مرحلة بمعايير حقيقية، في جملتين تلاتة.',
+    {stage:'البداية',icon:'book',title:'اسفير — مرشدك',unlock:{built:0},diagram:'cover',
+     say:'أنا اسفير، مرشدك في المخيم. انت صاحب القرار، والغلط هيعلمك كل ليلة.',
      points:['الكتاب ده هو التوجيه الوحيد في اللعبة: مفيش حد هيقولك «ابني هنا وابني هنا».',
        'انت صاحب القرار: ابنِ أي حاجة بأي ترتيب، ولو غلطت النتائج هتعلمك — مؤشرات بتنزل، ولجان بتبلغك، وتقرير كل ليلة بيشرح اللي حصل.',
        'كل صفحة مرحلة من مراحل المخيم بمعايير اسفير الحقيقية، ومترجمة لخطوة عملية في اللعبة.',
        'الصفحات بتتفتح مع تقدمك في البناء والأيام، وارجع للكتاب في أي وقت من زر «الكتاب».'],
      ingame:'في اللعبة: الأرقام اللي في الكتاب هي نفسها اللي بتحكم السعة والمؤشرات كل ليلة.'},
     {stage:'المرحلة ١ — الأرض',icon:'compass',title:'اختيار الأرض وتخطيطها',unlock:{built:0},diagram:'land',
-     say:'الأرض كلها ٤٥م² للفرد شاملة الخدمات، وميلها المثالي ٢–٤٪ عشان المطر يتصرف بعيد عن الخيام. ابعد عن مجرى السيل والمنخفض، وخلي فاصل حريق ٣٠م كل ٣٠٠م. هنا الانحدار شمال لجنوب والريح من الشمال الغربي.',
+     say:'الأرض ٤٥م² للفرد، وميلها ٢–٤٪ عشان المطر يتصرف بعيد عن الخيام. ابعد عن مجرى السيل، وفاصل حريق ٣٠م كل ٣٠٠م.',
      points:['المساحة الكلية للموقع: ٤٥ متر مربع للفرد شاملة الطرق والخدمات، و٣٠ متر مربع لو الخدمات الجماعية بره الموقع.',
        'ميل الأرض المثالي من ٢٪ لـ٤٪ عشان تصريف مياه المطر، والمقبول من ١٪ لـ٥٪.',
        'ابعد عن مجاري السيول والمنحدرات الخطرة وأماكن تجمع المياه.',
@@ -800,7 +800,7 @@
        'المياه المعدنية حل أول ٤٨–٧٢ ساعة بس، ومش بديل لمحلول معالجة الجفاف.'],
      ingame:'في اللعبة: خزانات المياه بتخزن وتنتج، واحتياج اليوم ١٥ لتر × عدد النازحين. لو المياه قليلة، الصحة والرضا بينزلوا كل ليلة.'},
     {stage:'المرحلة ٥ — الصرف الصحي',icon:'toilet',title:'الحمامات: العدد والمكان',unlock:{built:2},diagram:'toilets',
-     say:'حمام لكل ٥٠ في الأول وبعدين لكل ٢٠ فرد، وأقل من ٥٠م من السكن. النساء للرجال ٣ لـ١، وبعيد ٣٠م على الأقل وأسفل الانحدار من مصدر المياه، مع أقفال وإضاءة وغسيل إيدين.',
+     say:'حمام لكل ٢٠ فرد، وأقل من ٥٠م من السكن، والنساء للرجال ٣ لـ١. بعيد ٣٠م وأسفل الانحدار من مصدر المياه.',
      points:['حمام لكل ٥٠ فرد في المرحلة الحادة الأولى، وبعدين حمام لكل ٢٠ فرد.',
        'الحمامات على بعد أقل من ٥٠ متر من السكن، ومنفصلة للرجال والنساء بنسبة ٣ للنساء مقابل ١ للرجال.',
        'بعيد ٣٠ متر على الأقل عن مصدر المياه وأسفل الانحدار منه، عشان ما تلوثش المياه.',
@@ -896,27 +896,13 @@
   /* اسفير: drawn guide character (temporary) until a real volunteer records
      these lines in his own voice and becomes the section's face. Silent/text
      only — no generated voice claiming to be a real volunteer. */
-  function safirAvatar(size){
+  function safirAvatar(size,expr){
     size=size||92;
-    return '<svg width="'+size+'" height="'+Math.round(size*1.18)+'" viewBox="0 0 100 118" role="img" aria-label="اسفير">'+
-      '<ellipse cx="50" cy="112" rx="30" ry="5" fill="rgba(0,0,0,.25)"/>'+
-      '<path d="M22 118c0-22 10-34 28-34s28 12 28 34Z" fill="#e8112d"/>'+
-      '<path d="M38 86h24l-4 32H42Z" fill="#fff7e8"/>'+
-      '<path d="M50 94a9 9 0 1 0 6 15.6A11 11 0 0 1 50 94Z" fill="#e8112d"/>'+
-      '<rect x="24" y="100" width="52" height="6" rx="3" fill="#f3d489"/>'+
-      '<circle cx="50" cy="52" r="27" fill="#e8b58a"/>'+
-      '<path d="M23 50c-2-20 12-30 27-30s29 10 27 30c-6-12-14-16-27-16s-21 4-27 16Z" fill="#3a2810"/>'+
-      '<circle cx="40" cy="54" r="3.2" fill="#2a1c08"/><circle cx="60" cy="54" r="3.2" fill="#2a1c08"/>'+
-      '<path d="M34 46q6-3 12 0M54 46q6-3 12 0" stroke="#3a2810" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
-      '<path d="M50 56v7q0 3-4 3" stroke="#c98d5a" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
-      '<path d="M40 72q10 8 20 0" stroke="#8a4a2a" stroke-width="3" fill="none" stroke-linecap="round"/>'+
-      '<circle cx="33" cy="66" r="4.5" fill="rgba(232,17,45,.22)"/><circle cx="67" cy="66" r="4.5" fill="rgba(232,17,45,.22)"/>'+
-      '<path d="M24 92q-12 8-10 22M76 92q14-4 16-18" stroke="#e8112d" stroke-width="11" fill="none" stroke-linecap="round"/>'+
-      '<circle cx="93" cy="70" r="6" fill="#e8b58a"/></svg>';
+    return '<img src="assets/esfir-'+(expr||'explain')+'.webp" alt="اسفير" width="'+size+'" height="'+Math.round(size*1.25)+'" style="display:block;object-fit:cover;object-position:top center;border-radius:16px;border:2.5px solid #d8ad55;box-shadow:0 10px 24px rgba(0,0,0,.4)">';
   }
-  function safirSay(text,big){
-    return '<div class="safir-row"><div class="safir-fig">'+safirAvatar(big?96:64)+'<span class="nm">اسفير</span></div>'+
-      '<div class="safir-bubble"><div class="who">اسفير — مرشد المخيم</div>'+escG(text)+'</div></div>';
+  function safirSay(text,expr){
+    return '<div class="safir-row"><div class="safir-fig">'+safirAvatar(118,expr||'explain')+'<span class="nm">اسفير</span></div>'+
+      '<div class="safir-bubble"><div class="who">اسفير</div>'+escG(text)+'</div></div>';
   }
   var bookPage=0;
   function openBook(i){
@@ -924,19 +910,20 @@
     i=clamp(i,0,BOOK_PAGES.length-1); bookPage=i;
     var p=BOOK_PAGES[i], unlocked=bookUnlocked(p);
     if(unlocked) markBookRead(i);
-    var toc=BOOK_PAGES.map(function(q,j){
+    var dots=BOOK_PAGES.map(function(q,j){
       var un=bookUnlocked(q);
-      return '<button data-action="book-goto" data-i="'+j+'" class="'+(j===i?'cur ':'')+(un?'':'locked')+'">'+ic(un?q.icon:'lock')+' '+ar(j+1)+' · '+escG(q.title)+(un?'':'<br><small>'+escG(bookUnlockText(q))+'</small>')+'</button>';
+      return '<button data-action="book-goto" data-i="'+j+'" aria-label="'+escG(q.title)+'" style="width:'+(j===i?'22px':'9px')+';height:9px;border-radius:99px;border:none;padding:0;background:'+(j===i?'#e8112d':un?'#c9a24b':'#d8c9a8')+';cursor:pointer"></button>';
     }).join('');
     var bodyHtml=unlocked
-      ? '<div class="emp-book"><span class="stage">'+escG(p.stage)+'</span><h4>'+ic(p.icon)+' '+escG(p.title)+'</h4>'+bookDiagram(p.diagram)+
-        safirSay(p.say||p.points[0],true)+
-        '<div class="src">المصدر: اسفير ٢٠١٨ · مفوضية اللاجئين · CCCM ٢٠٢١ — أرقام دنيا، والسياق المحلي بيعدل التطبيق.</div></div>'
-      : '<div class="emp-book" style="text-align:center"><div style="font-size:44px;color:#8a6424">'+ic('lock')+'</div><span class="stage">'+escG(p.stage)+'</span><h4>'+escG(p.title)+'</h4><p class="sub">الصفحة دي لسه مقفولة.<br>'+escG(bookUnlockText(p))+'</p></div>';
-    openPanel(panelHead(ic('book'),'كتاب اسفير','اسفير بيقولك الخلاصة في كل صفحة. القرار قرارك.')+
+      ? safirSay(p.say||p.points[0],'explain')+'<div style="text-align:center;color:#72552a;font-size:11px;margin-top:8px">اسفير ٢٠١٨ · مفوضية اللاجئين · CCCM ٢٠٢١</div>'
+      : safirSay('الدرس ده لسه مقفول. '+bookUnlockText(p)+'.','warning');
+    openPanel(panelHead(ic('book'),'اسفير','')+
+      '<div style="text-align:center;font-weight:900;color:#8f0d22;font-size:15px">'+escG(p.title)+'</div>'+
       bodyHtml+
-      '<div class="emp-booknav"><button data-action="book-prev" '+(i===0?'disabled':'')+'>الصفحة اللي قبلها</button><span class="pg">'+ar(i+1)+' / '+ar(BOOK_PAGES.length)+'</span><button data-action="book-next" '+(i===BOOK_PAGES.length-1?'disabled':'')+'>الصفحة اللي بعدها</button></div>'+
-      '<h3 style="margin-top:16px;font-size:16px">'+ic('scroll')+' فهرس الكتاب</h3><div class="emp-toc">'+toc+'</div>','book');
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px">'+
+      '<button data-action="book-prev" '+(i===0?'disabled':'')+' style="width:46px;height:46px;border-radius:50%;border:1.5px solid #a8843a;background:#fffaf0;font-size:20px;font-weight:900;color:#34220c;cursor:pointer">›</button>'+
+      '<span style="display:flex;gap:5px;align-items:center">'+dots+'</span>'+
+      '<button data-action="book-next" '+(i===BOOK_PAGES.length-1?'disabled':'')+' style="width:46px;height:46px;border-radius:50%;border:1.5px solid #a8843a;background:#fffaf0;font-size:20px;font-weight:900;color:#34220c;cursor:pointer">‹</button></div>','book');
     updateUI();
   }
 
@@ -1253,9 +1240,9 @@
     var finished=!S.endless&&S.day>=S.maxDay;
     openPanel(panelHead(ic('moon'),'نهاية اليوم '+ar(S.day),'تقرير الليل بعد استهلاك المياه والأكل وفحص معايير اسفير.')+
       (notes.length?notes.map(function(n){
-        if(n.indexOf('درس الليلة:')===0) return '<div class="safir-lesson"><div class="safir-fig">'+safirAvatar(58)+'<span class="nm">اسفير</span></div><div class="safir-bubble"><div class="who">درس الليلة</div>'+escG(n.replace('درس الليلة:','').trim())+'</div></div>';
+        if(n.indexOf('درس الليلة:')===0) return '<div class="safir-lesson"><div class="safir-fig">'+safirAvatar(64,'warning')+'<span class="nm">اسفير</span></div><div class="safir-bubble"><div class="who">درس الليلة</div>'+escG(n.replace('درس الليلة:','').replace(/\s*\(كتاب اسفير:[^)]*\)/,'').trim())+'</div></div>';
         return '<p class="sub" style="margin-top:10px">'+escG(n)+'</p>';
-      }).join(''):safirSay('ليلة هادية، والمعايير متحققة. المخيم بينام بأمان، كمّل كده يا قائد.',false))+
+      }).join(''):safirSay('ليلة هادية والمعايير متحققة. كمّل كده يا قائد.','approve'))+
       '<button class="emp-btn" data-action="night-next">'+(finished?'النتيجة النهائية':'ابدأ اليوم اللي بعده')+'</button>','night');
     updateUI();
   }

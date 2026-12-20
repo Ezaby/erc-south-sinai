@@ -1,4 +1,4 @@
-/* CODE 7 v67 — «عالم جوا عوالم» (Mohamed 2026-12-20)
+/* CODE 7 v68 — «عالم جوا عوالم» (Mohamed 2026-12-20)
    Home = one living South Sinai world map. Every section is a place on the
    map with its volunteer's face; entering a place zooms into its inner
    world. No logic removed: places trigger the existing openers/buttons.
@@ -39,13 +39,13 @@
 
   /* places on the world map (viewBox 400x720) */
   var PLACES = [
-    { id: 'sim',     icon: 'bolt',     name: 'مواقف سريعة',  city: 'رأس سدر',     x: 92,  y: 152, face: 'reema-approve.webp',  who: 'ريما',   art: 'assets/reema-approve.webp',  btn: 'btnSim' },
-    { id: 'weekly',  icon: 'calendar', name: 'مهمة الأسبوع', city: 'نويبع',       x: 322, y: 212, face: 'weekly-approve.webp', who: 'متطوعة الأسبوع', art: 'assets/weekly-approve.webp', btn: 'btnWeekly' },
-    { id: 'lab',     icon: 'flask',    name: 'مختبر المهارات', city: 'دهب',       x: 310, y: 348, face: 'hana-approve.webp',   who: 'هنا',    art: 'assets/cpr-scene.webp',      btn: 'btnLab' },
-    { id: 'seasons', icon: 'clapper',  name: 'المواسم',      city: 'سانت كاترين', x: 208, y: 402, face: 'haneen-welcome.webp', who: 'القائدة حنين', art: 'assets/haneen-welcome.webp', tab: 'seasons' },
-    { id: 'free',    icon: 'target',   name: 'التدريب الحر', city: 'الطور',       x: 138, y: 528, face: 'hassan-approve.webp', who: 'حسن',    art: 'assets/hassan-approve.webp', btn: 'btnFree' },
-    { id: 'hq',      icon: 'building', name: 'مقر الفرع',    city: 'الطور',       x: 222, y: 548, face: 'logo.png',            who: 'الهلال الأحمر', art: 'assets/scenes/s1e6.webp', hq: true },
-    { id: 'camp',    icon: 'tent',     name: 'قائد مخيم',    city: 'شرم الشيخ',   x: 262, y: 648, face: 'camp-map-day.webp',   who: 'مخيمك',  art: 'assets/camp-map-day.webp',   btn: 'btnCamp' }
+    { id: 'sim',     icon: 'bolt',     name: 'مواقف سريعة',  city: '', x: 200,  y: 356, face: 'reema-approve.webp',  who: 'ريما',   art: 'assets/reema-approve.webp',  btn: 'btnSim' },
+    { id: 'weekly',  icon: 'calendar', name: 'مهمة الأسبوع', city: '', x: 306, y: 420, face: 'weekly-approve.webp', who: 'متطوعة الأسبوع', art: 'assets/weekly-approve.webp', btn: 'btnWeekly' },
+    { id: 'lab',     icon: 'flask',    name: 'مختبر المهارات', city: '', x: 298, y: 306, face: 'hana-approve.webp',   who: 'هنا',    art: 'assets/cpr-scene.webp',      btn: 'btnLab' },
+    { id: 'seasons', icon: 'clapper',  name: 'المواسم',      city: '', x: 112, y: 270, face: 'haneen-welcome.webp', who: 'القائدة حنين', art: 'assets/haneen-welcome.webp', tab: 'seasons' },
+    { id: 'free',    icon: 'target',   name: 'التدريب الحر', city: '', x: 94, y: 398, face: 'hassan-approve.webp', who: 'حسن',    art: 'assets/hassan-approve.webp', btn: 'btnFree' },
+    { id: 'hq',      icon: 'building', name: 'غرفة العمليات',    city: '', x: 298, y: 560, face: 'logo.png',            who: 'الهلال الأحمر', art: 'assets/scenes/s1e6.webp', hq: true },
+    { id: 'camp',    icon: 'tent',     name: 'قائد مخيم',    city: '', x: 100, y: 520, face: 'esfir-explain.webp', who: 'اسفير', art: 'assets/esfir-explain.webp',   btn: 'btnCamp' }
   ];
   var ORDER = ['free', 'sim', 'seasons', 'lab', 'weekly', 'camp'];
   var PREV = { sim: 'free', seasons: 'sim', lab: 'seasons', weekly: 'lab', camp: 'weekly' };
@@ -71,8 +71,10 @@
       'body.w-home #voiceSkip{display:none!important}',
       '#wWorld{position:absolute;inset:0;overflow:hidden;background:#072a4a}',
       '#wWorld.dawn{background:#274b63}#wWorld.day{background:#0d5a86}#wWorld.sunset{background:#3a2c4a}#wWorld.night{background:#04182e}',
-      '#wMapWrap{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(100%,520px,calc(100dvh * .5556));aspect-ratio:400/720}',
+      '#wMapWrap{position:absolute;inset:0;width:100%;height:100%}',
       '#wMapWrap svg{display:block;width:100%;height:100%}',
+      '#wMapWrap .w-mapimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}',
+      '#wMapWrap .w-overlay{position:absolute;inset:0}',
       '.w-route{stroke-dasharray:2 9;animation:wDash 1.4s linear infinite}',
       '@keyframes wDash{to{stroke-dashoffset:-11}}',
       '.w-cloud{animation:wCloud 46s linear infinite alternate}',
@@ -147,87 +149,7 @@
 
   /* ---------- world map SVG ---------- */
   function mapSvg(st) {
-    var part = daypart();
-    var sea = { day: ['#1a7bab', '#0d5a86', '#083a5e'], dawn: ['#4a7d9b', '#2c5878', '#173a54'], sunset: ['#7a5a86', '#4a3a63', '#2a2142'], night: ['#0d3355', '#07223e', '#031426'] }[part];
-    var land = { day: ['#e8c98a', '#cfa45e', '#a87c3e'], dawn: ['#d9b57e', '#b98f52', '#8f6633'], sunset: ['#d9a06a', '#b07a44', '#7d5527'], night: ['#8a6f45', '#6b5433', '#4a3820'] }[part];
-    var seed = 987654;
-    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    var LAND = 'M52,10 C110,26 190,42 268,58 C322,69 362,80 384,92 C372,140 358,196 348,252 C340,300 334,344 326,392 C318,442 306,500 294,556 C286,596 276,640 264,684 C252,664 232,640 210,612 C186,582 162,552 146,522 C128,488 112,446 100,402 C88,356 76,308 66,258 C56,206 46,150 40,96 C36,60 40,30 52,10 Z';
-    var COAST = 'M384,92 C372,140 358,196 348,252 C340,300 334,344 326,392 C318,442 306,500 294,556 C286,596 276,640 264,684 C252,664 232,640 210,612 C186,582 162,552 146,522 C128,488 112,446 100,402 C88,356 76,308 66,258 C56,206 46,150 40,96 C36,60 40,30 52,10';
-    var peaks = '';
-    [{ x: 212, y: 392, rx: 72, ry: 62, n: 120 }, { x: 316, y: 330, rx: 26, ry: 150, n: 90 }, { x: 252, y: 560, rx: 52, ry: 58, n: 70 }, { x: 168, y: 210, rx: 66, ry: 96, n: 55 }].forEach(function (r) {
-      for (var i = 0; i < r.n; i++) {
-        var a = rnd() * 6.283, d = Math.sqrt(rnd());
-        var x = r.x + Math.cos(a) * r.rx * d, y = r.y + Math.sin(a) * r.ry * d, s2 = 4 + rnd() * 9, h = s2 * (1 + rnd() * .8);
-        peaks += '<path d="M' + (x - s2).toFixed(0) + ',' + (y + s2 * .55).toFixed(0) + ' L' + x.toFixed(0) + ',' + (y - h).toFixed(0) + ' L' + (x + s2).toFixed(0) + ',' + (y + s2 * .55).toFixed(0) + 'Z" fill="rgba(110,70,32,' + (.2 + rnd() * .28).toFixed(2) + ')"/>' +
-          '<path d="M' + x.toFixed(0) + ',' + (y - h).toFixed(0) + ' L' + (x + s2).toFixed(0) + ',' + (y + s2 * .55).toFixed(0) + ' L' + x.toFixed(0) + ',' + (y + s2 * .55).toFixed(0) + 'Z" fill="rgba(70,42,16,.3)"/>';
-      }
-    });
-    var patches = '', tones = ['rgba(150,104,50,', 'rgba(232,201,138,', 'rgba(120,80,40,', 'rgba(244,226,180,'];
-    for (var i = 0; i < 70; i++) {
-      var px = 50 + rnd() * 320, py = 16 + rnd() * 660;
-      patches += '<ellipse cx="' + px.toFixed(0) + '" cy="' + py.toFixed(0) + '" rx="' + (20 + rnd() * 58).toFixed(0) + '" ry="' + (10 + rnd() * 30).toFixed(0) + '" fill="' + tones[i % 4] + (.09 + rnd() * .12).toFixed(2) + ')"/>';
-    }
-    var spark = '';
-    for (var j = 0; j < 70; j++) spark += '<circle class="w-spark" style="animation-delay:' + (rnd() * 2.8).toFixed(1) + 's" cx="' + (rnd() * 400).toFixed(0) + '" cy="' + (rnd() * 720).toFixed(0) + '" r="' + (.9 + rnd() * 1.6).toFixed(1) + '" fill="rgba(200,238,255,.7)"/>';
-    var reefs = '';
-    [[356, 250], [340, 380], [322, 510], [300, 630], [238, 640], [168, 560], [112, 430], [76, 280], [52, 140]].forEach(function (p) {
-      for (var k = 0; k < 7; k++) reefs += '<circle cx="' + (p[0] + (rnd() - .5) * 24).toFixed(0) + '" cy="' + (p[1] + (rnd() - .5) * 24).toFixed(0) + '" r="' + (1.5 + rnd() * 2.8).toFixed(1) + '" fill="rgba(64,205,196,' + (.25 + rnd() * .4).toFixed(2) + ')"/>';
-    });
-    var roads = [
-      'M86,118 C104,190 122,280 132,380 C136,440 138,490 138,528',
-      'M138,528 C176,574 224,620 262,648',
-      'M138,528 C160,482 186,438 208,402',
-      'M208,402 C246,386 282,366 310,348',
-      'M310,348 C322,300 326,254 322,212',
-      'M322,212 C292,272 252,344 214,398',
-      'M262,648 C288,548 304,448 310,348',
-      'M322,212 C344,176 362,140 378,108',
-      'M86,118 C150,180 196,300 208,402'
-    ].map(function (d) {
-      return '<path d="' + d + '" fill="none" stroke="rgba(96,68,34,.5)" stroke-width="4.4" stroke-linecap="round"/>' +
-        '<path d="' + d + '" fill="none" stroke="rgba(248,236,205,.92)" stroke-width="2.4" stroke-linecap="round"/>';
-    }).join('');
-    var wadis = ['M208,402 C176,378 152,420 140,500', 'M322,212 C286,276 246,348 216,396', 'M310,348 C272,330 240,338 218,368', 'M262,648 C250,590 252,540 264,492']
-      .map(function (d) { return '<path d="' + d + '" fill="none" stroke="rgba(244,226,180,.5)" stroke-width="6" stroke-linecap="round"/>'; }).join('');
-    var routeSegs = [
-      ['free', 'M138,528 C128,420 104,250 86,118'],
-      ['sim', 'M86,118 C150,180 196,300 208,402'],
-      ['seasons', 'M208,402 C246,386 282,366 310,348'],
-      ['lab', 'M310,348 C322,300 326,254 322,212'],
-      ['weekly', 'M322,212 C326,300 318,420 300,530 C288,586 274,624 262,648']
-    ].map(function (seg) {
-      var done = st[seg[0]] === 'done';
-      return '<path d="' + seg[1] + '" fill="none" stroke="rgba(40,20,4,.45)" stroke-width="' + (done ? 8 : 6) + '" stroke-linecap="round"/>' +
-        '<path class="' + (done ? '' : 'w-route') + '" d="' + seg[1] + '" fill="none" stroke="' + (done ? '#e8b84b' : 'rgba(255,255,255,.92)') + '" stroke-width="' + (done ? 4.6 : 3.2) + '" stroke-linecap="round"/>';
-    }).join('');
-    var clouds = [[70, 60], [300, 130], [150, 300], [330, 470], [90, 620]].map(function (c, i) {
-      return '<g class="w-cloud" style="animation-delay:-' + (i * 9) + 's" fill="rgba(255,255,255,' + (part === 'night' ? .1 : .34) + ')">' +
-        '<ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="34" ry="10"/><ellipse cx="' + (c[0] + 22) + '" cy="' + (c[1] - 6) + '" rx="24" ry="9"/><ellipse cx="' + (c[0] - 24) + '" cy="' + (c[1] - 4) + '" rx="20" ry="8"/></g>';
-    }).join('');
-    var sky = part === 'night'
-      ? '<circle cx="352" cy="52" r="17" fill="#f4ecd2"/><circle cx="345" cy="47" r="14" fill="' + sea[2] + '"/>'
-      : '<circle cx="352" cy="52" r="19" fill="' + (part === 'day' ? '#ffd95e' : '#ff9a4d') + '" opacity=".95"/><circle cx="352" cy="52" r="30" fill="' + (part === 'day' ? '#ffd95e' : '#ff9a4d') + '" opacity=".22"/>';
-    return '<svg viewBox="0 0 400 720" role="img" aria-label="عالم جنوب سيناء">' +
-      '<defs><linearGradient id="wSea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + sea[0] + '"/><stop offset=".5" stop-color="' + sea[1] + '"/><stop offset="1" stop-color="' + sea[2] + '"/></linearGradient>' +
-      '<linearGradient id="wLand" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="' + land[0] + '"/><stop offset=".5" stop-color="' + land[1] + '"/><stop offset="1" stop-color="' + land[2] + '"/></linearGradient>' +
-      '<radialGradient id="wMass" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(110,62,28,.8)"/><stop offset="1" stop-color="rgba(110,62,28,0)"/></radialGradient>' +
-      '<clipPath id="wClip"><path d="' + LAND + '"/></clipPath></defs>' +
-      '<rect width="400" height="720" fill="url(#wSea)"/>' + spark + sky +
-      '<path d="' + COAST + '" fill="none" stroke="rgba(46,170,190,.22)" stroke-width="38" stroke-linecap="round"/>' +
-      '<path d="' + COAST + '" fill="none" stroke="rgba(80,215,210,.3)" stroke-width="16" stroke-linecap="round"/>' +
-      '<path d="' + LAND + '" fill="none" stroke="rgba(3,20,36,.5)" stroke-width="8" transform="translate(3,6)"/>' +
-      '<path d="' + LAND + '" fill="url(#wLand)"/>' +
-      '<g clip-path="url(#wClip)"><ellipse cx="212" cy="392" rx="118" ry="96" fill="url(#wMass)"/><ellipse cx="318" cy="340" rx="56" ry="190" fill="url(#wMass)"/><ellipse cx="252" cy="566" rx="88" ry="84" fill="url(#wMass)"/>' +
-      patches + wadis + peaks + roads + '</g>' +
-      '<path d="' + LAND + '" fill="none" stroke="#f0d49a" stroke-width="2.2" stroke-linejoin="round"/>' + reefs +
-      '<text x="26" y="400" font-size="15" font-weight="900" fill="rgba(205,238,255,.92)" transform="rotate(-82 26 400)" text-anchor="middle" stroke="rgba(4,30,50,.55)" stroke-width="3" paint-order="stroke">خليج السويس</text>' +
-      '<text x="382" y="420" font-size="14" font-weight="900" fill="rgba(205,238,255,.92)" transform="rotate(76 382 420)" text-anchor="middle" stroke="rgba(4,30,50,.55)" stroke-width="3" paint-order="stroke">خليج العقبة</text>' +
-      '<text x="196" y="44" font-size="19" font-weight="900" fill="#fff6dc" text-anchor="middle" stroke="rgba(70,44,10,.7)" stroke-width="3.5" paint-order="stroke">جنوب سيناء</text>' +
-      '<text x="208" y="330" font-size="11.5" font-weight="800" fill="#fff2d2" text-anchor="middle" stroke="rgba(70,44,10,.65)" stroke-width="2.5" paint-order="stroke">جبال سانت كاترين</text>' +
-      '<circle cx="112" cy="252" r="4.4" fill="#fff7e0" stroke="#7a5a16" stroke-width="1.8"/><text x="102" y="256" font-size="12.5" font-weight="800" fill="#fff" text-anchor="end" stroke="rgba(60,38,10,.7)" stroke-width="3" paint-order="stroke">أبو زنيمة</text>' +
-      '<circle cx="366" cy="104" r="4.4" fill="#fff7e0" stroke="#7a5a16" stroke-width="1.8"/><text x="356" y="100" font-size="12.5" font-weight="800" fill="#fff" text-anchor="end" stroke="rgba(60,38,10,.7)" stroke-width="3" paint-order="stroke">طابا</text>' +
-      routeSegs + clouds + '</svg>';
+    return '<img class="w-mapimg" src="assets/base-world.webp" alt="مقر الهلال">';
   }
 
   /* ---------- render world ---------- */
@@ -294,10 +216,10 @@
   function help() {
     if ($('wHelp')) return;
     var o = document.createElement('div'); o.id = 'wHelp';
-    o.innerHTML = '<div class="box"><h3>عالمك في جنوب سيناء</h3>' +
-      'كل مكان على الخريطة عالم لوحده، ووش المتطوع المسؤول عليه.<br>' +
-      'المكان النابض بالأحمر هو محطتك الجاية، والذهبي خلصته، والمقفل بيفتح لما تخلص اللي قبله.<br>' +
-      'مقر الفرع في الطور فيه غرفة العمليات والشهادات واللعب الجماعي.<br>' +
+    o.innerHTML = '<div class="box"><h3>مقر الهلال</h3>' +
+      'كل بوابة في المقر عالم لوحده، ووش المتطوع المسؤول عليها.<br>' +
+      'البوابة النابضة بالأحمر هي اللي جاية، والذهبية خلصتها، والمقفولة بتفتح لما تخلص اللي قبلها.<br>' +
+      'بوابة غرفة العمليات فيها الشهادات واللعب الجماعي.<br>' +
       'زر «كمّل» بيرجعك لآخر نقطة وقفت عندها.' +
       '<button class="btn btn-red" id="wHelpOk">تمام</button></div>';
     document.body.appendChild(o);
@@ -370,7 +292,7 @@
     var panel = $('panel-seasons');
     if (panel && !$('wSeasonsBack')) {
       var bar = document.createElement('div'); bar.className = 'w-backbar';
-      bar.innerHTML = '<button class="back" id="wSeasonsBack" style="display:flex;align-items:center;gap:6px;background:rgba(24,14,4,.85);border:1.5px solid rgba(243,212,137,.7);color:#ffe9a8;border-radius:99px;padding:9px 16px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer">' + ic('back', 16) + 'العالم — سانت كاترين</button>';
+      bar.innerHTML = '<button class="back" id="wSeasonsBack" style="display:flex;align-items:center;gap:6px;background:rgba(24,14,4,.85);border:1.5px solid rgba(243,212,137,.7);color:#ffe9a8;border-radius:99px;padding:9px 16px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer">' + ic('back', 16) + 'رجوع للمقر</button>';
       panel.insertBefore(bar, panel.firstChild);
       $('wSeasonsBack').onclick = function () { try { setTab('home'); } catch (e) {} };
     }
