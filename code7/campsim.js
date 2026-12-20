@@ -39,7 +39,7 @@
         tile.innerHTML = '<span class="feat-art" style="background:linear-gradient(160deg,#f2c879,#c98d4b 55%,#8a5a2b)"></span>' +
           '<span class="feat-shade"></span><span class="feat-chip">محاكاة إدارة</span>' +
           '<span class="feat-body"><span class="feat-title">قائد مخيم</span>' +
-          '<span class="feat-hook">أرض فاضية و٤٠ أسرة وصلت — ابنِ المخيم خيمة خيمة ومبنى مبنى بمعايير سفير</span></span>';
+          '<span class="feat-hook">أرض فاضية و٤٠ أسرة وصلت — ابنِ المخيم خيمة خيمة ومبنى مبنى بمعايير اسفير</span></span>';
         list.appendChild(tile);
       }
     }
@@ -129,7 +129,7 @@
     { id: 'toilets-place', day: 1, img: 'assets/safe-scene-flood.webp', title: 'مكان الحمامات',
       text: 'هتركب حمامات متنقلة. الأرض بتنحدر من الشمال للجنوب، ومصدر المياه شمالي.',
       opts: [
-        { t: 'جنوب المخيم أسفل الانحدار', fx: { health: 7, morale: 2, safety: 3, privacy: 2 }, react: 'حمامات أسفل مصدر المياه وبعيد ٣٠ متر على الأقل — دي قاعدة سفير.', good: true },
+        { t: 'جنوب المخيم أسفل الانحدار', fx: { health: 7, morale: 2, safety: 3, privacy: 2 }, react: 'حمامات أسفل مصدر المياه وبعيد ٣٠ متر على الأقل — دي قاعدة اسفير.', good: true },
         { t: 'جنب خزان المياه على طول عشان الغسيل والتنضيف يبقوا سهلين', fx: { health: -9, morale: 0, safety: -3, privacy: 0 }, react: 'قرب الحمامات من المياه طريق مباشر للأوبئة.' },
         { t: 'في قلب السكن عشان قريبة من الكل', fx: { health: -4, morale: 2, safety: -2, privacy: -5 }, react: 'القرب مريح، بس الريحة والعدوى والخصوصية بيدفعوا التمن.' }
       ] },
@@ -143,7 +143,7 @@
     { id: 'water-cut', day: 2, img: 'assets/safe-scene-convoy.webp', title: 'انقطاع المياه',
       text: 'الشبكة قطعت، والخزان فيه مياه يوم واحد بس بالمعدل الطبيعي.',
       opts: [
-        { t: 'طلب تانكر وتقنين عادل', fx: { health: 4, morale: 3, safety: 4, privacy: 0 }, res: { water: 1500 }, react: '١٥ لتر للفرد معيار سفير، والتقنين العادل بيحفظ الثقة.', good: true },
+        { t: 'طلب تانكر وتقنين عادل', fx: { health: 4, morale: 3, safety: 4, privacy: 0 }, res: { water: 1500 }, react: '١٥ لتر للفرد معيار اسفير، والتقنين العادل بيحفظ الثقة.', good: true },
         { t: 'توزيع المياه المتاحة على الأسر الأقرب للخزان عشان السرعة', fx: { health: -3, morale: -8, safety: -4, privacy: 0 }, react: 'التوزيع غير العادل بيولع التوتر في المخيم.' },
         { t: 'إلغاء الغسيل والحمامات لحد ما ترجع', fx: { health: -8, morale: -4, safety: -2, privacy: -3 }, react: 'النظافة خط الدفاع الأول ضد الأوبئة، ما بتتلغيش.' }
       ] },
@@ -261,7 +261,7 @@
      housing tents appear one by one while building. */
   var BUILDINGS = [
     { id:'hq', name:'مقر القيادة والتسجيل', icon:'flag', gx:4.6, gy:0.5, size:1.55, start:0, prod:'materials', prodBase:18, desc:'نقطة قيادة وتسجيل الأسر وتنسيق الفرق وطلبات الفرع. التسجيل يعني كل أسرة معروفة واحتياجها واضح.', stat:'إنتاج مواد بناء ومهام قيادة' },
-    { id:'water', name:'خزانات المياه', icon:'drop', gx:9.2, gy:0.8, size:1.45, start:0, prod:'water', prodBase:260, desc:'تخزين وتوزيع مياه نظيفة بمعدل سفير ١٥ لتر للفرد في اليوم، ونقطة المياه قريبة من السكن.', stat:'سعة تخزين وإنتاج مياه' },
+    { id:'water', name:'خزانات المياه', icon:'drop', gx:9.2, gy:0.8, size:1.45, start:0, prod:'water', prodBase:260, desc:'تخزين وتوزيع مياه نظيفة بمعدل اسفير ١٥ لتر للفرد في اليوم، ونقطة المياه قريبة من السكن.', stat:'سعة تخزين وإنتاج مياه' },
     { id:'toilets', name:'الحمامات والغسيل', icon:'toilet', gx:1.6, gy:7.0, size:1.55, start:0, desc:'حمامات منفصلة للرجال والنساء، مضيئة وبأقفال داخلية، أسفل الانحدار وبعيد ٣٠ متر على الأقل عن مصدر المياه.', stat:'عدد الحمامات' },
     { id:'housing', name:'بلوك أ — خيام السكن', icon:'tent', gx:1.3, gy:1.6, size:1.8, start:0, desc:'الخيام بتقوم خيمة خيمة: كل مستوى وحدة (مجتمع) ١٦ أسرة حول حماماتها ونقطة مياهها، وكل ترقية تضيف وحدة كاملة.', stat:'مساحة مغطاة' },
     { id:'kitchen', name:'المطبخ الميداني', icon:'bowl', gx:7.4, gy:2.7, size:1.45, start:0, prod:'food', prodBase:90, desc:'وجبات ساخنة وحصص يومية منظمة بعيد عن السكن بمسافة أمان حريق.', stat:'إنتاج حصص أكل' },
@@ -297,7 +297,7 @@
     { id:'collect8', icon:'basket', name:'اجمع إنتاج ٨ مبانٍ', reward:{materials:28}, rewardText:'+٢٨ مواد بناء' },
     { id:'expedition3', icon:'truck', name:'ابعت ٣ فرق على خريطة المنطقة', reward:{blankets:22}, rewardText:'+٢٢ بطانية' },
     { id:'rankblock', icon:'home', name:'اوصل لرتبة قائد بلوك', reward:{volunteers:2}, rewardText:'+٢ متطوع' },
-    { id:'sphereall', icon:'check', name:'حقّق كل معايير سفير في يوم واحد', reward:{food:130}, rewardText:'+١٣٠ حصة أكل' }
+    { id:'sphereall', icon:'check', name:'حقّق كل معايير اسفير في يوم واحد', reward:{food:130}, rewardText:'+١٣٠ حصة أكل' }
   ];
   var RES_META = {
     people:{icon:'people',label:'نازحون'}, water:{icon:'drop',label:'مياه'}, food:{icon:'bowl',label:'أكل'},
@@ -331,35 +331,35 @@
     function add(fx,note){Object.keys(fx).forEach(function(k){S.ind[k]=clamp(S.ind[k]+fx[k],0,100);});out.push(note);}
     toilets.forEach(function(t){
       var dw=distIds(t,'water');
-      if(lvl('water')>0&&dw!=null&&dw<2)add({health:-7,morale:-2},'درس الليلة: الحمامات قريبة قوي من المياه — أقل من ٣٠ متر، وخطر تلوث المياه والعدوى عالي. (كتاب سفير: صفحة الحمامات)');
-      if(lvl('water')>0&&placed('water')&&bState(t).gy<bState('water').gy-.25)add({health:-5},'درس الليلة: الحمامات أعلى الانحدار من المياه، فأي تسرب بينزل على مصدر الشرب. (كتاب سفير: صفحتا الأرض والحمامات)');
+      if(lvl('water')>0&&dw!=null&&dw<2)add({health:-7,morale:-2},'درس الليلة: الحمامات قريبة قوي من المياه — أقل من ٣٠ متر، وخطر تلوث المياه والعدوى عالي. (كتاب اسفير: صفحة الحمامات)');
+      if(lvl('water')>0&&placed('water')&&bState(t).gy<bState('water').gy-.25)add({health:-5},'درس الليلة: الحمامات أعلى الانحدار من المياه، فأي تسرب بينزل على مصدر الشرب. (كتاب اسفير: صفحتا الأرض والحمامات)');
       var dk=distIds(t,'kitchen');
-      if(lvl('kitchen')>0&&dk!=null&&dk<2)add({health:-5,morale:-2},'درس الليلة: الحمامات لازقة في المطبخ — ريحة وذباب وخطر تسمم غذائي. (كتاب سفير: صفحتا الحمامات والمطبخ)');
+      if(lvl('kitchen')>0&&dk!=null&&dk<2)add({health:-5,morale:-2},'درس الليلة: الحمامات لازقة في المطبخ — ريحة وذباب وخطر تسمم غذائي. (كتاب اسفير: صفحتا الحمامات والمطبخ)');
       housings.forEach(function(h){
         var d=distIds(t,h);
-        if(d!=null&&d<1.35)add({health:-4,privacy:-5,morale:-3},'درس الليلة: الحمامات قريبة قوي من خيام السكن — ريحة وخصوصية ضايعة طول الليل. (كتاب سفير: صفحة الحمامات)');
-        if(d!=null&&d>3.4)add({health:-3,privacy:-4,safety:-3},'درس الليلة: الحمامات بعيدة قوي عن السكن — مشوار طويل وخطير بالليل، والمعيار أقل من ٥٠ متر. (كتاب سفير: صفحة الحمامات)');
-        if(bState(t).gx+bState(t).gy<bState(h).gx+bState(h).gy-1.2)add({health:-3,morale:-3},'درس الليلة: الريح جايبة ريحة الحمامات على السكن لأنها في مهب الريح قبله. (كتاب سفير: صفحتا الأرض والحمامات)');
+        if(d!=null&&d<1.35)add({health:-4,privacy:-5,morale:-3},'درس الليلة: الحمامات قريبة قوي من خيام السكن — ريحة وخصوصية ضايعة طول الليل. (كتاب اسفير: صفحة الحمامات)');
+        if(d!=null&&d>3.4)add({health:-3,privacy:-4,safety:-3},'درس الليلة: الحمامات بعيدة قوي عن السكن — مشوار طويل وخطير بالليل، والمعيار أقل من ٥٠ متر. (كتاب اسفير: صفحة الحمامات)');
+        if(bState(t).gx+bState(t).gy<bState(h).gx+bState(h).gy-1.2)add({health:-3,morale:-3},'درس الليلة: الريح جايبة ريحة الحمامات على السكن لأنها في مهب الريح قبله. (كتاب اسفير: صفحتا الأرض والحمامات)');
       });
     });
     housings.forEach(function(h){
       var st=bState(h);
-      if(st.gy>8.15-st.gx*.06)add({health:-5,safety:-7,morale:-3},'درس الليلة: السكن في المنخفض ومجرى المياه — المطر جمع حوالين الخيام والطين دخلها. (كتاب سفير: صفحة اختيار الأرض)');
+      if(st.gy>8.15-st.gx*.06)add({health:-5,safety:-7,morale:-3},'درس الليلة: السكن في المنخفض ومجرى المياه — المطر جمع حوالين الخيام والطين دخلها. (كتاب اسفير: صفحة اختيار الأرض)');
       var dw=distIds(h,'water');
-      if(lvl('water')>0&&dw!=null&&dw>5.2)add({health:-3,morale:-4},'درس الليلة: نقطة المياه بعيدة قوي عن السكن — طوابير ومشاوير طويلة بالجرادل. (كتاب سفير: صفحة المياه)');
+      if(lvl('water')>0&&dw!=null&&dw>5.2)add({health:-3,morale:-4},'درس الليلة: نقطة المياه بعيدة قوي عن السكن — طوابير ومشاوير طويلة بالجرادل. (كتاب اسفير: صفحة المياه)');
       var dk=distIds(h,'kitchen');
-      if(lvl('kitchen')>0&&dk!=null&&dk<1.8)add({safety:-6,health:-2},'درس الليلة: المطبخ لازق في الخيام — نار الطبخ قريبة قوي من القماش وخطر الحريق عالي. (كتاب سفير: صفحة المطبخ)');
+      if(lvl('kitchen')>0&&dk!=null&&dk<1.8)add({safety:-6,health:-2},'درس الليلة: المطبخ لازق في الخيام — نار الطبخ قريبة قوي من القماش وخطر الحريق عالي. (كتاب اسفير: صفحة المطبخ)');
       var dm=distIds(h,'medical');
-      if(lvl('medical')>0&&dm!=null&&dm>5.2)add({health:-3,safety:-2},'درس الليلة: النقطة الطبية بعيدة قوي عن السكن — الإحالة والوصول في الطوارئ بقوا أبطأ. (كتاب سفير: صفحة الصحة والعزل)');
+      if(lvl('medical')>0&&dm!=null&&dm>5.2)add({health:-3,safety:-2},'درس الليلة: النقطة الطبية بعيدة قوي عن السكن — الإحالة والوصول في الطوارئ بقوا أبطأ. (كتاب اسفير: صفحة الصحة والعزل)');
     });
     if(housings.length===2){var dh=distIds(housings[0],housings[1]);
-      if(dh!=null&&dh<2.25)add({privacy:-6,safety:-5,health:-3},'درس الليلة: بلوكا السكن لازقين في بعض — مفيش مسافة أمان ولا خصوصية، والحريق أو العدوى ينتشروا بسرعة. (كتاب سفير: صفحة الخيام)');}
+      if(dh!=null&&dh<2.25)add({privacy:-6,safety:-5,health:-3},'درس الليلة: بلوكا السكن لازقين في بعض — مفيش مسافة أمان ولا خصوصية، والحريق أو العدوى ينتشروا بسرعة. (كتاب اسفير: صفحة الخيام)');}
     if(lvl('isolation')>0&&placed('isolation')){
       housings.forEach(function(h){var d=distIds('isolation',h);
-        if(d!=null&&d<2.3)add({health:-6,privacy:-3},'درس الليلة: العزل جنب سكن الأسر — الاختلاط نشر العدوى بدل احتوائها. (كتاب سفير: صفحة الصحة والعزل)');});
+        if(d!=null&&d<2.3)add({health:-6,privacy:-3},'درس الليلة: العزل جنب سكن الأسر — الاختلاط نشر العدوى بدل احتوائها. (كتاب اسفير: صفحة الصحة والعزل)');});
       var dm2=distIds('isolation','medical');
-      if(lvl('medical')>0&&dm2!=null&&dm2>4.2)add({health:-4},'درس الليلة: العزل بعيد قوي عن النقطة الطبية — المتابعة والعلاج اتأخروا. (كتاب سفير: صفحة الصحة والعزل)');
-      housings.forEach(function(h){if(bState('isolation').gx+bState('isolation').gy<bState(h).gx+bState(h).gy-1.4)add({health:-3},'درس الليلة: الريح شايلة من العزل ناحية السكن. (كتاب سفير: صفحتا الأرض والصحة والعزل)');});
+      if(lvl('medical')>0&&dm2!=null&&dm2>4.2)add({health:-4},'درس الليلة: العزل بعيد قوي عن النقطة الطبية — المتابعة والعلاج اتأخروا. (كتاب اسفير: صفحة الصحة والعزل)');
+      housings.forEach(function(h){if(bState('isolation').gx+bState('isolation').gy<bState(h).gx+bState(h).gy-1.4)add({health:-3},'درس الليلة: الريح شايلة من العزل ناحية السكن. (كتاب اسفير: صفحتا الأرض والصحة والعزل)');});
     }
     return out;
   }
@@ -615,6 +615,14 @@
   '.emp-toc button.cur{border-color:#e8112d;background:#fff3d0}.emp-toc button.locked{opacity:.55}' +
   '.emp-diagram{width:100%;height:auto;background:rgba(255,255,255,.55);border:1.5px solid #c9a24b;border-radius:14px;margin-top:10px}' +
   '@media(max-width:430px){.emp-tool{width:46px;height:46px}.emp-tool.main{width:54px;height:54px}.emp-toolbar{gap:4px;padding:6px}.emp-inds{width:98px}.emp-day{font-size:11.5px;padding:6px 9px}}' +
+  '.safir-row{display:flex;gap:12px;align-items:flex-start;margin-top:12px}.emp-book .emp-diagram{max-height:96px}' +
+  '.safir-fig{flex:none;text-align:center}.safir-fig svg{display:block;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}' +
+  '.safir-fig .nm{display:inline-block;background:#8f0d22;color:#ffe9b0;border-radius:99px;padding:2px 12px;font-size:12px;font-weight:900;margin-top:4px}' +
+  '.safir-bubble{position:relative;flex:1;background:#fffdf6;border:2px solid #d8ad55;border-radius:18px;border-bottom-right-radius:5px;padding:13px 15px;font-size:16px;line-height:1.95;font-weight:700;color:#34220c;box-shadow:0 8px 20px rgba(0,0,0,.14)}' +
+  '.safir-bubble .who{color:#8f0d22;font-weight:900;font-size:12.5px;margin-bottom:3px}' +
+  '.safir-lesson{display:flex;gap:10px;align-items:flex-end;margin-top:10px}' +
+  '.safir-lesson .safir-bubble{font-size:14.5px;padding:10px 13px}' +
+  '.emp-toast.safir{display:flex;gap:10px;align-items:center;text-align:right}' +
   '</style>';
 
   function resPill(key,val,bad,rate){
@@ -633,7 +641,7 @@
       '<div class="emp-toolbar">' +
         '<button class="emp-tool" data-action="build-menu"><span>'+ic('hammer')+'</span><span class="tl">بناء</span></button>' +
         '<button class="emp-tool" data-action="quests"><span>'+ic('scroll')+'</span><span class="tl">مهام</span><span class="emp-badge" id="questBadge" style="display:none"></span></button>' +
-        '<button class="emp-tool" data-action="book" title="كتاب سفير" aria-label="كتاب سفير"><span>'+ic('book')+'</span><span class="tl">الكتاب</span><span class="emp-badge" id="bookBadge" style="display:none"></span></button>' +
+        '<button class="emp-tool" data-action="book" title="كتاب اسفير" aria-label="كتاب اسفير"><span>'+ic('book')+'</span><span class="tl">الكتاب</span><span class="emp-badge" id="bookBadge" style="display:none"></span></button>' +
         '<button class="emp-tool main" data-action="main-action" id="campMainBtn"><span>'+ic('alert')+'</span><span class="tl">حدث</span></button>' +
         '<button class="emp-tool" data-action="reports"><span>'+ic('chart')+'</span><span class="tl">تقارير</span></button>' +
         '<button class="emp-tool" data-action="world"><span>'+ic('map')+'</span><span class="tl">المنطقة</span></button>' +
@@ -675,8 +683,9 @@
   }
   function toast(t){
     var host=elG('campToastHost'); if(!host) return;
-    host.innerHTML='<div class="emp-toast">'+escG(t)+'</div>';
-    setTimeout(function(){ if(host) host.innerHTML=''; },3400);
+    var guide=/اسفير|درس|حمامات|مياه|عزل/.test(t);
+    host.innerHTML=guide?'<div class="emp-toast safir">'+safirAvatar(44)+'<span>'+escG(t)+'</span></div>':'<div class="emp-toast">'+escG(t)+'</div>';
+    setTimeout(function(){ if(host) host.innerHTML=''; },guide?5200:3400);
   }
   function openPanel(html,type,id){
     currentPanel={type:type,id:id||null};
@@ -741,23 +750,25 @@
       var action=target<=3&&!constructing?(st.level?'ترقية':'اختار مكانه على الأرض')+' · '+ar(cost)+' مواد · '+ar(buildTime(b.id,target))+' ث':constructing?'جارٍ التنفيذ':'أعلى مستوى';
       return '<button class="emp-card" data-action="'+(st.level===0&&!constructing?'place-building':'open-building')+'" data-id="'+b.id+'"><b>'+ic(b.icon)+' '+escG(b.name)+'</b><small>'+state+' · '+escG(b.stat)+'</small><small class="cost">'+action+'</small></button>';
     }).join('');
-    openPanel(panelHead(ic('hammer'),'قائمة البناء','انت صاحب القرار: اختار المبنى وبعدين دوس على الأرض في المكان اللي انت تختاره، بأي ترتيب، والنتائج هتعلمك. التوجيه في كتاب سفير — افتحه من زر «الكتاب». فريق بناء واحد في الأول، والتاني بييجي مع تطوير مقر القيادة، وكل بناء بيستهلك مواد و٢ متطوع طول مدة التنفيذ.')+
+    openPanel(panelHead(ic('hammer'),'قائمة البناء','انت صاحب القرار: اختار المبنى وبعدين دوس على الأرض في المكان اللي انت تختاره، بأي ترتيب، والنتائج هتعلمك. التوجيه في كتاب اسفير — افتحه من زر «الكتاب». فريق بناء واحد في الأول، والتاني بييجي مع تطوير مقر القيادة، وكل بناء بيستهلك مواد و٢ متطوع طول مدة التنفيذ.')+
       '<div class="emp-grid">'+cards+'</div>','build');
   }
-  /* ================= كتاب سفير الإلكتروني =================
+  /* ================= كتاب اسفير الإلكتروني =================
      The only guidance in camp leader: an electronic book, page by page.
      Methodology and numbers are Sphere 2018 / UNHCR Emergency Handbook /
      CCCM Minimum Standards 2021, translated into game steps. Pages unlock
      as the player progresses; locked pages show only their title and the
      unlock condition. No build order is enforced anywhere. */
   var BOOK_PAGES=[
-    {stage:'البداية',icon:'book',title:'كتاب سفير — دليل قائد المخيم',unlock:{built:0},diagram:'cover',
+    {stage:'البداية',icon:'book',title:'كتاب اسفير — دليل قائد المخيم',unlock:{built:0},diagram:'cover',
+     say:'أنا اسفير، مرشدك في المخيم. مفيش حد هيقولك «ابني هنا» — انت صاحب القرار، والغلط هيعلمك في تقرير كل ليلة. كل صفحة هنا مرحلة بمعايير حقيقية، في جملتين تلاتة.',
      points:['الكتاب ده هو التوجيه الوحيد في اللعبة: مفيش حد هيقولك «ابني هنا وابني هنا».',
        'انت صاحب القرار: ابنِ أي حاجة بأي ترتيب، ولو غلطت النتائج هتعلمك — مؤشرات بتنزل، ولجان بتبلغك، وتقرير كل ليلة بيشرح اللي حصل.',
-       'كل صفحة مرحلة من مراحل المخيم بمعايير سفير الحقيقية، ومترجمة لخطوة عملية في اللعبة.',
+       'كل صفحة مرحلة من مراحل المخيم بمعايير اسفير الحقيقية، ومترجمة لخطوة عملية في اللعبة.',
        'الصفحات بتتفتح مع تقدمك في البناء والأيام، وارجع للكتاب في أي وقت من زر «الكتاب».'],
      ingame:'في اللعبة: الأرقام اللي في الكتاب هي نفسها اللي بتحكم السعة والمؤشرات كل ليلة.'},
     {stage:'المرحلة ١ — الأرض',icon:'compass',title:'اختيار الأرض وتخطيطها',unlock:{built:0},diagram:'land',
+     say:'الأرض كلها ٤٥م² للفرد شاملة الخدمات، وميلها المثالي ٢–٤٪ عشان المطر يتصرف بعيد عن الخيام. ابعد عن مجرى السيل والمنخفض، وخلي فاصل حريق ٣٠م كل ٣٠٠م. هنا الانحدار شمال لجنوب والريح من الشمال الغربي.',
      points:['المساحة الكلية للموقع: ٤٥ متر مربع للفرد شاملة الطرق والخدمات، و٣٠ متر مربع لو الخدمات الجماعية بره الموقع.',
        'ميل الأرض المثالي من ٢٪ لـ٤٪ عشان تصريف مياه المطر، والمقبول من ١٪ لـ٥٪.',
        'ابعد عن مجاري السيول والمنحدرات الخطرة وأماكن تجمع المياه.',
@@ -765,6 +776,7 @@
        'فاصل حريق ٣٠ متر كل ٣٠٠ متر من المنطقة المبنية.'],
      ingame:'في اللعبة: الأرض فاضية من غير قطع ولا لافتات، وانت اللي تختار مكان كل مبنى. الانحدار نازل من الشمال للجنوب، والريح جاية من الشمال الغربي، والمنخفض ومجرى المياه في الجنوب — والعواقب هتبان في تقرير الليلة.'},
     {stage:'المرحلة ٢ — القيادة والتسجيل',icon:'flag',title:'خيمة القائد والتسجيل',unlock:{built:0},diagram:'register',
+     say:'سجّل كل أسرة بالاسم والاحتياج قبل أي توزيع، والأضعف أولًا: أطفال غير مصحوبين ومسنين وذوي إعاقة وحوامل. الأسرة ٤–٦ أفراد، ولمّ الشمل بيبدأ من أول يوم.',
      points:['خيمة/نقطة القيادة هي قلب المخيم: تنسيق الفرق، طلبات الفرع، ومتابعة اللجان.',
        'التسجيل والتصنيف قبل التوزيع: كل أسرة معروفة بالاسم وعدد أفرادها واحتياجها، عشان المساعدة توصل بعدل.',
        'الأولوية في التسجيل والخدمة: الأطفال غير المصحوبين، الأسر اللي تعولها نساء، المسنون، ذوو الإعاقة، والحوامل.',
@@ -772,6 +784,7 @@
        'الأسرة هي أصغر وحدة: من ٤ لـ٦ أفراد في خيمة أو قطعة سكن واحدة.'],
      ingame:'في اللعبة: مقر القيادة والتسجيل بينتج مواد بناء ويرفع تنسيقك، وقرارات التسجيل الصح بترفع الصحة والرضا والأمان.'},
     {stage:'المرحلة ٣ — السكن',icon:'tent',title:'الخيام: المساحة والمسافات',unlock:{built:1},diagram:'tents',
+     say:'كل فرد له ٣.٥م² مغطاة على الأقل، وسقف حوالي ٢.٦م في الحر للتهوية. بين كل خيمة وخيمة مترين على الأقل، والأفضل ضعف الارتفاع، وفاصل حريق ٣٠م كل ٣٠٠م.',
      points:['المساحة المغطاة للسكن: ٣.٥ متر مربع للفرد على الأقل في الجو الدافئ، من غير المطبخ والحمامات.',
        'ارتفاع السقف الداخلي مترين على الأقل، وحوالي ٢.٦ متر في الجو الحار عشان التهوية.',
        'بين كل خيمة وخيمة مترين على الأقل، والأفضل ضعف ارتفاع الخيمة، عشان الخصوصية ومنع انتشار الحريق.',
@@ -779,6 +792,7 @@
        'فاصل حريق ٣٠ متر كل ٣٠٠ متر مبني، وطرق وصول لعربيات الإغاثة والإطفاء.'],
      ingame:'في اللعبة: كل مستوى سكن وحدة كاملة ١٦ أسرة حوالي ٨٠ فرد و٣١٠ متر مربع مغطاة. لو السكن أقل من ٣.٥م² للفرد، الخصوصية والصحة بينزلوا كل ليلة.'},
     {stage:'المرحلة ٤ — المياه',icon:'drop',title:'المياه: الكمية والقرب',unlock:{built:1},diagram:'water',
+     say:'كل فرد ١٥ لتر مياه في اليوم على الأقل. نقطة المياه أقل من ٥٠٠م من السكن والطابور أقل من ٣٠ دقيقة، والكلور المتبقي ٠.٢–٠.٥ ملليجرام/لتر بيحمي المياه بعد التوزيع.',
      points:['الحد الأدنى ١٥ لتر مياه للفرد في اليوم للشرب والطبخ والنظافة.',
        'نقطة المياه على بعد أقل من ٥٠٠ متر من السكن، ووقت الانتظار في الطابور أقل من ٣٠ دقيقة.',
        'المياه المكلورة بكلور متبقٍ من ٠.٢ لـ٠.٥ ملليجرام/لتر بتحمي من التلوث بعد التوزيع.',
@@ -786,6 +800,7 @@
        'المياه المعدنية حل أول ٤٨–٧٢ ساعة بس، ومش بديل لمحلول معالجة الجفاف.'],
      ingame:'في اللعبة: خزانات المياه بتخزن وتنتج، واحتياج اليوم ١٥ لتر × عدد النازحين. لو المياه قليلة، الصحة والرضا بينزلوا كل ليلة.'},
     {stage:'المرحلة ٥ — الصرف الصحي',icon:'toilet',title:'الحمامات: العدد والمكان',unlock:{built:2},diagram:'toilets',
+     say:'حمام لكل ٥٠ في الأول وبعدين لكل ٢٠ فرد، وأقل من ٥٠م من السكن. النساء للرجال ٣ لـ١، وبعيد ٣٠م على الأقل وأسفل الانحدار من مصدر المياه، مع أقفال وإضاءة وغسيل إيدين.',
      points:['حمام لكل ٥٠ فرد في المرحلة الحادة الأولى، وبعدين حمام لكل ٢٠ فرد.',
        'الحمامات على بعد أقل من ٥٠ متر من السكن، ومنفصلة للرجال والنساء بنسبة ٣ للنساء مقابل ١ للرجال.',
        'بعيد ٣٠ متر على الأقل عن مصدر المياه وأسفل الانحدار منه، عشان ما تلوثش المياه.',
@@ -793,6 +808,7 @@
        'مكان الحمامات واتجاه الريح بيفرقوا في الريحة وانتشار العدوى.'],
      ingame:'في اللعبة: كل مستوى حمامات بيضيف عددًا معروفًا، والمعيار حمام لكل ٢٠. السكن من غير حمامات كفاية بيوقع الصحة والخصوصية كل ليلة.'},
     {stage:'المرحلة ٦ — الغذاء',icon:'bowl',title:'المطبخ والحصص',unlock:{built:3},diagram:'kitchen',
+     say:'كل فرد ٢١٠٠ سعرة في اليوم، بروتين ١٠–١٢٪ ودهون ١٧٪ على الأقل — السعرات لوحدها مش كفاية. الحصة النموذجية: حبوب ٤٥٠غ وبقول ٥٠غ وزيت ٣٠غ وملح مدعم ٥غ وسكر ٢٠غ.',
      points:['الاحتياج الغذائي ٢١٠٠ سعرة حرارية للفرد في اليوم.',
        'البروتين من ١٠٪ لـ١٢٪ من الطاقة، والدهون ١٧٪ على الأقل — السعرات لوحدها مش كفاية.',
        'حصة نموذجية: حبوب ٤٥٠ جرام + بقول ٥٠ جرام + زيت ٣٠ جرام + ملح مدعم باليود ٥ جرام + سكر ٢٠ جرام.',
@@ -800,6 +816,7 @@
        'التوزيع بالكشوف وحسب الاحتياج، والأضعف أولًا.'],
      ingame:'في اللعبة: المطبخ بينتج حصص أكل، واحتياج اليوم حصة لكل فرد. الأكل القليل بيوقع الصحة والرضا.'},
     {stage:'المرحلة ٧ — الصحة والعزل',icon:'cross',title:'النقطة الطبية ومنطقة العزل',unlock:{built:3},diagram:'isolation',
+     say:'النقطة الطبية للفرز والإحالة، ومرضى العدوى في عزل منفصل بحمامات خاصة ومسار دخول مستقل. العزل جنب النقطة الطبية للمتابعة، وبعيد عن سكن الأسر واتجاه الريح.',
      points:['النقطة الطبية للفرز والعلاج الأولي والإحالة الآمنة للمستشفى.',
        'مرضى العدوى في منطقة عزل منفصلة بحمامات خاصة ومسار دخول مستقل، والأكل يوصلهم من غير اختلاط.',
        'العزل جنب النقطة الطبية عشان المتابعة، وبعيد عن سكن الأسر واتجاه الريح.',
@@ -807,6 +824,7 @@
        'الدعم النفسي والاجتماعي جزء من الاستجابة، ولمّ الشمل من أول يوم.'],
      ingame:'في اللعبة: النقطة الطبية والعزل المطورين بيرفعوا الصحة كل ليلة، والعزل من غير نقطة طبية متابعته ضعيفة.'},
     {stage:'المرحلة ٨ — التقسيمة والإدارة',icon:'people',title:'تقسيمة المخيم واللجان',unlock:{housing:1},diagram:'hierarchy',
+     say:'التقسيمة: أسرة ٤–٦ ← وحدة ١٦ أسرة حوالي ٨٠ ← بلوك حوالي ١٢٥٠ ← قطاع حوالي ٥٠٠٠ ← مخيم بحد أقصى ٢٠٠٠٠. لكل بلوك ممثلان ولجان مياه وصحة وأمان وشكاوى صوتها مسموع.',
      points:['التقسيمة المعتمدة: أسرة ٤–٦ أفراد ← وحدة (مجتمع) ١٦ أسرة حوالي ٨٠ فرد حول حمامات ونقطة مياه ← بلوك ١٦ وحدة حوالي ١٢٥٠ فرد ← قطاع ٤ بلوك حوالي ٥٠٠٠ فرد ← مخيم ٤ قطاعات بحد أقصى ٢٠٠٠٠ فرد.',
        'لكل بلوك ممثلان (رجل وامرأة) ومساحة اجتماع، ولجان مياه وصحة وأمان وشكاوى.',
        'مجموعات نساء وشباب وذوي إعاقة صوتهم مسموع في القرارات.',
@@ -814,6 +832,7 @@
        'متابعة شهرية للمعايير وتعديل الخطة حسب الشكاوى والأرقام.'],
      ingame:'في اللعبة: رتبتك بتكبر مع وحدات السكن من قائد خيمة لقائد مخيم، واللجان بتبلغك في التقارير وقرار لجان كل يوم.'},
     {stage:'المرحلة ٩ — الأمان والخصوصية',icon:'shield',title:'الأمان والخصوصية والكرامة',unlock:{built:5},diagram:'safety',
+     say:'إضاءة وأقفال داخلية للحمامات والخيام، ومساحة آمنة للنساء وصديقة للطفل في كل قطاع. الخصوصية كرامة مش رفاهية، وآلية الشكاوى سرية وآمنة.',
      points:['إضاءة طرق وحمامات ومداخل، وأقفال داخلية للحمامات والخيام.',
        'مساحة آمنة للنساء ومساحة صديقة للطفل في كل قطاع.',
        'بوابة وسور وحركة منظمة، ومداخل مهيأة لذوي الإعاقة والمسنين.',
@@ -821,13 +840,14 @@
        'مدونة سلوك للعاملين والمتطوعين، وآلية شكاوى سرية وآمنة.'],
      ingame:'في اللعبة: البوابة والسور المطورين بيرفعوا الأمان، وقرارات الإضاءة والخصوصية باينة في مؤشرات الأمان والخصوصية.'},
     {stage:'المرحلة ١٠ — الفحص اليومي',icon:'check',title:'قائمة فحص القائد كل يوم',unlock:{built:6},diagram:'checklist',
+     say:'راجع كل يوم: سكن ٣.٥م²، مياه ١٥ لتر، حمام لكل ٢٠، غذاء ٢١٠٠ سعرة، أرض ٤٥م² للفرد. واسمع اللجان وممثلي البلوك قبل ما تعدّل خطة بكرة.',
      points:['سكن: ٣.٥ متر مربع مغطاة للفرد، ومترين على الأقل بين الخيام.',
        'مياه: ١٥ لتر للفرد، ونقطة المياه أقل من ٥٠٠ متر والطابور أقل من ٣٠ دقيقة.',
        'حمامات: حمام لكل ٢٠، أقل من ٥٠ متر من السكن، و٣٠ متر أسفل مصدر المياه.',
        'غذاء: ٢١٠٠ سعرة للفرد، وبطانية لكل فرد على الأقل.',
        'أرض: ٤٥ متر مربع للفرد شاملة الخدمات، وفاصل حريق ٣٠ متر كل ٣٠٠ متر.',
        'اسمع اللجان وممثلي البلوك، وراجع الشكاوى، وعدّل خطة بكرة.'],
-     ingame:'في اللعبة: دي نفس أرقام جدول سفير في التقارير. حققها كلها في يوم واحد وتاخد مكافأة المهمة.'}
+     ingame:'في اللعبة: دي نفس أرقام جدول اسفير في التقارير. حققها كلها في يوم واحد وتاخد مكافأة المهمة.'}
   ];
   function builtCount(){ return BUILDINGS.filter(function(b){return bState(b.id).level>0;}).length; }
   function bookUnlocked(p){
@@ -859,7 +879,7 @@
     var person=function(x,y,c){return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+c+'"/><path d="M'+x+' '+(y+6)+' v16 M'+(x-8)+' '+(y+13)+' h16 M'+x+' '+(y+22)+' l-7 14 M'+x+' '+(y+22)+' l7 14" stroke="'+c+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>';};
     var label=function(x,y,t){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4a2f0d">'+t+'</text>';};
     var inner='';
-    if(type==='cover') inner=tent(46,26,1.5,'#fff3d0')+tent(196,26,1.5,'#ffe9b0')+person(160,42,'#b30d25')+'<path d="M160 18 v-8 M160 10 h30 l-7 6 7 6 h-30" stroke="#8a6424" stroke-width="3" fill="#e8112d"/>'+label(160,112,'مخيم بمعايير سفير');
+    if(type==='cover') inner=tent(46,26,1.5,'#fff3d0')+tent(196,26,1.5,'#ffe9b0')+person(160,42,'#b30d25')+'<path d="M160 18 v-8 M160 10 h30 l-7 6 7 6 h-30" stroke="#8a6424" stroke-width="3" fill="#e8112d"/>'+label(160,112,'مخيم بمعايير اسفير');
     else if(type==='land') inner='<path d="M20 88 L300 44" stroke="#8a6424" stroke-width="4"/><path d="M60 78 l26 4 M140 66 l26 4 M220 54 l26 4" stroke="#2787b8" stroke-width="3.4"/><path d="M36 30 q30 -14 58 0 M210 22 q30 -14 58 0" stroke="#7a9b47" stroke-width="3.4" fill="none"/>'+tent(120,34,1,'#fff3d0')+label(160,112,'ميل ٢–٤٪ · تصريف بعيد عن السكن · اتجاه الريح');
     else if(type==='register') inner=tent(34,20,1.4,'#fff3d0')+'<rect x="150" y="34" width="96" height="52" rx="8" fill="#fffaf0" stroke="#8a6424" stroke-width="2.4"/><path d="M164 52 h68 M164 68 h68" stroke="#c9a24b" stroke-width="4"/>'+person(282,44,'#2787b8')+label(160,112,'تسجيل وتصنيف قبل التوزيع');
     else if(type==='tents') inner=tent(18,30,1.25,'#fff3d0')+tent(128,30,1.25,'#ffe9b0')+tent(238,30,1.25,'#fff3d0')+'<path d="M86 88 h36 M196 88 h36" stroke="#b30d25" stroke-width="3"/><path d="M86 82 v12 M122 82 v12 M196 82 v12 M232 82 v12" stroke="#b30d25" stroke-width="3"/>'+label(160,114,'٣.٥م² للفرد · مترين على الأقل بين كل خيمة وخيمة');
@@ -871,6 +891,32 @@
     else if(type==='safety') inner='<path d="M160 12 l44 16 v34 c0 30 -20 44 -44 54 c-24 -10 -44 -24 -44 -54 v-34Z" fill="#f3dfae" stroke="#8a6424" stroke-width="2.8"/><rect x="144" y="52" width="32" height="26" rx="5" fill="#8f0d22"/><path d="M150 52 v-8 a10 10 0 0 1 20 0 v8" stroke="#8f0d22" stroke-width="4" fill="none"/>'+label(160,114,'إضاءة وأقفال ومساحات آمنة وكرامة');
     else inner='<rect x="86" y="14" width="148" height="84" rx="12" fill="#fffaf0" stroke="#8a6424" stroke-width="2.6"/><path d="M106 38 l8 8 14 -16 M106 66 l8 8 14 -16" stroke="#177245" stroke-width="4.4" fill="none" stroke-linecap="round"/><path d="M142 40 h66 M142 68 h66" stroke="#c9a24b" stroke-width="5"/>'+label(160,114,'راجع الأرقام واسمع اللجان كل يوم');
     return '<svg class="emp-diagram" viewBox="0 0 320 124" role="img" aria-label="رسم توضيحي">'+inner+'</svg>';
+  }
+
+  /* اسفير: drawn guide character (temporary) until a real volunteer records
+     these lines in his own voice and becomes the section's face. Silent/text
+     only — no generated voice claiming to be a real volunteer. */
+  function safirAvatar(size){
+    size=size||92;
+    return '<svg width="'+size+'" height="'+Math.round(size*1.18)+'" viewBox="0 0 100 118" role="img" aria-label="اسفير">'+
+      '<ellipse cx="50" cy="112" rx="30" ry="5" fill="rgba(0,0,0,.25)"/>'+
+      '<path d="M22 118c0-22 10-34 28-34s28 12 28 34Z" fill="#e8112d"/>'+
+      '<path d="M38 86h24l-4 32H42Z" fill="#fff7e8"/>'+
+      '<path d="M50 94a9 9 0 1 0 6 15.6A11 11 0 0 1 50 94Z" fill="#e8112d"/>'+
+      '<rect x="24" y="100" width="52" height="6" rx="3" fill="#f3d489"/>'+
+      '<circle cx="50" cy="52" r="27" fill="#e8b58a"/>'+
+      '<path d="M23 50c-2-20 12-30 27-30s29 10 27 30c-6-12-14-16-27-16s-21 4-27 16Z" fill="#3a2810"/>'+
+      '<circle cx="40" cy="54" r="3.2" fill="#2a1c08"/><circle cx="60" cy="54" r="3.2" fill="#2a1c08"/>'+
+      '<path d="M34 46q6-3 12 0M54 46q6-3 12 0" stroke="#3a2810" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
+      '<path d="M50 56v7q0 3-4 3" stroke="#c98d5a" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+      '<path d="M40 72q10 8 20 0" stroke="#8a4a2a" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="33" cy="66" r="4.5" fill="rgba(232,17,45,.22)"/><circle cx="67" cy="66" r="4.5" fill="rgba(232,17,45,.22)"/>'+
+      '<path d="M24 92q-12 8-10 22M76 92q14-4 16-18" stroke="#e8112d" stroke-width="11" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="93" cy="70" r="6" fill="#e8b58a"/></svg>';
+  }
+  function safirSay(text,big){
+    return '<div class="safir-row"><div class="safir-fig">'+safirAvatar(big?96:64)+'<span class="nm">اسفير</span></div>'+
+      '<div class="safir-bubble"><div class="who">اسفير — مرشد المخيم</div>'+escG(text)+'</div></div>';
   }
   var bookPage=0;
   function openBook(i){
@@ -884,11 +930,10 @@
     }).join('');
     var bodyHtml=unlocked
       ? '<div class="emp-book"><span class="stage">'+escG(p.stage)+'</span><h4>'+ic(p.icon)+' '+escG(p.title)+'</h4>'+bookDiagram(p.diagram)+
-        '<ul>'+p.points.map(function(t){return '<li>'+escG(t)+'</li>';}).join('')+'</ul>'+
-        '<div class="ingame">'+escG(p.ingame)+'</div>'+
-        '<div class="src">المصدر: دليل سفير ٢٠١٨ · دليل الطوارئ للمفوضية السامية لشؤون اللاجئين · معايير CCCM ٢٠٢١. الأرقام معايير دنيا، والسياق المحلي بيعدل التطبيق.</div></div>'
+        safirSay(p.say||p.points[0],true)+
+        '<div class="src">المصدر: اسفير ٢٠١٨ · مفوضية اللاجئين · CCCM ٢٠٢١ — أرقام دنيا، والسياق المحلي بيعدل التطبيق.</div></div>'
       : '<div class="emp-book" style="text-align:center"><div style="font-size:44px;color:#8a6424">'+ic('lock')+'</div><span class="stage">'+escG(p.stage)+'</span><h4>'+escG(p.title)+'</h4><p class="sub">الصفحة دي لسه مقفولة.<br>'+escG(bookUnlockText(p))+'</p></div>';
-    openPanel(panelHead(ic('book'),'كتاب سفير','دليلك صفحة صفحة بمعايير الإيواء الحقيقية. القرار قرارك، والكتاب بيشرح والنتائج بتعلم.')+
+    openPanel(panelHead(ic('book'),'كتاب اسفير','اسفير بيقولك الخلاصة في كل صفحة. القرار قرارك.')+
       bodyHtml+
       '<div class="emp-booknav"><button data-action="book-prev" '+(i===0?'disabled':'')+'>الصفحة اللي قبلها</button><span class="pg">'+ar(i+1)+' / '+ar(BOOK_PAGES.length)+'</span><button data-action="book-next" '+(i===BOOK_PAGES.length-1?'disabled':'')+'>الصفحة اللي بعدها</button></div>'+
       '<h3 style="margin-top:16px;font-size:16px">'+ic('scroll')+' فهرس الكتاب</h3><div class="emp-toc">'+toc+'</div>','book');
@@ -961,7 +1006,7 @@
   function openReports(){
     var c=sphereCheck();
     function row(name,val,ok){ return '<tr><td>'+name+'</td><td>'+val+'</td><td class="'+(ok?'emp-ok':'emp-bad')+'">'+(ok?'متحقق ✓':'ناقص')+'</td></tr>'; }
-    openPanel(panelHead(ic('chart'),'تقارير المخيم','معايير سفير هي قواعد المدينة: ٣.٥م² للفرد، ١٥ لتر مياه، وحمام لكل ٢٠.')+
+    openPanel(panelHead(ic('chart'),'تقارير المخيم','معايير اسفير هي قواعد المدينة: ٣.٥م² للفرد، ١٥ لتر مياه، وحمام لكل ٢٠.')+
       '<table class="emp-sphere">'+
       row('المساحة المغطاة',ar(c.cap.covered)+' / '+ar(c.need.covered)+' م²',c.coveredOk)+
       row('مياه اليوم',ar(S.res.water)+' / '+ar(c.need.waterDay)+' لتر',c.waterOk)+
@@ -1184,12 +1229,12 @@
        point at the book page that explains them. Nothing is ever blocked. */
     var lvl=function(id){return bState(id).level;};
     var housingLv=lvl('housing')+lvl('housing2'), toiletsLv=lvl('toilets')+lvl('toilets2');
-    if(housingLv>0&&toiletsLv===0){S.ind.health=clamp(S.ind.health-6,0,100);S.ind.privacy=clamp(S.ind.privacy-6,0,100);S.ind.morale=clamp(S.ind.morale-4,0,100);notes.push('درس الليلة: الأسر سكنت من غير حمامات — طوابير في العراء وخطر عدوى وخصوصية ضايعة. (كتاب سفير: صفحة الحمامات)');}
-    if(housingLv>0&&lvl('water')===0){S.ind.health=clamp(S.ind.health-5,0,100);S.ind.morale=clamp(S.ind.morale-4,0,100);notes.push('درس الليلة: سكن من غير خزانات مياه — الأسر بتشيل المياه من بعيد وغسيل الإيدين واقف. (كتاب سفير: صفحة المياه)');}
-    if(toiletsLv>0&&lvl('water')===0){S.ind.health=clamp(S.ind.health-4,0,100);notes.push('درس الليلة: حمامات من غير مياه — مفيش غسيل إيدين ولا نظافة، والعدوى بتزيد. (كتاب سفير: صفحتا المياه والحمامات)');}
-    if(lvl('kitchen')>0&&lvl('water')===0){S.ind.health=clamp(S.ind.health-4,0,100);notes.push('درس الليلة: مطبخ بيطبخ من غير مياه نظيفة — خطر تسمم غذائي. (كتاب سفير: صفحة المطبخ)');}
-    if(lvl('isolation')>0&&lvl('medical')===0){S.ind.health=clamp(S.ind.health-3,0,100);notes.push('درس الليلة: عزل من غير نقطة طبية — المرضى معزولين بس محدش بيتابعهم. (كتاب سفير: صفحة الصحة والعزل)');}
-    if(housingLv===0&&S.day>=2){S.ind.morale=clamp(S.ind.morale-4,0,100);notes.push('درس الليلة: يوم تاني والأسر لسه من غير سكن — النوم في العراء بيكسر الرضا والكرامة. (كتاب سفير: صفحة الخيام)');}
+    if(housingLv>0&&toiletsLv===0){S.ind.health=clamp(S.ind.health-6,0,100);S.ind.privacy=clamp(S.ind.privacy-6,0,100);S.ind.morale=clamp(S.ind.morale-4,0,100);notes.push('درس الليلة: الأسر سكنت من غير حمامات — طوابير في العراء وخطر عدوى وخصوصية ضايعة. (كتاب اسفير: صفحة الحمامات)');}
+    if(housingLv>0&&lvl('water')===0){S.ind.health=clamp(S.ind.health-5,0,100);S.ind.morale=clamp(S.ind.morale-4,0,100);notes.push('درس الليلة: سكن من غير خزانات مياه — الأسر بتشيل المياه من بعيد وغسيل الإيدين واقف. (كتاب اسفير: صفحة المياه)');}
+    if(toiletsLv>0&&lvl('water')===0){S.ind.health=clamp(S.ind.health-4,0,100);notes.push('درس الليلة: حمامات من غير مياه — مفيش غسيل إيدين ولا نظافة، والعدوى بتزيد. (كتاب اسفير: صفحتا المياه والحمامات)');}
+    if(lvl('kitchen')>0&&lvl('water')===0){S.ind.health=clamp(S.ind.health-4,0,100);notes.push('درس الليلة: مطبخ بيطبخ من غير مياه نظيفة — خطر تسمم غذائي. (كتاب اسفير: صفحة المطبخ)');}
+    if(lvl('isolation')>0&&lvl('medical')===0){S.ind.health=clamp(S.ind.health-3,0,100);notes.push('درس الليلة: عزل من غير نقطة طبية — المرضى معزولين بس محدش بيتابعهم. (كتاب اسفير: صفحة الصحة والعزل)');}
+    if(housingLv===0&&S.day>=2){S.ind.morale=clamp(S.ind.morale-4,0,100);notes.push('درس الليلة: يوم تاني والأسر لسه من غير سكن — النوم في العراء بيكسر الرضا والكرامة. (كتاب اسفير: صفحة الخيام)');}
     spatialLessons().forEach(function(n){notes.push(n);});
     realismNight(notes,c,dayWeather);
     /* overnight staff production */
@@ -1206,8 +1251,11 @@
     addLog('انتهى اليوم '+ar(S.day)+'.');
     saveCampPublic();
     var finished=!S.endless&&S.day>=S.maxDay;
-    openPanel(panelHead(ic('moon'),'نهاية اليوم '+ar(S.day),'تقرير الليل بعد استهلاك المياه والأكل وفحص معايير سفير.')+
-      (notes.length?'<ul class="emp-log">'+notes.map(function(n){return '<li>'+escG(n)+'</li>';}).join('')+'</ul>':'<p>ليلة هادية، والمعايير متحققة. المخيم بينام بأمان.</p>')+
+    openPanel(panelHead(ic('moon'),'نهاية اليوم '+ar(S.day),'تقرير الليل بعد استهلاك المياه والأكل وفحص معايير اسفير.')+
+      (notes.length?notes.map(function(n){
+        if(n.indexOf('درس الليلة:')===0) return '<div class="safir-lesson"><div class="safir-fig">'+safirAvatar(58)+'<span class="nm">اسفير</span></div><div class="safir-bubble"><div class="who">درس الليلة</div>'+escG(n.replace('درس الليلة:','').trim())+'</div></div>';
+        return '<p class="sub" style="margin-top:10px">'+escG(n)+'</p>';
+      }).join(''):safirSay('ليلة هادية، والمعايير متحققة. المخيم بينام بأمان، كمّل كده يا قائد.',false))+
       '<button class="emp-btn" data-action="night-next">'+(finished?'النتيجة النهائية':'ابدأ اليوم اللي بعده')+'</button>','night');
     updateUI();
   }
@@ -1237,8 +1285,8 @@
     S=newGame(); S.history=[snapshot(1)]; selectedBuilding=null; placingId=null; movingId=null; demolishArm=null; currentEvent=null; camera={x:-42,y:115,zoom:0.5};
     renderCity(); startDay();
     openPanel(panelHead(ic('tent'),'أرض فاضية — و٤٠ أسرة وصلت','سيول ضربت المنطقة، والأرض قدامك فاضية تمامًا: مفيش مخيم جاهز ولا خيمة واحدة منصوبة. انت اللي هتبنيه من الصفر.')+
-      '<p>مفيش ترتيب إجباري ومفيش حد هيقولك «ابني هنا»: <b>انت صاحب القرار</b>، ابنِ أي حاجة بأي ترتيب من زر <b>بناء</b>، ولو غلطت النتائج هتعلمك — مؤشرات بتنزل، ولجان بتبلغك، وتقرير كل ليلة بيقولك إيه اللي حصل وليه. التوجيه الوحيد هو <b>كتاب سفير</b> في زر «الكتاب»: صفحة لكل مرحلة بمعايير الإيواء الحقيقية. الطقس والعدوى والوافدون الجدد واهتراء المباني والشائعات وسلاسل الإمداد كلها شغالة وبتتفاعل مع قراراتك. مواردك في الأول شحيحة ومش هتكفي كل حاجة: هتختار أولوياتك، وتنتج وتجمع وتبعت فرق للمنطقة، وتخزينك له سقف بيكبر بالمخزن والخزانات. كل مبنى له تكلفة مواد ووقت بناء وفريق من ٢ متطوع، وفريق بناء واحد بس في الأول.</p>'+
-      '<p>عندك ٦ أيام و١٢ حدثًا بلمستين (معاينة ثم تأكيد)، وقواعد سفير بتحكم السعة: <b>٣.٥م² للفرد · ١٥ لتر مياه · حمام لكل ٢٠ · عزل منفصل</b>. اسحب لتحريك الأرض، قرّب وبعّد، واختار المبنى من زر بناء وبعدين دوس على الأرض في المكان اللي تختاره.</p>'+'<p>سلم قيادتك: <b>مؤسس المخيم (أرض فاضية) ← قائد خيمة (٤ خيام) ← قائد وحدة (١٦) ← قائد بلوك (١٦×١٦) ← قائد قطاع (٤ بلوك) ← قائد مخيم</b>. كل مستوى سكن يضيف وحدة ١٦ أسرة بحماماتها ونقطة مياهها.</p>'+
+      '<p>مفيش ترتيب إجباري ومفيش حد هيقولك «ابني هنا»: <b>انت صاحب القرار</b>، ابنِ أي حاجة بأي ترتيب من زر <b>بناء</b>، ولو غلطت النتائج هتعلمك — مؤشرات بتنزل، ولجان بتبلغك، وتقرير كل ليلة بيقولك إيه اللي حصل وليه. التوجيه الوحيد هو <b>كتاب اسفير</b> في زر «الكتاب»: صفحة لكل مرحلة بمعايير الإيواء الحقيقية. الطقس والعدوى والوافدون الجدد واهتراء المباني والشائعات وسلاسل الإمداد كلها شغالة وبتتفاعل مع قراراتك. مواردك في الأول شحيحة ومش هتكفي كل حاجة: هتختار أولوياتك، وتنتج وتجمع وتبعت فرق للمنطقة، وتخزينك له سقف بيكبر بالمخزن والخزانات. كل مبنى له تكلفة مواد ووقت بناء وفريق من ٢ متطوع، وفريق بناء واحد بس في الأول.</p>'+
+      '<p>عندك ٦ أيام و١٢ حدثًا بلمستين (معاينة ثم تأكيد)، وقواعد اسفير بتحكم السعة: <b>٣.٥م² للفرد · ١٥ لتر مياه · حمام لكل ٢٠ · عزل منفصل</b>. اسحب لتحريك الأرض، قرّب وبعّد، واختار المبنى من زر بناء وبعدين دوس على الأرض في المكان اللي تختاره.</p>'+'<p>سلم قيادتك: <b>مؤسس المخيم (أرض فاضية) ← قائد خيمة (٤ خيام) ← قائد وحدة (١٦) ← قائد بلوك (١٦×١٦) ← قائد قطاع (٤ بلوك) ← قائد مخيم</b>. كل مستوى سكن يضيف وحدة ١٦ أسرة بحماماتها ونقطة مياهها.</p>'+
       '<label style="display:block;margin-top:12px;font-weight:900">اسم مخيمك</label><input class="emp-input" id="campNameInput" maxlength="28" value="'+escG(S.campName)+'">'+
       '<label style="display:block;margin-top:10px;font-weight:900">لون أعلام المخيم</label><div class="emp-swatches">'+
       [['#e8112d','أحمر'],['#2787b8','أزرق'],['#2e8b57','أخضر'],['#e8a91c','ذهبي']].map(function(c){return '<button class="emp-swatch'+(S.flagColor===c[0]?' sel':'')+'" data-action="flag-color" data-color="'+c[0]+'" style="background:'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>'+
@@ -1254,9 +1302,9 @@
         addLog('اكتمل '+(st.level===1?'بناء':'ترقية')+' '+b.name+' للمستوى '+ar(st.level)+'.');
         toast(b.name+' اكتمل — بقى مستوى '+ar(st.level));
         if((b.id==='housing'||b.id==='housing2')&&bState('toilets').level+bState('toilets2').level===0)
-          setTimeout(function(){toast('الأسر سكنت ولسه مفيش حمامات — شوف العاقبة في تقرير الليلة، والشرح في كتاب سفير');},3600);
+          setTimeout(function(){toast('الأسر سكنت ولسه مفيش حمامات — شوف العاقبة في تقرير الليلة، والشرح في كتاب اسفير');},3600);
         if((b.id==='toilets'||b.id==='toilets2')&&bState('water').level===0)
-          setTimeout(function(){toast('حمامات من غير مياه — غسيل الإيدين واقف، والشرح في كتاب سفير');},3600);
+          setTimeout(function(){toast('حمامات من غير مياه — غسيل الإيدين واقف، والشرح في كتاب اسفير');},3600);
         if((b.id==='housing'||b.id==='housing2')&&rankIndex()>S.rankSeen){
           S.rankSeen=rankIndex(); var r=rankOf();
           addLog('ترقية قيادة: بقيت '+r.name+' ('+r.scope+').');
@@ -1935,25 +1983,211 @@
       }
     });
   }
+  /* ===== v67 camp people: heavy code-drawn articulated figures =====
+     Metric proportions (adult ~1.7m, child ~1.15m, bigger child head),
+     jointed arms/legs with a logical walk cycle, simple convincing faces,
+     hijab/abaya, reflective crescent vests, contact shadows. Density and
+     behaviour follow displaced count, time of day and weather. Cap ~46
+     visible figures so a weak phone keeps its frame rate. Stylised
+     realism by code — not photoreal. */
+  var SKINS=['#e8b58a','#d9a878','#c98d5a','#a96f3f','#8a5527'];
+  var GARMENTS=['#f2ead8','#4f7fc9','#e8b84b','#7fc94f','#c96a9b','#8a6fd6','#e07b39','#3f8f7a','#b5524a'];
+  function drawFigure(ctx,x,y,s,o,ts){
+    var kid=o.kid, H=(kid?34:46)*s;               /* figure height px */
+    var moving=o.moving&&!o.seated;
+    var rain=S&&S.weather==='rain';
+    var freq=rain?95:150;
+    var ph=ts/freq+o.ph;
+    var bob=moving?Math.abs(Math.sin(ph))*2.6*s:(o.seated?Math.sin(ts/420+o.ph)*.8*s:Math.sin(ts/900+o.ph)*.7*s);
+    var swing=moving?Math.sin(ph):0;
+    var dir=o.dir||1;
+    /* contact shadow, stretched by sun hour */
+    var hour=S?S.visualHour:10, shDx=(clamp((hour-6)/13,0,1)-.5)*16*s;
+    ctx.fillStyle='rgba(45,28,10,.34)';
+    ctx.beginPath();ctx.ellipse(x+shDx*.4,y+2.5*s,(o.seated?13:9.5)*s,3.4*s,0,0,6.29);ctx.fill();
+    var hipY=y-H*.46-bob, shY=y-H*.78-bob, headR=(kid?H*.17:H*.135), headY=shY-headR*.92;
+    var skin=o.skin||SKINS[0], cloth=o.c;
+    ctx.lineCap='round';ctx.lineJoin='round';
+    /* legs: thigh + shin + shoe, knees bend with the stride */
+    function leg(side,phase){
+      var sw=moving?Math.sin(ph+phase):0;
+      var footX=x+side*3.4*s+sw*7.5*s, footY=y-(moving?Math.max(0,Math.cos(ph+phase))*3.4*s:0);
+      var kneeX=x+side*3.8*s+sw*3.6*s+dir*1.6*s, kneeY=(hipY+footY)/2+1*s;
+      if(o.seated){footX=x+side*11*s;footY=y-1*s;kneeX=x+side*6*s;kneeY=y-H*.2;}
+      ctx.strokeStyle=o.woman?shade(cloth,-34):'#343a45';ctx.lineWidth=(kid?3.4:4.2)*s;
+      ctx.beginPath();ctx.moveTo(x+side*3*s,hipY);ctx.lineTo(kneeX,kneeY);ctx.lineTo(footX,footY-1.5*s);ctx.stroke();
+      ctx.fillStyle='#2a2118';ctx.beginPath();ctx.ellipse(footX+dir*2*s,footY-.6*s,3.6*s,1.7*s,0,0,6.29);ctx.fill();
+    }
+    if(!o.woman||o.seated){leg(-1,0);leg(1,Math.PI);}
+    /* torso garment: abaya trapezoid for women, shirt for men/kids */
+    var tw=(kid?8.5:10.5)*s;
+    ctx.fillStyle=cloth;ctx.beginPath();
+    if(o.woman&&!o.seated){
+      ctx.moveTo(x-tw*.72,shY);ctx.lineTo(x+tw*.72,shY);
+      ctx.lineTo(x+tw*1.06,y-3*s);ctx.quadraticCurveTo(x,y+1.5*s,x-tw*1.06,y-3*s);ctx.closePath();
+    }else{
+      ctx.moveTo(x-tw*.78,shY);ctx.lineTo(x+tw*.78,shY);
+      ctx.lineTo(x+tw*.66,hipY+3*s);ctx.lineTo(x-tw*.66,hipY+3*s);ctx.closePath();
+    }
+    ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(x-tw*.78,shY,tw*.34,(hipY-shY)+3*s);
+    ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(x+tw*.44,shY,tw*.34,(hipY-shY)+3*s);
+    /* reflective crescent vest for volunteers */
+    if(o.vest){
+      ctx.fillStyle='#d81b35';ctx.beginPath();
+      ctx.moveTo(x-tw*.8,shY+1*s);ctx.lineTo(x+tw*.8,shY+1*s);ctx.lineTo(x+tw*.68,hipY+3*s);ctx.lineTo(x-tw*.68,hipY+3*s);ctx.closePath();ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.85)';
+      ctx.fillRect(x-tw*.76,shY+H*.16,tw*1.52,2.4*s);ctx.fillRect(x-tw*.7,hipY-1*s,tw*1.4,2.4*s);
+      crescent(ctx,x,shY+H*.1,4.6*s,'#ffffff','#d81b35');
+    }
+    /* arms: upper + forearm + hand; carrying pose holds the prop */
+    function arm(side,phase){
+      var sw=moving?Math.sin(ph+phase):Math.sin(ts/900+o.ph+phase)*.12;
+      var sx=x+side*tw*.74, sy=shY+2.5*s;
+      var ex=sx+side*3.4*s-sw*3*s, ey=sy+H*.2;
+      var hx=ex+side*1.4*s-sw*4.6*s, hy=ey+H*.19;
+      if(o.prop&&side===dir){ex=sx+side*4.6*s;ey=sy+H*.22;hx=ex+side*2*s;hy=ey+H*.2;}
+      if(o.seated){ex=sx+side*4*s;ey=sy+H*.24;hx=x+side*5*s;hy=y-H*.16;}
+      ctx.strokeStyle=shade(cloth,-16);ctx.lineWidth=(kid?3.2:4)*s;
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.lineTo(hx,hy);ctx.stroke();
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(hx,hy,2.3*s,0,6.29);ctx.fill();
+      return [hx,hy];
+    }
+    arm(-1,Math.PI);
+    var hand=arm(1,0);
+    /* head + face */
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(x,headY,headR,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.1)';ctx.beginPath();ctx.arc(x+headR*.45,headY,headR*.62,-1.1,1.1);ctx.fill();
+    var eyeY=headY-headR*.08, eyeDx=headR*.38;
+    ctx.fillStyle='#241a10';
+    ctx.beginPath();ctx.arc(x-eyeDx,eyeY,headR*.09,0,6.29);ctx.arc(x+eyeDx,eyeY,headR*.09,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(36,26,16,.8)';ctx.lineWidth=Math.max(.8,1.1*s);
+    ctx.beginPath();
+    ctx.moveTo(x-eyeDx-headR*.16,eyeY-headR*.3);ctx.lineTo(x-eyeDx+headR*.16,eyeY-headR*.34);
+    ctx.moveTo(x+eyeDx-headR*.16,eyeY-headR*.34);ctx.lineTo(x+eyeDx+headR*.16,eyeY-headR*.3);ctx.stroke();
+    ctx.strokeStyle='rgba(120,72,40,.75)';
+    ctx.beginPath();ctx.moveTo(x,eyeY+headR*.1);ctx.lineTo(x-headR*.08,eyeY+headR*.34);ctx.stroke();
+    ctx.strokeStyle='rgba(110,52,34,.85)';
+    ctx.beginPath();ctx.arc(x,headY+headR*.42,headR*.3,.25,Math.PI-.25);ctx.stroke();
+    if(o.woman){
+      /* hijab draped over head and shoulders, face framed */
+      ctx.fillStyle=o.hijab||shade(cloth,-22);
+      ctx.beginPath();ctx.arc(x,headY-headR*.16,headR*1.24,Math.PI*.92,Math.PI*2.08);ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x-headR*1.24,headY-headR*.1);ctx.lineTo(x-headR*1.05,shY+H*.14);
+      ctx.quadraticCurveTo(x,shY+H*.2,x+headR*1.05,shY+H*.14);
+      ctx.lineTo(x+headR*1.24,headY-headR*.1);
+      ctx.quadraticCurveTo(x,headY+headR*1.05,x-headR*1.24,headY-headR*.1);ctx.closePath();ctx.fill();
+      ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(x,headY,headR*.8,headR*.92,0,0,6.29);ctx.fill();
+      ctx.fillStyle='#241a10';
+      ctx.beginPath();ctx.arc(x-eyeDx*.85,eyeY,headR*.09,0,6.29);ctx.arc(x+eyeDx*.85,eyeY,headR*.09,0,6.29);ctx.fill();
+      ctx.strokeStyle='rgba(110,52,34,.85)';ctx.lineWidth=Math.max(.8,1.1*s);
+      ctx.beginPath();ctx.arc(x,headY+headR*.42,headR*.28,.25,Math.PI-.25);ctx.stroke();
+    }else if(o.cap){
+      ctx.fillStyle=o.cap;ctx.beginPath();ctx.arc(x,headY-headR*.28,headR*1.02,Math.PI,6.29);ctx.fill();
+      ctx.fillRect(x-headR*.2,headY-headR*.42,headR*1.5,headR*.2);
+    }else{
+      ctx.fillStyle=o.hair||'#2e2118';
+      ctx.beginPath();ctx.arc(x,headY-headR*.3,headR*.98,Math.PI*.98,Math.PI*2.02);ctx.fill();
+      if(o.beard){ctx.beginPath();ctx.arc(x,headY+headR*.34,headR*.78,.15,Math.PI-.15);ctx.fill();
+        ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(x,headY+headR*.3,headR*.42,headR*.3,0,0,6.29);ctx.fill();}
+    }
+    /* props: jerrycan / bag / ball */
+    if(o.prop==='jerrycan'){
+      var jx=hand[0]+dir*4*s,jy=hand[1]+2*s;
+      ctx.fillStyle='#2f87b3';ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(jx-5.5*s,jy,11*s,14*s,2.5*s);else ctx.rect(jx-5.5*s,jy,11*s,14*s);
+      ctx.fill();ctx.fillStyle='#9fd3e8';ctx.fillRect(jx-5.5*s,jy,11*s,3.4*s);
+      ctx.strokeStyle='#1d5a78';ctx.lineWidth=1.6*s;ctx.beginPath();
+      ctx.moveTo(jx-3.5*s,jy);ctx.lineTo(jx-3.5*s,jy-3.4*s);ctx.lineTo(jx+3.5*s,jy-3.4*s);ctx.lineTo(jx+3.5*s,jy);ctx.stroke();
+    }else if(o.prop==='bag'){
+      ctx.fillStyle='#c9a24b';ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(hand[0]-6*s,hand[1]+1*s,12*s,13*s,3*s);else ctx.rect(hand[0]-6*s,hand[1]+1*s,12*s,13*s);
+      ctx.fill();ctx.strokeStyle='#8a6424';ctx.lineWidth=1.6*s;ctx.strokeRect(hand[0]-6*s,hand[1]+5*s,12*s,2*s);
+    }else if(o.prop==='ball'){
+      var by=y-6*s-Math.abs(Math.sin(ts/210+o.ph))*15*s;
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+dir*15*s,by,6.4*s,0,6.29);ctx.fill();
+      ctx.strokeStyle='#e8112d';ctx.lineWidth=1.7*s;ctx.stroke();
+      ctx.beginPath();ctx.arc(x+dir*15*s,by,6.4*s,.4,2.2);ctx.stroke();
+    }
+  }
   function person(ctx,p,ts){
     var gx=p.p[0]+(p.p[2]-p.p[0])*p.t,gy=p.p[1]+(p.p[3]-p.p[1])*p.t,q=iso(gx,gy);
-    var s=p.kid?.55:.8, bob=Math.abs(Math.sin(ts/150+p.ph))*3.4*s, swing=Math.sin(ts/150+p.ph)*6*s;
-    ctx.fillStyle='rgba(60,35,10,.3)';ctx.beginPath();ctx.ellipse(q[0],q[1]+3,9*s,3.6*s,0,0,6.29);ctx.fill();
-    ctx.strokeStyle='#3a3f4a';ctx.lineWidth=4*s;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(q[0]-2*s,q[1]-11*s-bob);ctx.lineTo(q[0]-2*s+swing,q[1]);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(q[0]+2*s,q[1]-11*s-bob);ctx.lineTo(q[0]+2*s-swing,q[1]);ctx.stroke();
-    ctx.fillStyle=p.c;
-    ctx.beginPath();ctx.roundRect?ctx.roundRect(q[0]-7*s,q[1]-27*s-bob,14*s,18*s,6*s):ctx.rect(q[0]-7*s,q[1]-27*s-bob,14*s,18*s);ctx.fill();
-    ctx.strokeStyle='rgba(50,32,12,.45)';ctx.lineWidth=1.3;ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(q[0]-7*s,q[1]-27*s-bob,4*s,18*s);
-    ctx.strokeStyle=p.c;ctx.lineWidth=3.6*s;
-    ctx.beginPath();ctx.moveTo(q[0]-6*s,q[1]-24*s-bob);ctx.lineTo(q[0]-9*s-swing*.7,q[1]-13*s-bob);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(q[0]+6*s,q[1]-24*s-bob);ctx.lineTo(q[0]+9*s+swing*.7,q[1]-13*s-bob);ctx.stroke();
-    ctx.fillStyle='#d9a878';ctx.beginPath();ctx.arc(q[0],q[1]-33*s-bob,6.4*s,0,6.29);ctx.fill();
-    if(p.woman){ctx.fillStyle=shade(p.c,-28);ctx.beginPath();ctx.arc(q[0],q[1]-34*s-bob,7.4*s,Math.PI*.95,Math.PI*2.05);ctx.fill();
-      ctx.fillRect(q[0]-7.4*s,q[1]-34*s-bob,14.8*s,7*s);}
-    else{ctx.fillStyle='#2e2118';ctx.beginPath();ctx.arc(q[0],q[1]-35*s-bob,6.2*s,Math.PI,6.29);ctx.fill();}
-    if(p.c==='#d81b35')crescent(ctx,q[0],q[1]-19*s-bob,4.4*s,'#ffffff','#d81b35');
+    var vest=p.c==='#d81b35';
+    drawFigure(ctx,q[0],q[1],p.kid?.78:.92,{
+      c:vest?'#f2ead8':p.c,skin:SKINS[Math.floor(p.ph*3)%SKINS.length],
+      woman:p.woman,kid:p.kid,vest:vest,ph:p.ph,moving:true,
+      dir:(p.p[2]-p.p[0])*(p.dir||1)>=0?1:-1,
+      hijab:p.woman?GARMENTS[Math.floor(p.ph*5)%GARMENTS.length]:null,
+      cap:!p.woman&&Math.floor(p.ph*7)%4===0?'#8f0d22':null,
+      beard:!p.woman&&!p.kid&&Math.floor(p.ph*11)%3===0,
+      prop:p.prop||null},ts);
+  }
+  /* living camp life around placed buildings: water/distribution queues
+     with metre spacing, seated family groups, children playing, a block
+     meeting, jerrycan carriers. Density scales with displaced count;
+     night thins out, rain sends people hurrying for cover. */
+  function campLife(ctx,ts,night){
+    if(!S)return;
+    var rain=S.weather==='rain';
+    var density=clamp(.35+S.people/420,.35,1.15)*(night?.38:1)*(rain?.45:1);
+    var budget=Math.round(40*density), used=0;
+    function fig(gx,gy,s,o){ if(used>=budget)return; used++; var q=iso(gx,gy); drawFigure(ctx,q[0],q[1],s,o,ts); }
+    function base(i){return {c:GARMENTS[i%GARMENTS.length],skin:SKINS[i%SKINS.length],ph:i*1.37,woman:i%3===1,kid:false,
+      hijab:GARMENTS[(i+3)%GARMENTS.length],beard:i%4===2,cap:i%5===3?'#8f0d22':null};}
+    function queue(id,n,prop){
+      if(!placed(id)||bState(id).level===0)return;
+      var st=bState(id),m=Math.max(2,Math.round(n*density));
+      for(var i=0;i<m;i++){var o=base(i+id.length);o.moving=false;o.prop=i%2?prop:null;o.dir=-1;
+        fig(st.gx+.9+i*.34,st.gy+.75+i*.3,.88,o);}
+    }
+    queue('water',7,'jerrycan');
+    queue('kitchen',6,'bag');
+    /* seated family groups on mats near housing */
+    ['housing','housing2'].forEach(function(id,hi){
+      if(!placed(id)||bState(id).level===0)return;
+      var st=bState(id),groups=Math.max(1,Math.round(2*density));
+      for(var g=0;g<groups;g++){
+        var mx=st.gx-1.15+g*2.1,my=st.gy+1.25;
+        var mq=iso(mx,my);
+        ctx.fillStyle=g%2?'rgba(178,52,58,.75)':'rgba(63,120,150,.75)';
+        ctx.beginPath();ctx.ellipse(mq[0],mq[1]+3,34,11,0,0,6.29);ctx.fill();
+        ctx.strokeStyle='rgba(255,240,200,.5)';ctx.lineWidth=1.4;ctx.stroke();
+        for(var i=0;i<4;i++){var o=base(i+g*4+hi*7);o.seated=true;o.kid=i===3;o.dir=i%2?1:-1;
+          fig(mx+(i-1.5)*.42,my+(i%2)*.3-.12,o.kid?.72:.86,o);}
+      }
+      /* children playing in a loose circle, one with a ball */
+      if(!night&&!rain){
+        var kids=Math.max(2,Math.round(5*density));
+        for(var k=0;k<kids;k++){
+          var ang=ts/2400+k*6.283/kids;
+          var o2=base(k+2);o2.kid=true;o2.woman=false;o2.moving=true;o2.dir=Math.cos(ang)>=0?1:-1;
+          o2.prop=k===0?'ball':null;
+          fig(st.gx+Math.cos(ang)*1.05,st.gy+1.9+Math.sin(ang)*.5,.74,o2);
+        }
+      }
+    });
+    /* block meeting: seated semicircle, two volunteers standing */
+    if(placed('hq')&&bState('hq').level>0&&!rain){
+      var hs=bState('hq'),m2=Math.max(3,Math.round(7*density));
+      for(var i2=0;i2<m2;i2++){
+        var a=Math.PI*(.08+.84*i2/Math.max(1,m2-1));
+        var o3=base(i2+5);o3.seated=i2>=2;o3.vest=i2<2;o3.c=i2<2?'#f2ead8':o3.c;o3.dir=-1;
+        fig(hs.gx+Math.cos(a)*1.25,hs.gy+1.55+Math.sin(a)*.55,.88,o3);
+      }
+    }
+    /* jerrycan carriers between water point and housing */
+    if(placed('water')&&bState('water').level>0&&(placed('housing')||placed('housing2'))){
+      var w=bState('water'),h=bState(placed('housing')?'housing':'housing2');
+      var carriers=Math.max(1,Math.round(3*density));
+      for(var c=0;c<carriers;c++){
+        var t=(Math.sin(ts/(rain?5200:9000)+c*2.1)*.5+.5);
+        var o4=base(c+8);o4.moving=true;o4.prop='jerrycan';o4.vest=c===0;
+        if(c===0)o4.c='#f2ead8';
+        o4.dir=Math.cos(ts/(rain?5200:9000)+c*2.1)>=0?1:-1;
+        fig(w.gx+(h.gx-w.gx)*t,w.gy+.9+(h.gy+.9-w.gy-.9)*t,.9,o4);
+      }
+    }
   }
   /* small drawn resource glyph for the collect bubble (canvas, no emoji) */
   function drawResGlyph(ctx,key,x,y){
@@ -2510,7 +2744,7 @@
       var rg=ctx.createRadialGradient(q[0],baseY,0,q[0],baseY,p.r*2);
       rg.addColorStop(0,p.dust?'rgba(216,190,150,'+p.a+')':'rgba(248,248,248,'+p.a+')');rg.addColorStop(1,'rgba(248,248,248,0)');
       ctx.fillStyle=rg;ctx.beginPath();ctx.arc(q[0],baseY,p.r*2,0,6.29);ctx.fill();});
-    var walkerN=housingTotal()>0?Math.min(14,4+housingTotal()*4):0;
+    var walkerN=housingTotal()>0?Math.min(18,Math.round((4+housingTotal()*4)*clamp(.4+S.people/420,.4,1.1)*(night?.4:1)*(S.weather==='rain'?.5:1))):0;
     var homeIds=['housing','housing2'].filter(function(id){return placed(id)&&bState(id).level>0;});
     if(homeIds.length)walkers.slice(0,walkerN).forEach(function(p,i){
       var hs=bState(homeIds[i%homeIds.length]);
@@ -2518,6 +2752,7 @@
       var q={p:[hs.gx-1,hs.gy+.8,hs.gx+1,hs.gy+.8],t:p.t,c:p.c,ph:p.ph,kid:p.kid,woman:p.woman};
       person(ctx,q,ts);
     });
+    campLife(ctx,ts,night);
     /* foreground depth: near palms/rocks at frame edges (code-drawn) */
     palm(ctx,-3.4,12.6,1.5,ts);palm(ctx,14.2,12.2,1.4,ts);rock(ctx,-2.6,13.6,1.3);rock(ctx,13.6,13.8,1.2);
     ctx.restore();
