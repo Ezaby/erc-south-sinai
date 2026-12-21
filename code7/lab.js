@@ -146,7 +146,7 @@
      rhythm drill remains ONLY as a fallback if the sim module failed to load. */
   function cpr() {
     if (window.C7CPR) {
-      C7CPR.start(body(), {variant: 'lab', speaker: {name: 'هنا — متطوعة الإنعاش', neutral: 'hana-calm.webp', serious: 'hana-warning.webp', proud: 'hana-approve.webp', celebrate: 'hana-celebrate.webp'}}, cprResult);
+      C7CPR.start(body(), {variant: 'lab', speaker: {name: 'هنا', neutral: 'hana-calm.webp', serious: 'hana-warning.webp', proud: 'hana-approve.webp', celebrate: 'hana-celebrate.webp'}}, cprResult);
     } else cprLegacy();
   }
   async function cprResult(res) {
@@ -155,7 +155,7 @@
     const g = await award(pts);
     const pct = Math.max(0, Math.min(100, ((res.avgRate || 0) - 60) / 100 * 100));
     const gauge = `<div class="bpm-gauge"><div class="bpm-zone"></div><div class="bpm-mark" style="left:${pct}%"></div></div><div class="bpm-lbls"><span>60</span><span>100</span><span>120</span><span>160</span></div>`;
-    body().innerHTML = `<div class="card"><div class="haneen-row" style="margin-bottom:10px"><img draggable="false" src="assets/${res.outcome === 'revived' ? 'hana-celebrate' : 'hana-warning'}.webp" alt=""><div class="bubble"><div class="who">هنا — متطوعة الإنعاش</div><div class="txt">${res.outcome === 'revived' ? 'رجع بيتنفس… إيدك هي اللي عملت الفرق.' : 'عملنا كل اللي نقدر عليه لحد آخر لحظة… وهنفضل نشتغل لحد الإسعاف.'}</div></div></div><h3>${res.outcome === 'revived' ? '🫀 رجع بيتنفس!' : '🫀 المحاكاة خلصت'}</h3>
+    body().innerHTML = `<div class="card"><div class="haneen-row" style="margin-bottom:10px"><img draggable="false" src="assets/${res.outcome === 'revived' ? 'hana-celebrate' : 'hana-warning'}.webp" alt=""><div class="bubble"><div class="who">هنا</div><div class="txt">${res.outcome === 'revived' ? 'رجع بيتنفس… إيدك هي اللي عملت الفرق.' : 'عملنا كل اللي نقدر عليه لحد آخر لحظة… وهنفضل نشتغل لحد الإسعاف.'}</div></div></div><h3>${res.outcome === 'revived' ? '🫀 رجع بيتنفس!' : '🫀 المحاكاة خلصت'}</h3>
       <p style="line-height:1.9">${res.outcome === 'revived' ? 'المصاب رجع يتنفس قبل ما الإسعاف يسلّمه — شغل إيدك كان مظبوط.' : 'المصاب مرجعش المرة دي. راجع الأرقام اللي تحت وجرّب تاني — الإنعاش مهارة بتتبني بالتكرار.'}</p>
       <p style="font-weight:800;line-height:2">متوسط المعدل: ${AR(res.avgRate || 0)} ضغطة/دقيقة${gauge}
       جودة الإنعاش: ${AR(res.quality)}٪ · دورات كاملة: ${AR(res.cycles)} · أنفاس ناجحة: ${AR(res.breathsOk)} من ${AR(res.breathsNeeded)} · أطول توقف: ${AR(res.maxPause)} ثانية<br>${note(g)}</p>

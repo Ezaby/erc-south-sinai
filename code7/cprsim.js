@@ -168,7 +168,7 @@
     stop();
     if (!container) { if (onDone) onDone({ outcome: 'died', grade: 'poor', quality: 0 }); return; }
     opts = opts || {};
-    var spk = opts.speaker || { name: 'هنا — متطوعة الإنعاش', neutral: 'hana-calm.webp', serious: 'hana-warning.webp', proud: 'hana-approve.webp', celebrate: 'hana-celebrate.webp' };
+    var spk = opts.speaker || { name: 'هنا', neutral: 'hana-calm.webp', serious: 'hana-warning.webp', proud: 'hana-approve.webp', celebrate: 'hana-celebrate.webp' };
 
     var S = {
       dead: false, phase: 'setup', /* setup|check|comp|breath|done */

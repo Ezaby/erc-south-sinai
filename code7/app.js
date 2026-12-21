@@ -379,15 +379,15 @@ function setBubble(container, line, img, opts) {
   /* real volunteers are the face of their section (Mohamed, 2026-12-13):
      an explicit avatar img (reema-/hassan-/nour-*) is honoured with the
      volunteer's own name — never the generic volunteer image/label. */
-  const vol = !mine && !nour && !gharam && !rahma && !malak && img ? (/^reema-/.test(img) ? ['ريما — متطوعة المواقف السريعة','ريما']
-    : /^hassan-/.test(img) ? ['حسن — متطوع التدريب الحر','حسن']
-    : /^nour-/.test(img) ? ['نور — متطوعة الموسم الثالث','نور']
-    : /^gharam-/.test(img) ? ['غرام — متطوعة الموسم الثاني','غرام']
-    : /^rahma-/.test(img) ? ['رحمة — متطوعة الموسم الرابع','رحمة']
-    : /^malak-/.test(img) ? ['ملك — متطوعة الموسم الأول','ملك']
-    : /^weekly-/.test(img) ? ['متطوعة المهمة الأسبوعية','متطوعة المهمة الأسبوعية'] : null) : null;
+  const vol = !mine && !nour && !gharam && !rahma && !malak && img ? (/^reema-/.test(img) ? ['ريما','ريما']
+    : /^hassan-/.test(img) ? ['حسن','حسن']
+    : /^nour-/.test(img) ? ['نور','نور']
+    : /^gharam-/.test(img) ? ['غرام','غرام']
+    : /^rahma-/.test(img) ? ['رحمة','رحمة']
+    : /^malak-/.test(img) ? ['ملك','ملك']
+    : /^weekly-/.test(img) ? ['متطوعة الأسبوع','متطوعة الأسبوع'] : null) : null;
   container.innerHTML = bubbleHTML(mine ? img : nour ? poseFor('nour', line, nourOk) : gharam ? poseFor('gharam', line, gharamOk) : rahma ? poseFor('rahma', line, rahmaOk) : malak ? poseFor('malak', line, malakOk) : vol ? img : 'volunteer.webp',
-    mine ? 'القائدة حنين' : nour ? 'نور — متطوعة الموسم الثالث' : gharam ? 'غرام — متطوعة الموسم الثاني' : rahma ? 'رحمة — متطوعة الموسم الرابع' : malak ? 'ملك — متطوعة الموسم الأول' : vol ? vol[0] : 'متطوعة الهلال الأحمر');
+    mine ? 'القائدة حنين' : nour ? 'نور' : gharam ? 'غرام' : rahma ? 'رحمة' : malak ? 'ملك' : vol ? vol[0] : 'متطوعة الهلال الأحمر');
   if (nour || gharam || rahma || malak || vol) { const im = container.querySelector('.haneen-row img'); if (im) im.alt = nour ? 'نور' : gharam ? 'غرام' : rahma ? 'رحمة' : malak ? 'ملك' : vol[1]; }
   const aud = typewrite(container.querySelector('.txt'), line.text, (opts && opts.silent) ? null : line.id);
   // tapping the speech bubble itself also settles the line (skip) — the bubble
@@ -1023,33 +1023,34 @@ function startEpisode(season, ep) {
   }
   if (season.num === 1) {
     const mStrip = document.createElement('div');
-    mStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/malak-approve.webp" alt="ملك" style="width:52px;height:64px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid var(--red)"><div><b style="color:var(--red-hi)">ملك معاك</b><div style="font-size:13px;color:var(--muted)">متطوعة الموسم الأول — هترد عليك بصوتها بعد قرارك</div></div></div>';
+    mStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/malak-approve.webp" alt="ملك" style="width:52px;height:64px;object-fit:cover;object-position:top center;border:none;mix-blend-mode:screen"><div><b style="color:var(--red-hi)">ملك معاك</b></div></div>';
     body.appendChild(mStrip);
   }
   if (season.num === 2) {
     const gStrip = document.createElement('div');
-    gStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/gharam-approve.webp" alt="غرام" style="width:52px;height:64px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid var(--red)"><div><b style="color:var(--red-hi)">غرام معاك</b><div style="font-size:13px;color:var(--muted)">متطوعة الموسم الثاني — هترد عليك بصوتها بعد قرارك</div></div></div>';
+    gStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/gharam-approve.webp" alt="غرام" style="width:52px;height:64px;object-fit:cover;object-position:top center;border:none;mix-blend-mode:screen"><div><b style="color:var(--red-hi)">غرام معاك</b></div></div>';
     body.appendChild(gStrip);
   }
   if (season.num === 4) {
     const rStrip = document.createElement('div');
-    rStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/rahma-approve.webp" alt="رحمة" style="width:52px;height:64px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid var(--red)"><div><b style="color:var(--red-hi)">رحمة معاك</b><div style="font-size:13px;color:var(--muted)">متطوعة الموسم الرابع — هترد عليك بصوتها بعد قرارك</div></div></div>';
+    rStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/rahma-approve.webp" alt="رحمة" style="width:52px;height:64px;object-fit:cover;object-position:top center;border:none;mix-blend-mode:screen"><div><b style="color:var(--red-hi)">رحمة معاك</b></div></div>';
     body.appendChild(rStrip);
   }
   const introLines = [];
   const firstInSeason = !P.seen_seasons.includes(season.id);
   if (firstInSeason) { introLines.push(...season.introLines); P.seen_seasons.push(season.id); }
   introLines.push(...(ep.introLines || []));
-  if (ep.scene) { if (!EP.sceneMode) sceneFig(body, `assets/scenes/${ep.id}.webp`); const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
+  if (ep.scene && !EP.sceneMode) sceneFig(body, `assets/scenes/${ep.id}.webp`); /* scene image dominates; no article text box (Mohamed 2026-12-21) */
   const beginIntro = () => {
   const btn = document.createElement('button'); btn.className = 'btn btn-red'; btn.textContent = 'ابدأ الحلقة';
   btn.onclick = () => { snd('click'); btn.remove(); renderDecision(); };
   if (introLines.length) {
-    // play Haneen's intro lines as stacked chat bubbles, one after another
+    // ONE stage, one line at a time: each line replaces the previous in the
+    // same place after its voice finishes — never stacked bubbles (2026-12-21)
     let step = 0;
+    const w = document.createElement('div'); w.className = 'intro-stage'; body.insertBefore(w, btn);
     const playNext = () => {
       if (step >= introLines.length || !document.body.contains(btn)) return;
-      const w = document.createElement('div'); body.insertBefore(w, btn);
       const aud = setBubble(w, introLines[step], 'haneen-focus.webp');
       const wait = Math.max(2400, introLines[step].text.length * 46);
       step++;
@@ -1132,7 +1133,7 @@ function renderDecision() {
   let decFig = null;
   if (!EP.sceneMode) decFig = sceneFig(body, `assets/scenes/${ep.id}-d${EP.idx + 1}.webp`);
   if ((ep.id === 's2e1' || ep.id === 's2e2') && Math.random() < 0.3) setTimeout(() => epSfx('sfx-ev-thunderclap', 0.30), 900);
-  if (EP.idx === 0 && ep.scene) { const sc = document.createElement('div'); sc.className = 'scene-txt'; sc.textContent = ep.scene; body.appendChild(sc); }
+  /* scene text box removed: image + prompt carry the moment (2026-12-21) */
   const q = document.createElement('div'); q.className = 'dec-prompt';
   q.textContent = `قرار ${AR(EP.idx + 1)} من ${AR(ep.decisions.length)}: ${d.prompt}`;
   body.appendChild(q);
@@ -1255,7 +1256,7 @@ function chooseOption(chosen, btn, optsWrap) {
        her face/name/real voice coach the sim; the episode's own season
        volunteer still owns the decision reaction around it. */
     C7CPR.start(host, { variant: 'episode', syncVitals: true,
-      speaker: {name: 'هنا — متطوعة الإنعاش', neutral: 'hana-calm.webp', serious: 'hana-warning.webp', proud: 'hana-approve.webp', celebrate: 'hana-celebrate.webp'}
+      speaker: {name: 'هنا', neutral: 'hana-calm.webp', serious: 'hana-warning.webp', proud: 'hana-approve.webp', celebrate: 'hana-celebrate.webp'}
     }, res => {
       EP._cprJustSimmed = true; // the sim WAS the visible consequence — don't replay the spec animation too
       if (host.className === 'fs-cpr-host') host.remove(); // FS overlay must yield to feedback + next
@@ -1573,19 +1574,19 @@ async function finishEpisode(failed) {
   if (EP.season.num === 1) {
     const mw = document.createElement('div'); mw.style.marginTop = '12px'; body.appendChild(mw);
     setBubble(mw, {id: null, text: stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.'}, stars >= 2 ? 'malak-celebrate.webp' : 'malak-calm.webp');
-    const _mw = mw.querySelector('.who'); if (_mw) _mw.textContent = 'ملك — متطوعة الموسم الأول';
+    const _mw = mw.querySelector('.who'); if (_mw) _mw.textContent = 'ملك';
     const _mi = mw.querySelector('.haneen-row img'); if (_mi) _mi.alt = 'ملك';
   }
   if (EP.season.num === 2) {
     const gw = document.createElement('div'); gw.style.marginTop = '12px'; body.appendChild(gw);
     setBubble(gw, {id: null, text: stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.'}, stars >= 2 ? 'gharam-celebrate.webp' : 'gharam-calm.webp');
-    const _gw = gw.querySelector('.who'); if (_gw) _gw.textContent = 'غرام — متطوعة الموسم الثاني';
+    const _gw = gw.querySelector('.who'); if (_gw) _gw.textContent = 'غرام';
     const _gi = gw.querySelector('.haneen-row img'); if (_gi) _gi.alt = 'غرام';
   }
   if (EP.season.num === 4) {
     const rw = document.createElement('div'); rw.style.marginTop = '12px'; body.appendChild(rw);
     setBubble(rw, {id: null, text: stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.'}, stars >= 2 ? 'rahma-celebrate.webp' : 'rahma-calm.webp');
-    const _rw = rw.querySelector('.who'); if (_rw) _rw.textContent = 'رحمة — متطوعة الموسم الرابع';
+    const _rw = rw.querySelector('.who'); if (_rw) _rw.textContent = 'رحمة';
     const _ri = rw.querySelector('.haneen-row img'); if (_ri) _ri.alt = 'رحمة';
   }
   if (streakLine) { const w2 = document.createElement('div'); w2.style.marginTop = '12px'; body.appendChild(w2); setBubble(w2, streakLine, 'haneen-celebrate.webp'); }
@@ -1829,7 +1830,7 @@ function openFree() {
   show('scr-free');
   const body = el('freeBody'); body.innerHTML = '';
   const intro = document.createElement('div'); body.appendChild(intro);
-  setBubble(intro, {id: null, text: 'أنا حسن، معاك في التدريب الحر: مواقف سريعة من بنك التدريب. كل إجابة صح بتزوّد نقاطك، والغلط هنا للتعلم بس.'}, 'hassan-approve.webp'); const _w=intro.querySelector('.who'); if(_w)_w.textContent='حسن — متطوع التدريب الحر'; const _hi=intro.querySelector('.haneen-row img'); if(_hi){_hi.src='assets/hassan-approve.webp'; _hi.alt='حسن'; _hi.style.width='118px'; _hi.style.height='158px';}
+  setBubble(intro, {id: null, text: 'أنا حسن، معاك في التدريب الحر: مواقف سريعة من بنك التدريب. كل إجابة صح بتزوّد نقاطك، والغلط هنا للتعلم بس.'}, 'hassan-approve.webp'); const _w=intro.querySelector('.who'); if(_w)_w.textContent='حسن'; const _hi=intro.querySelector('.haneen-row img'); if(_hi){_hi.src='assets/hassan-approve.webp'; _hi.alt='حسن'; _hi.style.width='118px'; _hi.style.height='158px';}
   const cats = DATA.bank.meta.categories;
   const zone = document.createElement('div'); zone.className = 'tr-zone'; zone.textContent = '🎯 اختار قسمك مع حسن'; body.appendChild(zone);
   Object.keys(cats).filter(k => k !== 'all').forEach(k => {
@@ -1870,7 +1871,7 @@ function renderFreeQ() {
   head.textContent = `${FREE.title} — موقف ${AR(FREE.idx + 1)} من ${AR(FREE.qs.length)}`;
   body.appendChild(head);
   const hStrip = document.createElement('div');
-  hStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/hassan-approve.webp" alt="حسن" style="width:52px;height:64px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid var(--red)"><div><b style="color:var(--red-hi)">حسن معاك</b><div style="font-size:13px;color:var(--muted)">متطوع التدريب الحر — هيرد عليك بصوته بعد قرارك</div></div></div>';
+  hStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:2px 0 8px"><img src="assets/hassan-approve.webp" alt="حسن" style="width:52px;height:64px;object-fit:cover;object-position:top center;border:none;mix-blend-mode:screen"><div><b style="color:var(--red-hi)">حسن معاك</b></div></div>';
   body.appendChild(hStrip.firstChild);
   const bfig = document.createElement('div'); bfig.className = 'scene-fig';
   bfig.innerHTML = `<img src="assets/scenes/bank-${s.id}.webp" alt="">`;
@@ -1968,7 +1969,7 @@ function freeFeedback(s, ok, fb, errors) {
   if (RECORDED.has(bankId + '-W')) {
     // real volunteer recording (pack 12): explanation, then the golden rule
     const aud = setBubble(fb, {id: bankId + '-W', text: s.w}, ok ? 'hassan-approve.webp' : 'hassan-warning.webp');
-    const who = fb.querySelector('.who'); if (who) who.textContent = 'حسن — متطوع التدريب الحر';
+    const who = fb.querySelector('.who'); if (who) who.textContent = 'حسن';
     const him = fb.querySelector('.haneen-row img');
     const pose = ok ? 'hassan-approve.webp' : 'hassan-warning.webp';
     if (him) { him.src = 'assets/' + pose; him.alt = 'حسن'; }
@@ -2000,7 +2001,7 @@ function freeFeedback(s, ok, fb, errors) {
     await syncUp();
     el('freeBody').innerHTML = '';
     const w = document.createElement('div'); el('freeBody').appendChild(w);
-    setBubble(w, {id:null, text: FREE.correctCount >= FREE.qs.length - 1 ? 'برافو يا بطل، أداء يفرّح. كمّل بنفس التركيز.' : 'جولة للتعلم، والغلط هنا أرخص من الغلط في الميدان. العب تاني.'}, 'hassan-celebrate.webp'); const _hw=w.querySelector('.who'); if(_hw)_hw.textContent='حسن — متطوع التدريب الحر'; const _hi2=w.querySelector('.haneen-row img'); if(_hi2){_hi2.src='assets/'+(FREE.correctCount>=FREE.qs.length-1?'hassan-celebrate.webp':'hassan-calm.webp'); _hi2.alt='حسن';}
+    setBubble(w, {id:null, text: FREE.correctCount >= FREE.qs.length - 1 ? 'برافو يا بطل، أداء يفرّح. كمّل بنفس التركيز.' : 'جولة للتعلم، والغلط هنا أرخص من الغلط في الميدان. العب تاني.'}, 'hassan-celebrate.webp'); const _hw=w.querySelector('.who'); if(_hw)_hw.textContent='حسن'; const _hi2=w.querySelector('.haneen-row img'); if(_hi2){_hi2.src='assets/'+(FREE.correctCount>=FREE.qs.length-1?'hassan-celebrate.webp':'hassan-calm.webp'); _hi2.alt='حسن';}
     const sum = document.createElement('div'); sum.className = 'card';
     sum.innerHTML = `<h3>${FREE.title} — خلصت</h3><div class="summary-nums">
       <div class="stat"><b>${AR(FREE.gained)}</b><span>نقطة جديدة</span></div>
@@ -2056,7 +2057,7 @@ function openSim() {
   show('scr-sim');
   const body = el('simBody'); body.innerHTML = '';
   const intro = document.createElement('div'); body.appendChild(intro);
-  setBubble(intro, {id: null, text: 'أنا ريما، معاك في المواقف السريعة: خد القرار الصح قبل ما الوقت يخلص، وبعد كل موقف هقولك النتيجة والبروتوكول الصح والسطر الذهبي بصوتي.'}, 'reema-approve.webp'); const _rw=intro.querySelector('.who'); if(_rw)_rw.textContent='ريما — متطوعة المواقف السريعة'; const _ri=intro.querySelector('.haneen-row img'); if(_ri){_ri.src='assets/reema-approve.webp'; _ri.alt='ريما'; _ri.style.width='118px'; _ri.style.height='158px';}
+  setBubble(intro, {id: null, text: 'أنا ريما، معاك في المواقف السريعة: خد القرار الصح قبل ما الوقت يخلص، وبعد كل موقف هقولك النتيجة والبروتوكول الصح والسطر الذهبي بصوتي.'}, 'reema-approve.webp'); const _rw=intro.querySelector('.who'); if(_rw)_rw.textContent='ريما'; const _ri=intro.querySelector('.haneen-row img'); if(_ri){_ri.src='assets/reema-approve.webp'; _ri.alt='ريما'; _ri.style.width='118px'; _ri.style.height='158px';}
   if (!DATA.sim) {
     const c = document.createElement('div'); c.className = 'card';
     c.innerHTML = '<p style="line-height:1.9">المواقف لسه بتتحمّل — تأكد من الاتصال وارجع تاني.</p>';
@@ -2103,7 +2104,7 @@ function renderSimQ() {
   SIM.tot = s.type === 'o' ? 35 : 20; SIM.left = SIM.tot;
   const hud = document.createElement('div'); hud.innerHTML = simHUD(); body.appendChild(hud.firstChild);
   const rStrip = document.createElement('div');
-  rStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:10px 0 2px"><img src="assets/reema-approve.webp" alt="ريما" style="width:52px;height:64px;object-fit:cover;object-position:top center;border-radius:12px;border:2px solid var(--red)"><div><b style="color:var(--red-hi)">ريما معاك</b><div style="font-size:13px;color:var(--muted)">متطوعة المواقف السريعة — هترد عليك بصوتها بعد قرارك</div></div></div>';
+  rStrip.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:10px 0 2px"><img src="assets/reema-approve.webp" alt="ريما" style="width:52px;height:64px;object-fit:cover;object-position:top center;border:none;mix-blend-mode:screen"><div><b style="color:var(--red-hi)">ريما معاك</b></div></div>';
   body.appendChild(rStrip.firstChild);
   const nodes = document.createElement('div'); nodes.className = 'sim-nodes';
   nodes.innerHTML = SIM.pool.map((_, j) => `<i class="${j < SIM.i ? (SIM.res[j] ? 'y' : 'n') : j === SIM.i ? 'now' : ''}">${AR(j + 1)}</i>`).join('');
@@ -2275,7 +2276,7 @@ function simJudge(ok, fb, elBtn) {
   if (RECORDED.has(simId + '-W')) {
     const rb = document.createElement('div'); fb.appendChild(rb);
     const aud = setBubble(rb, {id: simId + '-W', text: s.w}, 'reema-approve.webp');
-    const who = rb.querySelector('.who'); if (who) who.textContent = 'ريما — متطوعة المواقف السريعة';
+    const who = rb.querySelector('.who'); if (who) who.textContent = 'ريما';
     const her = rb.querySelector('.haneen-row img');
     if (her) { her.src = 'assets/' + (isOk ? 'reema-approve.webp' : 'reema-warning.webp'); her.alt = 'ريما'; }
     if (aud) aud.addEventListener('ended', () => { if (rb.isConnected) { if (her) her.src = 'assets/reema-explain.webp'; lineAudio(simId + '-G'); } }, {once: true});
@@ -2300,7 +2301,7 @@ function simEnd() {
   const rt = SIM.stars / (3 * n), rating = rt >= 0.75 ? 3 : rt >= 0.45 ? 2 : 1;
   const best = simBest();
   if (!best[SIM.key] || SIM.xp > best[SIM.key]) { best[SIM.key] = SIM.xp; try { localStorage.setItem('code7-sim-best', JSON.stringify(best)); } catch (e) {} }
-  const _rb=document.createElement('div'); body.appendChild(_rb); setBubble(_rb,{id:null,text:acc>=Math.ceil(n*0.7)?'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.':'جولة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.'},'reema-celebrate.webp'); const _rw2=_rb.querySelector('.who'); if(_rw2)_rw2.textContent='ريما — متطوعة المواقف السريعة'; const _ri2=_rb.querySelector('.haneen-row img'); if(_ri2){_ri2.src='assets/'+(acc>=Math.ceil(n*0.7)?'reema-celebrate.webp':'reema-calm.webp'); _ri2.alt='ريما';}
+  const _rb=document.createElement('div'); body.appendChild(_rb); setBubble(_rb,{id:null,text:acc>=Math.ceil(n*0.7)?'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.':'جولة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.'},'reema-celebrate.webp'); const _rw2=_rb.querySelector('.who'); if(_rw2)_rw2.textContent='ريما'; const _ri2=_rb.querySelector('.haneen-row img'); if(_ri2){_ri2.src='assets/'+(acc>=Math.ceil(n*0.7)?'reema-celebrate.webp':'reema-calm.webp'); _ri2.alt='ريما';}
   const sum = document.createElement('div'); sum.className = 'card'; sum.style.marginTop = '0';
   sum.innerHTML = `<p class="q-count" style="margin-top:0">نتيجة ${SIM.title}</p>
     <div style="font-size:56px; font-weight:800; color:var(--gold); line-height:1.2">${AR(SIM.xp)}</div>

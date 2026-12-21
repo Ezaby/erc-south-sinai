@@ -285,7 +285,7 @@
       wrap.querySelector('#fsEndVoice').after(mw);
       setBubble(mw, { id: null, text: ctx.stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.' },
         ctx.stars >= 2 ? 'malak-celebrate.webp' : 'malak-calm.webp');
-      var _mw = mw.querySelector('.who'); if (_mw) _mw.textContent = 'ملك — متطوعة الموسم الأول';
+      var _mw = mw.querySelector('.who'); if (_mw) _mw.textContent = 'ملك';
       var _mi = mw.querySelector('.haneen-row img'); if (_mi) _mi.alt = 'ملك';
     }
     if (ep.id.indexOf('s2') === 0) {
@@ -293,7 +293,7 @@
       wrap.querySelector('#fsEndVoice').after(gw);
       setBubble(gw, { id: null, text: ctx.stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.' },
         ctx.stars >= 2 ? 'gharam-celebrate.webp' : 'gharam-calm.webp');
-      var _gw = gw.querySelector('.who'); if (_gw) _gw.textContent = 'غرام — متطوعة الموسم الثاني';
+      var _gw = gw.querySelector('.who'); if (_gw) _gw.textContent = 'غرام';
       var _gi = gw.querySelector('.haneen-row img'); if (_gi) _gi.alt = 'غرام';
     }
     if (ep.id.indexOf('s4') === 0) {
@@ -301,7 +301,7 @@
       wrap.querySelector('#fsEndVoice').after(rw);
       setBubble(rw, { id: null, text: ctx.stars >= 2 ? 'برافو يا بطل، قراراتك كانت في مكانها. كمّل كده.' : 'حلقة صعبة، بس كل غلطة هنا درس قبل الميدان الحقيقي. العب تاني وهتفرق.' },
         ctx.stars >= 2 ? 'rahma-celebrate.webp' : 'rahma-calm.webp');
-      var _rw = rw.querySelector('.who'); if (_rw) _rw.textContent = 'رحمة — متطوعة الموسم الرابع';
+      var _rw = rw.querySelector('.who'); if (_rw) _rw.textContent = 'رحمة';
       var _ri = rw.querySelector('.haneen-row img'); if (_ri) _ri.alt = 'رحمة';
     }
     wrap.querySelectorAll('.fs-end-card').forEach(function (card) {
