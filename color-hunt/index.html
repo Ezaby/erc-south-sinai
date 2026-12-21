@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اصطاد اللون</title>
+<style>
+  :root{--bg:#171310;--sand:#f3e9d7;--muted:#cbb99e;--red:#d7263d;--panel:rgba(23,19,16,.82)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--sand);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+  #stage{position:fixed;inset:0;overflow:hidden}
+  video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#241d17}
+  #demo{position:absolute;inset:0;display:none}
+  .blob{position:absolute;border-radius:18px;opacity:.92}
+  .top{position:absolute;top:0;inset-inline:0;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:5}
+  .brand{font-weight:800;font-size:20px}
+  .stats{font-size:15px;color:var(--sand);background:var(--panel);padding:8px 12px;border-radius:999px}
+  #target{position:absolute;top:76px;inset-inline:0;margin:auto;width:fit-content;max-width:92vw;z-index:5;background:var(--panel);border:1px solid rgba(243,233,215,.25);border-radius:16px;padding:12px 18px;text-align:center}
+  #target .lbl{font-size:14px;color:var(--muted)}
+  #targetName{font-size:34px;font-weight:900;line-height:1.2}
+  #chip{display:inline-block;width:22px;height:22px;border-radius:6px;border:2px solid #fff;vertical-align:-3px;margin-inline-end:8px}
+  #reticle{position:absolute;top:50%;left:50%;width:148px;height:148px;transform:translate(-50%,-50%);z-index:4;pointer-events:none}
+  #reticle svg{width:100%;height:100%;transform:rotate(-90deg)}
+  #ringBg{fill:none;stroke:rgba(255,255,255,.35);stroke-width:7}
+  #ring{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-dasharray:377;stroke-dashoffset:377;transition:stroke-dashoffset .12s linear}
+  #seen{position:absolute;top:calc(50% + 86px);inset-inline:0;text-align:center;z-index:5;font-size:15px;text-shadow:0 1px 6px #000}
+  .bottom{position:absolute;bottom:0;inset-inline:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));z-index:5;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+  #meterWrap{height:12px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin-bottom:12px}
+  #meter{height:100%;width:0;background:#fff;border-radius:999px;transition:width .12s linear}
+  .row{display:flex;gap:8px}
+  button{flex:1;min-height:52px;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+  button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .primary{background:var(--red);color:#fff}
+  .ghost{background:rgba(243,233,215,.14);color:var(--sand);border:1px solid rgba(243,233,215,.4)}
+  .screen{position:absolute;inset:0;z-index:10;background:var(--bg);padding:28px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:16px}
+  .screen h1{font-size:44px;margin:0;line-height:1.15}
+  .screen p{font-size:18px;line-height:1.75;margin:0;color:var(--sand)}
+  .screen .small{font-size:15px;color:var(--muted)}
+  label{font-size:15px;color:var(--muted)}
+  input{width:100%;min-height:52px;border-radius:12px;border:1px solid rgba(243,233,215,.4);background:#241d17;color:var(--sand);font:inherit;font-size:19px;padding:10px 14px;text-align:center;letter-spacing:2px}
+  .hidden{display:none!important}
+  #toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:8;font-size:52px;font-weight:900;text-shadow:0 2px 18px #000;opacity:0;pointer-events:none;transition:.18s}
+  #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="cam" playsinline muted></video>
+  <div id="demo" aria-hidden="true"></div>
+
+  <div class="top"><div class="brand">اصطاد اللون</div><div class="stats" id="stats">٠ / ٨ · ٠:٠٠</div></div>
+  <div id="rival" class="hidden" style="position:absolute;top:calc(64px + env(safe-area-inset-top));inset-inline:16px;z-index:5;background:var(--panel);border:1px solid rgba(243,233,215,.25);border-radius:14px;padding:10px 14px">
+    <div style="display:flex;justify-content:space-between;font-size:15px"><span id="rivalName">صاحبك</span><span id="rivalStats">٠ / ٨</span></div>
+    <div style="height:10px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin-top:8px"><div id="rivalBar" style="height:100%;width:0;background:var(--red);border-radius:999px;transition:width .3s"></div></div>
+  </div>
+
+  <div id="target" class="hidden">
+    <div class="lbl">دوّر حواليك على</div>
+    <div id="targetName"><span id="chip"></span><span id="targetText"></span></div>
+  </div>
+
+  <div id="reticle" class="hidden">
+    <svg viewBox="0 0 128 128"><circle id="ringBg" cx="64" cy="64" r="60"></circle><circle id="ring" cx="64" cy="64" r="60"></circle></svg>
+  </div>
+  <div id="seen"></div>
+  <div id="toast"></div>
+
+  <div class="bottom hidden" id="hud">
+    <div id="meterWrap"><div id="meter"></div></div>
+    <div class="row">
+      <button class="ghost" id="skipBtn" type="button">مش لاقيه، عدّي (+١٥ ثانية)</button>
+      <button class="ghost" id="quitBtn" type="button">اخرج</button>
+    </div>
+  </div>
+
+  <section class="screen" id="startScreen">
+    <h1>اصطاد اللون</h1>
+    <p>المكان اللي انت واقف فيه هو لوحة اللعب. اللعبة هتقولك لون، وانت تجري تدوّر عليه حواليك بجد، وتوجّه الكاميرا عليه لحد ما الدايرة تكمل.</p>
+    <p class="small">٨ ألوان. نفس كود التحدي عندك وعند صاحبك يعني نفس الألوان بنفس الترتيب، واللي يخلّص أسرع يكسب. بص حواليك وانت بتتحرك، وما تلعبش في شارع فيه عربيات.</p>
+    <div>
+      <label for="seed">كود التحدي (سيبه فاضي وهنعمل واحد)</label>
+      <input id="seed" inputmode="numeric" autocomplete="off" placeholder="مثال: ٧٢٤١">
+    </div>
+    <div>
+      <label for="pname">اسمك في السباق</label>
+      <input id="pname" autocomplete="off" placeholder="اسمك" maxlength="20">
+    </div>
+    <div class="row">
+      <button class="primary" id="createBtn" type="button">اعمل غرفة سباق</button>
+      <button class="ghost" id="joinBtn" type="button">ادخل غرفة بكود</button>
+    </div>
+    <p class="small" id="roomInfo"></p>
+    <button class="primary hidden" id="startRaceBtn" type="button">ابدأ السباق</button>
+    <button class="primary" id="camBtn" type="button">العب بالكاميرا لوحدك</button>
+    <button class="ghost" id="demoBtn" type="button">جرّب من غير كاميرا</button>
+    <p class="small" id="err"></p>
+  </section>
+
+  <section class="screen hidden" id="endScreen">
+    <h1 id="endTitle">خلصت</h1>
+    <p id="endText"></p>
+    <button class="primary" id="shareBtn" type="button">ابعت التحدي لصاحبك</button>
+    <button class="ghost" id="againBtn" type="button">العب تاني</button>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const COLORS=[
+ {id:"red",   name:"أحمر",   hex:"#d7263d"},
+ {id:"blue",  name:"أزرق",   hex:"#2563eb"},
+ {id:"green", name:"أخضر",   hex:"#1e9e4a"},
+ {id:"yellow",name:"أصفر",   hex:"#f2c200"},
+ {id:"white", name:"أبيض",   hex:"#f5f5f5"},
+ {id:"black", name:"أسود",   hex:"#1a1a1a"},
+ {id:"orange",name:"برتقالي",hex:"#f2760a"},
+ {id:"brown", name:"بني",    hex:"#7a4a21"},
+ {id:"pink",  name:"وردي",   hex:"#ef7fb0"},
+ {id:"purple",name:"بنفسجي", hex:"#7c3aed"}
+];
+const $=id=>document.getElementById(id);
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+function fmt(s){return ar(Math.floor(s/60))+":"+ar(String(Math.floor(s%60)).padStart(2,"0"))}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sequence(seed){const r=rng(seed),pool=[...COLORS],out=[];while(out.length<8){out.push(pool.splice(Math.floor(r()*pool.length),1)[0])}return out}
+
+/* تصنيف لون من RGB — متسامح مع إضاءة الموبايل */
+function classify(r,g,b){
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,v=mx/255,s=mx?d/mx:0;
+  if(v<0.16)return"black";
+  if(s<0.14)return v>0.78?"white":(v<0.32?"black":"brown");
+  let h; if(mx===r)h=((g-b)/d)%6; else if(mx===g)h=(b-r)/d+2; else h=(r-g)/d+4;
+  h*=60; if(h<0)h+=360;
+  if(h<12||h>=345)return (v>0.75&&s<0.55)?"pink":"red";
+  if(h<42)return v<0.55?"brown":"orange";
+  if(h<72)return"yellow";
+  if(h<165)return"green";
+  if(h<255)return"blue";
+  if(h<345)return (v>0.7&&s<0.6)?"pink":"purple";
+  return"red";
+}
+
+let mode=null,seq=[],idx=0,seed=0,startAt=0,penalty=0,hold=0,lastTick=0,raf=0,stream=null,demoSeen=null;
+const canvas=document.createElement("canvas");canvas.width=canvas.height=48;
+const ctx=canvas.getContext("2d",{willReadFrequently:true});
+
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),650)}
+function showTarget(){
+  const c=seq[idx];
+  $("targetText").textContent=c.name;
+  $("chip").style.background=c.hex;
+  $("ring").style.stroke=c.hex==="#f5f5f5"?"#fff":c.hex;
+  $("meter").style.background=c.hex==="#1a1a1a"?"#fff":c.hex;
+  hold=0;demoSeen=null;
+  if(mode==="demo")paintDemo();
+}
+function elapsed(){return (performance.now()-startAt)/1000+penalty}
+function updateStats(){$("stats").textContent=ar(idx)+" / "+ar(seq.length)+" · "+fmt(elapsed())}
+
+function paintDemo(){
+  const d=$("demo");d.innerHTML="";
+  const r=rng(seed*31+idx*7+3);
+  const others=COLORS.filter(c=>c.id!==seq[idx].id);
+  for(let i=0;i<9;i++){
+    const c=i===8?seq[idx]:others[Math.floor(r()*others.length)];
+    const el=document.createElement("div");el.className="blob";
+    const w=26+r()*22,h=18+r()*20;
+    el.style.cssText=`width:${w}vw;height:${h}vh;background:${c.hex};inset-inline-start:${r()*72}vw;top:${14+r()*62}vh`;
+    el.dataset.color=c.id;
+    el.addEventListener("pointerdown",()=>{demoSeen=c.id});
+    el.addEventListener("pointerup",()=>{if(demoSeen===c.id)demoSeen=null});
+    el.addEventListener("pointerleave",()=>{if(demoSeen===c.id)demoSeen=null});
+    d.appendChild(el);
+  }
+  $("seen").textContent="وضع التجربة: دوس على اللون المطلوب وافضل دايس";
+}
+
+function sampleCamera(){
+  const v=$("cam");if(v.readyState<2)return null;
+  const s=Math.min(v.videoWidth,v.videoHeight)*0.34;
+  ctx.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,48,48);
+  const px=ctx.getImageData(12,12,24,24).data;
+  let r=0,g=0,b=0,n=0;
+  for(let i=0;i<px.length;i+=16){r+=px[i];g+=px[i+1];b+=px[i+2];n++}
+  return classify(r/n,g/n,b/n);
+}
+
+function loop(t){
+  raf=requestAnimationFrame(loop);
+  const dt=Math.min(0.1,(t-lastTick)/1000||0);lastTick=t;
+  const seen=mode==="cam"?sampleCamera():demoSeen;
+  const target=seq[idx];
+  if(mode==="cam"&&seen){
+    const seenName=(COLORS.find(c=>c.id===seen)||{}).name||"";
+    $("seen").textContent=seen===target.id?"هو ده، ثبّت إيدك":"الكاميرا شايفة: "+seenName;
+  }
+  if(seen===target.id){hold+=dt}else{hold=Math.max(0,hold-dt*1.6)}
+  const p=Math.min(1,hold/0.7);
+  $("ring").style.strokeDashoffset=String(377*(1-p));
+  $("meter").style.width=(p*100)+"%";
+  updateStats();
+  if(p>=1)capture();
+}
+function capture(){
+  if(navigator.vibrate)navigator.vibrate(60);
+  idx++; if(window.broadcastProgress)broadcastProgress();
+  if(idx>=seq.length)return finish();
+  toast("اتصاد");
+  showTarget();
+}
+function begin(m){
+  mode=m;
+  const raw=$("seed").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
+  seed=raw?parseInt(raw,10):Math.floor(1000+Math.random()*9000);
+  seq=sequence(seed);idx=0;penalty=0;startAt=performance.now();lastTick=performance.now();
+  $("startScreen").classList.add("hidden");$("endScreen").classList.add("hidden");
+  $("target").classList.remove("hidden");$("reticle").classList.remove("hidden");$("hud").classList.remove("hidden");
+  $("demo").style.display=m==="demo"?"block":"none";
+  $("cam").style.display=m==="cam"?"block":"none";
+  showTarget();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function stopAll(){
+  cancelAnimationFrame(raf);
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  $("target").classList.add("hidden");$("reticle").classList.add("hidden");$("hud").classList.add("hidden");
+  $("seen").textContent="";
+}
+function finish(){
+  const total=elapsed();stopAll();
+  if(race&&race.started){ race.myDone=total; if(chan)chan.send({type:"broadcast",event:"finish",payload:{time:total}}); $("rival").classList.add("hidden"); }
+  $("endTitle").textContent="خلصت في "+fmt(total);
+  $("endText").textContent="كود التحدي "+ar(seed)+". ابعته لصاحبك، هيلعب نفس الـ٨ ألوان بنفس الترتيب، ونشوف مين أسرع في حتته.";
+  $("endScreen").classList.remove("hidden");
+  if(race&&race.started){ if(race.rivalDone==null){$("endTitle").textContent="خلصت في "+fmt(total);$("endText").textContent="استنى صاحبك يخلص عشان نعلن النتيجة…";} maybeRaceResult(); }
+  $("shareBtn").onclick=async()=>{
+    const text="تحدي «اصطاد اللون»: خلصت الـ٨ ألوان في "+fmt(total)+". كود التحدي "+seed+"، جرّب تكسر وقتي.";
+    try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("shareBtn").textContent="اتنسخ، ابعته"} }
+    catch(e){/* المستخدم لغى */}
+  };
+}
+$("camBtn").onclick=async()=>{
+  $("err").textContent="";
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+    $("cam").srcObject=stream;await $("cam").play();
+    begin("cam");
+  }catch(e){
+    $("err").textContent="الكاميرا ما فتحتش. لو فاتح الملف من الشات، الكاميرا ممكن تحتاج لينك https. جرّب وضع التجربة دلوقتي، أو اسمح بالكاميرا وحاول تاني.";
+  }
+};
+$("demoBtn").onclick=()=>begin("demo");
+$("skipBtn").onclick=()=>{penalty+=15;idx++;if(window.broadcastProgress)broadcastProgress();if(idx>=seq.length)finish();else{toast("عدّينا");showTarget()}};
+$("quitBtn").onclick=()=>{stopAll();$("startScreen").classList.remove("hidden")};
+$("againBtn").onclick=()=>{stopAll();$("endScreen").classList.add("hidden");$("startScreen").classList.remove("hidden")};
+
+/* ===== سباق مباشر بين اتنين — Supabase Realtime Broadcast، من غير جداول ===== */
+const SB_URL="https://cbzpfwivbkjhxuzxnhqc.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNienBmd2l2YmtqaHh1enhuaHFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNzczNDQsImV4cCI6MjExMDc1MzM0NH0.-3PD1kPWcBB_qrW31NrVb_on1llii8AWhyV8GWSWi-4";
+let sb=null,chan=null,race=null,myId=Math.random().toString(36).slice(2,9);
+function sbClient(){ if(!sb) sb=window.supabase.createClient(SB_URL,SB_KEY); return sb; }
+function myName(){ return ($("pname").value||"لاعب").trim().slice(0,20)||"لاعب"; }
+async function joinRoom(code,isHost){
+  $("err").textContent=""; $("roomInfo").textContent="بنتصل بالغرفة…";
+  try{ await sbClient(); }catch(e){ $("err").textContent="الاتصال ما اشتغلش، جرّب تاني."; return; }
+  if(chan){ try{await sb.removeChannel(chan)}catch(e){} chan=null; }
+  race={code,isHost,started:false,rival:null,rivalIdx:0,rivalDone:null,myDone:null};
+  chan=sb.channel("color-hunt-"+code,{config:{broadcast:{self:false},presence:{key:myId}}});
+  chan.on("presence",{event:"sync"},()=>{
+    const st=chan.presenceState(); const others=[];
+    Object.values(st).flat().forEach(p=>{ if(p.id!==myId) others.push(p); });
+    if(others.length){ race.rival=others[0]; $("roomInfo").textContent="الغرفة "+ar(code)+" — صاحبك "+others[0].name+" دخل. "+(isHost?"دوس ابدأ السباق.":"استنى صاحب الغرفة يبدأ."); if(isHost)$("startRaceBtn").classList.remove("hidden"); }
+    else $("roomInfo").textContent="الغرفة "+ar(code)+" جاهزة. ابعت الكود لصاحبك يدخل بيه، واستناه.";
+  });
+  chan.on("broadcast",{event:"start"},({payload})=>{
+    $("seed").value=String(payload.seed);
+    startRaceCountdown(payload.at);
+  });
+  chan.on("broadcast",{event:"progress"},({payload})=>{
+    race.rivalIdx=payload.idx; updateRival();
+  });
+  chan.on("broadcast",{event:"finish"},({payload})=>{
+    race.rivalDone=payload.time; race.rivalIdx=seq.length||8; updateRival(); maybeRaceResult();
+  });
+  chan.subscribe(async status=>{
+    if(status==="SUBSCRIBED"){ await chan.track({id:myId,name:myName(),host:isHost}); }
+    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){ $("err").textContent="الاتصال بالغرفة وقع، حاول تاني."; }
+  });
+}
+function updateRival(){
+  if(!race) return;
+  $("rivalName").textContent=(race.rival?race.rival.name:"صاحبك");
+  $("rivalStats").textContent=ar(Math.min(race.rivalIdx,8))+" / ٨"+(race.rivalDone!=null?" · خلص في "+fmt(race.rivalDone):"");
+  $("rivalBar").style.width=(Math.min(race.rivalIdx,8)/8*100)+"%";
+}
+function broadcastProgress(){ if(chan&&race&&race.started) chan.send({type:"broadcast",event:"progress",payload:{idx}}); }
+function startRaceCountdown(at){
+  race.started=true;
+  $("startScreen").classList.add("hidden");
+  let n=3; toast(ar(n));
+  const iv=setInterval(()=>{ n--; if(n>0)toast(ar(n)); else{ clearInterval(iv); toast("اجري"); beginRaceCam(); } },800);
+}
+async function beginRaceCam(){
+  try{
+    if(!stream){ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}); $("cam").srcObject=stream; await $("cam").play(); }
+    begin("cam"); $("rival").classList.remove("hidden"); updateRival();
+  }catch(e){
+    begin("demo"); $("rival").classList.remove("hidden"); updateRival();
+    $("seen").textContent="الكاميرا ما فتحتش، كملنا بوضع التجربة";
+  }
+}
+function maybeRaceResult(){
+  if(!race||race.myDone==null||race.rivalDone==null) return;
+  const win=race.myDone<race.rivalDone, tie=Math.abs(race.myDone-race.rivalDone)<0.05;
+  $("endTitle").textContent=tie?"تعادل":(win?"كسبت السباق":"صاحبك كسب");
+  $("endText").textContent="انت "+fmt(race.myDone)+" — "+(race.rival?race.rival.name:"صاحبك")+" "+fmt(race.rivalDone)+". نفس الألوان، نفس الترتيب، والحسم كان في السرعة.";
+}
+$("createBtn").onclick=()=>{
+  const code=String(Math.floor(1000+Math.random()*9000));
+  $("seed").value=code; joinRoom(code,true);
+};
+$("joinBtn").onclick=()=>{
+  const code=$("seed").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
+  if(code.length<4){ $("err").textContent="اكتب كود الغرفة اللي صاحبك بعتهولك في خانة الكود فوق."; return; }
+  joinRoom(code,false);
+};
+$("startRaceBtn").onclick=()=>{
+  if(!race||!race.isHost) return;
+  const seedVal=parseInt(race.code,10);
+  chan.send({type:"broadcast",event:"start",payload:{seed:seedVal,at:Date.now()}});
+  $("seed").value=race.code;
+  startRaceCountdown(Date.now());
+};
+</script>
+</body>
+</html>
