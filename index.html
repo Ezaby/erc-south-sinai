@@ -4435,5 +4435,44 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+
+<!-- SIMPLE MODE 2026-12-22: مدخل بسيط واضح، من غير هري -->
+<style>
+#simpleHub{max-width:980px;margin:14px auto;padding:0 14px}
+#simpleHub h2{font-size:22px;margin:6px 0 4px}
+#simpleHub p{color:#555;margin:0 0 14px;font-size:15px}
+#simpleHub .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:700px){#simpleHub .grid{grid-template-columns:repeat(3,1fr)}}
+#simpleHub a{display:block;background:#fff;border:2px solid #eee;border-radius:18px;padding:18px 14px;text-decoration:none;color:#1a1a1a;font-weight:800;font-size:18px;line-height:1.5;min-height:84px}
+#simpleHub a small{display:block;font-weight:500;color:#666;font-size:13.5px;margin-top:4px}
+#simpleHub a.red{background:#c8102e;color:#fff;border-color:#c8102e}
+#simpleHub a.red small{color:#ffd9de}
+#simpleHub a:active{transform:scale(.98)}
+body.simple .hub-desc,body.simple .hero-stats{display:none!important}
+</style>
+<script>
+(function(){
+ document.body.classList.add('simple');
+ var home=document.getElementById('page-home'); if(!home) return;
+ var hub=document.createElement('div'); hub.id='simpleHub';
+ hub.innerHTML='<h2>محتاج إيه؟</h2><p>اختار وابدأ على طول.</p><div class="grid">'
+ +'<a class="red" href="#" data-nav="map">خريطة الطوارئ<small>فريق الطوارئ والمستشفيات</small></a>'
+ +'<a href="code7/?v=83">CODE 7<small>لعبة محاكاة المتطوع</small></a>'
+ +'<a href="camp.html">المخيم<small>خطة إيواء في دقيقة</small></a>'
+ +'<a href="#" data-nav="work">أنشطتنا والأرشيف<small>شغل الفرع الموثّق</small></a>'
+ +'<a href="#" data-nav="firstaid">إسعافات أولية<small>خطوات سريعة تنقذ</small></a>'
+ +'<a href="#" data-nav="accounts">حساب المتطوع<small>دخول وتسجيل العضوية</small></a>'
+ +'</div>';
+ home.insertBefore(hub, home.firstChild);
+ hub.querySelectorAll('[data-nav]').forEach(function(a){
+   a.addEventListener('click',function(e){e.preventDefault();
+     var t=document.querySelector('.menu-link[data-nav="'+a.dataset.nav+'"],.tab-link[data-nav="'+a.dataset.nav+'"]');
+     if(t) t.click(); else if(window.showPage) showPage(a.dataset.nav);
+     window.scrollTo(0,0);
+   });
+ });
+})();
+</script>
+
 </body>
 </html>

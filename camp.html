@@ -1716,5 +1716,53 @@ section.card>h2{font-size:1.22rem}
   render();
 })();
 </script>
+
+<!-- SIMPLE MODE 2026-12-22: ٥ أسئلة بس، والباقي اختياري -->
+<style>
+#simpleCamp{background:#fff;border:2px solid #c8102e;border-radius:20px;padding:18px 16px;margin:14px auto;max-width:760px}
+#simpleCamp h2{margin:0 0 4px;font-size:22px}
+#simpleCamp p{color:#555;margin:0 0 14px}
+#simpleCamp label{display:block;font-weight:800;margin:14px 0 6px;font-size:16px}
+#simpleCamp input{width:100%;box-sizing:border-box;font-size:20px;padding:14px;border:2px solid #ddd;border-radius:14px;text-align:center}
+#simpleCamp .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#simpleCamp button{width:100%;margin-top:18px;background:#c8102e;color:#fff;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:800;cursor:pointer}
+#simpleCamp .hint{font-size:13px;color:#777;font-weight:500}
+#moreDetails{max-width:760px;margin:10px auto}
+#moreDetails>summary{cursor:pointer;font-weight:800;padding:14px;background:#f5f5f5;border-radius:14px;text-align:center}
+</style>
+<script>
+(function(){
+ var col=document.getElementById('formCol'); if(!col) return;
+ var card=document.createElement('div'); card.id='simpleCamp';
+ card.innerHTML='<h2>خطة المخيم في دقيقة</h2><p>جاوب على دول بس، وإحنا نحسب الباقي بمعايير سفير.</p>'
+ +'<label>كام واحد هيقعد في المخيم؟</label><input id="sPeople" type="number" inputmode="numeric" min="1" placeholder="مثال: ١٥٥">'
+ +'<div class="row"><div><label>مساحة الأرض م² <span class="hint">لو عارفها</span></label><input id="sArea" type="number" inputmode="numeric" min="0" placeholder="اختياري"></div>'
+ +'<div><label>كام يوم إيواء؟</label><input id="sDays" type="number" inputmode="numeric" min="1" value="7"></div></div>'
+ +'<div class="row"><div><label>خيام موجودة؟</label><input id="sTents" type="number" inputmode="numeric" min="0" value="0"></div>'
+ +'<div><label>حمامات موجودة؟</label><input id="sToilets" type="number" inputmode="numeric" min="0" value="0"></div></div>'
+ +'<button type="button" id="sGo">اعمل الخطة</button>';
+ col.parentNode.insertBefore(card,col);
+ var more=document.createElement('details'); more.id='moreDetails';
+ more.innerHTML='<summary>تفاصيل أكتر (اختياري) — لو عايز تدقّق الحساب</summary>';
+ col.parentNode.insertBefore(more,col); more.appendChild(col);
+ function set(id,v){var e=document.getElementById(id); if(e){e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true}));}}
+ document.getElementById('sGo').addEventListener('click',function(){
+   var total=parseInt(document.getElementById('sPeople').value||'0',10);
+   if(!total){alert('اكتب عدد الناس الأول');document.getElementById('sPeople').focus();return;}
+   var men=Math.round(total*.30), women=Math.round(total*.30), elderly=Math.round(total*.05);
+   var children=Math.max(0,total-men-women-elderly);
+   set('pMen',men); set('pWomen',women); set('pChildren',children); set('pElderly',elderly);
+   set('pFamilies',0);
+   var area=parseFloat(document.getElementById('sArea').value||'0');
+   if(area>0) set('siteArea',area);
+   set('days',parseInt(document.getElementById('sDays').value||'7',10));
+   set('rTents',parseInt(document.getElementById('sTents').value||'0',10));
+   set('rToilets',parseInt(document.getElementById('sToilets').value||'0',10));
+   var plan=document.getElementById('planCard');
+   if(plan) plan.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+})();
+</script>
+
 </body>
 </html>
