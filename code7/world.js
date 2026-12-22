@@ -40,7 +40,7 @@
   /* places on the world map (viewBox 400x720) */
   var PLACES = [
     { id: 'sim',     icon: 'bolt',     name: 'مواقف سريعة',  city: '', x: 72, y: 310, face: 'reema-approve.webp',  who: 'ريما',   art: 'assets/reema-approve.webp',  btn: 'btnSim' },
-    { id: 'weekly',  icon: 'calendar', name: 'مهمة الأسبوع', city: '', x: 80, y: 454, face: 'weekly-approve.webp', who: 'متطوعة الأسبوع', art: 'assets/weekly-approve.webp', btn: 'btnWeekly' },
+    { id: 'weekly',  icon: 'calendar', name: 'مهمة الأسبوع', city: '', x: 80, y: 454, face: 'weekly-approve.webp', who: 'رودينا', art: 'assets/weekly-approve.webp', btn: 'btnWeekly' },
     { id: 'lab',     icon: 'flask',    name: 'مختبر المهارات', city: '', x: 312, y: 194, face: 'hana-approve.webp',   who: 'هنا',    art: 'assets/cpr-scene.webp',      btn: 'btnLab' },
     { id: 'seasons', icon: 'clapper',  name: 'المواسم',      city: '', x: 96, y: 173, face: 'haneen-welcome.webp', who: 'القائدة حنين', art: 'assets/seasons-bg.webp', tab: 'seasons' },
     { id: 'free',    icon: 'target',   name: 'التدريب الحر', city: '', x: 328, y: 310, face: 'hassan-approve.webp', who: 'حسن',    art: 'assets/hassan-approve.webp', btn: 'btnFree' },

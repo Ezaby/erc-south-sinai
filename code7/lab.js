@@ -51,7 +51,7 @@
   /* lab challenges volunteer (pack 14, 2026-12-14): same volunteer as the
      weekly mission — her avatar + recorded voice carry myth/seq feedback.
      Name pending: role label until Mohamed gives it. */
-  const VOL_LABEL = 'متطوعة المهمة الأسبوعية';
+  const VOL_LABEL = 'رودينا';
   function volBubble(parent, text, code, pose) {
     const wrap = document.createElement('div');
     if (typeof setBubble === 'function') setBubble(wrap, {id: code || null, text}, pose || 'weekly-approve.webp');
@@ -133,8 +133,8 @@
     ${station('lSafe', 'safe-scene-checkpoint.webp', 'center 45%', '🛡️ السلامة والوصول الآمن', 'كمين وتوزيع وقافلة… والرجوع الصح نجاح', chip((L.safe || 0) >= 1, (L.safe || 0) >= 1 ? 'وسام وصول آمن' : 'لسه ما خدتش الوسام'))}
     <div class="lab-zone">🎯 تحديات سريعة</div>
     <div class="lab-duo">
-    ${station('lSeq', 'weekly-explain.webp', 'center 12%', '🧩 رتّب الخطوات', 'مع متطوعة المهمة الأسبوعية — ثمانية مواقف بمستويات… الترتيب الصح بينقذ', chip(seqDone >= SEQ.length, seqDone >= SEQ.length ? 'وسام عقل مرتب' : AR(seqDone) + '/' + AR(SEQ.length) + ' مواقف'))}
-    ${station('lMyth', 'weekly-approve.webp', 'center 12%', '⚡ حقيقة ولا أسطورة', 'مع متطوعة المهمة الأسبوعية — عشر جمل بصوتها… صيّد الخرافة قبل ما تأذي', chip(L.myth >= 9, L.myth >= 9 ? 'وسام محقق أساطير' : 'أحسن نتيجة ' + AR(L.myth || 0) + '/' + AR(10)))}
+    ${station('lSeq', 'weekly-explain.webp', 'center 12%', '🧩 رتّب الخطوات', 'مع رودينا — ثمانية مواقف بمستويات… الترتيب الصح بينقذ', chip(seqDone >= SEQ.length, seqDone >= SEQ.length ? 'وسام عقل مرتب' : AR(seqDone) + '/' + AR(SEQ.length) + ' مواقف'))}
+    ${station('lMyth', 'weekly-approve.webp', 'center 12%', '⚡ حقيقة ولا أسطورة', 'مع رودينا — عشر جمل بصوتها… صيّد الخرافة قبل ما تأذي', chip(L.myth >= 9, L.myth >= 9 ? 'وسام محقق أساطير' : 'أحسن نتيجة ' + AR(L.myth || 0) + '/' + AR(10)))}
     </div>
     <p class="lab-note">تدريب مهارات مش بديل عن الكورس. العمق الصح للضغطات (٥–٦ سم) بيتدرّب عليه عملي مع المدرب.</p>`;
     el('lCpr').onclick = cpr; el('lBleed').onclick = bleed; el('lSafe').onclick = safe; el('lSeq').onclick = seq; el('lMyth').onclick = myth;

@@ -94,9 +94,8 @@
   /* ---------- volunteer bubble + recorded voice (pack 14, 2026-12-14) ----------
      Real volunteer recordings replace the text-only Haneen feedback.
      Her photo arrived 2026-12-14: 7-pose avatar weekly-*.webp is the face
-     of the weekly mission + lab challenges. Name still pending from
-     Mohamed: role label «متطوعة المهمة الأسبوعية» until he gives it. */
-  var VOL_LABEL = 'متطوعة المهمة الأسبوعية';
+     of the weekly mission + lab challenges. Name confirmed by Mohamed 2026-12-22: رودينا. */
+  var VOL_LABEL = 'رودينا';
   function volBubble(parent, text, ok, code, pose) {
     var img = pose || (ok === false ? 'weekly-warning.webp' : 'weekly-approve.webp');
     var wrap = document.createElement('div');

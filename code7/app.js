@@ -385,7 +385,7 @@ function setBubble(container, line, img, opts) {
     : /^gharam-/.test(img) ? ['غرام','غرام']
     : /^rahma-/.test(img) ? ['رحمة','رحمة']
     : /^malak-/.test(img) ? ['ملك','ملك']
-    : /^weekly-/.test(img) ? ['متطوعة الأسبوع','متطوعة الأسبوع'] : null) : null;
+    : /^weekly-/.test(img) ? ['رودينا','رودينا'] : null) : null;
   container.innerHTML = bubbleHTML(mine ? img : nour ? poseFor('nour', line, nourOk) : gharam ? poseFor('gharam', line, gharamOk) : rahma ? poseFor('rahma', line, rahmaOk) : malak ? poseFor('malak', line, malakOk) : vol ? img : 'volunteer.webp',
     mine ? 'القائدة حنين' : nour ? 'نور' : gharam ? 'غرام' : rahma ? 'رحمة' : malak ? 'ملك' : vol ? vol[0] : 'متطوعة الهلال الأحمر');
   if (nour || gharam || rahma || malak || vol) { const im = container.querySelector('.haneen-row img'); if (im) im.alt = nour ? 'نور' : gharam ? 'غرام' : rahma ? 'رحمة' : malak ? 'ملك' : vol[1]; }
