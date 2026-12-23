@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CODE 11 — شفرة البريكس</title>
+<meta name="description" content="لعبة محاكاة بريكس جماعية لايف لتدريب الشباب — المرحلة 1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,system-ui,sans-serif;background:#0d0f14;color:#f5efe0;min-height:100vh}
+main{max-width:640px;margin:auto;padding:20px 16px 40px}
+h1{font-size:34px;margin:10px 0 2px;font-weight:900}h1 b{color:#e8b93e}
+.sub{color:#b9b2a0;margin:0 0 22px}
+.card{background:#171a22;border:1px solid #2a2e3a;border-radius:18px;padding:18px;margin:14px 0}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;min-height:52px}
+.gold{background:#e8b93e;color:#17130a;width:100%}
+.ghost{background:transparent;color:#f5efe0;border:1px solid #3a3f50;width:100%}
+input{font:inherit;width:100%;padding:13px;border-radius:12px;border:1px solid #3a3f50;background:#0d0f14;color:#fff;margin:6px 0 12px}
+label{font-weight:700;font-size:14px;color:#cfc8b4}
+.hidden{display:none!important}
+.code{font-size:56px;font-weight:900;letter-spacing:6px;text-align:center;color:#e8b93e;direction:ltr}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seat{border:1px solid #2a2e3a;border-radius:16px;padding:16px;text-align:center;background:#12151d}
+.seat .flag{font-size:40px}.seat .name{font-weight:900;font-size:20px}
+.seat .who{color:#b9b2a0;min-height:24px}.seat.in{border-color:#e8b93e}
+.seat .st{font-weight:800;color:#8fd18f}.seat .st.wait{color:#b9b2a0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick button{background:#12151d;color:#fff;border:1px solid #3a3f50}
+.pick button.sel{border-color:#e8b93e;background:#241d0d}
+.decision{width:100%;text-align:right;background:#12151d;color:#fff;border:1px solid #3a3f50;margin:8px 0}
+.decision small{display:block;color:#b9b2a0;font-weight:400}
+.decision.sel{border-color:#e8b93e;background:#241d0d}
+.news{background:#3a1414;border:1px solid #7a2b2b;border-radius:14px;padding:12px 16px;font-weight:800}
+.result{text-align:center;font-size:22px;font-weight:900;line-height:1.7}
+.symbol{font-size:64px;color:#e8b93e;font-weight:900;direction:ltr}
+.meter{height:10px;background:#262a36;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:#e8b93e;transition:width .6s}
+.row{display:flex;justify-content:space-between;font-weight:700;margin-top:10px}
+.err{color:#ff9a9a;font-weight:700;min-height:24px}
+.big{font-size:20px}
+@media(min-width:900px){main.wide{max-width:980px}.code{font-size:84px}}
+</style>
+</head>
+<body>
+<main id="app">
+<h1>CODE <b>11</b> — شفرة البريكس</h1>
+<p class="sub">المرحلة 1: جلسة لايف، وفدان، وقرار واحد. الشفرة لا تُفك إلا بالتوافق.</p>
+
+<section id="home">
+  <div class="card">
+    <button class="gold" id="createBtn">أنا المدرب — أنشئ جلسة وشاشة عرض</button>
+  </div>
+  <div class="card">
+    <label for="joinCode">كود الجلسة</label>
+    <input id="joinCode" inputmode="numeric" maxlength="4" placeholder="مثال: 4821" autocomplete="off">
+    <label for="nick">اسمك المستعار</label>
+    <input id="nick" maxlength="20" placeholder="من غير بيانات شخصية" autocomplete="off">
+    <label>اختار وفدك</label>
+    <div class="pick" id="pick">
+      <button type="button" data-d="egypt">🇪🇬 مصر</button>
+      <button type="button" data-d="china">🇨🇳 الصين</button>
+    </div>
+    <p class="err" id="err"></p>
+    <button class="gold" id="joinBtn">ادخل الجلسة</button>
+  </div>
+</section>
+
+<section id="live" class="hidden">
+  <div class="card">
+    <div style="text-align:center;color:#b9b2a0;font-weight:700">كود الجلسة</div>
+    <div class="code" id="showCode"></div>
+    <div style="text-align:center" id="roleLine"></div>
+  </div>
+  <div class="seats" id="seats"></div>
+
+  <div class="card" id="playCard">
+    <p class="news">خبر عاجل: تعطل الشحن رفع تكلفة التجارة بين البلدين. كل وفد يختار قراره دلوقتي.</p>
+    <div id="decisions"></div>
+    <p class="err" id="playErr"></p>
+    <button class="gold hidden" id="confirmBtn">أكّد القرار</button>
+    <p id="waitLine" style="text-align:center;color:#b9b2a0;font-weight:700"></p>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <div class="result" id="resultText"></div>
+    <div class="row"><span>الثقة الدبلوماسية</span><span id="trustVal"></span></div>
+    <div class="meter"><i id="trustBar"></i></div>
+    <div class="row"><span>الاقتصاد</span><span id="econVal"></span></div>
+    <div class="meter"><i id="econBar"></i></div>
+  </div>
+
+  <button class="ghost hidden" id="resetBtn">جولة جديدة (المدرب)</button>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* كل معادلات التأثير هنا — قابلة للتعديل من مكان واحد */
+const CONFIG = {
+  start: { trust: 50, economy: 50 },
+  decisions: {
+    trade:   { title: "اتفاقية تجارة بالعملات المحلية", hint: "تأثير متوقع: ثقة +10، اقتصاد +8 لو الطرف التاني وافق على تعاون", coop: true,  trust: 10, economy: 8 },
+    project: { title: "مشروع مشترك في البنية التحتية",   hint: "تأثير متوقع: ثقة +8، اقتصاد +12 لو الطرف التاني وافق على تعاون", coop: true,  trust: 8,  economy: 12 },
+    freeze:  { title: "تجميد التعاون",                    hint: "تأثير متوقع: ثقة −15، اقتصاد −6، ومفيش رمز شفرة",               coop: false, trust: -15, economy: -6 }
+  }
+};
+const DELEGATIONS = { egypt: { name: "مصر", flag: "🇪🇬" }, china: { name: "الصين", flag: "🇨🇳" } };
+const SB_URL = "https://cbzpfwivbkjhxuzxnhqc.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNienBmd2l2YmtqaHh1enhuaHFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNzczNDQsImV4cCI6MjExMDc1MzM0NH0.-3PD1kPWcBB_qrW31NrVb_on1llii8AWhyV8GWSWi-4";
+const $ = id => document.getElementById(id);
+const myId = Math.random().toString(36).slice(2, 10);
+let sb, chan, role = null, myDelegation = null, myNick = "", picked = null, selected = null;
+let presence = {}, choices = {}; // choices: delegation -> decision key
+
+document.querySelectorAll("#pick button").forEach(b => b.onclick = () => {
+  picked = b.dataset.d;
+  document.querySelectorAll("#pick button").forEach(x => x.classList.toggle("sel", x === b));
+});
+
+function connect(code, track) {
+  sb = window.supabase.createClient(SB_URL, SB_KEY);
+  chan = sb.channel("code11-" + code, { config: { broadcast: { self: true }, presence: { key: myId } } });
+  chan.on("presence", { event: "sync" }, () => { presence = chan.presenceState(); render(); });
+  chan.on("broadcast", { event: "decision" }, ({ payload }) => { choices[payload.delegation] = payload.choice; render(); });
+  chan.on("broadcast", { event: "reset" }, () => { choices = {}; selected = null; render(); });
+  chan.subscribe(async status => {
+    if (status === "SUBSCRIBED") { await chan.track(track); render(); }
+  });
+  $("home").classList.add("hidden");
+  $("live").classList.remove("hidden");
+  $("showCode").textContent = code;
+}
+
+$("createBtn").onclick = () => {
+  role = "trainer";
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  $("app").classList.add("wide");
+  $("roleLine").textContent = "شاشة العرض — قول الكود للوفدين";
+  $("playCard").classList.add("hidden");
+  $("resetBtn").classList.remove("hidden");
+  connect(code, { role: "trainer" });
+};
+
+$("joinBtn").onclick = () => {
+  const code = $("joinCode").value.trim(), nick = $("nick").value.trim();
+  if (!/^\d{4}$/.test(code)) return $("err").textContent = "اكتب كود الجلسة: 4 أرقام.";
+  if (!nick) return $("err").textContent = "اكتب اسم مستعار.";
+  if (!picked) return $("err").textContent = "اختار وفدك: مصر ولا الصين؟";
+  role = "player"; myDelegation = picked; myNick = nick;
+  $("roleLine").textContent = "وفد " + DELEGATIONS[picked].name + " — " + nick;
+  connect(code, { role: "player", delegation: picked, nick });
+};
+
+/* كروت القرار */
+Object.entries(CONFIG.decisions).forEach(([key, d]) => {
+  const b = document.createElement("button");
+  b.className = "decision"; b.dataset.k = key;
+  b.innerHTML = d.title + "<small>" + d.hint + "</small>";
+  b.onclick = () => {
+    if (choices[myDelegation]) return;
+    selected = key;
+    document.querySelectorAll(".decision").forEach(x => x.classList.toggle("sel", x === b));
+    $("confirmBtn").classList.remove("hidden");
+  };
+  $("decisions").appendChild(b);
+});
+
+$("confirmBtn").onclick = () => {
+  if (!selected || choices[myDelegation]) return;
+  chan.send({ type: "broadcast", event: "decision", payload: { delegation: myDelegation, choice: selected } });
+};
+$("resetBtn").onclick = () => chan.send({ type: "broadcast", event: "reset", payload: {} });
+
+function seatOf(d) {
+  for (const list of Object.values(presence))
+    for (const p of list) if (p.role === "player" && p.delegation === d) return p;
+  return null;
+}
+
+function render() {
+  $("seats").innerHTML = Object.entries(DELEGATIONS).map(([d, info]) => {
+    const p = seatOf(d), done = choices[d];
+    return `<div class="seat ${p ? "in" : ""}"><div class="flag">${info.flag}</div>
+      <div class="name">وفد ${info.name}</div>
+      <div class="who">${p ? p.nick : "لسه ما دخلش"}</div>
+      <div class="st ${done ? "" : "wait"}">${done ? "اختار قراره ✓" : (p ? "بيفكر…" : "في الانتظار")}</div></div>`;
+  }).join("");
+
+  if (role === "player") {
+    const mine = choices[myDelegation], other = myDelegation === "egypt" ? "china" : "egypt";
+    $("confirmBtn").classList.toggle("hidden", !selected || !!mine);
+    $("waitLine").textContent = mine
+      ? (choices[other] ? "" : "قرارك وصل. مستنيين وفد " + DELEGATIONS[other].name + "…")
+      : "اختار قرار، شوف تأثيره المتوقع، وبعدين أكّد.";
+  }
+
+  const both = choices.egypt && choices.china;
+  $("resultCard").classList.toggle("hidden", !both);
+  if (!both) return;
+  const a = CONFIG.decisions[choices.egypt], b = CONFIG.decisions[choices.china];
+  const consensus = a.coop && b.coop;
+  const trust = Math.max(0, Math.min(100, CONFIG.start.trust + (consensus ? a.trust + b.trust : Math.min(a.trust, b.trust))));
+  const econ  = Math.max(0, Math.min(100, CONFIG.start.economy + (consensus ? a.economy + b.economy : Math.min(a.economy, b.economy))));
+  $("resultText").innerHTML = consensus
+    ? `توافق! مصر اختارت «${a.title}» والصين اختارت «${b.title}».<br>اتكشف أول رمز من الشفرة<div class="symbol">11-1</div>`
+    : `مفيش توافق المرة دي. مصر اختارت «${a.title}» والصين اختارت «${b.title}».<br>الشفرة لسه مقفولة — جرّبوا جولة جديدة.`;
+  $("trustVal").textContent = trust + "/100"; $("trustBar").style.width = trust + "%";
+  $("econVal").textContent = econ + "/100";  $("econBar").style.width = econ + "%";
+}
+render();
+</script>
+</body>
+</html>
