@@ -577,7 +577,7 @@ const REGISTRATION_OPEN = false;
    exist active and unclaimed in membership_registry
    (check_membership/claim_membership enforce that server-side); this list
    only lifts the client freeze. */
-const REGISTRATION_ALLOWLIST = ['502', '676', '681'];
+const REGISTRATION_ALLOWLIST = ['502', '676', '681', '677'];
 const REGISTRATION_CLOSED_MSG = 'التسجيل مقفول حاليًا — الدخول للحسابات المسجلة فقط';
 function normalizeMembershipNo(v) {
   return String(v || '').trim()
