@@ -572,12 +572,12 @@ function dueReviewItems() {
    this ONE flag to true — UI entry points and signup handlers follow it. */
 const REGISTRATION_OPEN = false;
 /* Approved-number exceptions: membership 502 (Mohamed, 2026-12-17) and
-   membership 676 رحمة عمر (Mohamed, 2026-12-20) and membership 681 غرام رامي محمود (Mohamed, 2026-12-22) may create volunteer
+   membership 676 رحمة عمر (Mohamed, 2026-12-20) and membership 681 غرام رامي محمود (Mohamed, 2026-12-22), membership 677 هاجر أمير إبراهيم and membership 663 (24-hour birthday trial, Mohamed, 2026-12-23) may create volunteer
    accounts while general registration stays frozen. Each number must ALSO
    exist active and unclaimed in membership_registry
    (check_membership/claim_membership enforce that server-side); this list
    only lifts the client freeze. */
-const REGISTRATION_ALLOWLIST = ['502', '676', '681', '677'];
+const REGISTRATION_ALLOWLIST = ['502', '676', '681', '677', '663'];
 const REGISTRATION_CLOSED_MSG = 'التسجيل مقفول حاليًا — الدخول للحسابات المسجلة فقط';
 function normalizeMembershipNo(v) {
   return String(v || '').trim()
