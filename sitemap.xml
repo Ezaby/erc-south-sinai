@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://erc-south-sinai.vercel.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://erc-south-sinai.vercel.app/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://erc-south-sinai.vercel.app/"/><xhtml:link rel="alternate" hreflang="en" href="https://erc-south-sinai.vercel.app/?lang=en"/><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://erc-south-sinai.vercel.app/camp.html</loc><xhtml:link rel="alternate" hreflang="ar" href="https://erc-south-sinai.vercel.app/camp.html"/><xhtml:link rel="alternate" hreflang="en" href="https://erc-south-sinai.vercel.app/camp.html?lang=en"/><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://erc-south-sinai.vercel.app/code7/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

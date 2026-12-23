@@ -1,0 +1,38 @@
+/* ERC South Sinai — professional polish + bilingual layer (2026-12-23) */
+:root{--erc-red:#c8102e;--erc-red-deep:#8f0d22;--erc-focus:#005fcc}
+html{scroll-padding-top:96px}
+body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+::selection{background:#c8102e;color:#fff}
+:focus-visible{outline:3px solid var(--erc-focus)!important;outline-offset:2px;border-radius:4px}
+a,button{-webkit-tap-highlight-color:transparent}
+img{height:auto}
+.erc-langbar{display:inline-flex;align-items:center;gap:4px;margin-inline-start:12px;vertical-align:middle}
+.erc-langbar button{min-height:44px;min-width:52px;padding:8px 14px;border:1.5px solid var(--erc-red);border-radius:999px;background:#fff;color:var(--erc-red-deep);font:800 14px/1 inherit;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.erc-langbar button:hover{background:var(--erc-red);color:#fff}
+.erc-langbar button:active{transform:scale(.97)}
+.erc-langbar button[aria-pressed="true"]{background:var(--erc-red);color:#fff}
+.erc-share{min-height:44px;padding:8px 14px;border:1.5px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:700 14px/1 inherit;cursor:pointer}
+html[dir="ltr"] body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.65}
+html[dir="ltr"] h1,html[dir="ltr"] h2,html[dir="ltr"] h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-.01em}
+html[dir="ltr"] input[type=number]{text-align:left}
+html[dir="ltr"] .wx-strip-go,html[dir="ltr"] .back{transform:none}
+/* stronger, calmer surfaces without changing the simple hub */
+.site-nav{box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 30px -24px rgba(95,10,24,.45)}
+#simpleHub a{transition:border-color .18s,box-shadow .18s,transform .18s}
+#simpleHub a:hover{border-color:#e5b7bf;box-shadow:0 12px 28px -20px rgba(95,10,24,.5);transform:translateY(-1px)}
+#simpleHub a.red:hover{border-color:#8f0d22}
+.erc-services{max-width:1180px;margin:40px auto 8px;padding:0 18px}
+.erc-services-inner{border-top:3px solid var(--erc-red);padding:24px 0 8px}
+.erc-services h2{font-size:22px;margin:0 0 6px}
+.erc-services p{margin:0 0 16px;opacity:.78;max-width:720px}
+.erc-services-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.erc-services-grid{grid-template-columns:repeat(3,1fr)}}
+.erc-services a{display:block;padding:18px;border:1px solid rgba(128,110,90,.35);border-radius:12px;text-decoration:none;color:inherit;background:transparent;transition:border-color .18s,transform .18s}
+.erc-services a:hover{border-color:var(--erc-red);transform:translateY(-1px)}
+.erc-services b{display:block;font-size:17px;margin-bottom:4px;color:var(--erc-red)}
+@media(prefers-color-scheme:dark){.erc-services b{color:#ff8fa0}.erc-langbar button{background:#211e1a;color:#ffb3c0}}
+.erc-services span{font-size:14px;opacity:.8}
+.erc-skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:9999;background:#fff;color:#8f0d22;padding:12px 18px;border-radius:0 0 10px 10px;font-weight:800;transition:top .18s}
+.erc-skip:focus{top:0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+@media print{.erc-langbar,.erc-share,.erc-services{display:none!important}}
